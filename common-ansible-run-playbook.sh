@@ -91,6 +91,11 @@ done
 
 [ -z "${PLAYBOOK}" ] && echo "ERROR: No playbook specified" && exit 1
 
+if [ "$(pwd -P)" != "$(cd "${REPO_ROOT}" && pwd -P)" ] && [ ! -f ./ansible.cfg ]; then
+  echo "ERROR: Run $(basename "$0") from the repository root (${REPO_ROOT}), or from a folder with its own ansible.cfg"
+  exit 1
+fi
+
 if command -v ansible-navigator >/dev/null 2>&1; then
   echo "Using ansible-navigator..."
   export ANSIBLE_NAVIGATOR_CONFIG

@@ -133,13 +133,21 @@ function make_navigator() {
   assert_stub_called "ANSIBLE_NAVIGATOR_CONFIG=/elsewhere/navigator.yaml"
 }
 
-@test "the repo's ansible.cfg is exported, from any folder of the repo" {
+@test "from the repository root the repo's ansible.cfg is exported" {
+  make_navigator
+  run "${RUNNER}" --playbook site.yaml
+  assert_success
+  assert_stub_called "ANSIBLE_CONFIG=${FAKE_REPO}/ansible.cfg"
+}
+
+@test "from a subfolder without its own ansible.cfg it refuses to run" {
   make_navigator
   mkdir -p "${FAKE_REPO}/some/folder"
   cd "${FAKE_REPO}/some/folder" || exit 1
   run "${RUNNER}" --playbook site.yaml
-  assert_success
-  assert_stub_called "ANSIBLE_CONFIG=${FAKE_REPO}/ansible.cfg"
+  assert_failure 1
+  assert_output --partial "ERROR: Run common-ansible-run-playbook.sh from the repository root"
+  assert_stub_not_called ansible-navigator
 }
 
 @test "an ansible.cfg in the current folder wins over the repo's" {
