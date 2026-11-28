@@ -21,7 +21,8 @@ sections:
       #     hostname: https://{{ hostvars[groups['dnsserver'][0]].ansible_host }}
       #     apiKey: {{ pihole_apikey }}
 {% for host in groups['all'] | sort %}
-{% if hostvars[host].exposed_services is defined %}
+{# A section needs items, and only HTTP services become items #}
+{% if hostvars[host].exposed_services | default([]) | selectattr('type', 'equalto', 'http') | list %}
   - name: {{ host }}
     items:
 {% for service in hostvars[host].exposed_services %}
@@ -41,7 +42,7 @@ sections:
       icon: {{ service_icon_url }}
       url: {{ domain }}
 {% if service.accepted_extra_statuscodes is defined %}
-      statusCheckAcceptCodes: {{ service.accepted_extra_statuscodes | join(',') }}
+      statusCheckAcceptCodes: "{{ service.accepted_extra_statuscodes | join(',') }}"
 {% endif %}
 {% endif %}
 {% endfor %}
