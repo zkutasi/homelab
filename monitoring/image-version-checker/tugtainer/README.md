@@ -63,3 +63,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - WARNING: it seems it only supports the "latest" tag and check newer images for those only. So no check for new versions of Semantic versioned containers.
+- The agent runs as root, which the convention allows here:
+  - the image has no non-root user and ignores `PUID`/`PGID` (still in 2.1.0): supervisord starts nginx, the agent and the backend as root;
+  - it updates containers through the Docker socket, which is root-equivalent anyway.
