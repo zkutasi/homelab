@@ -2,13 +2,21 @@ services:
   ampache:
     container_name: ampache
     environment:
+      AMPACHE_ADMIN_EMAIL: {{ email_full }}
+      AMPACHE_ADMIN_PASSWORD: {{ ampache_admin_password }}
+      AMPACHE_ADMIN_USER: admin
+      AMPACHE_DB_PASSWORD: {{ ampache_db_password }}
+      AMPACHE_DB_USER: ampache
       DB_HOST: localhost
       DB_NAME: ampache
       DISABLE_INOTIFYWAIT_CLEAN: 1
       FORCE_INSTALL: 0
+      GID: {{ ansible_user_gid }}
+      MYSQL_PASS: {{ ampache_mysql_password }}
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
+      UID: {{ ansible_user_uid }}
     hostname: {{ id }}-ampache
     image: {{ requested_image_version['ampache'] }}
     ports:

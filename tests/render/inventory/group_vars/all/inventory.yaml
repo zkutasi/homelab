@@ -35,6 +35,9 @@ scanopy_network_id: scanopy-network-id
 speedtest_tracker_schedule: "speedtest-tracker-schedule"
 timezone: "timezone"
 # Credentials
+ampache_admin_password: ampache-admin-password
+ampache_db_password: ampache-db-password
+ampache_mysql_password: ampache-mysql-password
 ansible_user: ansible-user
 arcane_encryption_key: arcane-encryption-key
 arcane_jwt_secret: arcane-jwt-secret

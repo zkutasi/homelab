@@ -5,7 +5,8 @@
   vars:
     docker_compose_projectname: ampache
     requested_image_version:
-      ampache: "ampache/ampache:7.8.0"
+      # The rootless variant (8.4.0 at this digest) has no version tag
+      ampache: "ampache/ampache:rootless@sha256:db7e036d23a04e220b9ca06a6a4c78e9b8d7204a9268bebc28408eca7ddb4e6d"
     docker_compose_create_dirs:
       - name: config
         mode: "0775"
