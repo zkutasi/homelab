@@ -107,8 +107,6 @@ keel_username: keel-username
 keel_password: keel-password
 kener_redis_password: kener-redis-password
 kener_secret_key: kener-secret-key
-koel_app_key: koel-app-key
-koel_db_password: koel-db-password@example.com
 koito_apikey: koito-apikey
 komodo_api_key: komodo-api-key
 komodo_api_secret: komodo-api-secret
@@ -262,7 +260,6 @@ port_immich: 2283
 port_immich_power_tools: 2284
 port_influxdb: 443
 port_jellyfin_http: 8097
-port_koel: 8089
 port_koito: 4110
 port_komodo_periphery: 8120
 port_kopia: 51515

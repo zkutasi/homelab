@@ -1,6 +1,0 @@
-- name: Delete Koel containers
-  hosts: mediaserver
-  roles:
-    - docker-compose-remove
-  vars:
-    docker_compose_projectname: koel
