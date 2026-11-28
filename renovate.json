@@ -173,6 +173,12 @@
       "description": "Template placeholders such as <APP_VERSION> aren't versions: never look them up",
       "matchCurrentValue": "/^<.+>$/",
       "enabled": false
+    },
+    {
+      "description": "kubectl stays on the cluster's minor version (KUBE_VERSION in kubernetes/k8s-install/kubespray/run-upgrade.sh): raise the limit together with it",
+      "matchFileNames": ["kubernetes/tools/deploy-kubectl.yaml"],
+      "matchPackageNames": ["kubernetes/kubernetes"],
+      "allowedVersions": "<1.35"
     }
   ],
 

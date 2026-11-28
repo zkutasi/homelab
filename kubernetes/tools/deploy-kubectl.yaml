@@ -3,7 +3,7 @@
   roles:
     - binary-install
   vars:
-    requested_binary_repo_version: "kubernetes/kubernetes:1.32.4"
+    requested_binary_repo_version: "kubernetes/kubernetes:1.34.13"
     binary_repository: "{{ requested_binary_repo_version.split(':')[0] }}"
     requested_binary_version: "{{ requested_binary_repo_version.split(':')[1] | string }}"
     bin_filename: kubectl

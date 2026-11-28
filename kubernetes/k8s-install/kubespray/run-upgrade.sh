@@ -22,6 +22,8 @@ while [ $# -ge 1 ]; do
 done
 
 # The Kubernetes version to upgrade to; it must be supported by the checked out Kubespray
+# On a new minor version, also raise kubectl's limit in renovate.json and its pin in
+# kubernetes/tools/deploy-kubectl.yaml, since kubectl supports only one minor of skew
 KUBE_VERSION="1.34.3"
 
 SCRIPT_DIR=$(dirname "$(readlink -f "$0")")
