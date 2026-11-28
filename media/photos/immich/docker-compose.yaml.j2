@@ -17,6 +17,7 @@ services:
     ports:
       - {{ port_immich }}:2283
     restart: unless-stopped
+    user: "{{ ansible_user_uid }}:{{ ansible_user_gid }}"
     volumes:
 {% for volume in docker_compose_extra_volumes %}
       - {{ volume.from }}:{{ volume.to }}:ro
@@ -32,8 +33,12 @@ services:
     hostname: {{ id }}-immich-machine-learning
     image: {{ requested_image_version['immich-ml'] }}
     restart: unless-stopped
+    user: "{{ ansible_user_uid }}:{{ ansible_user_gid }}"
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/ml/model-cache:/cache
+      # Without root, the image's home is /, so these must be writable
+      - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/ml/dotcache:/.cache
+      - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/ml/config:/.config
 
   redis:
     container_name: immich-redis

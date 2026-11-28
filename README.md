@@ -290,6 +290,12 @@ How this repository is organised and the conventions every App follows. Follow t
   - sets `container_name`, `hostname: {{ id }}-<container_name>`, `restart: unless-stopped` (`restart: no` for services that run once and exit, like setup or check helpers) and `TZ: {{ timezone }}` (plus `PUID`/`PGID` where the image supports them);
   - takes its image from an entry of the deploy playbook's `requested_image_version`;
   - mounts its folders from below `{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}`.
+- Each App runs as a non-root user, unless it needs root:
+  - an image that honours `PUID`/`PGID` gets them, and drops to that user itself;
+  - an image that ignores them gets `user: "{{ ansible_user_uid }}:{{ ansible_user_gid }}"`; the variables stay;
+  - an image that runs as its own non-root user is left as it is;
+  - an App that needs root (devices, raw sockets, the Docker API) or whose image can't run as another user keeps root, and its README says why under Notable comments.
+  - Check the real user on the running container, as images may ignore these settings.
 - Undeploying an App runs `docker compose down` removing its volumes and images, then deletes its whole folder under `docker_compose_rootdir`, including all of its data and configuration. Back up anything worth keeping first.
 
 #### Kubernetes Apps
@@ -297,6 +303,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - Each App has its own `deploy-k8s.sh` and `undeploy-k8s.sh`, which are thin wrappers around the shared `common-*.sh` scripts in the repository root (for Helm charts, Kustomize, Kompose, plain manifests and CloudNativePG databases).
 - Run `deploy-k8s.sh` and `undeploy-k8s.sh` from the App's own folder, as they read their files relative to the current folder. They refuse to run anywhere else.
 - Helm values are split into three files: `app-values.yaml` for the general settings, `app-values-dimensioning.yaml` for the resource requests, limits and storage sizes, and `app-values-private.yaml` for anything secret.
+- Each App's pods run as a non-root user (`runAsNonRoot: true`), unless they need root; such an exception is explained in the App README under Notable comments.
 - Any additional raw manifest (ingress, certificates, scrape configs, alert rules, etc...) goes into the `extra-manifests` folder and is applied together with the App. The HTTPProxy and Certificate manifests are templates under `config/templates/extra-manifests/` using `{{ kubernetes_internal_domain }}`, never static files with a hardcoded domain.
 - The uptime monitors and dashboards check each App by its HTTPProxy's root URL. Only an App whose main page can't be checked that way names another path in the `homelab/health-endpoint` HTTPProxy annotation; a dashboard that can't fall back to the root URL adds a status check only for those.
 - Manifests never set `metadata.namespace`; the deploy helper supplies it with `-n $NS`. The only exception is where the API needs it inside the object, like a ClusterRoleBinding's ServiceAccount subject.

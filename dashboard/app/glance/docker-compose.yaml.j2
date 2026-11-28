@@ -11,6 +11,7 @@ services:
     ports:
       - {{ port_glance }}:8080
     restart: unless-stopped
+    user: "{{ ansible_user_uid }}:{{ ansible_user_gid }}"
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config:/app/config
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/assets:/app/assets

@@ -56,3 +56,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- The agent runs as root, which the convention allows here:
+  - the image has no non-root user and ignores `PUID`/`PGID` (its Dockerfile has the user commented out, still in 4.5.9);
+  - SMART needs the added `SYS_RAWIO` and `SYS_ADMIN` capabilities, which only take effect for root, and reading every process's details under `pid: host` needs root too.

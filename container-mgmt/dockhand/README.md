@@ -64,3 +64,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- The Hawser agent runs as the App user with the host's `docker` group (`docker_docker_group_id`), not as root. Docker API access is still root-equivalent, but the process isn't uid 0.
+  - Stacks deployed through the agent would fail: the image creates its `STACKS_DIR` (`/data/stacks`) as root. Before using them, mount a host folder owned by the App user there.

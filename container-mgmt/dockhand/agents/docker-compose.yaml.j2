@@ -12,5 +12,6 @@ services:
     ports:
       - {{ port_dockhand }}:2376
     restart: unless-stopped
+    user: {{ ansible_user_uid }}:{{ docker_docker_group_id }}
     volumes:
       - {{ docker_socket_path }}:/var/run/docker.sock:ro

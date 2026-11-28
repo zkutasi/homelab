@@ -45,3 +45,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- It runs as root, which the convention allows here:
+  - the image has no non-root user and ignores `PUID`/`PGID` (still in 2.1.4, the latest);
+  - its `arp-scan` needs raw sockets (`NET_RAW`) and has no file capability, and Docker only gives that capability to root.

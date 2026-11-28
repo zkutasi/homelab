@@ -89,3 +89,9 @@ When the regular Agents are deployed, the required Env variables are fetched fro
 ## Commands
 
 ## Notable comments
+
+- The Docker agent runs as root, which the convention allows here:
+  - the image has no non-root user and ignores `PUID`/`PGID` (still in 0.21.2);
+  - SMART needs the added `SYS_RAWIO` and `SYS_ADMIN` capabilities, which only take effect for root;
+  - Docker API access through the socket is root-equivalent anyway; its `:ro` mount doesn't limit the API.
+- The host agent on the Proxmox hosts runs as root too: upstream's installer would use a `beszel` user in the `disk` group, but the NVMe devices are root-only, so their SMART data would be lost.

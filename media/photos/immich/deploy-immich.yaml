@@ -13,6 +13,8 @@
     docker_compose_create_dirs:
       - name: server/library
       - name: ml/model-cache
+      - name: ml/dotcache
+      - name: ml/config
       - name: postgres/data
         owner: 999  # postgres
         folder_mode: "0700"

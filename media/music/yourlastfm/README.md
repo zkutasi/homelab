@@ -43,3 +43,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- It runs as root, which the convention allows here:
+  - the image has no non-root user and ignores `PUID`/`PGID` (still in v1.3.0);
+  - its pm2 process manager keeps its state in the user's home folder, which a `user:` without a home doesn't have, so upstream doesn't support running as another user.
