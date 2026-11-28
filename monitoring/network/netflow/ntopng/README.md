@@ -50,3 +50,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- ntopng opens the capture as root, then runs as the image's own `ntopng` user.
+  - That user's uid and gid come from the Debian package in the image and change between image builds (994:989 in early 2026, 999:995 at the current digest). After an image update, check that `ntopng/` on the host belongs to the new `docker exec ntopng id ntopng`, and chown it if not; otherwise ntopng can't write its data.

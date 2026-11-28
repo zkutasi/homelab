@@ -24,7 +24,7 @@ services:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/ntopng:/var/lib/ntopng:rw
 
   ntopng-redis:
-    command: redis-server --appendonly yes --requirepass {{ ntopng_redis_password }}
+    command: valkey-server --appendonly yes --requirepass {{ ntopng_redis_password }}
     container_name: ntopng-redis
     environment:
       - PUID={{ ansible_user_uid }}
