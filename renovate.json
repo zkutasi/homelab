@@ -128,6 +128,8 @@
     ]
   },
 
+  "ignorePaths": ["tests/renovate/fixtures/**"],
+
   "kubernetes": {
     "managerFilePatterns": [
       "/(^|/)extra-manifests/[^/]+\\.ya?ml$/"
