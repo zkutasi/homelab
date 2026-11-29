@@ -48,3 +48,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- AdGuard Home runs as root: on its first launch (no `AdGuardHome.yaml` yet) it exits unless it is root or has the ambient `CAP_NET_BIND_SERVICE` capability, which Docker doesn't give a non-root user (still so in v1.0.0).
