@@ -5,12 +5,14 @@ services:
     container_name: periphery
     environment:
       - PERIPHERY_ROOT_DIRECTORY={{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config
-      - PERIPHERY_PASSKEYS={{ komodo_periphery_passkey }}
+      - PERIPHERY_CORE_PUBLIC_KEYS={{ komodo_core_public_key }}
+      - PERIPHERY_PRIVATE_KEY=file:{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config/keys/periphery.key
       - PERIPHERY_SSL_ENABLED=true
       - PERIPHERY_INCLUDE_DISK_MOUNTS=/etc/hostname
       - TZ={{ timezone }}
     hostname: {{ id }}-periphery
     image: {{ requested_image_version['komodo-periphery'] }}
+    init: true
     logging:
       driver: local
     ports:

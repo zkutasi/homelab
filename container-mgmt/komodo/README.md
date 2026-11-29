@@ -28,9 +28,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|------------------|-------|
     |komodo_hostname|M|The FQDN hostname of the komodo service, to access the REST API|
     |komodo_database_password|M|The database password|
+    |komodo_database_root_password|M|The MongoDB root password|
     |komodo_api_key|M|An API key generated on the Komodo UI, to access its REST API|
     |komodo_api_secret|M|The secret generated together with that Komodo API key|
-    |komodo_periphery_passkey|M|A generated passkey shared between Komodo and its Periphery agents|
     |port_komodo_periphery|M|The host port of the Komodo Periphery agents|
 
 2. For each Ansible host, the following variables can be set
@@ -59,7 +59,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
     1. Log into the UI
     2. Go to Settings -> Profile -> API Keys, and add a new one, two things will be generated an API Key and a Secret
     3. Place this API Key & Secret into the inventory as `komodo_api_key` and `komodo_api_secret` into the `all` group_vars file
-    4. Place a generated passkey into the `all` group_vars file as `komodo_periphery_passkey`
 
 ### Deploy the agents
 

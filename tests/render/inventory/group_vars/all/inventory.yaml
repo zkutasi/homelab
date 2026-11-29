@@ -113,8 +113,9 @@ kener_secret_key: kener-secret-key
 koito_apikey: koito-apikey
 komodo_api_key: komodo-api-key
 komodo_api_secret: komodo-api-secret
+komodo_core_public_key: komodo-core-public-key
 komodo_database_password: komodo-database-password
-komodo_periphery_passkey: komodo-periphery-passkey
+komodo_database_root_password: komodo-database-root-password
 kopia_client_password: kopia-client-password
 kopia_repo_password: kopia-repo-password
 kopia_server_username: kopia-server-username
