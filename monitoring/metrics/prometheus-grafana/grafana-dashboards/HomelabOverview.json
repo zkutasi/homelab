@@ -1410,7 +1410,7 @@
               },
               {
                 "color": "#EAB839",
-                "value": 50
+                "value": 70
               },
               {
                 "color": "red",
@@ -1464,13 +1464,13 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (host) (node_hwmon_temp_celsius)",
-          "legendFormat": "__auto",
+          "expr": "max by (host) (\r\n    node_hwmon_temp_celsius{job=\"node-exporter\", chip=~\".*coretemp.*|.*k10temp.*\"}\r\n)\r\nor\r\nmax by (host) (\r\n    node_hwmon_temp_celsius{job=\"node-exporter\", chip=\"thermal_thermal_zone0\"}\r\n)",
+          "legendFormat": "{{host}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Temperatures (Max)",
+      "title": "CPU Temperatures (Max)",
       "transparent": true,
       "type": "gauge"
     },

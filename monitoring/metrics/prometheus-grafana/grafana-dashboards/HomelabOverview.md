@@ -153,11 +153,15 @@ The busiest core of each host, Linux and Windows.
 - On Linux, `iowait` and `steal` don't count as busy: the core waits for storage or for the hypervisor, and does no work of its own. High iowait has an alert of its own.
 - On Windows, every mode except `idle` counts as busy: the exporter's modes add up to 100% per core, so nothing is counted twice.
 
-#### Temperatures (Max)
+#### CPU Temperatures (Max)
 
-The hottest sensor of each host.
+The CPU temperature of each Linux host: its hottest core sensor (Intel `coretemp`, AMD `k10temp`), or the SoC sensor on the Raspberry Pis. Yellow from 70 °C, red from 80 °C.
 
-- It is the only temperature panel: disk temperatures stay out of the S.M.A.R.T. panels.
+- Only the CPU is shown: the hottest of all sensors mixed in NVMe drives and chipsets (one host showed its NVMe drive), and disk temperatures stay out on purpose.
+- The Raspberry Pis' CPU sensor is the first thermal zone; on the x86 hosts that zone can be the chipset, so it is only used where there is no core sensor.
+- Red starts at 80 °C, where the Raspberry Pis begin to throttle; Intel CPUs throttle later, so for them it is an early warning.
+- The Windows PC isn't shown: windows-exporter only reads the ACPI thermal zones, board sensors far below the CPU (about 30 °C against the CPU's 71 °C), and it has no CPU temperature.
+- It is the only temperature panel; disk temperatures aren't shown anywhere, on purpose.
 
 #### Docker host CPU panels
 
@@ -217,7 +221,7 @@ Memory per namespace on each Kubernetes controller, with the node's capacity and
 
 One health number per hard disk: the sum of its failure counters, plus 1000 when its overall S.M.A.R.T. verdict isn't PASSED.
 
-- Each drive gets one compact number, so its health can be read at a glance. Disk temperatures stay out; the temperature panel covers them.
+- Each drive gets one compact number, so its health can be read at a glance. Disk temperatures stay out on purpose.
 - Only the counters that mean failure are added up: `Reallocated_Sector_Ct`, `Current_Pending_Sector`, `Offline_Uncorrectable`, `Reported_Uncorrect` and `UDMA_CRC_Error_Count`. Other raw values are vendor-specific (some vendors encode error rates as huge raw numbers), so they would turn a healthy disk red.
 - Hard disks are told apart by a rotation rate above zero, not by host, so a new hard disk on any host shows up by itself.
 - Failing disks are shown on purpose, as a signal to act on by hand.
@@ -226,7 +230,7 @@ One health number per hard disk: the sum of its failure counters, plus 1000 when
 
 The remaining life of every SSD, SATA and NVMe.
 
-- Each drive gets one compact number, so its health can be read at a glance. Disk temperatures stay out; the temperature panel covers them.
+- Each drive gets one compact number, so its health can be read at a glance. Disk temperatures stay out on purpose.
 - NVMe drives report their life as `percentage_used`.
 - SATA SSDs report it with the normalized value of a vendor-specific wear attribute: `Wear_Leveling_Count`, `SSD_Life_Left`, `Percent_Lifetime_Remain` or `Media_Wearout_Indicator`. The normalized value counts down from 100 on most vendors; the raw value doesn't.
 - Phison-based drives (smartctl's model family `Phison Driven ...`) are the exception: their normalized values stay at 100, and the raw `SSD_Life_Left` is the percentage left, which matches their erase counts. Their life comes from that raw value.
