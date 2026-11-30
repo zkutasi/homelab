@@ -7,7 +7,11 @@ spec:
     - name: memory
       rules:
         - alert: HostOutOfMemory
-          expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < .10)
+          expr: >-
+            (node_memory_MemAvailable_bytes
+            or on (instance, job)
+            (node_memory_MemFree_bytes + node_memory_Cached_bytes + node_memory_Buffers_bytes))
+            / node_memory_MemTotal_bytes < .10
           for: 2m
           labels:
             severity: warning
