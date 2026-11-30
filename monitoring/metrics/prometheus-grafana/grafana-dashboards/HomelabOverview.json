@@ -6501,23 +6501,7 @@
           },
           "unit": "percent"
         },
-        "overrides": [
-          {
-            "__systemRef": "hideSeriesFrom",
-            "matcher": {
-              "id": "byNames",
-              "options": {
-                "mode": "exclude",
-                "names": [
-                  "{endpoint=\"https-metrics\", instance=\"192.168.31.20:10250\", job=\"kubelet\", metrics_path=\"/metrics\", namespace=\"wazuh\", node=\"k8s-worker-3\", persistentvolumeclaim=\"wazuh-manager-worker-wazuh-manager-worker-1\", service=\"prometheus-kubelet\"}"
-                ],
-                "prefix": "All except:",
-                "readOnly": true
-              }
-            },
-            "properties": []
-          }
-        ]
+        "overrides": []
       },
       "gridPos": {
         "h": 16,
