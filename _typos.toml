@@ -11,4 +11,6 @@ bund = "bund"
 Hashi = "Hashi"
 Observ = "Observ"
 ND = "ND"
+# The Reported_Uncorrect S.M.A.R.T. attribute
+Uncorrect = "Uncorrect"
 VAS = "VAS"

@@ -41,26 +41,11 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "blue",
-                "value": 0
-              },
-              {
-                "color": "semi-dark-red",
-                "value": 0
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
+            "fixedColor": "blue",
+            "mode": "fixed"
           }
-        }
+        },
+        "overrides": []
       },
       "gridPos": {
         "h": 3,
@@ -94,13 +79,14 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(up)",
-          "interval": "",
+          "expr": "count(up == 1)\r\nor vector(0)",
+          "instant": true,
           "legendFormat": "",
+          "range": false,
           "refId": "A"
         }
       ],
-      "title": "Prometheus Targets",
+      "title": "Targets Up",
       "transparent": true,
       "type": "stat"
     },
@@ -118,26 +104,80 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "blue",
+                "color": "green",
                 "value": 0
               },
               {
                 "color": "semi-dark-red",
-                "value": 0
-              },
-              {
-                "color": "green",
                 "value": 1
               }
             ]
           }
-        }
+        },
+        "overrides": []
       },
       "gridPos": {
         "h": 3,
         "w": 4,
         "x": 4,
         "y": 1
+      },
+      "id": 69,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {},
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "count(up == 0)\r\nor vector(0)",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Targets Down",
+      "transparent": true,
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 0,
+        "y": 4
       },
       "id": 73,
       "options": {
@@ -165,66 +205,16 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "editorMode": "code",
-          "expr": "sum(prometheus_rule_group_rules{})",
-          "interval": "",
+          "expr": "sum(prometheus_rule_group_rules)",
+          "instant": true,
           "legendFormat": "",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
-      "title": "Active Alert Rule Definitions",
+      "title": "Alert Rules",
       "transparent": true,
       "type": "stat"
-    },
-    {
-      "gridPos": {
-        "h": 9,
-        "w": 16,
-        "x": 8,
-        "y": 1
-      },
-      "id": 66,
-      "options": {
-        "alertInstanceLabelFilter": "alertname !=\"Watchdog\"",
-        "alertName": "",
-        "dashboardAlerts": false,
-        "datasource": "Prometheus",
-        "groupBy": [],
-        "groupMode": "default",
-        "maxItems": 20,
-        "showInactiveAlerts": false,
-        "sortOrder": 1,
-        "statColorMode": "none",
-        "statThresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "green",
-              "value": 0
-            },
-            {
-              "color": "red",
-              "value": 80
-            }
-          ]
-        },
-        "statValueMappings": [],
-        "stateFilter": {
-          "error": true,
-          "firing": true,
-          "noData": false,
-          "normal": false,
-          "pending": true,
-          "recovering": true
-        },
-        "viewMode": "list"
-      },
-      "pluginVersion": "13.1.2",
-      "targets": [],
-      "title": "Alert list",
-      "transparent": true,
-      "type": "alertlist"
     },
     {
       "datasource": {
@@ -236,7 +226,75 @@
           "color": {
             "mode": "thresholds"
           },
-          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "semi-dark-red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 4,
+        "y": 4
+      },
+      "id": 70,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {},
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "round(\r\n    sum(increase(prometheus_rule_evaluation_failures_total[$__range]))\r\n)\r\nor vector(0)",
+          "instant": true,
+          "legendFormat": "",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Alert Rules Failed",
+      "transparent": true,
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -254,13 +312,14 @@
               }
             ]
           }
-        }
+        },
+        "overrides": []
       },
       "gridPos": {
         "h": 3,
         "w": 4,
         "x": 0,
-        "y": 4
+        "y": 7
       },
       "id": 68,
       "options": {
@@ -288,17 +347,14 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "editorMode": "code",
-          "exemplar": false,
-          "expr": "count(\r\n    ALERTS{\r\n        alertstate = \"firing\",\r\n        alertname != \"Watchdog\"\r\n    }\r\n)",
+          "expr": "count(\r\n    ALERTS{\r\n        alertstate = \"firing\",\r\n        alertname !~ \"Watchdog|InfoInhibitor\"\r\n    }\r\n)\r\nor vector(0)",
           "instant": true,
-          "interval": "",
           "legendFormat": "",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Currently Firing Alerts",
+      "title": "Alerts Firing",
       "transparent": true,
       "type": "stat"
     },
@@ -312,7 +368,6 @@
           "color": {
             "mode": "thresholds"
           },
-          "noValue": "0",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -330,159 +385,8 @@
               }
             ]
           }
-        }
-      },
-      "gridPos": {
-        "h": 3,
-        "w": 4,
-        "x": 4,
-        "y": 4
-      },
-      "id": 69,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "last"
-          ],
-          "fields": "",
-          "values": false
         },
-        "showPercentChange": false,
-        "text": {},
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "13.1.2",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "exemplar": false,
-          "expr": "count(\r\n    ALERTS{\r\n        alertstate = \"firing\",\r\n        alertname != \"Watchdog\"\r\n    }\r\n)",
-          "instant": false,
-          "interval": "",
-          "legendFormat": "",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "History Firing Alerts",
-      "transparent": true,
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "noValue": "0",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "#EAB839",
-                "value": 1
-              },
-              {
-                "color": "red",
-                "value": 5
-              }
-            ]
-          }
-        }
-      },
-      "gridPos": {
-        "h": 3,
-        "w": 4,
-        "x": 0,
-        "y": 7
-      },
-      "id": 70,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "last"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {},
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "13.1.2",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "exemplar": false,
-          "expr": "count(\r\n    ALERTS{\r\n        alertstate = \"pending\",\r\n        alertname != \"Watchdog\"\r\n    }\r\n)",
-          "instant": true,
-          "interval": "",
-          "legendFormat": "",
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "Currently Pending Alerts",
-      "transparent": true,
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "noValue": "0",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "#EAB839",
-                "value": 1
-              },
-              {
-                "color": "red",
-                "value": 5
-              }
-            ]
-          }
-        }
+        "overrides": []
       },
       "gridPos": {
         "h": 3,
@@ -516,19 +420,65 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "editorMode": "code",
-          "exemplar": false,
-          "expr": "count(\r\n    ALERTS{\r\n        alertstate = \"pending\",\r\n        alertname != \"Watchdog\"\r\n    }\r\n)",
-          "instant": false,
-          "interval": "",
+          "expr": "count(\r\n    ALERTS{\r\n        alertstate = \"pending\",\r\n        alertname !~ \"Watchdog|InfoInhibitor\"\r\n    }\r\n)\r\nor vector(0)",
+          "instant": true,
           "legendFormat": "",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
-      "title": "History Pending Alerts",
+      "title": "Alerts Pending",
       "transparent": true,
       "type": "stat"
+    },
+    {
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 8,
+        "y": 1
+      },
+      "id": 66,
+      "options": {
+        "alertInstanceLabelFilter": "alertname !~\"Watchdog|InfoInhibitor\"",
+        "alertName": "",
+        "dashboardAlerts": false,
+        "datasource": "Prometheus",
+        "groupBy": [],
+        "groupMode": "default",
+        "maxItems": 100,
+        "showInactiveAlerts": false,
+        "sortOrder": 3,
+        "statColorMode": "none",
+        "statThresholds": {
+          "mode": "absolute",
+          "steps": [
+            {
+              "color": "green",
+              "value": 0
+            },
+            {
+              "color": "red",
+              "value": 80
+            }
+          ]
+        },
+        "statValueMappings": [],
+        "stateFilter": {
+          "error": true,
+          "firing": true,
+          "noData": false,
+          "normal": false,
+          "pending": true,
+          "recovering": true
+        },
+        "viewMode": "list"
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [],
+      "title": "Alert list",
+      "transparent": true,
+      "type": "alertlist"
     },
     {
       "datasource": {
@@ -628,7 +578,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "count(ALERTS{alertstate=\"firing\", alertname != \"Watchdog\" }) by (alertname)",
+          "expr": "count(ALERTS{alertstate=\"firing\", alertname !~ \"Watchdog|InfoInhibitor\" }) by (alertname)",
           "instant": false,
           "interval": "",
           "legendFormat": "{{alertname}}",
@@ -667,6 +617,14 @@
               {
                 "color": "green",
                 "value": 0
+              },
+              {
+                "color": "#EAB839",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 11
               }
             ]
           }
@@ -2553,7 +2511,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Max Capacity"
+              "options": "Capacity"
             },
             "properties": [
               {
@@ -2561,16 +2519,6 @@
                 "value": {
                   "group": "A",
                   "mode": "none"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
                 }
               },
               {
@@ -2583,6 +2531,56 @@
               {
                 "id": "custom.fillOpacity",
                 "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    0,
+                    10
+                  ],
+                  "fill": "dot"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
               }
             ]
           },
@@ -2602,7 +2600,7 @@
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "dark-red",
+                  "fixedColor": "orange",
                   "mode": "fixed"
                 }
               },
@@ -2619,42 +2617,10 @@
                   ],
                   "fill": "dash"
                 }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Sum of Limits"
-            },
-            "properties": [
-              {
-                "id": "custom.stacking",
-                "value": {
-                  "group": "A",
-                  "mode": "none"
-                }
               },
               {
-                "id": "color",
-                "value": {
-                  "fixedColor": "dark-red",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
-                }
+                "id": "custom.lineWidth",
+                "value": 1
               }
             ]
           }
@@ -2707,7 +2673,19 @@
           "editorMode": "code",
           "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-worker-1\", resource=\"cpu\"}\r\n)",
           "instant": false,
-          "legendFormat": "Max Capacity",
+          "legendFormat": "Capacity",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_allocatable{job=\"kube-state-metrics\", node=\"k8s-worker-1\", resource=\"cpu\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Allocatable",
           "range": true,
           "refId": "B"
         },
@@ -2722,18 +2700,6 @@
           "legendFormat": "Sum of Requests",
           "range": true,
           "refId": "C"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum(\r\n  cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{node=\"k8s-worker-1\"}\r\n)",
-          "instant": false,
-          "legendFormat": "Sum of Limits",
-          "range": true,
-          "refId": "D"
         }
       ],
       "title": "Worker1 CPU",
@@ -2798,7 +2764,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Max Capacity"
+              "options": "Capacity"
             },
             "properties": [
               {
@@ -2806,16 +2772,6 @@
                 "value": {
                   "group": "A",
                   "mode": "none"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
                 }
               },
               {
@@ -2828,6 +2784,56 @@
               {
                 "id": "custom.fillOpacity",
                 "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    0,
+                    10
+                  ],
+                  "fill": "dot"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
               }
             ]
           },
@@ -2847,7 +2853,7 @@
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "dark-red",
+                  "fixedColor": "orange",
                   "mode": "fixed"
                 }
               },
@@ -2864,42 +2870,10 @@
                   ],
                   "fill": "dash"
                 }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Sum of Limits"
-            },
-            "properties": [
-              {
-                "id": "custom.stacking",
-                "value": {
-                  "group": "A",
-                  "mode": "none"
-                }
               },
               {
-                "id": "color",
-                "value": {
-                  "fixedColor": "dark-red",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
-                }
+                "id": "custom.lineWidth",
+                "value": 1
               }
             ]
           }
@@ -2952,7 +2926,19 @@
           "editorMode": "code",
           "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-worker-2\", resource=\"cpu\"}\r\n)",
           "instant": false,
-          "legendFormat": "Max Capacity",
+          "legendFormat": "Capacity",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_allocatable{job=\"kube-state-metrics\", node=\"k8s-worker-2\", resource=\"cpu\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Allocatable",
           "range": true,
           "refId": "B"
         },
@@ -2967,18 +2953,6 @@
           "legendFormat": "Sum of Requests",
           "range": true,
           "refId": "C"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum(\r\n  cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{node=\"k8s-worker-2\"}\r\n)",
-          "instant": false,
-          "legendFormat": "Sum of Limits",
-          "range": true,
-          "refId": "D"
         }
       ],
       "title": "Worker2 CPU",
@@ -3043,7 +3017,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Max Capacity"
+              "options": "Capacity"
             },
             "properties": [
               {
@@ -3051,16 +3025,6 @@
                 "value": {
                   "group": "A",
                   "mode": "none"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
                 }
               },
               {
@@ -3073,6 +3037,56 @@
               {
                 "id": "custom.fillOpacity",
                 "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    0,
+                    10
+                  ],
+                  "fill": "dot"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
               }
             ]
           },
@@ -3092,7 +3106,7 @@
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "dark-red",
+                  "fixedColor": "orange",
                   "mode": "fixed"
                 }
               },
@@ -3109,42 +3123,10 @@
                   ],
                   "fill": "dash"
                 }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Sum of Limits"
-            },
-            "properties": [
-              {
-                "id": "custom.stacking",
-                "value": {
-                  "group": "A",
-                  "mode": "none"
-                }
               },
               {
-                "id": "color",
-                "value": {
-                  "fixedColor": "dark-red",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
-                }
+                "id": "custom.lineWidth",
+                "value": 1
               }
             ]
           }
@@ -3197,7 +3179,19 @@
           "editorMode": "code",
           "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-worker-3\", resource=\"cpu\"}\r\n)",
           "instant": false,
-          "legendFormat": "Max Capacity",
+          "legendFormat": "Capacity",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_allocatable{job=\"kube-state-metrics\", node=\"k8s-worker-3\", resource=\"cpu\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Allocatable",
           "range": true,
           "refId": "B"
         },
@@ -3212,18 +3206,6 @@
           "legendFormat": "Sum of Requests",
           "range": true,
           "refId": "C"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum(\r\n  cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{node=\"k8s-worker-3\"}\r\n)",
-          "instant": false,
-          "legendFormat": "Sum of Limits",
-          "range": true,
-          "refId": "D"
         }
       ],
       "title": "Worker3 CPU",
@@ -3282,14 +3264,13 @@
                 "value": 0
               }
             ]
-          },
-          "unit": "decbytes"
+          }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Max Capacity"
+              "options": "Capacity"
             },
             "properties": [
               {
@@ -3297,16 +3278,6 @@
                 "value": {
                   "group": "A",
                   "mode": "none"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
                 }
               },
               {
@@ -3319,6 +3290,56 @@
               {
                 "id": "custom.fillOpacity",
                 "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    0,
+                    10
+                  ],
+                  "fill": "dot"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
               }
             ]
           },
@@ -3338,9 +3359,13 @@
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "dark-red",
+                  "fixedColor": "orange",
                   "mode": "fixed"
                 }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
               },
               {
                 "id": "custom.lineStyle",
@@ -3353,44 +3378,8 @@
                 }
               },
               {
-                "id": "custom.fillOpacity",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Sum of Limits"
-            },
-            "properties": [
-              {
-                "id": "custom.stacking",
-                "value": {
-                  "group": "A",
-                  "mode": "none"
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "dark-red",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
+                "id": "custom.lineWidth",
+                "value": 1
               }
             ]
           }
@@ -3402,7 +3391,7 @@
         "x": 0,
         "y": 66
       },
-      "id": 45,
+      "id": 87,
       "options": {
         "annotations": {
           "clustering": -1,
@@ -3430,7 +3419,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (namespace) (\r\n  node_namespace_pod_container:container_memory_working_set_bytes{node=\"k8s-worker-1\", container!=\"\"}\r\n)",
+          "expr": "sum by (namespace) (\r\n  node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{node=\"k8s-controller-1\"}\r\n)",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -3441,9 +3430,21 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-worker-1\", resource=\"memory\"}\r\n)",
+          "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-controller-1\", resource=\"cpu\"}\r\n)",
           "instant": false,
-          "legendFormat": "Max Capacity",
+          "legendFormat": "Capacity",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_allocatable{job=\"kube-state-metrics\", node=\"k8s-controller-1\", resource=\"cpu\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Allocatable",
           "range": true,
           "refId": "B"
         },
@@ -3453,26 +3454,14 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(\r\n  cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=\"k8s-worker-1\"}\r\n)",
+          "expr": "sum(\r\n  cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{node=\"k8s-controller-1\"}\r\n)",
           "instant": false,
           "legendFormat": "Sum of Requests",
           "range": true,
           "refId": "C"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum(\r\n  cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{node=\"k8s-worker-1\"}\r\n)",
-          "instant": false,
-          "legendFormat": "Sum of Limits",
-          "range": true,
-          "refId": "D"
         }
       ],
-      "title": "Worker1 Memory",
+      "title": "Controller1 CPU",
       "transparent": true,
       "type": "timeseries"
     },
@@ -3528,14 +3517,13 @@
                 "value": 0
               }
             ]
-          },
-          "unit": "decbytes"
+          }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Max Capacity"
+              "options": "Capacity"
             },
             "properties": [
               {
@@ -3543,16 +3531,6 @@
                 "value": {
                   "group": "A",
                   "mode": "none"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
                 }
               },
               {
@@ -3565,6 +3543,56 @@
               {
                 "id": "custom.fillOpacity",
                 "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    0,
+                    10
+                  ],
+                  "fill": "dot"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
               }
             ]
           },
@@ -3584,9 +3612,13 @@
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "dark-red",
+                  "fixedColor": "orange",
                   "mode": "fixed"
                 }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
               },
               {
                 "id": "custom.lineStyle",
@@ -3599,44 +3631,8 @@
                 }
               },
               {
-                "id": "custom.fillOpacity",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Sum of Limits"
-            },
-            "properties": [
-              {
-                "id": "custom.stacking",
-                "value": {
-                  "group": "A",
-                  "mode": "none"
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "dark-red",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
+                "id": "custom.lineWidth",
+                "value": 1
               }
             ]
           }
@@ -3648,7 +3644,7 @@
         "x": 8,
         "y": 66
       },
-      "id": 46,
+      "id": 88,
       "options": {
         "annotations": {
           "clustering": -1,
@@ -3676,7 +3672,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (namespace) (\r\n  node_namespace_pod_container:container_memory_working_set_bytes{node=\"k8s-worker-2\", container!=\"\"}\r\n)",
+          "expr": "sum by (namespace) (\r\n  node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{node=\"k8s-controller-2\"}\r\n)",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -3687,9 +3683,21 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-worker-2\", resource=\"memory\"}\r\n)",
+          "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-controller-2\", resource=\"cpu\"}\r\n)",
           "instant": false,
-          "legendFormat": "Max Capacity",
+          "legendFormat": "Capacity",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_allocatable{job=\"kube-state-metrics\", node=\"k8s-controller-2\", resource=\"cpu\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Allocatable",
           "range": true,
           "refId": "B"
         },
@@ -3699,26 +3707,14 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(\r\n  cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=\"k8s-worker-2\"}\r\n)",
+          "expr": "sum(\r\n  cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{node=\"k8s-controller-2\"}\r\n)",
           "instant": false,
           "legendFormat": "Sum of Requests",
           "range": true,
           "refId": "C"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum(\r\n  cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{node=\"k8s-worker-2\"}\r\n)",
-          "instant": false,
-          "legendFormat": "Sum of Limits",
-          "range": true,
-          "refId": "D"
         }
       ],
-      "title": "Worker2 Memory",
+      "title": "Controller2 CPU",
       "transparent": true,
       "type": "timeseries"
     },
@@ -3774,14 +3770,13 @@
                 "value": 0
               }
             ]
-          },
-          "unit": "decbytes"
+          }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Max Capacity"
+              "options": "Capacity"
             },
             "properties": [
               {
@@ -3789,16 +3784,6 @@
                 "value": {
                   "group": "A",
                   "mode": "none"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
                 }
               },
               {
@@ -3811,6 +3796,56 @@
               {
                 "id": "custom.fillOpacity",
                 "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    0,
+                    10
+                  ],
+                  "fill": "dot"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
               }
             ]
           },
@@ -3830,9 +3865,13 @@
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "dark-red",
+                  "fixedColor": "orange",
                   "mode": "fixed"
                 }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
               },
               {
                 "id": "custom.lineStyle",
@@ -3845,44 +3884,8 @@
                 }
               },
               {
-                "id": "custom.fillOpacity",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Sum of Limits"
-            },
-            "properties": [
-              {
-                "id": "custom.stacking",
-                "value": {
-                  "group": "A",
-                  "mode": "none"
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "dark-red",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "dash": [
-                    10,
-                    10
-                  ],
-                  "fill": "dash"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
+                "id": "custom.lineWidth",
+                "value": 1
               }
             ]
           }
@@ -3894,7 +3897,164 @@
         "x": 16,
         "y": 66
       },
-      "id": 47,
+      "id": 89,
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "table",
+          "enableFacetedFilter": false,
+          "overflow": "ellipsis",
+          "placement": "right",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (namespace) (\r\n  node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{node=\"k8s-controller-3\"}\r\n)",
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-controller-3\", resource=\"cpu\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Capacity",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_allocatable{job=\"kube-state-metrics\", node=\"k8s-controller-3\", resource=\"cpu\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Allocatable",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{node=\"k8s-controller-3\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Sum of Requests",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Controller3 CPU",
+      "transparent": true,
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 74
+      },
+      "id": 82,
+      "title": "Memory",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 1,
+            "pointSize": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percentunit"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 75
+      },
+      "id": 86,
       "options": {
         "annotations": {
           "clustering": -1,
@@ -3911,7 +4071,7 @@
         "tooltip": {
           "hideZeros": false,
           "mode": "multi",
-          "sort": "none"
+          "sort": "desc"
         }
       },
       "pluginVersion": "13.1.2",
@@ -3921,10 +4081,10 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "editorMode": "code",
-          "expr": "sum by (namespace) (\r\n  node_namespace_pod_container:container_memory_working_set_bytes{node=\"k8s-worker-3\", container!=\"\"}\r\n)",
-          "legendFormat": "__auto",
+          "expr": "1 - (\r\n    node_memory_MemAvailable_bytes{job=\"node-exporter\"}\r\n    or on (host)\r\n    (\r\n        node_memory_MemFree_bytes{job=\"node-exporter\"}\r\n        + node_memory_Cached_bytes{job=\"node-exporter\"}\r\n        + node_memory_Buffers_bytes{job=\"node-exporter\"}\r\n    )\r\n)\r\n/ node_memory_MemTotal_bytes{job=\"node-exporter\"}",
+          "legendFormat": "{{host}}",
           "range": true,
+          "instant": false,
           "refId": "A"
         },
         {
@@ -3932,53 +4092,16 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "editorMode": "code",
-          "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-worker-3\", resource=\"memory\"}\r\n)",
-          "instant": false,
-          "legendFormat": "Max Capacity",
+          "expr": "1 - windows_memory_available_bytes{job=\"windows-exporter\"}\r\n/ windows_memory_physical_total_bytes{job=\"windows-exporter\"}",
+          "legendFormat": "{{host}}",
           "range": true,
+          "instant": false,
           "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum(\r\n  cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=\"k8s-worker-3\"}\r\n)",
-          "instant": false,
-          "legendFormat": "Sum of Requests",
-          "range": true,
-          "refId": "C"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum(\r\n  cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{node=\"k8s-worker-3\"}\r\n)",
-          "instant": false,
-          "legendFormat": "Sum of Limits",
-          "range": true,
-          "refId": "D"
         }
       ],
-      "title": "Worker3 Memory",
+      "title": "Memory Utilization",
       "transparent": true,
       "type": "timeseries"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 74
-      },
-      "id": 82,
-      "title": "Memory",
-      "type": "row"
     },
     {
       "datasource": {
@@ -4126,7 +4249,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 75
+        "y": 83
       },
       "id": 53,
       "options": {
@@ -4341,7 +4464,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 75
+        "y": 83
       },
       "id": 55,
       "options": {
@@ -4556,7 +4679,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 75
+        "y": 83
       },
       "id": 56,
       "options": {
@@ -4771,7 +4894,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 83
+        "y": 91
       },
       "id": 59,
       "options": {
@@ -4986,7 +5109,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 83
+        "y": 91
       },
       "id": 54,
       "options": {
@@ -5201,7 +5324,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 83
+        "y": 91
       },
       "id": 61,
       "options": {
@@ -5416,7 +5539,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 91
+        "y": 99
       },
       "id": 57,
       "options": {
@@ -5631,7 +5754,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 91
+        "y": 99
       },
       "id": 58,
       "options": {
@@ -5846,7 +5969,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 91
+        "y": 99
       },
       "id": 60,
       "options": {
@@ -5916,12 +6039,1536 @@
       "type": "timeseries"
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Capacity"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    0,
+                    10
+                  ],
+                  "fill": "dot"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sum of Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 107
+      },
+      "id": 45,
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "table",
+          "enableFacetedFilter": false,
+          "overflow": "ellipsis",
+          "placement": "right",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (namespace) (\r\n  node_namespace_pod_container:container_memory_working_set_bytes{node=\"k8s-worker-1\", container!=\"\"}\r\n)",
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-worker-1\", resource=\"memory\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Capacity",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_allocatable{job=\"kube-state-metrics\", node=\"k8s-worker-1\", resource=\"memory\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Allocatable",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=\"k8s-worker-1\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Sum of Requests",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Worker1 Memory",
+      "transparent": true,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Capacity"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    0,
+                    10
+                  ],
+                  "fill": "dot"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sum of Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 107
+      },
+      "id": 46,
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "table",
+          "enableFacetedFilter": false,
+          "overflow": "ellipsis",
+          "placement": "right",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (namespace) (\r\n  node_namespace_pod_container:container_memory_working_set_bytes{node=\"k8s-worker-2\", container!=\"\"}\r\n)",
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-worker-2\", resource=\"memory\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Capacity",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_allocatable{job=\"kube-state-metrics\", node=\"k8s-worker-2\", resource=\"memory\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Allocatable",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=\"k8s-worker-2\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Sum of Requests",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Worker2 Memory",
+      "transparent": true,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Capacity"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    0,
+                    10
+                  ],
+                  "fill": "dot"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sum of Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 107
+      },
+      "id": 47,
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "enableFacetedFilter": false,
+          "overflow": "ellipsis",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (namespace) (\r\n  node_namespace_pod_container:container_memory_working_set_bytes{node=\"k8s-worker-3\", container!=\"\"}\r\n)",
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-worker-3\", resource=\"memory\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Capacity",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_allocatable{job=\"kube-state-metrics\", node=\"k8s-worker-3\", resource=\"memory\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Allocatable",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=\"k8s-worker-3\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Sum of Requests",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Worker3 Memory",
+      "transparent": true,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Capacity"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    0,
+                    10
+                  ],
+                  "fill": "dot"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sum of Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 115
+      },
+      "id": 90,
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "table",
+          "enableFacetedFilter": false,
+          "overflow": "ellipsis",
+          "placement": "right",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (namespace) (\r\n  node_namespace_pod_container:container_memory_working_set_bytes{node=\"k8s-controller-1\", container!=\"\"}\r\n)",
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-controller-1\", resource=\"memory\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Capacity",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_allocatable{job=\"kube-state-metrics\", node=\"k8s-controller-1\", resource=\"memory\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Allocatable",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=\"k8s-controller-1\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Sum of Requests",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Controller1 Memory",
+      "transparent": true,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Capacity"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    0,
+                    10
+                  ],
+                  "fill": "dot"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sum of Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 115
+      },
+      "id": 91,
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "table",
+          "enableFacetedFilter": false,
+          "overflow": "ellipsis",
+          "placement": "right",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (namespace) (\r\n  node_namespace_pod_container:container_memory_working_set_bytes{node=\"k8s-controller-2\", container!=\"\"}\r\n)",
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-controller-2\", resource=\"memory\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Capacity",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_allocatable{job=\"kube-state-metrics\", node=\"k8s-controller-2\", resource=\"memory\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Allocatable",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=\"k8s-controller-2\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Sum of Requests",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Controller2 Memory",
+      "transparent": true,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Capacity"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    0,
+                    10
+                  ],
+                  "fill": "dot"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "dark-red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sum of Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 115
+      },
+      "id": 92,
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "enableFacetedFilter": false,
+          "overflow": "ellipsis",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (namespace) (\r\n  node_namespace_pod_container:container_memory_working_set_bytes{node=\"k8s-controller-3\", container!=\"\"}\r\n)",
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_capacity{job=\"kube-state-metrics\", node=\"k8s-controller-3\", resource=\"memory\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Capacity",
+          "range": true,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  kube_node_status_allocatable{job=\"kube-state-metrics\", node=\"k8s-controller-3\", resource=\"memory\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Allocatable",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n  cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=\"k8s-controller-3\"}\r\n)",
+          "instant": false,
+          "legendFormat": "Sum of Requests",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Controller3 Memory",
+      "transparent": true,
+      "type": "timeseries"
+    },
+    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 99
+        "y": 123
       },
       "id": 83,
       "title": "S.M.A.R.T.",
@@ -5961,7 +7608,7 @@
         "h": 4,
         "w": 24,
         "x": 0,
-        "y": 100
+        "y": 124
       },
       "id": 12,
       "options": {
@@ -6002,7 +7649,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": false,
-          "expr": "max (smartctl_device_attribute{\r\n    attribute_value_type=\"raw\",\r\n    host=~\"(proxmox-nas|synology.*)\",\r\n    attribute_name!~\"^(Temperature_Celsius|Spin_Up_Time|Load_Cycle_Count|Power_On_Hours|Power-Off_Retract_Count|Power_Cycle_Count|Throughput_Performance|Seek_Time_Performance|Helium_Level|Start_Stop_Count)$\"\r\n}) by (host, device)",
+          "expr": "sum by (host, device) (\r\n    smartctl_device_attribute{\r\n        attribute_value_type=\"raw\",\r\n        attribute_name=~\"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|Reported_Uncorrect|UDMA_CRC_Error_Count\"\r\n    }\r\n    or label_replace((1 - smartctl_device_smart_status) * 1000, \"attribute_name\", \"smart_status\", \"\", \"\")\r\n)\r\nand on (host, device) smartctl_device_rotation_rate > 0",
           "format": "time_series",
           "fullMetaSearch": false,
           "includeNullMetadata": true,
@@ -6082,9 +7729,9 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 12,
+        "w": 24,
         "x": 0,
-        "y": 104
+        "y": 128
       },
       "id": 14,
       "options": {
@@ -6124,7 +7771,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "smartctl_device_attribute{\r\n    attribute_name=\"Wear_Leveling_Count\",\r\n    attribute_value_type=\"value\"\r\n}",
+          "expr": "max by (host, device) (\r\n    100 - smartctl_device_percentage_used\r\n    or\r\n    smartctl_device_attribute{\r\n        attribute_value_type=\"value\",\r\n        attribute_name=~\"Wear_Leveling_Count|SSD_Life_Left|Percent_Lifetime_Remain|Media_Wearout_Indicator\"\r\n    }\r\n    unless on (host, device) smartctl_device{model_family=~\"Phison.*\"}\r\n    or\r\n    smartctl_device_attribute{\r\n        attribute_value_type=\"raw\",\r\n        attribute_name=\"SSD_Life_Left\"\r\n    }\r\n    and on (host, device) smartctl_device{model_family=~\"Phison.*\"}\r\n)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "{{host}}/{{device}}",
@@ -6167,141 +7814,12 @@
       "type": "gauge"
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "max": 100,
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "semi-dark-red",
-                "value": 0
-              },
-              {
-                "color": "semi-dark-yellow",
-                "value": 80
-              },
-              {
-                "color": "semi-dark-green",
-                "value": 90
-              }
-            ]
-          }
-        }
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 12,
-        "x": 12,
-        "y": 104
-      },
-      "id": 13,
-      "options": {
-        "barShape": "flat",
-        "barWidthFactor": 0.5,
-        "effects": {
-          "barGlow": false,
-          "centerGlow": false,
-          "gradient": false
-        },
-        "endpointMarker": "point",
-        "minVizHeight": 75,
-        "minVizWidth": 75,
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "segmentCount": 1,
-        "segmentSpacing": 0.3,
-        "shape": "gauge",
-        "showThresholdLabels": false,
-        "showThresholdMarkers": false,
-        "sizing": "auto",
-        "sparkline": false,
-        "textMode": "auto"
-      },
-      "pluginVersion": "13.1.2",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "exemplar": false,
-          "expr": "100 - smartctl_device_percentage_used{}",
-          "format": "time_series",
-          "instant": false,
-          "legendFormat": "{{host}}",
-          "range": true,
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "smartctl_device_attribute{\r\n    attribute_value_type=\"raw\",\r\n    attribute_name=\"SSD_Life_Left\"\r\n}",
-          "instant": false,
-          "legendFormat": "{{host}}",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "S.M.A.R.T. NVME %left",
-      "transformations": [
-        {
-          "id": "joinByField",
-          "options": {
-            "byField": "Time",
-            "mode": "outer"
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {},
-            "includeByName": {},
-            "indexByName": {},
-            "orderBy": [
-              {
-                "desc": false,
-                "name": "host",
-                "type": "label"
-              },
-              {
-                "desc": false,
-                "type": "name"
-              }
-            ],
-            "orderByMode": "auto",
-            "renameByName": {}
-          }
-        }
-      ],
-      "transparent": true,
-      "type": "gauge"
-    },
-    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 108
+        "y": 132
       },
       "id": 84,
       "title": "Disks",
@@ -6359,37 +7877,13 @@
           },
           "unit": "percent"
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "host_and_mount"
-            },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "options": {
-                      "pattern": "^(.*)@.*dev-disk-by-label-(.*)$",
-                      "result": {
-                        "index": 0,
-                        "text": "$1@$2"
-                      }
-                    },
-                    "type": "regex"
-                  }
-                ]
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 109
+        "y": 133
       },
       "id": 17,
       "options": {
@@ -6440,7 +7934,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "label_join (\r\n    100 * (windows_logical_disk_size_bytes{\r\n        volume=\"C:\"\r\n    } - windows_logical_disk_free_bytes{\r\n        volume=\"C:\"\r\n    }) / windows_logical_disk_size_bytes{\r\n        volume=\"C:\"\r\n    },\r\n\"host_and_mount\", \"@\", \"host\", \"mountpoint\")",
+          "expr": "label_join (\r\n    label_replace(\r\n        100 * (windows_logical_disk_size_bytes{\r\n            volume=\"C:\"\r\n        } - windows_logical_disk_free_bytes{\r\n            volume=\"C:\"\r\n        }) / windows_logical_disk_size_bytes{\r\n            volume=\"C:\"\r\n        },\r\n        \"mountpoint\", \"$1\", \"volume\", \"(.*)\"\r\n    ),\r\n\"host_and_mount\", \"@\", \"host\", \"mountpoint\")",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -6507,7 +8001,7 @@
         "h": 16,
         "w": 12,
         "x": 12,
-        "y": 109
+        "y": 133
       },
       "id": 39,
       "options": {
@@ -6613,7 +8107,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 117
+        "y": 141
       },
       "id": 16,
       "options": {
@@ -6649,7 +8143,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "label_join (\r\n    100 * (\r\n        node_filesystem_size_bytes{\r\n            job=\"node-exporter\",\r\n            host=~\"^(k8s.*|proxmox.*)$\",\r\n            fstype!~\"^(nfs|tmpfs|vfat|fuse).*$\",\r\n            mountpoint=~\"^(/|/volume1|/srv/.*)$\"\r\n        } - node_filesystem_avail_bytes{\r\n            job=\"node-exporter\",\r\n            host=~\"^(k8s.*|proxmox.*)$\",\r\n            fstype!~\"^(nfs|tmpfs|vfat|fuse).*$\",\r\n            mountpoint=~\"^(/|/volume1|/srv/.*)$\"\r\n        }\r\n    ) / node_filesystem_size_bytes{\r\n        job=\"node-exporter\",\r\n        host=~\"^(k8s.*|proxmox.*)$\",\r\n        fstype!~\"^(nfs|tmpfs|vfat|fuse).*$\",\r\n        mountpoint=~\"^(/|/volume1|/srv/.*)$\"\r\n    },\r\n    \"host_and_mount\", \"@\", \"host\", \"mountpoint\"\r\n)",
+          "expr": "label_join (\r\n    100 * (\r\n        node_filesystem_size_bytes{\r\n            job=\"node-exporter\",\r\n            host=~\"^(k8s.*|proxmox[1-9].*)$\",\r\n            fstype!~\"^(nfs|tmpfs|vfat|fuse).*$\",\r\n            mountpoint=~\"^(/|/volume1|/srv/.*)$\"\r\n        } - node_filesystem_avail_bytes{\r\n            job=\"node-exporter\",\r\n            host=~\"^(k8s.*|proxmox[1-9].*)$\",\r\n            fstype!~\"^(nfs|tmpfs|vfat|fuse).*$\",\r\n            mountpoint=~\"^(/|/volume1|/srv/.*)$\"\r\n        }\r\n    ) / node_filesystem_size_bytes{\r\n        job=\"node-exporter\",\r\n        host=~\"^(k8s.*|proxmox[1-9].*)$\",\r\n        fstype!~\"^(nfs|tmpfs|vfat|fuse).*$\",\r\n        mountpoint=~\"^(/|/volume1|/srv/.*)$\"\r\n    },\r\n    \"host_and_mount\", \"@\", \"host\", \"mountpoint\"\r\n)",
           "format": "table",
           "instant": true,
           "interval": "",
@@ -6672,7 +8166,7 @@
           "refId": "B"
         }
       ],
-      "title": "Disk space occupancy% for K8s",
+      "title": "Disk space occupancy% for K8s and its Proxmox cluster",
       "transformations": [
         {
           "id": "merge",
@@ -6699,7 +8193,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 125
+        "y": 149
       },
       "id": 85,
       "title": "Network Traffic",
@@ -6783,7 +8277,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 126
+        "y": 150
       },
       "id": 7,
       "options": {
@@ -6935,9 +8429,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 6,
+        "w": 8,
         "x": 0,
-        "y": 134
+        "y": 158
       },
       "id": 28,
       "options": {
@@ -7065,9 +8559,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 6,
-        "x": 6,
-        "y": 134
+        "w": 8,
+        "x": 8,
+        "y": 158
       },
       "id": 29,
       "options": {
@@ -7195,9 +8689,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 6,
-        "x": 12,
-        "y": 134
+        "w": 8,
+        "x": 8,
+        "y": 166
       },
       "id": 30,
       "options": {
@@ -7325,9 +8819,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 6,
-        "x": 18,
-        "y": 134
+        "w": 8,
+        "x": 16,
+        "y": 166
       },
       "id": 63,
       "options": {
@@ -7455,9 +8949,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 6,
+        "w": 8,
         "x": 0,
-        "y": 142
+        "y": 174
       },
       "id": 32,
       "options": {
@@ -7585,9 +9079,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 6,
-        "x": 6,
-        "y": 142
+        "w": 8,
+        "x": 8,
+        "y": 174
       },
       "id": 38,
       "options": {
@@ -7715,9 +9209,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 6,
-        "x": 12,
-        "y": 142
+        "w": 8,
+        "x": 0,
+        "y": 166
       },
       "id": 51,
       "options": {
@@ -7845,9 +9339,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 6,
-        "x": 18,
-        "y": 142
+        "w": 8,
+        "x": 16,
+        "y": 158
       },
       "id": 31,
       "options": {
@@ -7975,9 +9469,139 @@
       },
       "gridPos": {
         "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 174
+      },
+      "id": 93,
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "table",
+          "enableFacetedFilter": false,
+          "overflow": "ellipsis",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n    rate(\r\n        container_network_receive_bytes_total{\r\n            host=\"vps\",\r\n            job=\"cadvisor\",\r\n            name=~\".+\"\r\n        }[$__rate_interval]\r\n    )\r\n) by (name)",
+          "legendFormat": "{{name}} - Rx in",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n    rate(\r\n        container_network_transmit_bytes_total{\r\n            host=\"vps\",\r\n            job=\"cadvisor\",\r\n            name=~\".+\"\r\n        }[$__rate_interval]\r\n    )\r\n) by (name)",
+          "instant": false,
+          "legendFormat": "{{name}} - Tx out",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "VPS",
+      "transparent": true,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "out (-) / in (+)",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 40,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "Bps"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*out.*/"
+            },
+            "properties": [
+              {
+                "id": "custom.transform",
+                "value": "negative-Y"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
         "w": 12,
         "x": 0,
-        "y": 150
+        "y": 182
       },
       "id": 34,
       "options": {
@@ -8007,7 +9631,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (namespace) (\r\n    rate(\r\n        container_network_receive_bytes_total{\r\n            job=~\"kubelet\",\r\n            namespace=~\"^(kube-system|metallb-system|rook-ceph|projectcontour|cnpg-system|monitoring|default)$\"\r\n        }[$__rate_interval]\r\n    ) * on (namespace,pod) group_left ()\r\n    topk by (namespace,pod) (\r\n      1,\r\n      max by (namespace,pod) (kube_pod_info{host_network=~\"(false)\"})\r\n    )\r\n)",
+          "expr": "sum by (namespace) (\r\n    rate(\r\n        container_network_receive_bytes_total{\r\n            job=~\"kubelet\",\r\n            namespace=~\"^(kube-system|metallb-system|rook-ceph|projectcontour|cnpg-system|monitoring|default|cert-manager|external-dns)$\"\r\n        }[$__rate_interval]\r\n    ) * on (namespace,pod) group_left ()\r\n    topk by (namespace,pod) (\r\n      1,\r\n      max by (namespace,pod) (kube_pod_info{host_network=~\"(false)\"})\r\n    )\r\n)",
           "legendFormat": "{{namespace}} - Rx in",
           "range": true,
           "refId": "A"
@@ -8018,7 +9642,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (namespace) (\r\n    rate(\r\n        container_network_transmit_bytes_total{\r\n            job=~\"kubelet\",\r\n            namespace=~\"^(kube-system|metallb-system|rook-ceph|projectcontour|cnpg-system|monitoring|default)$\"\r\n        }[$__rate_interval]\r\n    ) * on (namespace,pod) group_left ()\r\n    topk by (namespace,pod) (\r\n      1,\r\n      max by (namespace,pod) (kube_pod_info{host_network=~\"(false)\"})\r\n    )\r\n)",
+          "expr": "sum by (namespace) (\r\n    rate(\r\n        container_network_transmit_bytes_total{\r\n            job=~\"kubelet\",\r\n            namespace=~\"^(kube-system|metallb-system|rook-ceph|projectcontour|cnpg-system|monitoring|default|cert-manager|external-dns)$\"\r\n        }[$__rate_interval]\r\n    ) * on (namespace,pod) group_left ()\r\n    topk by (namespace,pod) (\r\n      1,\r\n      max by (namespace,pod) (kube_pod_info{host_network=~\"(false)\"})\r\n    )\r\n)",
           "instant": false,
           "legendFormat": "{{namespace}} - Tx out",
           "range": true,
@@ -8107,7 +9731,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 150
+        "y": 182
       },
       "id": 35,
       "options": {
@@ -8137,7 +9761,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (namespace) (\r\n    rate(\r\n        container_network_receive_bytes_total{\r\n            job=~\"kubelet\",\r\n            namespace!~\"^(kube-system|metallb-system|rook-ceph|projectcontour|cnpg-system|monitoring|default)$\"\r\n        }[$__rate_interval]\r\n    ) * on (namespace,pod) group_left ()\r\n    topk by (namespace,pod) (\r\n      1,\r\n      max by (namespace,pod) (kube_pod_info{host_network=~\"(false)\"})\r\n    )\r\n)",
+          "expr": "sum by (namespace) (\r\n    rate(\r\n        container_network_receive_bytes_total{\r\n            job=~\"kubelet\",\r\n            namespace!~\"^(kube-system|metallb-system|rook-ceph|projectcontour|cnpg-system|monitoring|default|cert-manager|external-dns)$\"\r\n        }[$__rate_interval]\r\n    ) * on (namespace,pod) group_left ()\r\n    topk by (namespace,pod) (\r\n      1,\r\n      max by (namespace,pod) (kube_pod_info{host_network=~\"(false)\"})\r\n    )\r\n)",
           "legendFormat": "{{namespace}} - Rx in",
           "range": true,
           "refId": "A"
@@ -8148,7 +9772,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (namespace) (\r\n    rate(\r\n        container_network_transmit_bytes_total{\r\n            job=~\"kubelet\",\r\n            namespace!~\"^(kube-system|metallb-system|rook-ceph|projectcontour|cnpg-system|monitoring|default)$\"\r\n        }[$__rate_interval]\r\n    ) * on (namespace,pod) group_left ()\r\n    topk by (namespace,pod) (\r\n      1,\r\n      max by (namespace,pod) (kube_pod_info{host_network=~\"(false)\"})\r\n    )\r\n)",
+          "expr": "sum by (namespace) (\r\n    rate(\r\n        container_network_transmit_bytes_total{\r\n            job=~\"kubelet\",\r\n            namespace!~\"^(kube-system|metallb-system|rook-ceph|projectcontour|cnpg-system|monitoring|default|cert-manager|external-dns)$\"\r\n        }[$__rate_interval]\r\n    ) * on (namespace,pod) group_left ()\r\n    topk by (namespace,pod) (\r\n      1,\r\n      max by (namespace,pod) (kube_pod_info{host_network=~\"(false)\"})\r\n    )\r\n)",
           "instant": false,
           "legendFormat": "{{namespace}} - Tx out",
           "range": true,
@@ -8232,7 +9856,7 @@
         "h": 11,
         "w": 12,
         "x": 0,
-        "y": 158
+        "y": 190
       },
       "id": 64,
       "interval": "1h",
@@ -8368,7 +9992,7 @@
         "h": 11,
         "w": 12,
         "x": 12,
-        "y": 158
+        "y": 190
       },
       "id": 65,
       "interval": "1d",

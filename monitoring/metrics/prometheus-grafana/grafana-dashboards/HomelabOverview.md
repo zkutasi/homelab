@@ -1,0 +1,252 @@
+# Homelab Overview dashboard
+
+One page with the state of every host, whether it runs Docker or Kubernetes: alerts, updates, CPU, temperature, memory, disk health, disk space and network traffic.
+
+The dashboard itself is `HomelabOverview.json`; this file explains what it shows and why it is built the way it is.
+
+## Settings
+
+- Time range: the last 6 hours, refreshed every minute, in the browser's time zone.
+- No template variables: every host has its own panels and queries.
+
+## Data sources
+
+All panels query Prometheus. The `host` label carries the Ansible inventory host name everywhere.
+
+|Job or source|What it provides|Hosts|
+|-------------|----------------|-----|
+|`node-exporter`|Host CPU, temperatures, memory, file systems and network|The `docker`, `proxmox` and `kubernetes` groups|
+|pkg-exporter, through node-exporter's textfile collector|Pending package updates and the reboot flag|The `linux-selfmanaged` group|
+|`<host>-metrics`|Container metrics (cAdvisor) and host metrics, collected by Alloy on the host|The `docker` group, except the `external` hosts|
+|`cadvisor`|Container metrics|The `external` group|
+|`windows-exporter`|CPU, disk and network|The `windows` group|
+|`kubelet`, `kube-state-metrics` and the chart's recording rules|Pod CPU and memory, node capacity, requests and limits, PVC usage|The `kubernetes` group|
+|smartctl-exporter|S.M.A.R.T. attributes|The `smart` group|
+|Rook-Ceph|Ceph cluster capacity|The `kubernetes` group|
+|`ALERTS` and Prometheus' own metrics|Alert states, targets and rules|-|
+
+## Panels
+
+### Alerts row
+
+The left side holds three rows of two single-number tiles: targets up and down, alert rules loaded and failed, alerts firing and pending. The alert list fills the right side.
+
+#### Targets Up
+
+The number of scrape targets that are up.
+
+#### Targets Down
+
+The number of scrape targets that are down, red from the first one.
+
+- Shown next to the targets up, as the total alone says nothing about health.
+
+#### Alert Rules
+
+The number of rules loaded, alert and recording rules together.
+
+#### Alert Rules Failed
+
+The rule evaluations that failed in the time range, red from the first one.
+
+- Shown next to the rule count, as the count alone says nothing about health: a rule that fails to evaluate is an alert that can never fire.
+
+#### Alerts Firing
+
+The number of firing alerts now.
+
+- `Watchdog` and `InfoInhibitor` are left out: they are helper alerts, not problems. `Watchdog` always fires, to prove the alerting pipeline works; `InfoInhibitor` fires whenever an info alert does, to silence info alerts.
+- A history count of the same alerts was dropped: it only repeated the current number, and the Firing Alerts graph shows the history.
+
+#### Alerts Pending
+
+The number of pending alerts now.
+
+- `Watchdog` and `InfoInhibitor` are left out: they are helper alerts, not problems. `Watchdog` always fires, to prove the alerting pipeline works; `InfoInhibitor` fires whenever an info alert does, to silence info alerts.
+- A history count of the same alerts was dropped: it only repeated the current number.
+
+#### Alert list
+
+The firing and pending alerts, firing ones first.
+
+- Sorted by importance, not by name, so firing alerts are always on top, and it lists up to 100 alerts, so a busy week isn't cut off.
+- `Watchdog` and `InfoInhibitor` are left out: they are helper alerts, not problems. `Watchdog` always fires, to prove the alerting pipeline works; `InfoInhibitor` fires whenever an info alert does, to silence info alerts.
+
+#### Firing Alerts
+
+The firing alerts over time, per alert name.
+
+- `Watchdog` and `InfoInhibitor` are left out: they are helper alerts, not problems. `Watchdog` always fires, to prove the alerting pipeline works; `InfoInhibitor` fires whenever an info alert does, to silence info alerts.
+
+### Hosts row
+
+#### Upgradeable packages
+
+Pending package updates per host.
+
+- Shown on purpose, as a signal to act on by hand: hosts are updated with Ansible through Semaphore UI. Nothing updates a host automatically.
+- Yellow from the first pending update, red above 10, where the `UpdatesPending` alert fires.
+- The Kubernetes hosts are left out on purpose: they are updated together with the Kubernetes version uplift through Kubespray, so their pending updates aren't acted on one by one.
+
+#### Reboot Required?
+
+Whether a host waits for a reboot.
+
+- Shown on purpose, as a signal to act on by hand: hosts are rebooted by hand. Nothing reboots a host automatically.
+- The Kubernetes hosts are left out on purpose: they are rebooted together with the Kubernetes version uplift through Kubespray.
+
+### CPU row
+
+#### Overall CPU Utilization (Hottest core)
+
+The busiest core of each host, Linux and Windows.
+
+- It adds up the busy time of each core and then takes the busiest core per host. Taking the maximum of single modes would show the busiest mode instead, and understate a core that is busy in several modes.
+- On Linux, `iowait` and `steal` don't count as busy: the core waits for storage or for the hypervisor, and does no work of its own. High iowait has an alert of its own.
+- On Windows, every mode except `idle` counts as busy: the exporter's modes add up to 100% per core, so nothing is counted twice.
+
+#### Temperatures (Max)
+
+The hottest sensor of each host.
+
+- It is the only temperature panel: disk temperatures stay out of the S.M.A.R.T. panels.
+
+#### Docker host CPU panels
+
+One panel per Docker host: CPU per container, with the host's core count as the ceiling.
+
+#### Worker1-3 CPU
+
+CPU per namespace on each Kubernetes worker, with the node's capacity and allocatable CPU, and the sum of requests.
+
+- The ceiling is allocatable (solid line), not capacity (dotted line): allocatable is what is left after the system reservations, and the scheduler places pods against it. The gap between the two is the system reservation.
+- The sum of requests is the dashed line, so it can't be mistaken for a ceiling.
+- The sum of limits isn't shown: limits may add up to several times the node by design, and their line squashed the usage into the bottom of the panel.
+
+#### Controller1-3 CPU
+
+CPU per namespace on each Kubernetes controller, with the node's capacity and allocatable CPU, and the sum of requests.
+
+- The ceiling is allocatable (solid line), not capacity (dotted line): allocatable is what is left after the system reservations, and the scheduler places pods against it. The gap between the two is the system reservation.
+- The sum of requests is the dashed line, so it can't be mistaken for a ceiling.
+- The sum of limits isn't shown: limits may add up to several times the node by design, and their line squashed the usage into the bottom of the panel.
+
+### Memory row
+
+#### Memory Utilization
+
+The used memory of every host, Linux and Windows, one line per host.
+
+- Used memory is total minus available memory. Available memory counts the cache and buffers the kernel can reclaim, so the line shows real memory pressure, not the pages that are merely occupied. synology216's kernel has no `MemAvailable`, so free, cached and buffer memory stand in.
+- The Proxmox hosts are included, but their value counts the memory reserved for their VMs as used, whether or not the VMs use it; the VMs' own usage shows on their own lines.
+- New hosts appear by themselves, so it also covers the hosts without a per-host memory panel.
+
+#### Docker host memory panels
+
+One panel per Docker host: memory per container, with the host's total and used memory.
+
+- Used memory is total minus available memory. synology216's kernel has no `MemAvailable`, so its panel uses free, cached and buffer memory instead.
+
+#### Worker1-3 Memory
+
+Memory per namespace on each Kubernetes worker, with the node's capacity and allocatable memory, and the sum of requests.
+
+- The ceiling is allocatable (solid line), not capacity (dotted line): allocatable is what is left after the system reservations, and the scheduler places pods against it. The gap between the two is the system reservation.
+- The sum of requests is the dashed line, so it can't be mistaken for a ceiling.
+- The sum of limits isn't shown: limits may add up to several times the node by design, and their line squashed the usage into the bottom of the panel.
+
+#### Controller1-3 Memory
+
+Memory per namespace on each Kubernetes controller, with the node's capacity and allocatable memory, and the sum of requests.
+
+- The ceiling is allocatable (solid line), not capacity (dotted line): allocatable is what is left after the system reservations, and the scheduler places pods against it. The gap between the two is the system reservation.
+- The sum of requests is the dashed line, so it can't be mistaken for a ceiling.
+- The sum of limits isn't shown: limits may add up to several times the node by design, and their line squashed the usage into the bottom of the panel.
+
+### S.M.A.R.T. row
+
+#### S.M.A.R.T. HDD Error count
+
+One health number per hard disk: the sum of its failure counters, plus 1000 when its overall S.M.A.R.T. verdict isn't PASSED.
+
+- Each drive gets one compact number, so its health can be read at a glance. Disk temperatures stay out; the temperature panel covers them.
+- Only the counters that mean failure are added up: `Reallocated_Sector_Ct`, `Current_Pending_Sector`, `Offline_Uncorrectable`, `Reported_Uncorrect` and `UDMA_CRC_Error_Count`. Other raw values are vendor-specific (some vendors encode error rates as huge raw numbers), so they would turn a healthy disk red.
+- Hard disks are told apart by a rotation rate above zero, not by host, so a new hard disk on any host shows up by itself.
+- Failing disks are shown on purpose, as a signal to act on by hand.
+
+#### S.M.A.R.T. SSD %left
+
+The remaining life of every SSD, SATA and NVMe.
+
+- Each drive gets one compact number, so its health can be read at a glance. Disk temperatures stay out; the temperature panel covers them.
+- NVMe drives report their life as `percentage_used`.
+- SATA SSDs report it with the normalized value of a vendor-specific wear attribute: `Wear_Leveling_Count`, `SSD_Life_Left`, `Percent_Lifetime_Remain` or `Media_Wearout_Indicator`. The normalized value counts down from 100 on most vendors; the raw value doesn't.
+- Phison-based drives (smartctl's model family `Phison Driven ...`) are the exception: their normalized values stay at 100, and the raw `SSD_Life_Left` is the percentage left, which matches their erase counts. Their life comes from that raw value.
+
+### Disks row
+
+#### Disk space occupancy% for other systems
+
+Used space of the root and data file systems of the hosts outside Kubernetes and its Proxmox cluster, and the Windows `C:` drive.
+
+- Bars are labelled `host@mountpoint`; the Windows drive has no mount point, so its volume (`C:`) stands in.
+- Each host is in one disk panel only. proxmox-nas runs Proxmox but serves as a NAS, outside the Kubernetes cluster, so it is shown here.
+
+- Network, temporary, boot and FUSE file systems are skipped, and only the root and data mount points are shown.
+
+#### Disk space occupancy% for K8s PVCs
+
+Used space of every Kubernetes PVC.
+
+#### Disk space occupancy% for K8s and its Proxmox cluster
+
+Used space of the Kubernetes hosts, the Proxmox cluster hosts they run on, and the Ceph cluster.
+
+- Network, temporary, boot and FUSE file systems are skipped, and only the root and data mount points are shown.
+
+### Network Traffic row
+
+#### Network Traffic
+
+Receive and transmit rate per host, Linux and Windows.
+
+- Virtual interfaces (loopback, Docker, Kubernetes, bridges, tunnels) are skipped, so traffic is counted on the physical interface only.
+- The Kubernetes and Proxmox hosts are left out on purpose: the cluster's traffic is shown per namespace in the K8s networking panels, and nothing heavy on traffic runs directly on the Proxmox hosts.
+
+#### Docker host network panels
+
+One panel per Docker host: receive and transmit rate per container.
+
+#### K8s system networking
+
+Receive and transmit rate of the system namespaces:
+
+- `kube-system`
+- `metallb-system`
+- `rook-ceph`
+- `projectcontour`
+- `cnpg-system`
+- `monitoring`
+- `default`
+- `cert-manager`
+- `external-dns`
+
+The list is hardcoded in the panel's queries, and in the K8s app networking panel's, which shows every other namespace.
+
+- The namespaces are split into system and app namespaces, so App traffic isn't buried under the cluster's own.
+- Pods on the host network are left out: each reports its node's whole interface, so they would count the node's traffic many times. Their own traffic (the control plane, MetalLB speakers, node-exporter, ...) isn't shown.
+
+#### K8s app networking
+
+Receive and transmit rate of every other namespace.
+
+- `helm-exporter`, `k8s-ephemeral-storage-metrics`, `x509-certificate-exporter` and `seaweedfs` count as App traffic on purpose, though they serve the cluster.
+- The namespaces are split into system and app namespaces, so App traffic isn't buried under the cluster's own.
+- Pods on the host network are left out: each reports its node's whole interface, so they would count the node's traffic many times. Their own traffic (the control plane, MetalLB speakers, node-exporter, ...) isn't shown.
+
+#### Traffic per hour / per day
+
+Bytes sent and received per host, per hour and per day.
+
+- Virtual interfaces (loopback, Docker, Kubernetes, bridges, tunnels) are skipped, so traffic is counted on the physical interface only.
+- The Kubernetes and Proxmox hosts are left out on purpose: the cluster's traffic is shown per namespace in the K8s networking panels, and nothing heavy on traffic runs directly on the Proxmox hosts.
