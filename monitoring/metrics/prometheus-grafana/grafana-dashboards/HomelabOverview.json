@@ -12,6 +12,21 @@
         "iconColor": "rgba(0, 211, 255, 1)",
         "name": "Annotations & Alerts",
         "type": "dashboard"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "enable": true,
+        "expr": "changes(node_boot_time_seconds{job=\"node-exporter\"}[$__interval]) > 0\r\nor\r\nchanges(windows_system_boot_time_timestamp{job=\"windows-exporter\"}[$__interval]) > 0",
+        "hide": false,
+        "iconColor": "orange",
+        "name": "Reboots",
+        "step": "1m",
+        "textFormat": "{{host}}",
+        "titleFormat": "Reboot",
+        "useValueForTime": false
       }
     ]
   },
@@ -29,7 +44,460 @@
         "x": 0,
         "y": 0
       },
-      "id": 79,
+      "id": 105,
+      "title": "Status",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "-1": {
+                  "index": 0,
+                  "text": "Down"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "max": 0,
+          "min": -1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "semi-dark-red",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 20,
+        "x": 0,
+        "y": 1
+      },
+      "id": 103,
+      "options": {
+        "barShape": "flat",
+        "barWidthFactor": 0.5,
+        "effects": {
+          "barGlow": false,
+          "centerGlow": false,
+          "gradient": false
+        },
+        "endpointMarker": "point",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "segmentCount": 1,
+        "segmentSpacing": 0.3,
+        "shape": "circle",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "sizing": "auto",
+        "sparkline": false,
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "floor(\r\n    (\r\n        max by (host) (time() - node_boot_time_seconds{job=\"node-exporter\", host!~\"k8s.*|proxmox.*\"})\r\n        or\r\n        max by (host) (time() - windows_system_boot_time_timestamp{job=\"windows-exporter\", host!~\"k8s.*|proxmox.*\"})\r\n    )\r\n    / 86400\r\n)\r\nand on (host)\r\n(max by (host) (up{job=~\"node-exporter|windows-exporter\", host!~\"k8s.*|proxmox.*\"}) == 1)\r\nor\r\nmax by (host) (up{job=~\"node-exporter|windows-exporter\", host!~\"k8s.*|proxmox.*\"}) * 0 - 1",
+          "instant": true,
+          "legendFormat": "{{host}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Hosts uptime (days)",
+      "transparent": true,
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "unit": "s",
+          "decimals": 1,
+          "min": -1,
+          "max": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "id": 114,
+      "options": {
+        "barShape": "flat",
+        "barWidthFactor": 0.5,
+        "effects": {
+          "barGlow": false,
+          "centerGlow": false,
+          "gradient": false
+        },
+        "endpointMarker": "point",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "segmentCount": 1,
+        "segmentSpacing": 0.3,
+        "shape": "circle",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "sizing": "auto",
+        "sparkline": false,
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "network_ups_tools_battery_runtime\r\nand on (host, ups)\r\n(max by (host, ups) (\r\n    network_ups_tools_ups_status{flag=\"OL\"} * 1\r\n    or network_ups_tools_ups_status{flag=\"CHRG\"} * 2\r\n    or network_ups_tools_ups_status{flag=~\"OB|DISCHRG\"} * 3\r\n    or network_ups_tools_ups_status{flag=~\"LB|RB|OFF|FSD\"} * 4\r\n) == 1)",
+          "instant": true,
+          "legendFormat": "{{host}}",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "network_ups_tools_battery_runtime\r\nand on (host, ups)\r\n(max by (host, ups) (\r\n    network_ups_tools_ups_status{flag=\"OL\"} * 1\r\n    or network_ups_tools_ups_status{flag=\"CHRG\"} * 2\r\n    or network_ups_tools_ups_status{flag=~\"OB|DISCHRG\"} * 3\r\n    or network_ups_tools_ups_status{flag=~\"LB|RB|OFF|FSD\"} * 4\r\n) == 2)",
+          "instant": true,
+          "legendFormat": "{{host}}",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "network_ups_tools_battery_runtime\r\nand on (host, ups)\r\n(max by (host, ups) (\r\n    network_ups_tools_ups_status{flag=\"OL\"} * 1\r\n    or network_ups_tools_ups_status{flag=\"CHRG\"} * 2\r\n    or network_ups_tools_ups_status{flag=~\"OB|DISCHRG\"} * 3\r\n    or network_ups_tools_ups_status{flag=~\"LB|RB|OFF|FSD\"} * 4\r\n) == 3)",
+          "instant": true,
+          "legendFormat": "{{host}}",
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "network_ups_tools_battery_runtime\r\nand on (host, ups)\r\n(max by (host, ups) (\r\n    network_ups_tools_ups_status{flag=\"OL\"} * 1\r\n    or network_ups_tools_ups_status{flag=\"CHRG\"} * 2\r\n    or network_ups_tools_ups_status{flag=~\"OB|DISCHRG\"} * 3\r\n    or network_ups_tools_ups_status{flag=~\"LB|RB|OFF|FSD\"} * 4\r\n) == 4)",
+          "instant": true,
+          "legendFormat": "{{host}}",
+          "range": false,
+          "refId": "D"
+        }
+      ],
+      "title": "UPS battery time left",
+      "transparent": true,
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "-1": {
+                  "index": 0,
+                  "text": "Down"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "max": 0,
+          "min": -1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "semi-dark-red",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 10,
+        "x": 0,
+        "y": 5
+      },
+      "id": 113,
+      "options": {
+        "barShape": "flat",
+        "barWidthFactor": 0.5,
+        "effects": {
+          "barGlow": false,
+          "centerGlow": false,
+          "gradient": false
+        },
+        "endpointMarker": "point",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "segmentCount": 1,
+        "segmentSpacing": 0.3,
+        "shape": "circle",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "sizing": "auto",
+        "sparkline": false,
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "floor(\r\n    (\r\n        max by (host) (time() - node_boot_time_seconds{job=\"node-exporter\", host=~\"proxmox.*\"})\r\n        or\r\n        max by (host) (time() - windows_system_boot_time_timestamp{job=\"windows-exporter\", host=~\"proxmox.*\"})\r\n    )\r\n    / 86400\r\n)\r\nand on (host)\r\n(max by (host) (up{job=~\"node-exporter|windows-exporter\", host=~\"proxmox.*\"}) == 1)\r\nor\r\nmax by (host) (up{job=~\"node-exporter|windows-exporter\", host=~\"proxmox.*\"}) * 0 - 1",
+          "instant": true,
+          "legendFormat": "{{host}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Proxmox hosts uptime (days)",
+      "transparent": true,
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "-1": {
+                  "index": 0,
+                  "text": "Down"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "max": 0,
+          "min": -1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "semi-dark-red",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 14,
+        "x": 10,
+        "y": 5
+      },
+      "id": 104,
+      "options": {
+        "barShape": "flat",
+        "barWidthFactor": 0.5,
+        "effects": {
+          "barGlow": false,
+          "centerGlow": false,
+          "gradient": false
+        },
+        "endpointMarker": "point",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "segmentCount": 1,
+        "segmentSpacing": 0.3,
+        "shape": "circle",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "sizing": "auto",
+        "sparkline": false,
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "floor(\r\n    (\r\n        max by (host) (time() - node_boot_time_seconds{job=\"node-exporter\", host=~\"k8s.*\"})\r\n        or\r\n        max by (host) (time() - windows_system_boot_time_timestamp{job=\"windows-exporter\", host=~\"k8s.*\"})\r\n    )\r\n    / 86400\r\n)\r\nand on (host)\r\n(max by (host) (up{job=~\"node-exporter|windows-exporter\", host=~\"k8s.*\"}) == 1)\r\nor\r\nmax by (host) (up{job=~\"node-exporter|windows-exporter\", host=~\"k8s.*\"}) * 0 - 1",
+          "instant": true,
+          "legendFormat": "{{host}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "K8s nodes uptime (days)",
+      "transparent": true,
+      "type": "gauge"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "id": 106,
       "title": "Alerts",
       "type": "row"
     },
@@ -43,15 +511,27 @@
           "color": {
             "fixedColor": "blue",
             "mode": "fixed"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
           }
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 3,
         "w": 4,
         "x": 0,
-        "y": 1
+        "y": 10
       },
       "id": 72,
       "options": {
@@ -113,14 +593,13 @@
               }
             ]
           }
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 3,
         "w": 4,
         "x": 4,
-        "y": 1
+        "y": 10
       },
       "id": 69,
       "options": {
@@ -160,6 +639,55 @@
       "type": "stat"
     },
     {
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 8,
+        "y": 10
+      },
+      "id": 66,
+      "options": {
+        "alertInstanceLabelFilter": "alertname !~\"Watchdog|InfoInhibitor\"",
+        "alertName": "",
+        "dashboardAlerts": false,
+        "datasource": "Prometheus",
+        "groupBy": [],
+        "groupMode": "default",
+        "maxItems": 100,
+        "showInactiveAlerts": false,
+        "sortOrder": 3,
+        "statColorMode": "none",
+        "statThresholds": {
+          "mode": "absolute",
+          "steps": [
+            {
+              "color": "green",
+              "value": 0
+            },
+            {
+              "color": "red",
+              "value": 80
+            }
+          ]
+        },
+        "statValueMappings": [],
+        "stateFilter": {
+          "error": true,
+          "firing": true,
+          "noData": false,
+          "normal": false,
+          "pending": true,
+          "recovering": true
+        },
+        "viewMode": "list"
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [],
+      "title": "Alert list",
+      "transparent": true,
+      "type": "alertlist"
+    },
+    {
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -169,15 +697,27 @@
           "color": {
             "fixedColor": "blue",
             "mode": "fixed"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
           }
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 3,
         "w": 4,
         "x": 0,
-        "y": 4
+        "y": 13
       },
       "id": 73,
       "options": {
@@ -239,14 +779,13 @@
               }
             ]
           }
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 3,
         "w": 4,
         "x": 4,
-        "y": 4
+        "y": 13
       },
       "id": 70,
       "options": {
@@ -312,14 +851,13 @@
               }
             ]
           }
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 3,
         "w": 4,
         "x": 0,
-        "y": 7
+        "y": 16
       },
       "id": 68,
       "options": {
@@ -385,14 +923,13 @@
               }
             ]
           }
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 3,
         "w": 4,
         "x": 4,
-        "y": 7
+        "y": 16
       },
       "id": 71,
       "options": {
@@ -430,55 +967,6 @@
       "title": "Alerts Pending",
       "transparent": true,
       "type": "stat"
-    },
-    {
-      "gridPos": {
-        "h": 9,
-        "w": 16,
-        "x": 8,
-        "y": 1
-      },
-      "id": 66,
-      "options": {
-        "alertInstanceLabelFilter": "alertname !~\"Watchdog|InfoInhibitor\"",
-        "alertName": "",
-        "dashboardAlerts": false,
-        "datasource": "Prometheus",
-        "groupBy": [],
-        "groupMode": "default",
-        "maxItems": 100,
-        "showInactiveAlerts": false,
-        "sortOrder": 3,
-        "statColorMode": "none",
-        "statThresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "green",
-              "value": 0
-            },
-            {
-              "color": "red",
-              "value": 80
-            }
-          ]
-        },
-        "statValueMappings": [],
-        "stateFilter": {
-          "error": true,
-          "firing": true,
-          "noData": false,
-          "normal": false,
-          "pending": true,
-          "recovering": true
-        },
-        "viewMode": "list"
-      },
-      "pluginVersion": "13.1.2",
-      "targets": [],
-      "title": "Alert list",
-      "transparent": true,
-      "type": "alertlist"
     },
     {
       "datasource": {
@@ -544,7 +1032,7 @@
         "h": 6,
         "w": 24,
         "x": 0,
-        "y": 10
+        "y": 19
       },
       "id": 74,
       "options": {
@@ -595,9 +1083,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 16
+        "y": 25
       },
-      "id": 80,
+      "id": 107,
       "title": "Hosts",
       "type": "row"
     },
@@ -634,7 +1122,7 @@
         "h": 4,
         "w": 24,
         "x": 0,
-        "y": 17
+        "y": 26
       },
       "id": 77,
       "options": {
@@ -716,7 +1204,7 @@
         "h": 4,
         "w": 24,
         "x": 0,
-        "y": 21
+        "y": 30
       },
       "id": 78,
       "options": {
@@ -774,9 +1262,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 25
+        "y": 34
       },
-      "id": 81,
+      "id": 108,
       "title": "CPU",
       "type": "row"
     },
@@ -849,7 +1337,7 @@
         "h": 8,
         "w": 13,
         "x": 0,
-        "y": 26
+        "y": 35
       },
       "id": 9,
       "options": {
@@ -937,7 +1425,7 @@
         "h": 8,
         "w": 11,
         "x": 13,
-        "y": 26
+        "y": 35
       },
       "id": 10,
       "options": {
@@ -1092,7 +1580,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 34
+        "y": 43
       },
       "id": 19,
       "options": {
@@ -1255,7 +1743,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 34
+        "y": 43
       },
       "id": 18,
       "options": {
@@ -1418,7 +1906,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 34
+        "y": 43
       },
       "id": 27,
       "options": {
@@ -1581,7 +2069,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 42
+        "y": 51
       },
       "id": 50,
       "options": {
@@ -1744,7 +2232,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 42
+        "y": 51
       },
       "id": 20,
       "options": {
@@ -1907,7 +2395,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 42
+        "y": 51
       },
       "id": 62,
       "options": {
@@ -2070,7 +2558,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 50
+        "y": 59
       },
       "id": 21,
       "options": {
@@ -2233,7 +2721,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 50
+        "y": 59
       },
       "id": 37,
       "options": {
@@ -2396,7 +2884,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 50
+        "y": 59
       },
       "id": 33,
       "options": {
@@ -2630,7 +3118,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 58
+        "y": 67
       },
       "id": 42,
       "options": {
@@ -2883,7 +3371,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 58
+        "y": 67
       },
       "id": 48,
       "options": {
@@ -3136,7 +3624,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 58
+        "y": 67
       },
       "id": 49,
       "options": {
@@ -3389,7 +3877,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 66
+        "y": 75
       },
       "id": 87,
       "options": {
@@ -3642,7 +4130,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 66
+        "y": 75
       },
       "id": 88,
       "options": {
@@ -3895,7 +4383,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 66
+        "y": 75
       },
       "id": 89,
       "options": {
@@ -3977,9 +4465,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 74
+        "y": 83
       },
-      "id": 82,
+      "id": 109,
       "title": "Memory",
       "type": "row"
     },
@@ -4052,7 +4540,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 75
+        "y": 84
       },
       "id": 86,
       "options": {
@@ -4082,9 +4570,9 @@
             "uid": "prometheus"
           },
           "expr": "1 - (\r\n    node_memory_MemAvailable_bytes{job=\"node-exporter\"}\r\n    or on (host)\r\n    (\r\n        node_memory_MemFree_bytes{job=\"node-exporter\"}\r\n        + node_memory_Cached_bytes{job=\"node-exporter\"}\r\n        + node_memory_Buffers_bytes{job=\"node-exporter\"}\r\n    )\r\n)\r\n/ node_memory_MemTotal_bytes{job=\"node-exporter\"}",
+          "instant": false,
           "legendFormat": "{{host}}",
           "range": true,
-          "instant": false,
           "refId": "A"
         },
         {
@@ -4093,9 +4581,9 @@
             "uid": "prometheus"
           },
           "expr": "1 - windows_memory_available_bytes{job=\"windows-exporter\"}\r\n/ windows_memory_physical_total_bytes{job=\"windows-exporter\"}",
+          "instant": false,
           "legendFormat": "{{host}}",
           "range": true,
-          "instant": false,
           "refId": "B"
         }
       ],
@@ -4249,7 +4737,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 83
+        "y": 92
       },
       "id": 53,
       "options": {
@@ -4464,7 +4952,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 83
+        "y": 92
       },
       "id": 55,
       "options": {
@@ -4679,7 +5167,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 83
+        "y": 92
       },
       "id": 56,
       "options": {
@@ -4894,7 +5382,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 91
+        "y": 100
       },
       "id": 59,
       "options": {
@@ -5109,7 +5597,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 91
+        "y": 100
       },
       "id": 54,
       "options": {
@@ -5324,7 +5812,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 91
+        "y": 100
       },
       "id": 61,
       "options": {
@@ -5539,7 +6027,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 99
+        "y": 108
       },
       "id": 57,
       "options": {
@@ -5754,7 +6242,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 99
+        "y": 108
       },
       "id": 58,
       "options": {
@@ -5969,7 +6457,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 99
+        "y": 108
       },
       "id": 60,
       "options": {
@@ -6216,7 +6704,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 107
+        "y": 116
       },
       "id": 45,
       "options": {
@@ -6470,7 +6958,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 107
+        "y": 116
       },
       "id": 46,
       "options": {
@@ -6724,7 +7212,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 107
+        "y": 116
       },
       "id": 47,
       "options": {
@@ -6978,7 +7466,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 115
+        "y": 124
       },
       "id": 90,
       "options": {
@@ -7232,7 +7720,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 115
+        "y": 124
       },
       "id": 91,
       "options": {
@@ -7486,7 +7974,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 115
+        "y": 124
       },
       "id": 92,
       "options": {
@@ -7568,9 +8056,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 123
+        "y": 132
       },
-      "id": 83,
+      "id": 110,
       "title": "S.M.A.R.T.",
       "type": "row"
     },
@@ -7608,7 +8096,7 @@
         "h": 4,
         "w": 24,
         "x": 0,
-        "y": 124
+        "y": 133
       },
       "id": 12,
       "options": {
@@ -7731,7 +8219,7 @@
         "h": 4,
         "w": 24,
         "x": 0,
-        "y": 128
+        "y": 137
       },
       "id": 14,
       "options": {
@@ -7819,9 +8307,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 132
+        "y": 141
       },
-      "id": 84,
+      "id": 111,
       "title": "Disks",
       "type": "row"
     },
@@ -7876,14 +8364,13 @@
             ]
           },
           "unit": "percent"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 133
+        "y": 142
       },
       "id": 17,
       "options": {
@@ -7994,14 +8481,13 @@
             ]
           },
           "unit": "percent"
-        },
-        "overrides": []
+        }
       },
       "gridPos": {
         "h": 16,
         "w": 12,
         "x": 12,
-        "y": 133
+        "y": 142
       },
       "id": 39,
       "options": {
@@ -8107,7 +8593,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 141
+        "y": 150
       },
       "id": 16,
       "options": {
@@ -8193,9 +8679,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 149
+        "y": 158
       },
-      "id": 85,
+      "id": 112,
       "title": "Network Traffic",
       "type": "row"
     },
@@ -8277,7 +8763,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 150
+        "y": 159
       },
       "id": 7,
       "options": {
@@ -8431,7 +8917,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 158
+        "y": 167
       },
       "id": 28,
       "options": {
@@ -8561,7 +9047,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 158
+        "y": 167
       },
       "id": 29,
       "options": {
@@ -8690,8 +9176,268 @@
       "gridPos": {
         "h": 8,
         "w": 8,
+        "x": 16,
+        "y": 167
+      },
+      "id": 31,
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "table",
+          "enableFacetedFilter": false,
+          "overflow": "ellipsis",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n    rate(\r\n        container_network_receive_bytes_total{\r\n            host=\"omv\",\r\n            job=\"omv-metrics\",\r\n            name=~\".+\"\r\n        }[$__rate_interval]\r\n    )\r\n) by (name)",
+          "legendFormat": "{{name}} - Rx in",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n    rate(\r\n        container_network_transmit_bytes_total{\r\n            host=\"omv\",\r\n            job=\"omv-metrics\",\r\n            name=~\".+\"\r\n        }[$__rate_interval]\r\n    )\r\n) by (name)",
+          "instant": false,
+          "legendFormat": "{{name}} - Tx out",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "omv",
+      "transparent": true,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "out (-) / in (+)",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 40,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "Bps"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*out.*/"
+            },
+            "properties": [
+              {
+                "id": "custom.transform",
+                "value": "negative-Y"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 175
+      },
+      "id": 51,
+      "options": {
+        "annotations": {
+          "clustering": -1,
+          "multiLane": false
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "enableFacetedFilter": false,
+          "overflow": "ellipsis",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "13.1.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n    rate(\r\n        container_network_receive_bytes_total{\r\n            host=\"qotom\",\r\n            job=\"qotom-metrics\",\r\n            name=~\".+\"\r\n        }[$__rate_interval]\r\n    )\r\n) by (name)",
+          "legendFormat": "{{name}} - Rx in",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(\r\n    rate(\r\n        container_network_transmit_bytes_total{\r\n            host=\"qotom\",\r\n            job=\"qotom-metrics\",\r\n            name=~\".+\"\r\n        }[$__rate_interval]\r\n    )\r\n) by (name)",
+          "instant": false,
+          "legendFormat": "{{name}} - Tx out",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "Qotom",
+      "transparent": true,
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "out (-) / in (+)",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 40,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "Bps"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/.*out.*/"
+            },
+            "properties": [
+              {
+                "id": "custom.transform",
+                "value": "negative-Y"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
         "x": 8,
-        "y": 166
+        "y": 175
       },
       "id": 30,
       "options": {
@@ -8821,7 +9567,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 166
+        "y": 175
       },
       "id": 63,
       "options": {
@@ -8951,7 +9697,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 174
+        "y": 183
       },
       "id": 32,
       "options": {
@@ -9081,7 +9827,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 174
+        "y": 183
       },
       "id": 38,
       "options": {
@@ -9210,268 +9956,8 @@
       "gridPos": {
         "h": 8,
         "w": 8,
-        "x": 0,
-        "y": 166
-      },
-      "id": 51,
-      "options": {
-        "annotations": {
-          "clustering": -1,
-          "multiLane": false
-        },
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "enableFacetedFilter": false,
-          "overflow": "ellipsis",
-          "placement": "bottom",
-          "showLegend": false
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "pluginVersion": "13.1.2",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum(\r\n    rate(\r\n        container_network_receive_bytes_total{\r\n            host=\"qotom\",\r\n            job=\"qotom-metrics\",\r\n            name=~\".+\"\r\n        }[$__rate_interval]\r\n    )\r\n) by (name)",
-          "legendFormat": "{{name}} - Rx in",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum(\r\n    rate(\r\n        container_network_transmit_bytes_total{\r\n            host=\"qotom\",\r\n            job=\"qotom-metrics\",\r\n            name=~\".+\"\r\n        }[$__rate_interval]\r\n    )\r\n) by (name)",
-          "instant": false,
-          "legendFormat": "{{name}} - Tx out",
-          "range": true,
-          "refId": "B"
-        }
-      ],
-      "title": "Qotom",
-      "transparent": true,
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "out (-) / in (+)",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 40,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "normal"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "Bps"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "/.*out.*/"
-            },
-            "properties": [
-              {
-                "id": "custom.transform",
-                "value": "negative-Y"
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
         "x": 16,
-        "y": 158
-      },
-      "id": 31,
-      "options": {
-        "annotations": {
-          "clustering": -1,
-          "multiLane": false
-        },
-        "legend": {
-          "calcs": [],
-          "displayMode": "table",
-          "enableFacetedFilter": false,
-          "overflow": "ellipsis",
-          "placement": "bottom",
-          "showLegend": false
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "pluginVersion": "13.1.2",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum(\r\n    rate(\r\n        container_network_receive_bytes_total{\r\n            host=\"omv\",\r\n            job=\"omv-metrics\",\r\n            name=~\".+\"\r\n        }[$__rate_interval]\r\n    )\r\n) by (name)",
-          "legendFormat": "{{name}} - Rx in",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "sum(\r\n    rate(\r\n        container_network_transmit_bytes_total{\r\n            host=\"omv\",\r\n            job=\"omv-metrics\",\r\n            name=~\".+\"\r\n        }[$__rate_interval]\r\n    )\r\n) by (name)",
-          "instant": false,
-          "legendFormat": "{{name}} - Tx out",
-          "range": true,
-          "refId": "B"
-        }
-      ],
-      "title": "omv",
-      "transparent": true,
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "out (-) / in (+)",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 40,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "normal"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "Bps"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "/.*out.*/"
-            },
-            "properties": [
-              {
-                "id": "custom.transform",
-                "value": "negative-Y"
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 174
+        "y": 183
       },
       "id": 93,
       "options": {
@@ -9601,7 +10087,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 182
+        "y": 191
       },
       "id": 34,
       "options": {
@@ -9731,7 +10217,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 182
+        "y": 191
       },
       "id": 35,
       "options": {
@@ -9856,7 +10342,7 @@
         "h": 11,
         "w": 12,
         "x": 0,
-        "y": 190
+        "y": 199
       },
       "id": 64,
       "interval": "1h",
@@ -9992,7 +10478,7 @@
         "h": 11,
         "w": 12,
         "x": 12,
-        "y": 190
+        "y": 199
       },
       "id": 65,
       "interval": "1d",
@@ -10080,5 +10566,5 @@
   "timezone": "browser",
   "title": "Homelab Overview",
   "uid": "91053063-758f-4656-bec8-f3aea6315d60",
-  "version": 114
+  "version": 151
 }

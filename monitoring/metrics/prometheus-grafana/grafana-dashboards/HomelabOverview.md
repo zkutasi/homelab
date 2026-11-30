@@ -25,7 +25,55 @@ All panels query Prometheus. The `host` label carries the Ansible inventory host
 |Rook-Ceph|Ceph cluster capacity|The `kubernetes` group|
 |`ALERTS` and Prometheus' own metrics|Alert states, targets and rules|-|
 
+## Annotations
+
+- Reboots: an orange marker on every time series at the moment a host booted, labelled with the host, Linux and Windows. It explains gaps and jumps in the graphs.
+
 ## Panels
+
+### Status row
+
+The Status row has two lines: the hosts' uptime and the UPSes, then the Proxmox hosts' and the Kubernetes nodes' uptime side by side.
+
+- Each line holds about ten hosts and the panels' widths follow their host counts, so the circles come out the same size on both lines.
+
+- It shows no other status: a node that isn't Ready, Ceph health, pod restarts, unavailable workloads and failing Gatus endpoints all raise alerts, which the Alerts row shows.
+
+#### Hosts uptime (days)
+
+The whole days since the last boot of every host outside the Kubernetes cluster and Proxmox, Linux and Windows: one green circle per host with the days inside (0 on its first day) and the host name outside, or an empty circle with a red "Down" when its exporter doesn't answer.
+
+- Only up/down and uptime are shown here: everything else about a host has its own panel below, and its problems raise alerts in the Alerts row.
+- The circle is a gauge whose range ends at 0, so every running host fills it whatever its uptime: the color says up or down, the number says how long.
+
+#### UPS battery time left
+
+One circle per UPS, labelled with the host it is attached to, with the battery time left inside. The circle's color shows the state:
+
+|Color|State|UPS status flags|
+|-----|-----|----------------|
+|Green|Online|`OL`|
+|Blue|Charging|`CHRG`|
+|Orange|On battery, draining|`OB` or `DISCHRG`|
+|Red|Battery failing|`LB`, `RB`, `OFF` or `FSD`|
+
+- When several flags are set, the worst state wins.
+- The label holds only the host: the state would overflow the circle's width, and the color already shows it.
+- The circle is always full, like the uptime circles: the UPSes' runtimes differ too much (minutes against hours) for a shared scale, so the number tells the time and the color the state.
+
+#### Proxmox hosts uptime (days)
+
+The same for the Proxmox hosts.
+
+- Only up/down and uptime are shown here: everything else about a host has its own panel below, and its problems raise alerts in the Alerts row.
+- The circle is a gauge whose range ends at 0, so every running host fills it whatever its uptime: the color says up or down, the number says how long.
+
+#### K8s nodes uptime (days)
+
+The same for the Kubernetes nodes.
+
+- Only up/down and uptime are shown here: everything else about a host has its own panel below, and its problems raise alerts in the Alerts row.
+- The circle is a gauge whose range ends at 0, so every running host fills it whatever its uptime: the color says up or down, the number says how long.
 
 ### Alerts row
 
