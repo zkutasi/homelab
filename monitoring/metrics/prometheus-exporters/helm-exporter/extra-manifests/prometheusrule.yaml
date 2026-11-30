@@ -23,10 +23,3 @@ spec:
           annotations:
             summary: "Helm release {{ $labels.release }} stuck pending"
             description: "Release {{ $labels.release }} has been in pending state for more than 10 minutes"
-        - alert: HelmRollbackDetected
-          expr: increase(helm_rollback_total[5m]) > 0
-          labels:
-            severity: warning
-          annotations:
-            summary: "Helm rollback detected for {{ $labels.release }}"
-            description: "Release {{ $labels.release }} emitted a rollback hook metric"
