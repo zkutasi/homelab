@@ -86,7 +86,8 @@ git_email: "{{ email_full }}"
 github_access_token: github-access-token
 github_pat_renovate: github-pat-renovate
 github_homelab_repo: "github-homelab-repo"
-grafana_api_token: grafana-api-token
+grafana_api_token_editor: grafana-api-token-editor
+grafana_api_token_readonly: grafana-api-token-readonly
 grafana_admin_user: grafana-admin-user
 grafana_admin_password: grafana-admin-password
 grimmory_db_root_password: grimmory-db-root-password@example.com

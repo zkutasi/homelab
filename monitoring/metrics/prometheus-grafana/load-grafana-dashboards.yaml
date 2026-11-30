@@ -1,0 +1,43 @@
+- name: Load the given dashboards from disk into Grafana
+  hosts: localhost
+  gather_facts: false
+  vars:
+    grafana_ignored_keys: [id, version]
+  tasks:
+    - name: Read the current dashboards from Grafana
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_url: "{{ grafana_hostname }}"
+        rest_api_endpoint: "/api/dashboards/uid/{{ item.uid }}"
+        rest_api_method: "GET"
+        rest_api_headers:
+          Authorization: "Bearer {{ grafana_api_token_editor }}"
+        rest_api_status_codes: [200, 404]
+        rest_api_fact_name: "grafana_dashboard_{{ idx }}"
+      loop: "{{ grafana_dashboards | default([]) }}"
+      loop_control:
+        index_var: idx
+    - name: Load the dashboards that differ from disk
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        grafana_disk_dashboard: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/grafana-dashboards/' ~ item.save_name ~ '.json') | from_json }}"
+        rest_api_url: "{{ grafana_hostname }}"
+        rest_api_endpoint: "/api/dashboards/db"
+        rest_api_method: "POST"
+        rest_api_headers:
+          Authorization: "Bearer {{ grafana_api_token_editor }}"
+        rest_api_body_format: json
+        rest_api_data:
+          dashboard: "{{ grafana_disk_dashboard | combine({'id': None}) }}"
+          overwrite: true
+          message: Loaded from the repository
+      when: >-
+        vars['grafana_dashboard_' ~ idx].status == 404 or
+        (vars['grafana_dashboard_' ~ idx].content | from_json).dashboard | dict2items | rejectattr('key', 'in', grafana_ignored_keys) | items2dict
+        != lookup('ansible.builtin.file', playbook_dir ~ '/grafana-dashboards/' ~ item.save_name ~ '.json') | from_json | dict2items
+        | rejectattr('key', 'in', grafana_ignored_keys) | items2dict
+      loop: "{{ grafana_dashboards | default([]) }}"
+      loop_control:
+        index_var: idx
