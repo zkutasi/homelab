@@ -13,7 +13,7 @@ spec:
             severity: warning
           annotations:
             summary: Host {{ $labels.host }} Network Receive Errors
-            description: "Host {{ $labels.host }} interface {{ $labels.device }} has encountered {{ printf \"%.0f\" $value }} receive errors in the last two minutes."
+            description: "Host {{ $labels.host }} interface {{ $labels.device }} had {{ $value | humanizePercentage }} receive errors in the last two minutes."
         - alert: HostNetworkTransmitErrors
           expr: (rate(node_network_transmit_errs_total[2m]) / rate(node_network_transmit_packets_total[2m]) > 0.01) and rate(node_network_transmit_packets_total[2m]) > 0
           for: 2m
@@ -21,7 +21,7 @@ spec:
             severity: warning
           annotations:
             summary: Host {{ $labels.host }} Network Transmit Errors
-            description: "Host {{ $labels.host }} interface {{ $labels.device }} has encountered {{ printf \"%.0f\" $value }} transmit errors in the last two minutes."
+            description: "Host {{ $labels.host }} interface {{ $labels.device }} had {{ $value | humanizePercentage }} transmit errors in the last two minutes."
         - alert: HostConntrackLimit
           expr: (node_nf_conntrack_entries / node_nf_conntrack_entries_limit > 0.8) and node_nf_conntrack_entries_limit > 0
           for: 5m

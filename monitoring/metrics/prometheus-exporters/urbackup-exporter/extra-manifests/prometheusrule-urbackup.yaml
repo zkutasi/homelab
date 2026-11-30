@@ -13,7 +13,7 @@ spec:
             severity: warning
           annotations:
             summary: UrBackup {{ $labels.client_name }} backup is outdated
-            description: UrBackup backup is outdated\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}
+            description: UrBackup has not created a file backup of {{ $labels.client_name }} in the last {{ printf "%.0f" $value }} hours.
 
         - alert: UrBackupFailure
           expr: urbackup_backup_ok{backup_type="file"} == 0
@@ -22,4 +22,4 @@ spec:
             severity: warning
           annotations:
             summary: UrBackup {{ $labels.client_name }} backup failed
-            description: UrBackup backup failed\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}
+            description: The last UrBackup file backup of {{ $labels.client_name }} failed.
