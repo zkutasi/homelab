@@ -237,6 +237,7 @@ The remaining life of every SSD, SATA and NVMe.
 
 Used space of the root and data file systems of the hosts outside Kubernetes and its Proxmox cluster, and the Windows `C:` drive.
 
+- omv's mergerfs branch disks are shown, not the pool they form, and they run nearly full by design: the media pool's size is managed by hand, so it has no alert either.
 - Bars are labelled `host@mountpoint`; the Windows drive has no mount point, so its volume (`C:`) stands in.
 - Each host is in one disk panel only. proxmox-nas runs Proxmox but serves as a NAS, outside the Kubernetes cluster, so it is shown here.
 
