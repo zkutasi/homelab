@@ -172,7 +172,9 @@ The CPU temperature of each Linux host: its hottest core sensor (Intel `coretemp
 
 #### Docker host CPU panels
 
-One panel per Docker host, titled with the host: CPU per container, with the host's core count as the ceiling.
+One panel per Docker host, titled with the host: CPU per container in cores, stacked, with the host's core count as the ceiling and the host's used CPU as a line.
+
+- The used CPU line comes from node-exporter, with the busy modes of the hottest-core panel (without idle, iowait and steal): the gap between it and the stack is CPU used outside the containers.
 
 - The panel is repeated per host by the hidden `host` variable (every host that reports container metrics), so a new Docker host gets its panel by itself.
 
@@ -197,7 +199,9 @@ The used memory of every host, Linux and Windows, one line per host.
 
 #### Docker host memory panels
 
-One panel per Docker host, titled with the host: memory per container, with the host's total and used memory.
+One panel per Docker host, titled with the host: memory per container (RSS), stacked, with the host's total and used memory.
+
+- The stack uses each container's RSS, its own process memory, which is the same kind of memory as the used memory line, so the stack stays under it and the gap is memory used outside the containers. The working set would include active file cache, which the used memory counts as available, so its stack could rise above the line.
 
 - The panel is repeated per host by the hidden `host` variable (every host that reports container metrics), so a new Docker host gets its panel by itself.
 - Used memory is total minus available memory, from node-exporter. synology216's kernel has no `MemAvailable`, so free, cached and buffer memory stand in, built into the query.
