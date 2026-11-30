@@ -84,5 +84,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - For a very cool CLI-based tool for Grafana, check out [GDG (Grafana Dash-n-Grab)](https://github.com/esnet/gdg)
-- For saving Grafana dashboards into the git repo, one can use the `save-grafana-dashboards.yaml` Ansible playbook. It uses the optional `grafana_dashboards` structure in the `all` group vars (if not set, nothing is saved): each array element has a field `uid` (get it by looking at the dashboard URL) and `save_name` (without the .json extension).
+- For saving Grafana dashboards into the git repo, one can use the `save-grafana-dashboards.yaml` Ansible playbook. It uses the optional `grafana_dashboards` structure in the `all` group vars (if not set, nothing is saved): each array element has a field `uid` (get it by looking at the dashboard URL) and `save_name` (without the .json extension). It leaves out Grafana's internal `id` and `version`, and turns the `\r\n` line breaks of queries edited on Windows into `\n`, so a save only shows real changes.
 - For loading the saved dashboards back into Grafana, one can use the `load-grafana-dashboards.yaml` Ansible playbook. It uses the same `grafana_dashboards` structure, and only loads the dashboards whose file differs from the live dashboard (ignoring `id` and `version`).

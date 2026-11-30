@@ -16,9 +16,17 @@
         index_var: idx
     - name: Write dashboards to disk
       ansible.builtin.copy:
-        content: "{{ (vars['grafana_dashboard_' ~ idx].content | from_json).dashboard | to_nice_json(indent=2) }}"
+        content: >-
+          {{ (vars['grafana_dashboard_' ~ idx].content | from_json).dashboard | dict2items
+          | rejectattr('key', 'in', ['id', 'version']) | items2dict | to_nice_json(indent=2) }}
         dest: "{{ playbook_dir }}/grafana-dashboards/{{ item.save_name }}.json"
         mode: '0644'
       loop: "{{ grafana_dashboards | default([]) }}"
       loop_control:
         index_var: idx
+    - name: Use plain line breaks in the saved dashboards
+      ansible.builtin.replace:
+        path: "{{ playbook_dir }}/grafana-dashboards/{{ item.save_name }}.json"
+        regexp: '(?<!\\)\\r\\n'
+        replace: '\\n'
+      loop: "{{ grafana_dashboards | default([]) }}"

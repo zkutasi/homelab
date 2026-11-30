@@ -7,7 +7,14 @@ The dashboard itself is `HomelabOverview.json`; this file explains what it shows
 ## Settings
 
 - Time range: the last 6 hours, refreshed every minute, in the browser's time zone.
-- No template variables: every host has its own panels and queries.
+- A `datasource` variable: the Prometheus data source every panel queries, `prometheus` by default, so the dashboard can be pointed at another Prometheus. The alert list keeps its own data source setting, which takes a name, not a variable.
+- A hidden `node` variable holds every Kubernetes node, for the repeated node panels.
+- A hidden `host` variable holds every host that reports container metrics, for the repeated Docker host panels.
+- Per-host panels are titled with the host's Ansible inventory name (the `host` label), the same name the legends and the uptime circles show.
+- Legends are hidden, except on the Firing Alerts graph: the panels stay compact, and the tooltip lists every series when hovering.
+- Query line breaks are plain `\n`, not the `\r\n` Grafana keeps for queries typed on Windows.
+- No links to other dashboards and no collapsed rows: the page is the overview, and every row stays open.
+- Shared crosshair: hovering a time series draws a line at the same moment on all of them, so a spike can be lined up across panels; each panel's tooltip still shows only when hovered.
 
 ## Data sources
 
@@ -165,23 +172,18 @@ The CPU temperature of each Linux host: its hottest core sensor (Intel `coretemp
 
 #### Docker host CPU panels
 
-One panel per Docker host: CPU per container, with the host's core count as the ceiling.
+One panel per Docker host, titled with the host: CPU per container, with the host's core count as the ceiling.
 
-#### Worker1-3 CPU
+- The panel is repeated per host by the hidden `host` variable (every host that reports container metrics), so a new Docker host gets its panel by itself.
 
-CPU per namespace on each Kubernetes worker, with the node's capacity and allocatable CPU, and the sum of requests.
+#### Kubernetes node CPU panels
 
-- The ceiling is allocatable (solid line), not capacity (dotted line): allocatable is what is left after the system reservations, and the scheduler places pods against it. The gap between the two is the system reservation.
-- The sum of requests is the dashed line, so it can't be mistaken for a ceiling.
-- The sum of limits isn't shown: limits may add up to several times the node by design, and their line squashed the usage into the bottom of the panel.
-
-#### Controller1-3 CPU
-
-CPU per namespace on each Kubernetes controller, with the node's capacity and allocatable CPU, and the sum of requests.
+One panel per Kubernetes node, titled `<node> CPU`: CPU per namespace, with the node's capacity and allocatable CPU, and the sum of requests.
 
 - The ceiling is allocatable (solid line), not capacity (dotted line): allocatable is what is left after the system reservations, and the scheduler places pods against it. The gap between the two is the system reservation.
 - The sum of requests is the dashed line, so it can't be mistaken for a ceiling.
 - The sum of limits isn't shown: limits may add up to several times the node by design, and their line squashed the usage into the bottom of the panel.
+- The panel is repeated per node by the hidden `node` variable (every node kube-state-metrics knows), so new or renamed nodes get their panels by themselves.
 
 ### Memory row
 
@@ -195,25 +197,19 @@ The used memory of every host, Linux and Windows, one line per host.
 
 #### Docker host memory panels
 
-One panel per Docker host: memory per container, with the host's total and used memory.
+One panel per Docker host, titled with the host: memory per container, with the host's total and used memory.
 
-- Used memory is total minus available memory. synology216's kernel has no `MemAvailable`, so its panel uses free, cached and buffer memory instead.
+- The panel is repeated per host by the hidden `host` variable (every host that reports container metrics), so a new Docker host gets its panel by itself.
+- Used memory is total minus available memory, from node-exporter. synology216's kernel has no `MemAvailable`, so free, cached and buffer memory stand in, built into the query.
 
-#### Worker1-3 Memory
+#### Kubernetes node Memory panels
 
-Memory per namespace on each Kubernetes worker, with the node's capacity and allocatable memory, and the sum of requests.
-
-- The ceiling is allocatable (solid line), not capacity (dotted line): allocatable is what is left after the system reservations, and the scheduler places pods against it. The gap between the two is the system reservation.
-- The sum of requests is the dashed line, so it can't be mistaken for a ceiling.
-- The sum of limits isn't shown: limits may add up to several times the node by design, and their line squashed the usage into the bottom of the panel.
-
-#### Controller1-3 Memory
-
-Memory per namespace on each Kubernetes controller, with the node's capacity and allocatable memory, and the sum of requests.
+One panel per Kubernetes node, titled `<node> Memory`: memory per namespace, with the node's capacity and allocatable memory, and the sum of requests.
 
 - The ceiling is allocatable (solid line), not capacity (dotted line): allocatable is what is left after the system reservations, and the scheduler places pods against it. The gap between the two is the system reservation.
 - The sum of requests is the dashed line, so it can't be mistaken for a ceiling.
 - The sum of limits isn't shown: limits may add up to several times the node by design, and their line squashed the usage into the bottom of the panel.
+- The panel is repeated per node by the hidden `node` variable (every node kube-state-metrics knows), so new or renamed nodes get their panels by themselves.
 
 ### S.M.A.R.T. row
 
@@ -267,7 +263,9 @@ Receive and transmit rate per host, Linux and Windows.
 
 #### Docker host network panels
 
-One panel per Docker host: receive and transmit rate per container.
+One panel per Docker host, titled with the host: receive and transmit rate per container.
+
+- The panel is repeated per host by the hidden `host` variable (every host that reports container metrics), so a new Docker host gets its panel by itself.
 
 #### K8s system networking
 
@@ -300,5 +298,7 @@ Receive and transmit rate of every other namespace.
 
 Bytes sent and received per host, per hour and per day.
 
+- Each bar is labelled with the start of its period, and the last bar is the current period so far: the queries look forward (`offset -1h` / `offset -1d`), as a plain `increase` would label each bar with the end of its period and never show the current one.
+- Days run from midnight to midnight UTC, as Grafana aligns the day steps to UTC.
 - Virtual interfaces (loopback, Docker, Kubernetes, bridges, tunnels) are skipped, so traffic is counted on the physical interface only.
 - The Kubernetes and Proxmox hosts are left out on purpose: the cluster's traffic is shown per namespace in the K8s networking panels, and nothing heavy on traffic runs directly on the Proxmox hosts.
