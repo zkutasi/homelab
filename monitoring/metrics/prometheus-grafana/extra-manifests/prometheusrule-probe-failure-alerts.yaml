@@ -29,11 +29,11 @@ spec:
             description: "Liveness probe failures detected for container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }}"
         - alert: HighPodRestartRate
           expr: |
-            rate(kube_pod_container_status_restarts_total[1h]) > 0.1
+            increase(kube_pod_container_status_restarts_total[1h]) > 3
           for: 10m
           labels:
-            severity: critical
+            severity: warning
             component: health-check
           annotations:
             summary: "Pod restarting frequently"
-            description: "Container {{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }} restarting frequently ({{ $value }} restarts/sec)"
+            description: "Container {{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }} restarted {{ printf \"%.0f\" $value }} times in the last hour"
