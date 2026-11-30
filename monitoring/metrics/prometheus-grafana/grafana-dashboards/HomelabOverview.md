@@ -24,7 +24,7 @@ All panels query Prometheus. The `host` label carries the Ansible inventory host
 |-------------|----------------|-----|
 |`node-exporter`|Host CPU, temperatures, memory, file systems and network|The `docker`, `proxmox` and `kubernetes` groups|
 |pkg-exporter, through node-exporter's textfile collector|Pending package updates and the reboot flag|The `linux-selfmanaged` group|
-|`<host>-metrics`|Container metrics (cAdvisor) and host metrics, collected by Alloy on the host|The `docker` group, except the `external` hosts|
+|`<host>-metrics`|Container metrics (cAdvisor), collected by Alloy on the host; Alloy collects no host metrics, so `node_*` comes from node-exporter only|The `docker` group, except the `external` hosts|
 |`cadvisor`|Container metrics|The `external` group|
 |`windows-exporter`|CPU, disk and network|The `windows` group|
 |`kubelet`, `kube-state-metrics` and the chart's recording rules|Pod CPU and memory, node capacity, requests and limits, PVC usage|The `kubernetes` group|

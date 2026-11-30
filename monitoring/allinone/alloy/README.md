@@ -83,3 +83,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - Beyla in Alloy seems to be lacking some features, and is generally not on par to the separate Beyla instance, but requires much less configuration (albeit the config is Alloy-esque). It could provide a little better footprint and more unified pipelines.
+- Alloy collects no host metrics (`node_*`): they come from the separate node-exporter only, so they aren't collected twice. Moving the host metrics into Alloy means removing node-exporter in the same change.
