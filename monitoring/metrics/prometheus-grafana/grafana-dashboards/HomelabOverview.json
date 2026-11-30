@@ -921,7 +921,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (host) (\r\n    rate(\r\n        node_cpu_seconds_total{\r\n            mode!=\"idle\",\r\n            job=\"node-exporter\"\r\n        }[$__rate_interval]\r\n    )\r\n)",
+          "expr": "max by (host) (\r\n    sum by (host, cpu) (\r\n        rate(\r\n            node_cpu_seconds_total{\r\n                mode!~\"idle|iowait|steal\",\r\n                job=\"node-exporter\"\r\n            }[$__rate_interval]\r\n        )\r\n    )\r\n)",
           "legendFormat": "{{host}}",
           "range": true,
           "refId": "A"
@@ -932,7 +932,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (host) (\r\n    rate(\r\n        windows_cpu_time_total{\r\n            mode!=\"idle\",\r\n            job=\"windows-exporter\"\r\n        }[$__rate_interval]\r\n    )\r\n)",
+          "expr": "max by (host) (\r\n    sum by (host, core) (\r\n        rate(\r\n            windows_cpu_time_total{\r\n                mode!=\"idle\",\r\n                job=\"windows-exporter\"\r\n            }[$__rate_interval]\r\n        )\r\n    )\r\n)",
           "instant": false,
           "legendFormat": "__auto",
           "range": true,
