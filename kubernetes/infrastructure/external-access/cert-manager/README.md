@@ -63,6 +63,13 @@ Variables that are shared by several Apps are not listed here, but in the more g
     - [20842](https://grafana.com/grafana/dashboards/20842-cert-manager-kubernetes/)
     - [20340](https://grafana.com/grafana/dashboards/20340-cert-manager/)
 
+2. The alert rules in `extra-manifests/prometheusrule-cert-manager.yaml` are deployed with the App
+
+    - cert-manager down, a Certificate, Issuer or ClusterIssuer not ready
+    - A certificate not renewed a day after its renewal time, or expiring within 7 days
+        - The renewal time follows each Certificate's own `renewBefore`, so no fixed expiry threshold is needed
+    - ACME server errors (5xx) or rate limits (429)
+
 ## Commands
 
 ## Notable comments
