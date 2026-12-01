@@ -26,7 +26,7 @@ spec:
         - alert: UpdatesPendingCritical
           expr: |
             sum by (host) (
-              pkg_upgradable{host!~"k8s.*",label=~".*Security.*"}
+              pkg_upgradable{host!~"k8s.*",archive=~".*-security"}
             ) > 0
           labels:
             severity: critical
