@@ -1,0 +1,31 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: node-exporter-temperature
+spec:
+  groups:
+    - name: temperature
+      rules:
+        - alert: HostTemperatureNearCritical
+          expr: |
+            node_hwmon_temp_celsius
+            >= on (instance, chip, sensor) group_left
+            node_hwmon_temp_crit_celsius - 5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Host {{ $labels.host }} running hot
+            description: "Sensor {{ $labels.chip }}/{{ $labels.sensor }} on {{ $labels.host }} is at {{ $value }} °C, within 5 °C of its critical value."
+        - alert: HostTemperatureHigh
+          expr: |
+            max by (host) (
+              node_hwmon_temp_celsius
+              unless on (host) node_hwmon_temp_crit_celsius
+            ) > 80
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Host {{ $labels.host }} running hot
+            description: "{{ $labels.host }} is at {{ $value }} °C; a Raspberry Pi starts throttling its CPU at 80 °C."
