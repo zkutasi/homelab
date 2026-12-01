@@ -8,13 +8,7 @@ spec:
       rules:
         - alert: UPSNotOnline
           expr: |
-            (
-              network_ups_tools_ups_status{flag="OL"} == 0
-            )
-            * on (ups) group_left(flag)
-            (
-              network_ups_tools_ups_status == 1
-            )
+            network_ups_tools_ups_status{flag="OL"} == 0
           for: 1m
           labels:
             severity: warning
@@ -22,4 +16,4 @@ spec:
             summary: "UPS {{ $labels.ups }} is not on mains power"
             description: |
               UPS {{ $labels.ups }} has not been in OL state for more than 1 minute.
-              Current UPS state: {{ $labels.flag }}.
+              Current UPS state: {{ with printf "network_ups_tools_ups_status{instance=%q, ups=%q} == 1" $labels.instance $labels.ups | query }}{{ range . }}{{ .Labels.flag }} {{ end }}{{ end }}
