@@ -1,0 +1,56 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: alloy
+spec:
+  groups:
+    - name: alloy
+      rules:
+        - alert: AlloyDown
+          expr: up{job="alloy"} == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Alloy on {{ with $labels.pod }}Pod {{ . }}{{ else }}{{ $labels.host }}{{ end }} is down
+            description: "Alloy can't be scraped for 10 minutes; its logs (and its Docker metrics) aren't shipped."
+        - alert: AlloyUnhealthyComponents
+          expr: sum by (job, instance, pod, host) (alloy_component_controller_running_components{job="alloy", health_type!="healthy"}) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Alloy on {{ with $labels.pod }}Pod {{ . }}{{ else }}{{ $labels.host }}{{ end }} has unhealthy components
+            description: "{{ $value }} Alloy components are not healthy; see the component list in Alloy's UI."
+        - alert: AlloySlowComponentEvaluations
+          expr: sum by (job, instance, pod, host) (rate(alloy_component_evaluation_slow_seconds{job="alloy"}[10m])) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Alloy on {{ with $labels.pod }}Pod {{ . }}{{ else }}{{ $labels.host }}{{ end }} evaluates components slowly
+            description: "Alloy components take longer than a minute to evaluate."
+        - alert: AlloyConfigReloadFailed
+          expr: alloy_config_last_load_successful{job="alloy"} == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Alloy on {{ with $labels.pod }}Pod {{ . }}{{ else }}{{ $labels.host }}{{ end }} failed to load its config
+            description: "The last configuration load failed; Alloy keeps running with the previous configuration."
+        - alert: AlloyLokiWriteDropping
+          expr: sum by (job, instance, pod, host, reason) (rate(loki_write_dropped_entries_total{job="alloy"}[10m])) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Alloy on {{ with $labels.pod }}Pod {{ . }}{{ else }}{{ $labels.host }}{{ end }} drops logs
+            description: "Alloy drops {{ printf \"%.2f\" $value }} log lines per second to Loki (reason {{ $labels.reason }})."
+        - alert: AlloyRemoteWriteFailing
+          expr: sum by (job, instance, pod, host) (rate(prometheus_remote_storage_samples_failed_total{job="alloy"}[10m])) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Alloy on {{ with $labels.pod }}Pod {{ . }}{{ else }}{{ $labels.host }}{{ end }} fails to write metrics
+            description: "Alloy fails to write {{ printf \"%.2f\" $value }} samples per second to Prometheus."

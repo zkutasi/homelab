@@ -17,3 +17,8 @@
         src: config/templates/extra-manifests/internal-certificate-private.yaml.j2
         dest: "extra-manifests/internal-certificate-private.yaml"
         mode: "0644"
+    - name: Generate the ScrapeConfig of the host installs from template
+      ansible.builtin.template:
+        src: config/templates/extra-manifests/scrapeconfig-alloy-private.yaml.j2
+        dest: "extra-manifests/scrapeconfig-alloy-private.yaml"
+        mode: "0644"

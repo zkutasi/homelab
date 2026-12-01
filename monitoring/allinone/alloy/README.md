@@ -40,7 +40,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Deploy the kubernetes deployment
 
-1. Generate configuration from the Ansible inventory
+1. Generate configuration from the Ansible inventory: the HTTPProxy, the certificate, and the ScrapeConfig with which Prometheus scrapes the host agents (on the `docker` hosts except `external`, and on the `proxmox` hosts)
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook monitoring/allinone/alloy/k8s/generate-configuration.yaml --no-check
@@ -68,7 +68,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ./common-ansible-run-playbook.sh --playbook monitoring/allinone/alloy/host/deploy-alloy.yaml --no-check
     ```
 
-2. Configure Alloy and (re)start its service. Re-run it whenever the Alloy configuration changes.
+2. Configure Alloy and (re)start its service. It also makes Alloy listen on all addresses on `port_alloy`, so Prometheus can scrape it. Re-run it whenever the Alloy configuration changes.
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook monitoring/allinone/alloy/host/configure-alloy.yaml --no-check
@@ -77,6 +77,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ### Post deployment
 
 ## Metrics, Alerts, Notifications
+
+1. Prometheus scrapes every Alloy's own metrics as job `alloy`: the Kubernetes Pods through the chart's ServiceMonitor, the host agents through the generated ScrapeConfig (with a `host` label)
+2. The alert rules in `k8s/extra-manifests/prometheusrule-alloy.yaml` are deployed with the Kubernetes deployment
+
+    - An Alloy that can't be scraped, has unhealthy or slow components, or failed to load its configuration
+    - Log lines dropped on the way to Loki, or samples that failed to be written to Prometheus
 
 ## Commands
 

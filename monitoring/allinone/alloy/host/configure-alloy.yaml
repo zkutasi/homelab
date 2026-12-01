@@ -10,6 +10,12 @@
         owner: root
         group: root
       notify: Restart alloy
+    - name: Listen on all addresses so Prometheus can scrape Alloy
+      ansible.builtin.lineinfile:
+        path: /etc/default/alloy
+        regexp: '^CUSTOM_ARGS='
+        line: 'CUSTOM_ARGS="--server.http.listen-addr=0.0.0.0:{{ port_alloy }}"'
+      notify: Restart alloy
   handlers:
     - name: Restart alloy
       ansible.builtin.systemd_service:
