@@ -1,0 +1,106 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cluster-dns
+spec:
+  groups:
+    - name: cluster-dns
+      rules:
+        - alert: CoreDNSDown
+          expr: absent(up{job="coredns"} == 1)
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: CoreDNS is down
+            description: "No CoreDNS target has been up for 15 minutes; in-cluster names don't resolve."
+        - alert: NodeLocalDNSDown
+          expr: absent(up{job="node-local-dns-metrics"} == 1)
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: NodeLocal DNS is down
+            description: "No NodeLocal DNS target has been up for 15 minutes; Pods can't resolve any name."
+        - alert: CoreDNSErrorsHigh
+          expr: >-
+            sum by (job) (rate(coredns_dns_responses_total{job=~"coredns|node-local-dns-metrics", rcode="SERVFAIL"}[5m]))
+            / sum by (job) (rate(coredns_dns_responses_total{job=~"coredns|node-local-dns-metrics"}[5m]))
+            > 0.01
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: DNS errors high in {{ $labels.job }}
+            description: "{{ $value | humanizePercentage }} of the answers of {{ $labels.job }} are SERVFAIL."
+        - alert: CoreDNSErrorsHigh
+          expr: >-
+            sum by (job) (rate(coredns_dns_responses_total{job=~"coredns|node-local-dns-metrics", rcode="SERVFAIL"}[5m]))
+            / sum by (job) (rate(coredns_dns_responses_total{job=~"coredns|node-local-dns-metrics"}[5m]))
+            > 0.03
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: DNS errors high in {{ $labels.job }}
+            description: "{{ $value | humanizePercentage }} of the answers of {{ $labels.job }} are SERVFAIL."
+        - alert: CoreDNSLatencyHigh
+          expr: >-
+            histogram_quantile(0.99,
+              sum by (job, server, zone, le) (rate(coredns_dns_request_duration_seconds_bucket{job=~"coredns|node-local-dns-metrics"}[5m]))
+            ) > 4
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: DNS latency high in {{ $labels.job }}
+            description: "The 99th percentile latency of {{ $labels.job }} for zone {{ $labels.zone }} on {{ $labels.server }} is {{ $value | humanizeDuration }}."
+        - alert: CoreDNSForwardErrorsHigh
+          expr: >-
+            sum by (job, to) (rate(coredns_proxy_request_duration_seconds_count{job=~"coredns|node-local-dns-metrics", rcode="SERVFAIL"}[5m]))
+            / sum by (job, to) (rate(coredns_proxy_request_duration_seconds_count{job=~"coredns|node-local-dns-metrics"}[5m]))
+            > 0.01
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: DNS forward errors high in {{ $labels.job }}
+            description: "{{ $value | humanizePercentage }} of the forwarded requests of {{ $labels.job }} to {{ $labels.to }} return SERVFAIL."
+        - alert: CoreDNSForwardErrorsHigh
+          expr: >-
+            sum by (job, to) (rate(coredns_proxy_request_duration_seconds_count{job=~"coredns|node-local-dns-metrics", rcode="SERVFAIL"}[5m]))
+            / sum by (job, to) (rate(coredns_proxy_request_duration_seconds_count{job=~"coredns|node-local-dns-metrics"}[5m]))
+            > 0.03
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: DNS forward errors high in {{ $labels.job }}
+            description: "{{ $value | humanizePercentage }} of the forwarded requests of {{ $labels.job }} to {{ $labels.to }} return SERVFAIL."
+        - alert: CoreDNSForwardLatencyHigh
+          expr: >-
+            histogram_quantile(0.99,
+              sum by (job, to, le) (rate(coredns_proxy_request_duration_seconds_bucket{job=~"coredns|node-local-dns-metrics"}[5m]))
+            ) > 4
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: DNS forward latency high in {{ $labels.job }}
+            description: "The 99th percentile latency of the requests {{ $labels.job }} forwards to {{ $labels.to }} is {{ $value | humanizeDuration }}."
+        - alert: CoreDNSForwardHealthcheckFailureCount
+          expr: sum by (job, to) (rate(coredns_proxy_healthcheck_failures_total{job=~"coredns|node-local-dns-metrics"}[5m])) > 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: DNS upstream health checks failing in {{ $labels.job }}
+            description: "Health checks of {{ $labels.job }} against the upstream {{ $labels.to }} are failing."
+        - alert: CoreDNSForwardHealthcheckBroken
+          expr: sum by (job) (rate(coredns_forward_healthcheck_broken_total{job=~"coredns|node-local-dns-metrics"}[5m])) > 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: All DNS upstreams unhealthy in {{ $labels.job }}
+            description: "Every upstream of {{ $labels.job }} failed its health check; it now forwards to a random upstream."

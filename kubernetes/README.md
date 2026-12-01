@@ -84,6 +84,7 @@ Variables that are shared more widely than this group of Apps are not listed her
     - `default-dns-ndots-mutatingadmissionpolicy.yaml` - A MutatingAdmissionPolicy that sets `ndots: 2` on every new Pod that does not set it itself, so external names do not go through all the search domains first
     - `service-nodelocaldns-metrics.yaml` - A metrics Service for NodeLocalDNS
     - `servicemonitor-nodelocaldns.yaml` - A ServiceMonitor so Prometheus scrapes NodeLocalDNS
+    - `prometheusrule-dns.yaml` - Alerts for CoreDNS and NodeLocalDNS (the CoreDNS mixin's rules): all instances down, SERVFAIL ratio, latency, and forwarding to the upstream DNS servers
 
     Deploy them with:
 
