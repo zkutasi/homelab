@@ -241,6 +241,7 @@ port_borgwarehouse: 3000
 port_borgwarehouse_ssh: 22223
 port_caddy_api: 2019
 port_cadvisor: 18080
+port_conntrack_exporter: 9318
 port_crosswatch: 8787
 port_cup: 8800
 port_dashy: 8083

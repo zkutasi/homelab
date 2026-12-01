@@ -2,6 +2,8 @@ services:
   conntrack-exporter:
     cap_add:
       - NET_ADMIN
+    command:
+      - --listen-port={{ port_conntrack_exporter }}
     container_name: conntrack-exporter
     environment:
       - TZ={{ timezone }}

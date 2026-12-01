@@ -22,6 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Mandatory/Optional|Details|
     |----|------------------|-------|
+    |port_conntrack_exporter|M|The host port of the conntrack exporter metrics endpoint|
 
 2. For each Ansible host, the following variables can be set
 
@@ -30,7 +31,13 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Deploy on the hosts
 
-1. Install with the provided script
+1. Generate configuration from the Ansible inventory
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook monitoring/metrics/prometheus-exporters/conntrack-exporter/generate-configuration.yaml --no-check
+    ```
+
+2. Install with the provided script
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook monitoring/metrics/prometheus-exporters/conntrack-exporter/deploy-conntrack-exporter.yaml --no-check
@@ -40,6 +47,15 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Metrics, Alerts, Notifications
 
+1. Deploy the Prometheus configs locally
+
+    ```bash
+    ./deploy-k8s.sh
+    ```
+
 ## Commands
 
 ## Notable comments
+
+- The exporter labels its series with the remote endpoint (`host:port`), which becomes `exported_host` next to the scrape's own `host`.
+- It makes one series per remote endpoint and state, so a host with many peers makes many series; upstream recommends it for internal servers only.
