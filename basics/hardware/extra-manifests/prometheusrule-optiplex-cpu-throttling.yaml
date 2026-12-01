@@ -8,14 +8,14 @@ spec:
       rules:
         - alert: CPUFrequencyThrottled
           expr: |
-            min by (instance) (
+            min by (host, instance) (
               node_cpu_frequency_max_hertz
             ) < 1000000000
           for: 10m
           labels:
             severity: warning
           annotations:
-            summary: "CPU throttling detected on {{ $labels.instance }}"
+            summary: "CPU throttling detected on {{ $labels.host }}"
             description: |
               The minimum reported CPU frequency is below 1GHz.
               This commonly indicates power-limit throttling.
