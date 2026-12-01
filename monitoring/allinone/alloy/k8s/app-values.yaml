@@ -1,4 +1,5 @@
 alloy:
+  storagePath: /var/lib/alloy/data
   configMap:
     content: |-
       // *************
@@ -42,6 +43,10 @@ alloy:
 
       discovery.kubernetes "pod" {
         role = "pod"
+        selectors {
+          role  = "pod"
+          field = "spec.nodeName=" + sys.env("HOSTNAME")
+        }
       }
 
       discovery.relabel "pod_logs" {
@@ -149,12 +154,21 @@ alloy:
       }
   mounts:
     varlog: true
+    extra:
+      - name: alloy-data
+        mountPath: /var/lib/alloy
 
 controller:
   tolerations:
     - key: node-role.kubernetes.io/control-plane
       operator: Exists
       effect: NoSchedule
+  volumes:
+    extra:
+      - name: alloy-data
+        hostPath:
+          path: /var/lib/alloy
+          type: DirectoryOrCreate
 
 serviceMonitor:
   enabled: true

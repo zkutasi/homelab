@@ -89,4 +89,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - Beyla in Alloy seems to be lacking some features, and is generally not on par to the separate Beyla instance, but requires much less configuration (albeit the config is Alloy-esque). It could provide a little better footprint and more unified pipelines.
+- On Kubernetes, each Alloy Pod only tails the Pods of its own node (the `spec.nodeName` selector in `discovery.kubernetes "pod"`, where `HOSTNAME` is the node name), so every log line is sent once; without it, every Alloy Pod sends every line, and Loki rejects the late copies as too old
+- On Kubernetes, Alloy keeps its data (the log read positions) in `/var/lib/alloy` on the node (a hostPath), so a restarted Pod continues where it stopped instead of re-sending all container logs and the whole syslog
 - Alloy collects no host metrics (`node_*`): they come from the separate node-exporter only, so they aren't collected twice. Moving the host metrics into Alloy means removing node-exporter in the same change.
