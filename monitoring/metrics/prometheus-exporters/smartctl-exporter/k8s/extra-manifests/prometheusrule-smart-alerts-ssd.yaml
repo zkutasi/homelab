@@ -40,3 +40,17 @@ spec:
           annotations:
             summary: SSD running hot
             description: "Host {{ $labels.host }} SSD {{ $labels.device }} is at {{ $value }} °C, over the 70 °C most SATA SSDs are rated for."
+        - alert: SmartNVMeCriticalWarning
+          expr: smartctl_device_critical_warning > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: NVMe drive raised a critical warning
+            description: "Host {{ $labels.host }} NVMe {{ $labels.device }} raised critical warning flags {{ $value }}."
+        - alert: SmartNVMeMediaErrors
+          expr: increase(smartctl_device_media_errors[1h]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: NVMe drive media errors
+            description: "Host {{ $labels.host }} NVMe {{ $labels.device }} had {{ printf \"%.0f\" $value }} new media errors in the last hour."

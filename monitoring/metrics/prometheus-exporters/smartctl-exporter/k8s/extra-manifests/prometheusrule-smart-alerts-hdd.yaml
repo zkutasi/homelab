@@ -57,3 +57,34 @@ spec:
           annotations:
             summary: HDD running hot
             description: "Host {{ $labels.host }} HDD {{ $labels.device }} is at {{ $value }} °C, over the 60 °C most HDDs are rated for."
+        - alert: SmartDeviceFailed
+          expr: smartctl_device_smart_status != 1
+          labels:
+            severity: critical
+          annotations:
+            summary: Disk failed its S.M.A.R.T. self-assessment
+            description: "Host {{ $labels.host }} disk {{ $labels.device }} failed its own S.M.A.R.T. self-assessment."
+        - alert: SmartCRCErrors
+          expr: |
+            increase(smartctl_device_attribute{
+              attribute_value_type="raw",
+              attribute_name="UDMA_CRC_Error_Count"
+            }[1h]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: Disk interface CRC errors
+            description: "Host {{ $labels.host }} disk {{ $labels.device }} had {{ printf \"%.0f\" $value }} interface CRC errors in the last hour: check the SATA cable and port."
+        - alert: SmartDeviceMissing
+          expr: |
+            (
+              max by (host, instance, device) (max_over_time(smartctl_device[1d]))
+              unless on (host, device) smartctl_device
+            )
+            and on (instance) up{job="smartctl-exporter"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Disk stopped reporting S.M.A.R.T. data
+            description: "Host {{ $labels.host }} disk {{ $labels.device }} reported S.M.A.R.T. data in the last day, but no longer does."
