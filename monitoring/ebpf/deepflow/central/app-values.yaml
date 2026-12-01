@@ -1,7 +1,0 @@
-deepflow-agent:
-  clusterNAME: k8s
-
-grafana:
-  enabled: true
-  service:
-    type: ClusterIP
