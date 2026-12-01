@@ -1,0 +1,92 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ups-alerts
+spec:
+  groups:
+    - name: ups
+      rules:
+        - alert: UPSNotOnline
+          expr: |
+            network_ups_tools_ups_status{flag="OL"} == 0
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "UPS {{ $labels.ups }} is not on mains power"
+            description: |
+              UPS {{ $labels.ups }} has not been in OL state for more than 1 minute.
+              Current UPS state: {{ with printf "network_ups_tools_ups_status{instance=%q, ups=%q} == 1" $labels.instance $labels.ups | query }}{{ range . }}{{ .Labels.flag }} {{ end }}{{ end }}
+        - alert: UPSOnBatteryLong
+          expr: network_ups_tools_ups_status{flag="OB"} == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "UPS {{ $labels.ups }} has been on battery for 5 minutes"
+            description: "UPS {{ $labels.ups }} on {{ $labels.host }} has run on battery for more than 5 minutes; prepare for a shutdown."
+        - alert: UPSRuntimeLowOnBattery
+          expr: |
+            network_ups_tools_battery_runtime < 300
+            and on (instance) network_ups_tools_ups_status{flag="OL"} == 0
+          labels:
+            severity: critical
+          annotations:
+            summary: "UPS {{ $labels.ups }} has less than 5 minutes of battery left"
+            description: "UPS {{ $labels.ups }} on {{ $labels.host }} runs on battery with {{ $value | humanizeDuration }} left."
+        - alert: UPSLowBattery
+          expr: network_ups_tools_ups_status{flag="LB"} == 1
+          labels:
+            severity: critical
+          annotations:
+            summary: "UPS {{ $labels.ups }} reports a low battery"
+            description: "UPS {{ $labels.ups }} on {{ $labels.host }} set its low-battery flag; the shutdown is imminent."
+        - alert: UPSBatteryChargeLow
+          expr: network_ups_tools_battery_charge < 50
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "UPS {{ $labels.ups }} battery charge is low"
+            description: "UPS {{ $labels.ups }} on {{ $labels.host }} has been below 50% charge for 15 minutes, now at {{ $value }}%."
+        - alert: UPSReplaceBattery
+          expr: network_ups_tools_ups_status{flag="RB"} == 1
+          labels:
+            severity: warning
+          annotations:
+            summary: "UPS {{ $labels.ups }} asks for a battery replacement"
+            description: "UPS {{ $labels.ups }} on {{ $labels.host }} set its replace-battery flag."
+        - alert: UPSRuntimeShortOnMains
+          expr: |
+            network_ups_tools_battery_runtime < 300
+            and on (instance) network_ups_tools_ups_status{flag="OL"} == 1
+            and on (instance) network_ups_tools_battery_charge >= 95
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "UPS {{ $labels.ups }} battery runtime is short"
+            description: "UPS {{ $labels.ups }} on {{ $labels.host }} is fully charged on mains, but would last only {{ $value | humanizeDuration }}; the battery may be wearing out."
+        - alert: UPSOverload
+          expr: network_ups_tools_ups_status{flag="OVER"} == 1
+          labels:
+            severity: critical
+          annotations:
+            summary: "UPS {{ $labels.ups }} is overloaded"
+            description: "UPS {{ $labels.ups }} on {{ $labels.host }} set its overload flag."
+        - alert: UPSLoadHigh
+          expr: network_ups_tools_ups_load > 80
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "UPS {{ $labels.ups }} load is high"
+            description: "UPS {{ $labels.ups }} on {{ $labels.host }} has been above 80% load for 10 minutes, now at {{ $value }}%."
+        - alert: UPSMainsTrouble
+          expr: network_ups_tools_ups_status{flag=~"TRIM|BOOST"} == 1
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "UPS {{ $labels.ups }} is correcting the mains voltage"
+            description: "UPS {{ $labels.ups }} on {{ $labels.host }} has had its {{ $labels.flag }} flag set for 30 minutes: the mains voltage is off."
