@@ -1,0 +1,38 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pve-storage
+spec:
+  groups:
+    - name: pve-storage
+      rules:
+        - alert: PVEStorageFilling
+          expr: |
+            (
+              max by (id) (
+                pve_disk_usage_bytes{id=~"storage/.*"}
+                / (pve_disk_size_bytes{id=~"storage/.*"} > 0)
+              ) * 100
+              and on (id) pve_storage_info{plugintype!="dir"}
+            ) > 85
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: PVE storage {{ $labels.id }} is filling up
+            description: "Proxmox VE storage {{ $labels.id }} is {{ printf \"%.0f\" $value }}% full; a full LVM-thin pool corrupts its VMs' disks."
+        - alert: PVEStorageFilling
+          expr: |
+            (
+              max by (id) (
+                pve_disk_usage_bytes{id=~"storage/.*"}
+                / (pve_disk_size_bytes{id=~"storage/.*"} > 0)
+              ) * 100
+              and on (id) pve_storage_info{plugintype!="dir"}
+            ) > 95
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: PVE storage {{ $labels.id }} is filling up
+            description: "Proxmox VE storage {{ $labels.id }} is {{ printf \"%.0f\" $value }}% full; a full LVM-thin pool corrupts its VMs' disks."
