@@ -396,7 +396,7 @@ How this repository is organised and the conventions every App follows. Follow t
 
 ##### Kubernetes render tests
 
-- `tests/run.sh --render-k8s` does the same for the Kubernetes Apps, with the same fake inventory, in a copy of each App's committed files. It renders, for the Kubernetes version Kubespray's `run-upgrade.sh` installs:
+- `tests/run.sh --render-k8s` does the same for the Kubernetes Apps, with the same fake inventory, in a copy of each App's files as they are in the working tree (committed or not, without the ignored private files). It renders, for the Kubernetes version Kubespray's `run-upgrade.sh` installs:
   - the templates of every `generate-configuration.yaml`;
   - each Helm or Kustomize App through its own `deploy-k8s.sh --template-output`.
 - `kubeconform -strict` then validates the renders and every `extra-manifests` file, with the custom resources' schemas from the CRDs-catalog pinned to one commit.

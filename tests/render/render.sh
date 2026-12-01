@@ -50,10 +50,12 @@ fi
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
 RENDER_DIR="${REPO_ROOT}/tests/render"
+# shellcheck source=tests/render/worktree-files.sh
+source "${RENDER_DIR}/worktree-files.sh"
 
 # The Docker Apps: every deploy playbook with a play using the docker-compose role (`- docker-compose`, or
-# `- role: docker-compose` with options such as a `when`), minus the skipped ones
-mapfile -t PLAYBOOKS < <(cd "${REPO_ROOT}" && git grep -l -E '^\s+- (role: )?docker-compose$' -- '*deploy*.yaml' ':!:_templates/**' | sort)
+# `- role: docker-compose` with options such as a `when`), committed or not, minus the skipped ones
+mapfile -t PLAYBOOKS < <(cd "${REPO_ROOT}" && git grep --untracked -l -E '^\s+- (role: )?docker-compose$' -- '*deploy*.yaml' ':!:_templates/**' | sort)
 declare -A SKIP
 while IFS=$'\t' read -r APP_DIR REASON; do
   [[ -z "${APP_DIR}" || "${APP_DIR}" == \#* ]] && continue
@@ -96,7 +98,7 @@ if [ "${FULL}" -eq 1 ]; then
       echo "FAIL ${APP_DIR}: has a docker-compose.yaml.j2, but no deploy playbook using the docker-compose role was found"
       UNCOVERED=1
     fi
-  done < <(cd "${REPO_ROOT}" && git ls-files '*docker-compose.yaml.j2' ':!:_templates/**' ':!:tests/**' | xargs -r -n 1 dirname | sort -u)
+  done < <(cd "${REPO_ROOT}" && worktree_files '*docker-compose.yaml.j2' ':!:_templates/**' ':!:tests/**' | xargs -0 -r -n 1 dirname | sort -u)
 fi
 CONFIG_SELECTED=()
 for PLAYBOOK in "${CONFIG_PLAYBOOKS[@]}"; do

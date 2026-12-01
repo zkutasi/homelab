@@ -57,9 +57,11 @@ fi
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
 RENDER_DIR="${REPO_ROOT}/tests/render"
+# shellcheck source=tests/render/worktree-files.sh
+source "${RENDER_DIR}/worktree-files.sh"
 
-# The Kubernetes Apps: every folder with a deploy-k8s.sh, minus the skipped ones
-mapfile -t APP_DIRS < <(cd "${REPO_ROOT}" && git ls-files -- '*/deploy-k8s.sh' ':!:_templates/**' ':!:tests/**' | xargs -r -n 1 dirname | sort)
+# The Kubernetes Apps: every folder with a deploy-k8s.sh in the working tree, minus the skipped ones
+mapfile -t APP_DIRS < <(cd "${REPO_ROOT}" && worktree_files '*/deploy-k8s.sh' ':!:_templates/**' ':!:tests/**' | xargs -0 -r -n 1 dirname | sort)
 declare -A SKIP
 while IFS=$'\t' read -r APP_DIR REASON; do
   [[ -z "${APP_DIR}" || "${APP_DIR}" == \#* ]] && continue
@@ -105,11 +107,12 @@ else
   trap 'rm -rf "${WORK_DIR}"' EXIT
 fi
 
-# The work copy: the committed files of each App (never the real private files), plus the root helpers. Symlinks
+# The work copy: the files of each App as they are in the working tree, committed or not (never the ignored real
+# private files), plus the root helpers. Symlinks
 # are copied as links, never followed, and the ones to the internal CA's certificate and key become dummy files, so
 # the real CA key is never read.
 mkdir -p "${WORK_DIR}/repo"
-(cd "${REPO_ROOT}" && git ls-files -z -- "${SELECTED[@]}" 'common-*.sh' | xargs -0 cp -P --parents -t "${WORK_DIR}/repo") || exit 1
+(cd "${REPO_ROOT}" && worktree_files "${SELECTED[@]}" 'common-*.sh' | xargs -0 -r cp -P --parents -t "${WORK_DIR}/repo") || exit 1
 while IFS= read -r -d '' LINK; do
   if [[ "$(readlink "${LINK}")" == */security/certificates/certs/* ]]; then
     rm -f "${LINK}"
