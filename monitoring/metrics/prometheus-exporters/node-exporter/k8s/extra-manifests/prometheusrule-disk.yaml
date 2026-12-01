@@ -42,3 +42,11 @@ spec:
           annotations:
             summary: Host {{ $labels.host }} swap is filling up
             description: "Swap is filling up ({{ $value }}% used)."
+        - alert: HostFilesystemReadOnly
+          expr: node_filesystem_readonly == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Host {{ $labels.host }} filesystem read-only
+            description: "Filesystem {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.host }} is read-only, often after disk I/O errors."

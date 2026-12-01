@@ -34,3 +34,17 @@ spec:
           annotations:
             summary: Host {{ $labels.host }} OOM kill detected
             description: "OOM kill detected"
+        - alert: HostMemoryCorrectableErrors
+          expr: increase(node_edac_correctable_errors_total[1h]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: Host {{ $labels.host }} memory correctable ECC errors
+            description: "Memory controller {{ $labels.controller }} corrected {{ printf \"%.0f\" $value }} ECC errors in the last hour; a memory module may be failing."
+        - alert: HostMemoryUncorrectableErrors
+          expr: increase(node_edac_uncorrectable_errors_total[1h]) > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: Host {{ $labels.host }} memory uncorrectable ECC errors
+            description: "Memory controller {{ $labels.controller }} detected {{ printf \"%.0f\" $value }} uncorrectable ECC errors in the last hour."

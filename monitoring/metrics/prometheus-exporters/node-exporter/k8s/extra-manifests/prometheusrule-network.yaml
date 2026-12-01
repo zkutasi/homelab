@@ -30,3 +30,11 @@ spec:
           annotations:
             summary: Host {{ $labels.host }} conntrack limit
             description: "The number of conntrack is approaching limit"
+        - alert: HostNetworkLinkSpeedLow
+          expr: node_network_speed_bytes * 8 / 1e6 > 0 < 1000
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Host {{ $labels.host }} network link below 1 Gbps
+            description: "Interface {{ $labels.device }} on {{ $labels.host }} runs at {{ printf \"%.0f\" $value }} Mbps; check the cable and the switch port."
