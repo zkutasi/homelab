@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: docker-containers
+spec:
+  groups:
+    - name: docker-containers
+      rules:
+        - alert: DockerContainerNotRunning
+          expr: >-
+            homelab_docker_container_not_running{restart_policy!="no"} == 1
+            or homelab_docker_container_not_running{exit_code!="0"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Container {{ $labels.name }} on {{ $labels.host }} is {{ $labels.state }}
+            description: "Container {{ $labels.name }} on {{ $labels.host }} has been {{ $labels.state }} for 15 minutes (restart policy {{ $labels.restart_policy }}, exit code {{ $labels.exit_code }}). Start it again with its deploy playbook, or remove it if it is no longer wanted."

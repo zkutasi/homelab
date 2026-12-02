@@ -1,0 +1,19 @@
+- name: Deploy docker-containers-exporter
+  hosts: docker
+  tasks:
+    - name: Install the script
+      become: true
+      ansible.builtin.copy:
+        src: config/static/docker-containers-exporter.sh
+        dest: /usr/local/bin/docker-containers-exporter
+        mode: "0755"
+        owner: root
+        group: root
+    - name: Configure cron
+      become: true
+      ansible.builtin.template:
+        src: config/templates/cron-d/docker-containers-exporter.j2
+        dest: /etc/cron.d/docker-containers-exporter
+        mode: "0644"
+        owner: root
+        group: root

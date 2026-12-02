@@ -1,0 +1,13 @@
+- name: Delete docker-containers-exporter
+  hosts: docker
+  tasks:
+    - name: Remove the cron job, the script and the metrics files
+      become: true
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/cron.d/docker-containers-exporter
+        - /usr/local/bin/docker-containers-exporter
+        - "{{ node_exporter_textfiles_dir }}/docker-containers.prom"
+        - "{{ node_exporter_textfiles_dir }}/docker-containers.prom.tmp"

@@ -10,6 +10,7 @@ Exporters expose metrics of hosts and Apps that don't speak Prometheus themselve
 
 - [Borgmatic-exporter](https://github.com/maxim-mityutko/borgmatic-exporter) - Borgmatic backup metrics
 - [conntrack-exporter](https://github.com/hiveco/conntrack_exporter) - Network connection tracking
+- [Docker-containers-exporter](docker-containers-exporter/README.md) - Docker containers that aren't running, through node-exporter's textfile collector
 - [Helm-exporter](https://github.com/sstarcher/helm-exporter) - Helm release stats
 - [K8s-ephemeral-storage-metrics](https://github.com/jmcgrath207/k8s-ephemeral-storage-metrics) - Kubernetes ephemeral storage usage
 - [Kopia-exporter](https://github.com/ymettier/kopia_go_exporter) - Kopia backup repositories
