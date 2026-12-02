@@ -235,6 +235,7 @@ How this repository is organised and the conventions every App follows. Follow t
 #### Where commands run
 
 - Ansible playbooks are executed from the repository root through the `common-ansible-run-playbook.sh` wrapper, passing the playbook path relative to the root. It runs in check and diff mode by default, so nothing changes until `--no-check` is added. It refuses to run from any other folder, unless that folder has its own `ansible.cfg`, since the execution environment would otherwise not see the repository's `ansible.cfg`.
+- `--quiet` on the wrapper shows only what changed or failed, with diffs and the play recap: timing callbacks, ok and skipped hosts, colours, ansible-runner's escape sequences and blank lines are dropped, and stderr is merged into the output. The exit code stays the playbook's.
 - Kubernetes deployment scripts (`deploy-k8s.sh` and `undeploy-k8s.sh`) are executed from the folder containing the script, as they pick up the files lying next to them.
 - Scripts never change their own working directory; paths relative to the caller's directory are deliberate. Where a script needs the repository root, it builds the path from `git rev-parse --show-toplevel`.
 

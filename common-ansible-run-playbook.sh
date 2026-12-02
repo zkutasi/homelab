@@ -14,9 +14,10 @@ DIFF=1
 EXTRA_ARGS=()
 LIMIT=
 PLAYBOOK=
+QUIET=0
 
 function usage() {
-    echo "Usage: $0 --playbook <playbook> [--inventory <inventory>] [--limit <limit>] [--no-diff] [--no-check] [--extra-args <args>]"
+    echo "Usage: $0 --playbook <playbook> [--inventory <inventory>] [--limit <limit>] [--no-diff] [--no-check] [--quiet] [--extra-args <args>]"
     echo ""
     echo "Options:"
     echo "  --ansible-navigator-config <config>   Specify the ansible-navigator configuration file"
@@ -27,6 +28,7 @@ function usage() {
     echo "  --no-diff                             Disable diff mode"
     echo "  --no-check                            Disable check mode"
     echo "  --playbook <playbook>                 Specify the Ansible playbook to run (required)"
+    echo "  --quiet                               Show only changed, failed and diff output and the recaps, without timings, colours or escape sequences"
 }
 
 function require_value() {
@@ -80,6 +82,9 @@ while [ $# -ge 1 ]; do
       shift
       PLAYBOOK=$1
       ;;
+    --quiet)
+      QUIET=1
+      ;;
     *)
       echo "ERROR: unknown parameter \"$1\""
       usage
@@ -113,6 +118,24 @@ fi
 [ "${DIFF}" -eq 1 ] && CMD+=(--diff)
 [ -n "${LIMIT}" ] && CMD+=(--limit "${LIMIT}")
 
+if [ "${QUIET}" -eq 1 ]; then
+  QUIET_ENV=(ANSIBLE_CALLBACKS_ENABLED=ansible.builtin.default ANSIBLE_DISPLAY_OK_HOSTS=false ANSIBLE_DISPLAY_SKIPPED_HOSTS=false)
+  if [ "${CMD[0]}" = "ansible-navigator" ]; then
+    for VAR in "${QUIET_ENV[@]}"; do
+      CMD+=(--senv "${VAR}")
+    done
+  else
+    export "${QUIET_ENV[@]}"
+  fi
+fi
+
 # CMD="ansible-navigator exec -- ansible-config dump --only-change"
 echo "Executing command: ${CMD[*]}"
+if [ "${QUIET}" -eq 1 ]; then
+  # Drops ansible-runner's encoded event data, colours, carriage returns and blank lines
+  ESC=$'\033'
+  CR=$'\r'
+  "${CMD[@]}" 2>&1 | sed -E "s/${ESC}\[K[A-Za-z0-9+\/=]*${ESC}\[[0-9]+D${ESC}\[K//g; s/${ESC}\[[0-9;]*[mK]//g; s/${CR}//g; /^[[:space:]]*\$/d"
+  exit "${PIPESTATUS[0]}"
+fi
 "${CMD[@]}"

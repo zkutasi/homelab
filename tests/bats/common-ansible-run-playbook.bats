@@ -160,6 +160,50 @@ function make_navigator() {
   assert_stub_called "ANSIBLE_CONFIG unset"
 }
 
+# --- quiet mode ---
+
+@test "--quiet hands the quiet Ansible settings to ansible-navigator" {
+  make_navigator
+  run "${RUNNER}" --playbook site.yaml --quiet
+  assert_success
+  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --check --diff --senv ANSIBLE_CALLBACKS_ENABLED=ansible.builtin.default --senv ANSIBLE_DISPLAY_OK_HOSTS=false --senv ANSIBLE_DISPLAY_SKIPPED_HOSTS=false"
+}
+
+@test "--quiet exports the quiet Ansible settings for ansible-playbook" {
+  make_stub ansible
+  STUB_ENV_VARS="ANSIBLE_CALLBACKS_ENABLED ANSIBLE_DISPLAY_OK_HOSTS ANSIBLE_DISPLAY_SKIPPED_HOSTS" make_stub ansible-playbook
+  run "${RUNNER}" --playbook site.yaml --quiet
+  assert_success
+  assert_stub_called "ansible-playbook --inventory ${INVENTORY} site.yaml --check --diff"
+  assert_stub_called "ANSIBLE_CALLBACKS_ENABLED=ansible.builtin.default"
+  assert_stub_called "ANSIBLE_DISPLAY_OK_HOSTS=false"
+  assert_stub_called "ANSIBLE_DISPLAY_SKIPPED_HOSTS=false"
+}
+
+@test "without --quiet no quiet settings are passed" {
+  make_navigator
+  run "${RUNNER}" --playbook site.yaml
+  refute_output --partial "--senv"
+}
+
+@test "--quiet drops ansible-runner's event data, colours, carriage returns and blank lines, and keeps stderr and the exit code" {
+  make_stub_script ansible-navigator '
+printf "\033[KeyJ1dWlkIjogIjQ5In0=\033[20D\033[K\r\n"
+printf "\033[Ke30=\033[4D\033[K\033[KeyJ1dWlkIjogIjcxIn0=\033[20D\033[K\033[0;33mchanged: [web]\033[0m\r\n"
+printf "\r\n"
+printf "\033[1;31mfatal: [db]: FAILED! =>\033[0m\r\n" >&2
+exit 2'
+  run "${RUNNER}" --playbook site.yaml --quiet
+  assert_failure 2
+  refute_output --partial $'\033'
+  refute_output --partial $'\r'
+  refute_output --partial "e30="
+  refute_output --partial "eyJ1dWlk"
+  assert_output --partial "changed: [web]"
+  assert_output --partial "fatal: [db]: FAILED! =>"
+  refute_line ""
+}
+
 # --- which Ansible runs, and its exit code ---
 
 @test "without ansible-navigator it falls back to ansible-playbook" {
