@@ -51,6 +51,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Metrics, Alerts, Notifications
 
 1. The [matching Grafana dashboard](https://github.com/seaweedfs/seaweedfs/blob/master/k8s/charts/seaweedfs/dashboards/seaweedfs-grafana-dashboard.json) will be auto-provisioned.
+2. The alert rules in `extra-manifests/prometheusrule-seaweedfs.yaml` are deployed with the App
+
+    - SeaweedFS down, its volume slots running out, read-only volumes, failing writes or uploads, and S3 server errors
+    - Free disk space is watched by the chart's `KubePersistentVolumeFillingUp` on the data PVC
 
 ## Commands
 

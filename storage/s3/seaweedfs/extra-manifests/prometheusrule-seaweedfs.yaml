@@ -1,0 +1,57 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: seaweedfs
+spec:
+  groups:
+    - name: seaweedfs
+      rules:
+        - alert: SeaweedFSDown
+          expr: absent(up{job="seaweedfs-all-in-one"} == 1)
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: SeaweedFS is down
+            description: "SeaweedFS has not been up for 5 minutes; Loki and the backup tools can't read or write their S3 buckets."
+        - alert: SeaweedFSVolumeSlotsLow
+          expr: >-
+            sum(SeaweedFS_volumeServer_volumes{job="seaweedfs-all-in-one", type="volume"})
+            / max(SeaweedFS_volumeServer_max_volumes{job="seaweedfs-all-in-one"})
+            > 0.85
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: SeaweedFS is running out of volume slots
+            description: "{{ $value | humanizePercentage }} of the volume server's volume slots are used; when none is left, collections that need a new volume can't be written. Raise the volume server's max volumes."
+        - alert: SeaweedFSReadOnlyVolumes
+          expr: sum by (collection, type) (SeaweedFS_volumeServer_read_only_volumes{job="seaweedfs-all-in-one"}) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: SeaweedFS has read-only volumes
+            description: "{{ $value }} volumes{{ with $labels.collection }} of collection {{ . }}{{ end }} are read-only ({{ $labels.type }})."
+        - alert: SeaweedFSWriteFailures
+          expr: >-
+            (sum(rate(SeaweedFS_volumeServer_file_write_failures{job="seaweedfs-all-in-one"}[15m])) or vector(0))
+            + (sum(rate(SeaweedFS_upload_error_total{job="seaweedfs-all-in-one"}[15m])) or vector(0))
+            > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: SeaweedFS writes are failing
+            description: "SeaweedFS has been failing writes or uploads for 15 minutes ({{ printf \"%.3f\" $value }} per second)."
+        - alert: SeaweedFSS3Errors
+          expr: >-
+            sum(rate(SeaweedFS_s3_request_total{job="seaweedfs-all-in-one", code=~"5.."}[10m]))
+            / sum(rate(SeaweedFS_s3_request_total{job="seaweedfs-all-in-one"}[10m]))
+            > 0.05
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: SeaweedFS S3 errors high
+            description: "{{ $value | humanizePercentage }} of the S3 requests to SeaweedFS fail with a server error."
