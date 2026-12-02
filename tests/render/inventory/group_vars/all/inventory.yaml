@@ -190,6 +190,7 @@ bookorbit_app_url: https://bookorbit.{{ reverseproxy_internal_domain }}
 checkmate_url: https://checkmate.{{ kubernetes_internal_domain }}
 cup_control_server: "cup-control-server"
 cup_servers: {}
+dockhand_url: https://dockhand.{{ kubernetes_internal_domain }}
 docker_ipv6_ula_subnet_prefix: "fd00:db8::/64"
 docker_ipv6_ipam_subnet_borgwarehouse: "{{docker_ipv6_ula_subnet_prefix}}:0002::/64"
 docker_ipv6_ipam_subnet_borgmatic: "{{docker_ipv6_ula_subnet_prefix}}:0006::/64"

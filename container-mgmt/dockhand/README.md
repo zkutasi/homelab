@@ -26,6 +26,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|------------------|-------|
     |dockhand_agent_token|M|The token to securely communicate with the Agent|
     |dockhand_database_password|M|The Database password to use|
+    |dockhand_url|M|The URL of the central Dockhand, used to register the agents as environments|
     |port_dockhand|M|The host port of the Dockhand agents|
 
 2. For each Ansible host, the following variables can be set
@@ -57,6 +58,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
+1. Register each agent as an environment in Dockhand; hosts already registered under their name are skipped
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook container-mgmt/dockhand/agents/configure-dockhand.yaml --no-check
+    ```
+
 ## Metrics, Alerts, Notifications
 
 1. The Prometheus configs are deployed together with the central component by `./deploy-k8s.sh`
@@ -65,5 +72,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Notable comments
 
+- Undeploying the agents leaves their environments in Dockhand; remove them on its UI.
 - The Hawser agent runs as the App user with the host's `docker` group (`docker_docker_group_id`), not as root. Docker API access is still root-equivalent, but the process isn't uid 0.
   - Stacks deployed through the agent would fail: the image creates its `STACKS_DIR` (`/data/stacks`) as root. Before using them, mount a host folder owned by the App user there.

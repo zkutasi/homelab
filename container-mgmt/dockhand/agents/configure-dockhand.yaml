@@ -1,0 +1,30 @@
+- name: Register the Hawser agents as Dockhand environments
+  hosts: docker
+  gather_facts: false
+  tasks:
+    - name: List the environments
+      ansible.builtin.include_role:
+        name: rest-api
+        apply:
+          delegate_to: localhost
+          run_once: true
+      vars:
+        rest_api_fact_name: dockhand_environments
+    - name: Create the missing environments
+      ansible.builtin.include_role:
+        name: rest-api
+        apply:
+          delegate_to: localhost
+      when: hostvars[ansible_play_hosts[0]].dockhand_environments.json | selectattr('name', 'equalto', id) | length == 0
+      vars:
+        rest_api_method: POST
+        rest_api_body_format: json
+        rest_api_data:
+          name: "{{ id }}"
+          connectionType: hawser-standard
+          host: "{{ ansible_host }}"
+          port: "{{ port_dockhand }}"
+          hawserToken: "{{ dockhand_agent_token }}"
+  vars:
+    rest_api_url: "{{ dockhand_url }}"
+    rest_api_endpoint: /api/environments
