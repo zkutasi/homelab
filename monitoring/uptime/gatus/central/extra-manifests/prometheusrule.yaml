@@ -12,4 +12,5 @@ spec:
           labels:
             severity: critical
           annotations:
-            summary: "Endpoint {{ $labels.endpoint }} is unhealthy"
+            summary: "Endpoint {{ $labels.name }} is unhealthy"
+            description: "Gatus has failed its checks on {{ $labels.name }} (group {{ $labels.group }}) for 2 minutes."
