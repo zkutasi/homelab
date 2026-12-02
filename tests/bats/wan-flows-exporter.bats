@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 # The WAN-flows textfile collector script, with a fake /proc and a stub conntrack command
-# covers: monitoring/metrics/prometheus-exporters/wan-flows-exporter/config/static/wan-flows-exporter.sh
+# covers: monitoring/metrics/textfile-collectors/wan-flows-exporter/config/static/wan-flows-exporter.sh
 
 load helpers
 
-EXPORTER=monitoring/metrics/prometheus-exporters/wan-flows-exporter/config/static/wan-flows-exporter.sh
+EXPORTER=monitoring/metrics/textfile-collectors/wan-flows-exporter/config/static/wan-flows-exporter.sh
 
 setup() {
   setup_fake_repo

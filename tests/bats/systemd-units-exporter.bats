@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 # The systemd-units textfile collector script, with a stub systemctl
-# covers: monitoring/metrics/prometheus-exporters/systemd-units-exporter/config/static/systemd-units-exporter.sh
+# covers: monitoring/metrics/textfile-collectors/systemd-units-exporter/config/static/systemd-units-exporter.sh
 
 load helpers
 
-EXPORTER=monitoring/metrics/prometheus-exporters/systemd-units-exporter/config/static/systemd-units-exporter.sh
+EXPORTER=monitoring/metrics/textfile-collectors/systemd-units-exporter/config/static/systemd-units-exporter.sh
 
 setup() {
   setup_fake_repo

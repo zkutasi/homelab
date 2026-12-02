@@ -28,7 +28,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Mandatory/Optional|Details|
     |----|------------------|-------|
-    |node_exporter_textfiles_dir|M|The directory where node-exporter reads the textfiles from|
 
 ### Deploy on the Kubernetes cluster
 

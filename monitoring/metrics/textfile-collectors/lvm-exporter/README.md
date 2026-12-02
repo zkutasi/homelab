@@ -31,14 +31,13 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Mandatory/Optional|Details|
     |----|------------------|-------|
-    |node_exporter_textfiles_dir|M|The directory where node-exporter reads the textfiles from|
 
 ### Deploy the app
 
 1. Install the script and its cron job with the provided script
 
     ```bash
-    ./common-ansible-run-playbook.sh --playbook monitoring/metrics/prometheus-exporters/lvm-exporter/deploy-lvm-exporter.yaml --no-check
+    ./common-ansible-run-playbook.sh --playbook monitoring/metrics/textfile-collectors/lvm-exporter/deploy-lvm-exporter.yaml --no-check
     ```
 
 ### Post deployment

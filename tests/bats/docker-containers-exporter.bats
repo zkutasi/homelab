@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 # The docker-containers textfile collector script, with a stub docker
-# covers: monitoring/metrics/prometheus-exporters/docker-containers-exporter/config/static/docker-containers-exporter.sh
+# covers: monitoring/metrics/textfile-collectors/docker-containers-exporter/config/static/docker-containers-exporter.sh
 
 load helpers
 
-EXPORTER=monitoring/metrics/prometheus-exporters/docker-containers-exporter/config/static/docker-containers-exporter.sh
+EXPORTER=monitoring/metrics/textfile-collectors/docker-containers-exporter/config/static/docker-containers-exporter.sh
 
 setup() {
   setup_fake_repo

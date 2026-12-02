@@ -13,6 +13,7 @@ Collecting, storing and alerting on metrics from the hosts, containers and Apps.
 - Prometheus exporters - Exporters bringing hosts and Apps into Prometheus
 - [kube-prometheus-stack](https://prometheus.io) - Prometheus, Alertmanager and Grafana on Kubernetes
 - [Silence-operator](https://github.com/giantswarm/silence-operator) - Manages Alertmanager silences as custom resources
+- Textfile collectors - Scripts that feed host, service and container state into node-exporter's textfile directory
 
 ## Usage
 
@@ -29,3 +30,4 @@ Variables that are shared more widely than this group of Apps are not listed her
 
     |Name|Mandatory/Optional|Details|
     |----|------------------|-------|
+    |node_exporter_textfiles_dir|M|The directory where node-exporter reads the textfiles from|
