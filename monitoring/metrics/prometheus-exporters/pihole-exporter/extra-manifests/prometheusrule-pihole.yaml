@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pihole
+spec:
+  groups:
+    - name: pihole
+      rules:
+        - alert: PiholeBlockingDisabled
+          expr: pihole_status == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Pi-hole {{ $labels.hostname }} is not blocking
+            description: "Blocking has been disabled on {{ $labels.hostname }} for 15 minutes; re-enable it in the web UI or with pihole enable."
+        - alert: PiholeBlocklistEmpty
+          expr: pihole_domains_being_blocked == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Pi-hole {{ $labels.hostname }} blocks no domains
+            description: "The blocklist of {{ $labels.hostname }} is empty, usually after a failed gravity update; run pihole -g."

@@ -49,6 +49,8 @@ Deploy it manually.
     ./deploy-k8s.sh
     ```
 
+    - `WindowsDiskAlmostFull`: a drive letter's volume has less than 5% (warning) or 3% (critical) free space; volumes without a drive letter, like the recovery partition, are left out
+
 ## Commands
 
 ## Notable comments

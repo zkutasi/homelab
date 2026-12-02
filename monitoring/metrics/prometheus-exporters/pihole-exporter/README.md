@@ -58,6 +58,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ./deploy-k8s.sh
     ```
 
+    - `PiholeBlockingDisabled`: blocking has been disabled on a Pi-hole for 15 minutes
+    - `PiholeBlocklistEmpty`: a Pi-hole's blocklist holds no domains, usually after a failed gravity update
+
 2. Load in any of the matching Grafana dashboards
 
     - [10176](https://grafana.com/grafana/dashboards/10176-pi-hole-exporter/)
