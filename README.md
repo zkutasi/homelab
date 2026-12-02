@@ -272,6 +272,9 @@ How this repository is organised and the conventions every App follows. Follow t
   - The `rest-api` role runs GETs in check mode; a non-GET call that only reads or logs in (or out) sets `rest_api_run_in_check_mode: true`.
 - Services are restarted through handlers on actual changes, not unconditionally.
 - An undeploy removes everything the deploy and its configure playbooks created, and can be re-run without failing.
+- A configure playbook that registers inventory items in an App (hosts, agents, records) keeps the App in sync with the inventory: it also deletes the entries it manages whose item has left the inventory.
+  - It compares with the whole group, not only the hosts of a `--limit`ed run, and deletes only entries of the kind it creates, so entries added on the UI by other means stay.
+  - Data that can't be recreated, like backup repositories, is never deleted this way: the playbook only reports it.
 
 #### Templates, private files and secrets
 

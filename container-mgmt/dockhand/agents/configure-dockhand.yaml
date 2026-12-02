@@ -10,6 +10,25 @@
           run_once: true
       vars:
         rest_api_fact_name: dockhand_environments
+    - name: Delete the environments of hosts no longer in the docker group
+      ansible.builtin.include_role:
+        name: rest-api
+        apply:
+          delegate_to: localhost
+          run_once: true
+      loop: >-
+        {{
+          hostvars[ansible_play_hosts[0]].dockhand_environments.json
+          | selectattr('connectionType', 'equalto', 'hawser-standard')
+          | selectattr('port', 'equalto', port_dockhand)
+          | rejectattr('name', 'in', groups['docker'] | map('extract', hostvars, 'id') | list)
+          | list
+        }}
+      loop_control:
+        label: "{{ item.name }}"
+      vars:
+        rest_api_method: DELETE
+        rest_api_endpoint: "/api/environments/{{ item.id }}"
     - name: Create the missing environments
       ansible.builtin.include_role:
         name: rest-api

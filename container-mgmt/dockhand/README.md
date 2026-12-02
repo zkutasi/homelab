@@ -58,7 +58,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. Register each agent as an environment in Dockhand; hosts already registered under their name are skipped
+1. Register each agent as an environment in Dockhand: hosts already registered under their name are skipped, and the agent environments of hosts no longer in the `docker` group are deleted
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook container-mgmt/dockhand/agents/configure-dockhand.yaml --no-check
@@ -72,6 +72,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Notable comments
 
-- Undeploying the agents leaves their environments in Dockhand; remove them on its UI.
+- Undeploying the agents leaves their environments in Dockhand; the configure playbook deletes them once their hosts have left the `docker` group.
+  - Deleting an environment also deletes what Dockhand keeps for it: its stacks, schedules and settings.
 - The Hawser agent runs as the App user with the host's `docker` group (`docker_docker_group_id`), not as root. Docker API access is still root-equivalent, but the process isn't uid 0.
   - Stacks deployed through the agent would fail: the image creates its `STACKS_DIR` (`/data/stacks`) as root. Before using them, mount a host folder owned by the App user there.
