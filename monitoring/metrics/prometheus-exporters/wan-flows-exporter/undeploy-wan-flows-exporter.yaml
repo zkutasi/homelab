@@ -1,0 +1,13 @@
+- name: Delete wan-flows-exporter
+  hosts: home:!proxmox
+  tasks:
+    - name: Remove the cron job, the script and the metrics files
+      become: true
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/cron.d/wan-flows-exporter
+        - /usr/local/bin/wan-flows-exporter
+        - "{{ node_exporter_textfiles_dir }}/wan-flows.prom"
+        - "{{ node_exporter_textfiles_dir }}/wan-flows.prom.tmp"

@@ -23,6 +23,7 @@ Exporters expose metrics of hosts and Apps that don't speak Prometheus themselve
 - [SnapRAID-exporter](https://www.snapraid.it/) - SnapRAID scrub, sync and error state, through node-exporter's textfile collector
 - [Smartctl-exporter](https://github.com/prometheus-community/smartctl_exporter) - Disk SMART data
 - [Urbackup-exporter](https://github.com/ngosang/urbackup-exporter) - UrBackup backup system
+- [WAN-flows-exporter](wan-flows-exporter/README.md) - IPv4 connections towards public addresses, through node-exporter's textfile collector
 - [Windows-exporter](https://github.com/prometheus-community/windows_exporter) - Windows machine metrics
 - [X509-certificate-exporter](https://github.com/enix/x509-certificate-exporter) - X.509 certificate expiry
 
