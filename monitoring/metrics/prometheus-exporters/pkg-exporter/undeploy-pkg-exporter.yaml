@@ -1,8 +1,8 @@
 - name: Delete pkg-exporter configuration
   hosts: linux-selfmanaged
-  become: true
   tasks:
     - name: Remove the cron job, the APT hook, the metrics file and the APT hook markers
+      become: true
       ansible.builtin.file:
         path: "{{ item }}"
         state: absent

@@ -1,0 +1,38 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: snapraid
+spec:
+  groups:
+    - name: snapraid
+      rules:
+        - alert: SnapRAIDErrors
+          expr: snapraid_errors > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: SnapRAID found errors on {{ $labels.host }}
+            description: "SnapRAID reports {{ $value }} errors in the array; check `snapraid status` and fix them with `snapraid -e fix` before a disk fails."
+        - alert: SnapRAIDScrubOld
+          expr: snapraid_scrub_oldest_age_seconds > 45 * 86400
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: SnapRAID scrub overdue on {{ $labels.host }}
+            description: "The oldest block in the array was last scrubbed {{ $value | humanizeDuration }} ago; silent corruption there would go unnoticed."
+        - alert: SnapRAIDJobNotRunning
+          expr: time() - snapraid_job_last_end_timestamp_seconds > 5 * 86400
+          labels:
+            severity: warning
+          annotations:
+            summary: SnapRAID job not running on {{ $labels.host }}
+            description: "The omv-snapraid-diff job last ended {{ $value | humanizeDuration }} ago; the parity isn't kept up to date."
+        - alert: SnapRAIDStatusFailing
+          expr: snapraid_status_success == 0
+          for: 24h
+          labels:
+            severity: warning
+          annotations:
+            summary: SnapRAID status failing on {{ $labels.host }}
+            description: "`snapraid status` has been failing for a day, so the SnapRAID metrics are stale; run it by hand to see why."

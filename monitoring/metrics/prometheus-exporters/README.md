@@ -20,6 +20,7 @@ Exporters expose metrics of hosts and Apps that don't speak Prometheus themselve
 - [Pkg-exporter](https://github.com/margau/pkg-exporter) - Pending APT package updates
 - [pve-exporter](https://github.com/prometheus-pve/prometheus-pve-exporter) - Proxmox VE cluster information
 - [Qbittorrent-exporter](https://github.com/martabal/qbittorrent-exporter) - qBittorrent stats
+- [SnapRAID-exporter](https://www.snapraid.it/) - SnapRAID scrub, sync and error state, through node-exporter's textfile collector
 - [Smartctl-exporter](https://github.com/prometheus-community/smartctl_exporter) - Disk SMART data
 - [Urbackup-exporter](https://github.com/ngosang/urbackup-exporter) - UrBackup backup system
 - [Windows-exporter](https://github.com/prometheus-community/windows_exporter) - Windows machine metrics

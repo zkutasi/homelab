@@ -1,0 +1,19 @@
+- name: Deploy the SnapRAID textfile script
+  hosts: openmediavault
+  tasks:
+    - name: Install snapraid-prom.sh
+      become: true
+      ansible.builtin.copy:
+        src: config/static/snapraid-prom.sh
+        dest: /usr/local/bin/snapraid-prom.sh
+        mode: "0755"
+        owner: root
+        group: root
+    - name: Configure cron
+      become: true
+      ansible.builtin.template:
+        src: config/templates/cron-d/snapraid-exporter.j2
+        dest: /etc/cron.d/snapraid-exporter
+        mode: "0644"
+        owner: root
+        group: root

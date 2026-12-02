@@ -1,8 +1,8 @@
 - name: Delete lvm-prom-collector
   hosts: proxmox
-  become: true
   tasks:
     - name: Remove the cron job, the script and the metrics files
+      become: true
       ansible.builtin.file:
         path: "{{ item }}"
         state: absent

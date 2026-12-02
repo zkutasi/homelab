@@ -1,0 +1,13 @@
+- name: Delete the SnapRAID textfile script
+  hosts: openmediavault
+  tasks:
+    - name: Remove the cron job, the script and the metrics files
+      become: true
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/cron.d/snapraid-exporter
+        - /usr/local/bin/snapraid-prom.sh
+        - "{{ node_exporter_textfiles_dir }}/snapraid.prom"
+        - "{{ node_exporter_textfiles_dir }}/snapraid.prom.tmp"
