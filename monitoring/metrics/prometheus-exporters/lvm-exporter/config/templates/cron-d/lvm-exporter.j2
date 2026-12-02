@@ -1,0 +1,3 @@
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+*/5 * * * * root /usr/local/bin/lvm-prom-collector -t > {{ node_exporter_textfiles_dir }}/lvm.prom.tmp && mv {{ node_exporter_textfiles_dir }}/lvm.prom.tmp {{ node_exporter_textfiles_dir }}/lvm.prom

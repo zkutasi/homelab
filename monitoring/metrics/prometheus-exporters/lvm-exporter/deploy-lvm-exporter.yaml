@@ -1,0 +1,21 @@
+- name: Deploy lvm-prom-collector
+  hosts: proxmox
+  become: true
+  vars:
+    # renovate: datasource=git-refs depName=https://github.com/prometheus-community/node-exporter-textfile-collector-scripts currentValue=master
+    lvm_prom_collector_commit: 9f22320f026560c43c6bef7d1c0176459e37661b
+  tasks:
+    - name: Install lvm-prom-collector
+      ansible.builtin.get_url:
+        url: "https://raw.githubusercontent.com/prometheus-community/node-exporter-textfile-collector-scripts/{{ lvm_prom_collector_commit }}/lvm-prom-collector"
+        dest: /usr/local/bin/lvm-prom-collector
+        mode: "0755"
+        owner: root
+        group: root
+    - name: Configure cron
+      ansible.builtin.template:
+        src: config/templates/cron-d/lvm-exporter.j2
+        dest: /etc/cron.d/lvm-exporter
+        mode: "0644"
+        owner: root
+        group: root

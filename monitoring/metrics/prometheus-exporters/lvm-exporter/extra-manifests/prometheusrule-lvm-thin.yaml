@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lvm-thin
+spec:
+  groups:
+    - name: lvm-thin
+      rules:
+        - alert: LVMThinPoolMetadataFilling
+          expr: node_lvm_thin_pools_metadata > 85
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: LVM thin pool metadata of {{ $labels.vgroup }} on {{ $labels.host }} filling up
+            description: "The metadata of the thin pool in volume group {{ $labels.vgroup }} is {{ printf \"%.1f\" $value }}% full; when it is full, the pool stops writing. Extend it with lvextend --poolmetadatasize."
+        - alert: LVMThinPoolMetadataFilling
+          expr: node_lvm_thin_pools_metadata > 95
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: LVM thin pool metadata of {{ $labels.vgroup }} on {{ $labels.host }} filling up
+            description: "The metadata of the thin pool in volume group {{ $labels.vgroup }} is {{ printf \"%.1f\" $value }}% full; when it is full, the pool stops writing. Extend it with lvextend --poolmetadatasize."

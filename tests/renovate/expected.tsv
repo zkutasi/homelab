@@ -23,5 +23,6 @@ regex	ee/execution-environment.yaml	example-pinned	1.2.3	pypi	-
 regex	ee/execution-environment.yaml	example-range	2.0.1	pypi	-
 regex	ee/execution-environment.yaml	ghcr.io/ansible-community/community-ee-base	2.21.5-2	docker	digest
 regex	tools/deploy-tool.yaml	example/tool	1.10.2	github-releases	-
+regex	tools/deploy-tool.yaml	https://github.com/example/scripts	master	git-refs	digest
 regex	tools/deploy-tools.sh	ansible-navigator	26.11.0	pypi	-
 regex	tools/deploy-tools.sh	https://github.com/example/catalog	main	git-refs	digest

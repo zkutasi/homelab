@@ -13,6 +13,7 @@ Exporters expose metrics of hosts and Apps that don't speak Prometheus themselve
 - [Helm-exporter](https://github.com/sstarcher/helm-exporter) - Helm release stats
 - [K8s-ephemeral-storage-metrics](https://github.com/jmcgrath207/k8s-ephemeral-storage-metrics) - Kubernetes ephemeral storage usage
 - [Kopia-exporter](https://github.com/ymettier/kopia_go_exporter) - Kopia backup repositories
+- [lvm-prom-collector](https://github.com/prometheus-community/node-exporter-textfile-collector-scripts) - LVM thin pool usage, through node-exporter's textfile collector
 - [Node-exporter](https://github.com/prometheus/node_exporter) - Machine metrics
 - [NUT Exporter](https://github.com/DRuggeri/nut_exporter) - UPS data from Network UPS Tools
 - [Pihole-exporter](https://github.com/eko/pihole-exporter) - Pi-hole ad blocker stats

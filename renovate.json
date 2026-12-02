@@ -64,6 +64,16 @@
       ]
     },
     {
+      "customType": "regex",
+      "description": "A <name>_commit: <git commit> playbook variable whose '# renovate: datasource=... depName=... currentValue=...' annotation names the branch it follows",
+      "managerFilePatterns": [
+        "/(^|/)deploy.*\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s+currentValue=(?<currentValue>\\S+)\\s*\\n\\s*[a-z0-9_]+_commit:\\s*\"?(?<currentDigest>[0-9a-f]{40})\"?"
+      ]
+    },
+    {
       "customType": "jsonata",
       "fileFormat": "yaml",
       "managerFilePatterns": [

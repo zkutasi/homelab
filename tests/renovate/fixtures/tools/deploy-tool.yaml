@@ -2,3 +2,9 @@
   hosts: all
   vars:
     requested_binary_repo_version: "example/tool:1.10.2"
+- name: Deploy script pinned to a git commit
+  hosts: all
+  vars:
+    # renovate: datasource=git-refs depName=https://github.com/example/scripts currentValue=master
+    example_script_commit: 89abcdef0123456789abcdef0123456789abcdef
+    unannotated_commit: fedcba9876543210fedcba9876543210fedcba98
