@@ -22,6 +22,7 @@ Exporters expose metrics of hosts and Apps that don't speak Prometheus themselve
 - [Qbittorrent-exporter](https://github.com/martabal/qbittorrent-exporter) - qBittorrent stats
 - [SnapRAID-exporter](https://www.snapraid.it/) - SnapRAID scrub, sync and error state, through node-exporter's textfile collector
 - [Smartctl-exporter](https://github.com/prometheus-community/smartctl_exporter) - Disk SMART data
+- [Systemd-units-exporter](systemd-units-exporter/README.md) - Failed systemd services and service restarts, through node-exporter's textfile collector
 - [Urbackup-exporter](https://github.com/ngosang/urbackup-exporter) - UrBackup backup system
 - [WAN-flows-exporter](wan-flows-exporter/README.md) - IPv4 connections towards public addresses, through node-exporter's textfile collector
 - [Windows-exporter](https://github.com/prometheus-community/windows_exporter) - Windows machine metrics

@@ -1,0 +1,19 @@
+- name: Deploy systemd-units-exporter
+  hosts: linux-selfmanaged:synology
+  tasks:
+    - name: Install the script
+      become: true
+      ansible.builtin.copy:
+        src: config/static/systemd-units-exporter.sh
+        dest: /usr/local/bin/systemd-units-exporter
+        mode: "0755"
+        owner: root
+        group: root
+    - name: Configure cron
+      become: true
+      ansible.builtin.template:
+        src: config/templates/cron-d/systemd-units-exporter.j2
+        dest: /etc/cron.d/systemd-units-exporter
+        mode: "0644"
+        owner: root
+        group: root

@@ -1,0 +1,13 @@
+- name: Delete systemd-units-exporter
+  hosts: linux-selfmanaged:synology
+  tasks:
+    - name: Remove the cron job, the script and the metrics files
+      become: true
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/cron.d/systemd-units-exporter
+        - /usr/local/bin/systemd-units-exporter
+        - "{{ node_exporter_textfiles_dir }}/systemd-units.prom"
+        - "{{ node_exporter_textfiles_dir }}/systemd-units.prom.tmp"
