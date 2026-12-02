@@ -271,6 +271,7 @@ Receive and transmit rate per host, Linux and Windows.
 One panel per Docker host, titled with the host: receive and transmit rate per container.
 
 - The panel is repeated per host by the hidden `host` variable (every host that reports container metrics), so a new Docker host gets its panel by itself.
+- Containers with `network_mode: host` have no network interfaces of their own: cAdvisor reports the host's whole interfaces for each of them, so every such container shows the host's total traffic and the stacked graph counts it once per container. They are deliberately left in; read a host-network container's line as the host's traffic, not its own.
 
 #### K8s system networking
 
