@@ -1,10 +1,13 @@
 #!/bin/bash
 
 function usage() {
-    echo "Usage: $0"
+    echo "Usage: $0 [<common-ansible-run-playbook.sh options>]"
     echo ""
-    echo "Upgrades the Kubernetes cluster with kubespray's upgrade-cluster.yml playbook. Run it from its own folder. Takes no options."
+    echo "Upgrades the Kubernetes cluster with kubespray's upgrade-cluster.yml playbook. Run it from its own folder."
+    echo "All options but --help are passed on to common-ansible-run-playbook.sh, for example --quiet or --limit."
 }
+
+EXTRA_PARAMS=()
 
 while [ $# -ge 1 ]; do
   case "$1" in
@@ -13,9 +16,7 @@ while [ $# -ge 1 ]; do
       exit 0
       ;;
     *)
-      echo "ERROR: unknown parameter \"$1\""
-      usage
-      exit 1
+      EXTRA_PARAMS+=("$1")
       ;;
   esac
   shift
@@ -53,7 +54,8 @@ fi
     --no-check \
     --extra-args "--become" \
     --extra-args "-e system_upgrade=true" \
-    --extra-args "-e kube_version=${KUBE_VERSION}"
+    --extra-args "-e kube_version=${KUBE_VERSION}" \
+    "${EXTRA_PARAMS[@]}"
 RC=$?
 
 popd || exit 1

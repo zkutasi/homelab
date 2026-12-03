@@ -237,11 +237,12 @@ How this repository is organised and the conventions every App follows. Follow t
 - Ansible playbooks are executed from the repository root through the `common-ansible-run-playbook.sh` wrapper, passing the playbook path relative to the root. It runs in check and diff mode by default, so nothing changes until `--no-check` is added. It refuses to run from any other folder, unless that folder has its own `ansible.cfg`, since the execution environment would otherwise not see the repository's `ansible.cfg`.
 - `--quiet` on the wrapper shows only what changed or failed, with diffs and the play recap: timing callbacks, ok and skipped hosts, colours, ansible-runner's escape sequences and blank lines are dropped, and stderr is merged into the output. The exit code stays the playbook's.
 - Kubernetes deployment scripts (`deploy-k8s.sh` and `undeploy-k8s.sh`) are executed from the folder containing the script, as they pick up the files lying next to them.
+- `--quiet` on the `deploy-k8s.sh` script of a Helm-based App, passed on to `common-deploy-helm.sh` (also through `common-deploy-cnpg.sh`), leaves out the chart's notes, by far the longest part of Helm's output. The other Kubernetes helpers print a line per object and have no `--quiet`.
 - Scripts never change their own working directory; paths relative to the caller's directory are deliberate. Where a script needs the repository root, it builds the path from `git rev-parse --show-toplevel`.
 
 #### Prerequisites on the control host
 
-- Ansible runs inside a locally built execution environment (a container image with Ansible and all required collections), built once with `automation/ansible/deploy-ansible.sh`.
+- Ansible runs inside a locally built execution environment (a container image with Ansible and all required collections), built once with `automation/ansible/deploy-ansible.sh` (`--quiet` shows only errors and the build's steps).
 - The Ansible inventory lives in a separate private git repository, cloned into `automation/ansible/homelab-ansible-inventory`. It is ignored by this repository, so no host details or passwords end up here.
 - The scripts call a few command-line tools directly: `kubectl`, `helm`, `kompose`, `kustomize`, `sops`, `age`, `curl`, `jq` and the Go-based `yq` (mikefarah/yq v4; the Python `yq` wrapper of the same name doesn't work).
 - The repository's own playbooks install them:
@@ -259,6 +260,7 @@ How this repository is organised and the conventions every App follows. Follow t
   - they set `NS`, `RELEASE_NAME`, `CHART_NAME`, `VERSION` etc.;
   - they collect their arguments in that loop into the `EXTRA_PARAMS` array (after any fixed options of their own, like `EXTRA_PARAMS=(--delete-namespace 0)`) and pass them on as `"${EXTRA_PARAMS[@]}"`;
   - they call the matching helper through `"$(git rev-parse --show-toplevel)"/common-<x>.sh`.
+- Other scripts that call a common script with fixed options of their own (the kubespray `run-install.sh` and `run-upgrade.sh`, `update-homelab-config.sh`) pass every other argument on in the same `EXTRA_PARAMS` way, so the common script's options, like `--quiet` or `--limit`, work through them without being declared twice.
 - A tool is written in one language: Bash, with `yq` and `jq` for any YAML or JSON work, never mixed with Python helpers. Ansible playbooks it runs stay separate files.
 
 #### Ansible
@@ -412,6 +414,7 @@ How this repository is organised and the conventions every App follows. Follow t
 ##### Molecule
 
 - `tests/run.sh --molecule [<role>...]` runs every Molecule scenario of the given roles, or of all roles that have some.
+- `tests/run.sh` runs Molecule with `--quiet`, compact like the other suites: Ansible's ok and skipped hosts are left out, changed and failed tasks, warnings and the recaps stay. `tests/molecule/molecule.sh` run on its own shows everything unless given `--quiet`.
 - Molecule runs inside the execution environment, so tests and deploys share one ansible-core and one set of collections, and it drives the host's Docker through the mounted socket.
 - The scenarios run with the repository's `ansible.cfg`, like a real run, and connect as a normal user with passwordless sudo, like the hosts: a scenario's plays use `become` where the role's callers do, and setup or checks that need root use it too.
 - `--keep` runs the scenarios one by one without removing their target and stops at the first failed one, so its target can be inspected; the next run removes it.
@@ -439,7 +442,7 @@ How this repository is organised and the conventions every App follows. Follow t
 
 #### Repository-wide helper
 
-- Some configurations depend on the list of all Apps: the reverse proxy, the local DNS entries, the dashboard and the uptime monitoring. Whenever an App is added or removed, run `update-homelab-config.sh` from the repository root, which regenerates and redeploys all of these in one go.
+- Some configurations depend on the list of all Apps: the reverse proxy, the local DNS entries, the dashboard and the uptime monitoring. Whenever an App is added or removed, run `update-homelab-config.sh` from the repository root, which regenerates and redeploys all of these in one go. It passes its options on to `common-ansible-run-playbook.sh`, and `--quiet` to the Gatus deployment too.
 
 #### Linting
 

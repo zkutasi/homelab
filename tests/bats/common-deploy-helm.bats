@@ -331,3 +331,11 @@ function deploy() {
   run "${HELPER}" --type truecharts --chart-name oci://tccr.io/truecharts/web --namespace web --release-name web --version 1.0.0
   assert_failure 1
 }
+
+# --- --quiet ---
+
+@test "--quiet hides the chart's notes" {
+  deploy --version 1.0.0 --quiet
+  assert_success
+  assert_stub_called "helm upgrade --install web oci://registry.example.com/charts/web --version 1.0.0 --namespace web --create-namespace --hide-notes"
+}

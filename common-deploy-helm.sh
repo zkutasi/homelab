@@ -15,6 +15,7 @@ KUBE_VERSION=
 LATEST=0
 NS=
 POST_RENDERER=
+QUIET=0
 RELEASE_NAME=
 REPO_NAME=
 REPO_URL=
@@ -24,7 +25,7 @@ VERSION=
 
 function usage() {
     cat <<EOF
-Usage: $0 --chart-name <chart-name> --namespace <namespace> --release-name <release-name> [--app <app-name>] [--type <helm|truecharts|local>] [--repo-url <repo-url>] [--extra-values <file>] [--latest] [--no-extra-manifests] [--post-renderer <post-renderer>] [--template] [--template-output <file>] [--kube-version <version>] [--debug] [--version <version>]
+Usage: $0 --chart-name <chart-name> --namespace <namespace> --release-name <release-name> [--app <app-name>] [--type <helm|truecharts|local>] [--repo-url <repo-url>] [--extra-values <file>] [--latest] [--no-extra-manifests] [--post-renderer <post-renderer>] [--template] [--template-output <file>] [--kube-version <version>] [--debug] [--quiet] [--version <version>]
 
 Options:
   --app <app-name>            Name of the application (default: app)
@@ -36,6 +37,7 @@ Options:
   --namespace <namespace>     Kubernetes namespace to deploy to (required)
   --no-extra-manifests        Do not apply the ./extra-manifests folder (e.g. when deploying a helper chart for an App)
   --post-renderer <post-renderer> Helm post-renderer script to modify manifests before deployment
+  --quiet                     Leave out the chart's notes from Helm's output
   --release-name <release-name> Helm release name (required)
   --repo-url <repo-url>       URL of the Helm chart repository (required for helm deployment type)
   --template                  Template out the results for testing, do not deploy
@@ -91,6 +93,9 @@ while [ $# -ge 1 ]; do
       ;;
     --no-extra-manifests)
       EXTRA_MANIFESTS=0
+      ;;
+    --quiet)
+      QUIET=1
       ;;
     --post-renderer)
       require_value "$1" "$2"
@@ -238,6 +243,7 @@ fi
 if [ "${TEMPLATE}" -eq 0 ]; then
   echo "Install helm chart..."
   CMD=(helm upgrade --install "${CMD[@]}")
+  [ "${QUIET}" -eq 1 ] && CMD+=(--hide-notes)
 else
   echo "Template out the result..."
   CMD=(helm template "${CMD[@]}")

@@ -67,6 +67,8 @@ Kubespray requires an inventory to identify what to do with the Nodes, which rol
 
     `./run-install.sh`
 
+    `run-install.sh` and `run-upgrade.sh` pass every option but `--help` on to `common-ansible-run-playbook.sh`, so `--quiet` shows only changes, failures and the recaps, and `--limit` runs on some hosts only. `run-ping.sh --quiet` prints one line per host.
+
 ### Upgrade
 
 You upgrade via checking out a new version of Kubespray first. So lets say, you installed via kubespray 2.29.0. Then you check out the N+1 version first (2.30.0), and upgrade, then the next one. Never jump between versions, it is not supported. Also jump only one Kubernetes major version at a time.
@@ -90,7 +92,7 @@ You upgrade via checking out a new version of Kubespray first. So lets say, you 
 
 ## Commands
 
-- Special tags can be used to run a subset of activities only. Use the `--extra-args "--tags <TAGS>"` extra argument in the `run-install.sh` script
+- Special tags can be used to run a subset of activities only. Pass `--extra-args "--tags <TAGS>"` to `run-install.sh`, which hands it on to the playbook wrapper
   - `coredns,nodelocaldns` - If modifying CoreDNS/NodeLocalDNS
   - `download,calico` - If modifying Calico settings
   - `resolvconf` - If modifying /etc/resolv.conf in any way

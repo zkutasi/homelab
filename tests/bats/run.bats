@@ -134,7 +134,7 @@ tests/bats/wrappers.bats"
   assert_output --partial "takes no arguments without --changed"
 }
 
-@test "--molecule hands over to the Molecule runner, with --changed, --list and the roles when given" {
+@test "--molecule hands over to the Molecule runner, quiet, with --changed, --list and the roles when given" {
   write_stub "${FAKE_REPO}/tests/molecule/molecule.sh"
   run "${RUNNER}" --molecule binary-install
   assert_success
@@ -142,9 +142,9 @@ tests/bats/wrappers.bats"
   assert_success
   run "${RUNNER}" --molecule --keep binary-install
   assert_success
-  assert_stub_calls "molecule.sh binary-install" \
-    "molecule.sh --changed --list automation/ansible/roles/binary-install/tasks/main.yaml" \
-    "molecule.sh --keep binary-install"
+  assert_stub_calls "molecule.sh --quiet binary-install" \
+    "molecule.sh --quiet --changed --list automation/ansible/roles/binary-install/tasks/main.yaml" \
+    "molecule.sh --quiet --keep binary-install"
 }
 
 @test "there is no default suite" {

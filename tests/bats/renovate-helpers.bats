@@ -58,7 +58,18 @@ apps/done/chart/Chart.yaml:1"
   cd "${FAKE_REPO}" || exit 1
   RENOVATE_TOKEN=token run "${RENOVATE_DIR}/dry-run.sh"
   assert_success
-  run grep -c "^docker run .* ghcr.io/renovatebot/renovate:43.1.0 renovate --platform=local --dry-run=full --print-config$" "${STUB_LOG}"
+  run grep -c "^docker run .* --env LOG_LEVEL=debug .* ghcr.io/renovatebot/renovate:43.1.0 renovate --platform=local --dry-run=full --print-config$" "${STUB_LOG}"
+  assert_output "1"
+}
+
+@test "dry-run.sh --quiet logs at info level, without printing the config" {
+  copy_into_repo "${RENOVATE_DIR}/dry-run.sh" "${RENOVATE_DIR}/renovate-oss/deploy-k8s.sh"
+  make_stub helm 0 "image: {registry: ghcr.io, repository: renovatebot/renovate, tag: 43.1.0}"
+  make_stub docker
+  cd "${FAKE_REPO}" || exit 1
+  RENOVATE_TOKEN=token run "${RENOVATE_DIR}/dry-run.sh" --quiet
+  assert_success
+  run grep -c "^docker run .* --env LOG_LEVEL=info .* ghcr.io/renovatebot/renovate:43.1.0 renovate --platform=local --dry-run=full$" "${STUB_LOG}"
   assert_output "1"
 }
 

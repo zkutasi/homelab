@@ -146,3 +146,11 @@ function docker_answering() {
   assert_output "destroy -s default
 test -s default --destroy=never"
 }
+
+@test "--quiet hides Ansible's ok and skipped hosts in the scenarios' runs" {
+  docker_answering "" "" sha256:new
+  run "${RUNNER}" --quiet tool-install
+  assert_success
+  run grep -c "^docker run --rm --user [0-9]*:[0-9]* --group-add 999 -e HOME=/tmp -e ANSIBLE_DISPLAY_OK_HOSTS=false -e ANSIBLE_DISPLAY_SKIPPED_HOSTS=false -v /var/run/docker.sock:/var/run/docker.sock .* test --all$" "${STUB_LOG}"
+  assert_output "1"
+}

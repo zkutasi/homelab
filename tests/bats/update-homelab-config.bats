@@ -20,10 +20,12 @@ setup() {
   assert_output --partial "Usage:"
 }
 
-@test "an unknown option is refused" {
-  run "${SCRIPT}" --bogus
-  assert_failure 1
-  assert_output --partial 'ERROR: unknown parameter "--bogus"'
+@test "every option but --help is passed on to the playbook wrapper, and only --quiet to Gatus too" {
+  write_stub "${FAKE_REPO}/common-ansible-run-playbook.sh"
+  run "${SCRIPT}" --quiet --limit pihole
+  assert_success
+  assert_stub_called "common-ansible-run-playbook.sh --playbook ${FAKE_REPO}/update-homelab-config.yaml --no-check --quiet --limit pihole"
+  assert_stub_calls "common-ansible-run-playbook.sh --playbook ${FAKE_REPO}/update-homelab-config.yaml --no-check --quiet --limit pihole" "deploy-k8s.sh --quiet" "PWD=${GATUS_DIR}"
 }
 
 @test "the config playbook runs for real, then Gatus is redeployed from its own folder" {

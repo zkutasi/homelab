@@ -47,3 +47,13 @@ ansible-builder build -vvv -f ${FAKE_REPO}/automation/ansible/ansible-execution-
   assert_output --partial 'ERROR: unknown parameter "--bogus"'
   assert_stub_not_called sudo
 }
+
+@test "--quiet quiets apt and pipx and builds with the build's steps only" {
+  run "${SCRIPT}" --quiet
+  assert_success
+  run cat "${STUB_LOG}"
+  assert_output "sudo apt-get install -y -qq pipx
+pipx install --force --quiet ansible-navigator==${NAVIGATOR_VERSION}
+pipx install --force --quiet ansible-builder==${BUILDER_VERSION}
+ansible-builder build -v1 -f ${FAKE_REPO}/automation/ansible/ansible-execution-environment/execution-environment.yaml --context ${FAKE_REPO}/automation/ansible/ansible-execution-environment/context -t ansible-execution-environment:latest"
+}

@@ -63,3 +63,10 @@ exit 0'
   assert [ ! -e app-postgresql-values-private.yaml ]
   assert_stub_called "common-deploy-helm.sh --chart-name cnpg/cluster --release-name postgresql --namespace web --repo-url https://cloudnative-pg.github.io/charts --version ${CNPG_VERSION} --app app-postgresql --no-extra-manifests --template --debug"
 }
+
+@test "--quiet is passed on to common-deploy-helm.sh" {
+  run "${HELPER}" --namespace web --template --quiet
+  assert_success
+  refute_output --partial "Ignoring --quiet"
+  assert_stub_called "common-deploy-helm.sh --chart-name cnpg/cluster --release-name postgresql --namespace web --repo-url https://cloudnative-pg.github.io/charts --version ${CNPG_VERSION} --app app-postgresql --no-extra-manifests --template --quiet"
+}

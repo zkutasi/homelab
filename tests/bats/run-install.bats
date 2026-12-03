@@ -43,3 +43,9 @@ setup() {
   assert_failure 1
   assert_output --partial "ERROR: No kubespray-repo folder here"
 }
+
+@test "every option but --help is passed on to the playbook wrapper" {
+  run ./run-install.sh --quiet --limit k8s-worker-1
+  assert_success
+  assert_stub_called "common-ansible-run-playbook.sh --ansible-navigator-config ${FAKE_REPO}/.ansible-navigator.yaml --inventory ${SCRIPT_DIR}/inventory/hosts.yaml --playbook ${SCRIPT_DIR}/kubespray-repo/cluster.yml --no-check --extra-args --become --quiet --limit k8s-worker-1"
+}

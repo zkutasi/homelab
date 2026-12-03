@@ -71,3 +71,9 @@ function set_kube_version() {
   run ./run-upgrade.sh
   assert_failure 2
 }
+
+@test "every option but --help is passed on to the playbook wrapper" {
+  run ./run-upgrade.sh --quiet
+  assert_success
+  assert_stub_called "common-ansible-run-playbook.sh --ansible-navigator-config ${FAKE_REPO}/.ansible-navigator.yaml --inventory ${SCRIPT_DIR}/inventory/hosts.yaml --playbook ${SCRIPT_DIR}/kubespray-repo/upgrade-cluster.yml --no-check --extra-args --become --extra-args -e\\ system_upgrade=true --extra-args -e\\ kube_version=${KUBE_VERSION} --quiet"
+}

@@ -47,6 +47,8 @@ winrm enumerate winrm/config/Listener
     ./automation/ansible/deploy-ansible.sh
     ```
 
+    `--quiet` shows only errors and the build's steps, instead of apt's, pipx's and the full build output.
+
 ### Ansible inventory setup
 
 1. Create an inventory folder
@@ -185,7 +187,7 @@ App-specific variables are documented in each App's own README.
 
 Some helper scripts are placed in the repo to ease the execution of the playbooks.
 
-- `run-ping.sh` - The very first thing to do is to check your inventory setup, whether the IPs work or not
+- `run-ping.sh` - The very first thing to do is to check your inventory setup, whether the IPs work or not. `--quiet` prints one line per host.
 - `run-fact-gathering.sh` - Useful to get all the magic variables and facts Ansible would get automatically.
 - `common-ansible-run-playbook.sh` - A wrapper script to execute a playbook. By default it runs with check-mode and diff-mode. Check the usage of it if needed.
 - To check whether the config files are applied or not, one can run for example `ansible-navigator exec -- ansible-config dump --only-change`, to list the non-default configurations

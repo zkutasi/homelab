@@ -1,7 +1,7 @@
 #!/bin/bash
 
 function usage() {
-    echo "Usage: $0 [--changed <file>... | --list] [--keep] [<role>...]"
+    echo "Usage: $0 [--changed <file>... | --list] [--keep] [--quiet] [<role>...]"
     echo ""
     echo "Runs every Molecule scenario of the given roles (all roles with a molecule folder by default) inside the"
     echo "Ansible execution environment, against systemd containers built from tests/molecule/Dockerfile."
@@ -14,11 +14,13 @@ function usage() {
     echo "  --keep        Run the scenarios one by one without removing their target, and stop at the first failed one,"
     echo "                so its target can be inspected; the next run removes it"
     echo "  --list        Only print which roles would be tested"
+    echo "  --quiet       Leave out Ansible's ok and skipped hosts; changed and failed tasks, warnings and recaps stay"
 }
 
 CHANGED=0
 KEEP=0
 LIST=0
+QUIET_ENV=()
 ARGS=()
 while [ $# -ge 1 ]; do
   case "$1" in
@@ -34,6 +36,9 @@ while [ $# -ge 1 ]; do
       ;;
     --list)
       LIST=1
+      ;;
+    --quiet)
+      QUIET_ENV=(-e ANSIBLE_DISPLAY_OK_HOSTS=false -e ANSIBLE_DISPLAY_SKIPPED_HOSTS=false)
       ;;
     --*)
       echo "ERROR: unknown parameter \"$1\""
@@ -137,7 +142,7 @@ for ROLE in "${ROLES[@]}"; do
   echo "INFO: Testing ${ROLE}..."
   # molecule ROLE_ARGS..., in the role's folder inside the execution environment
   function molecule_in_ee() {
-    docker run --rm "${TTY[@]}" --user "$(id -u):$(id -g)" --group-add "${DOCKER_GID}" -e HOME=/tmp \
+    docker run --rm "${TTY[@]}" --user "$(id -u):$(id -g)" --group-add "${DOCKER_GID}" -e HOME=/tmp "${QUIET_ENV[@]}" \
       -v /var/run/docker.sock:/var/run/docker.sock -v "${REPO_ROOT}:/code" -w "/code/automation/ansible/roles/${ROLE}" \
       --entrypoint molecule "${EE_IMAGE}" -c /code/tests/molecule/config.yml "$@"
   }

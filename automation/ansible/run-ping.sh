@@ -1,16 +1,28 @@
 #!/bin/bash
 
 function usage() {
-    echo "Usage: $0"
+    echo "Usage: $0 [--quiet]"
     echo ""
-    echo "Pings all Linux and Windows inventory hosts with Ansible. Takes no options."
+    echo "Pings all Linux and Windows inventory hosts with Ansible."
+    echo ""
+    echo "Options:"
+    echo "  --help    Display this help message"
+    echo "  --quiet   Print one line per host instead of its full result"
 }
+
+QUIET_ARGS=()
+FAILED=0
+ESC=$'\033'
+CR=$'\r'
 
 while [ $# -ge 1 ]; do
   case "$1" in
     --help)
       usage
       exit 0
+      ;;
+    --quiet)
+      QUIET_ARGS=(--one-line)
       ;;
     *)
       echo "ERROR: unknown parameter \"$1\""
@@ -29,7 +41,7 @@ for group in linux windows; do
     ansible_module="ansible.windows.win_ping"
   fi
 
-  CMD=(ansible --inventory homelab-ansible-inventory/inventory -m "${ansible_module}" --limit "${group}" all)
+  CMD=(ansible --inventory homelab-ansible-inventory/inventory -m "${ansible_module}" --limit "${group}" "${QUIET_ARGS[@]}" all)
   if command -v ansible-navigator >/dev/null 2>&1; then
     echo "Using ansible-navigator..."
     REPO_ROOT=$(git rev-parse --show-toplevel)
@@ -43,6 +55,14 @@ for group in linux windows; do
   fi
 
   echo "Executing command: ${CMD[*]}"
-  "${CMD[@]}"
-
+  if [ "${#QUIET_ARGS[@]}" -gt 0 ]; then
+    # Drops ansible-runner's encoded event data, colours, carriage returns and blank lines, as common-ansible-run-playbook.sh does
+    "${CMD[@]}" 2>&1 | sed -E "s/${ESC}\[K[A-Za-z0-9+\/=]*${ESC}\[[0-9]+D${ESC}\[K//g; s/${ESC}\[[0-9;]*[mK]//g; s/${CR}//g; /^[[:space:]]*\$/d"
+    RC=${PIPESTATUS[0]}
+  else
+    "${CMD[@]}"
+    RC=$?
+  fi
+  [ "${RC}" -ne 0 ] && FAILED=1
 done
+exit "${FAILED}"

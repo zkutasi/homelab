@@ -1,16 +1,28 @@
 #!/bin/bash
 
 function usage() {
-    echo "Usage: $0"
+    echo "Usage: $0 [--quiet]"
     echo ""
-    echo "Runs Renovate locally against this repo in full dry-run mode, needs RENOVATE_TOKEN set. Takes no options."
+    echo "Runs Renovate locally against this repo in full dry-run mode, needs RENOVATE_TOKEN set."
+    echo ""
+    echo "Options:"
+    echo "  --help    Display this help message"
+    echo "  --quiet   Log at info level instead of debug, without printing the resolved config: what Renovate would"
+    echo "            update, warnings and errors stay"
 }
+
+LOG_LEVEL=debug
+PRINT_CONFIG=(--print-config)
 
 while [ $# -ge 1 ]; do
   case "$1" in
     --help)
       usage
       exit 0
+      ;;
+    --quiet)
+      LOG_LEVEL=info
+      PRINT_CONFIG=()
       ;;
     *)
       echo "ERROR: unknown parameter \"$1\""
@@ -37,11 +49,11 @@ fi
 docker run --rm \
     --volume "$(git rev-parse --show-toplevel):/repo" \
     --workdir /repo \
-    --env LOG_LEVEL=debug \
+    --env LOG_LEVEL="${LOG_LEVEL}" \
     --env RENOVATE_TOKEN="${RENOVATE_TOKEN}" \
     --env RENOVATE_GITHUB_COM_TOKEN="${RENOVATE_TOKEN}" \
     "${RENOVATE_IMAGE}" \
     renovate \
     --platform=local \
     --dry-run=full \
-    --print-config
+    "${PRINT_CONFIG[@]}"

@@ -15,7 +15,7 @@ TEMPLATE=0
 EXTRA_PARAMS=()
 
 function usage() {
-    echo "Usage: $0 [--app <app-name>] [--namespace <namespace>] [--release-name <release-name>] [--db-database <name>] [--db-username <name>] [--db-password <password>] [--template] [--debug]"
+    echo "Usage: $0 [--app <app-name>] [--namespace <namespace>] [--release-name <release-name>] [--db-database <name>] [--db-username <name>] [--db-password <password>] [--template] [--debug] [--quiet]"
     echo ""
     echo "Options:"
     echo "  --app <app-name>            Name of the database App, also the default namespace (default: app-postgresql)"
@@ -26,6 +26,7 @@ function usage() {
     echo "  --db-password <password>    Password of the owner, used only when its secret doesn't exist yet (default: random)"
     echo "  --template                  Only template out the database chart: no namespace, secret or values file is created, nothing is deployed"
     echo "  --debug                     Passed on to common-deploy-helm.sh: pass --debug to helm"
+    echo "  --quiet                     Passed on to common-deploy-helm.sh: leave out the chart's notes"
     echo "  --help                      Show this help"
     echo ""
     echo "Any other option is ignored, so a calling App can pass its own options on unchanged."
@@ -79,7 +80,7 @@ while [ $# -ge 1 ]; do
     --template)
       TEMPLATE=1
       ;;
-    --debug)
+    --debug|--quiet)
       EXTRA_PARAMS+=("$1")
       ;;
     *)

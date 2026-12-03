@@ -106,7 +106,8 @@ fi
 # Each suite runs in a subshell, so its exit and its cleanup trap stay its own
 
 function suite_molecule() (
-  OPTIONS=()
+  # Compact like the other suites: changed and failed tasks and the recaps only
+  OPTIONS=(--quiet)
   [ "${CHANGED}" -eq 1 ] && OPTIONS+=(--changed)
   [ "${LIST}" -eq 1 ] && OPTIONS+=(--list)
   [ "${KEEP}" -eq 1 ] && OPTIONS+=(--keep)

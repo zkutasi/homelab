@@ -75,6 +75,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
     RENOVATE_TOKEN=XXXX ./automation/gitops/renovate/dry-run.sh
     ```
 
+    `--quiet` logs at info level instead of debug and leaves out the resolved config: what Renovate would update, warnings and errors stay.
+
 - Add the `# renovate: image=…` comment to every local chart's `Chart.yaml` that names exactly one image in its values, so Renovate tracks its `appVersion`.
 
     ```bash

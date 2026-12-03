@@ -129,3 +129,29 @@ setup() {
   done
   assert_stub_not_called ansible
 }
+
+@test "run-ping.sh --quiet prints one line per host and fails when any group fails" {
+  copy_into_repo "${ANSIBLE_DIR}/run-ping.sh"
+  cd "${FAKE_REPO}/${ANSIBLE_DIR}" || exit 1
+  make_stub_script ansible 'printf "\033[0;32mhost1 | SUCCESS => {}\033[0m\r\n\n"; case "$*" in *windows*) exit 4 ;; esac'
+  run ./run-ping.sh --quiet
+  assert_failure 1
+  assert_line "host1 | SUCCESS => {}"
+  refute_line --partial $'\033'
+  refute_line ""
+  assert_stub_calls \
+    "ansible --inventory homelab-ansible-inventory/inventory -m ping --limit linux --one-line all" \
+    "ansible --inventory homelab-ansible-inventory/inventory -m ansible.windows.win_ping --limit windows --one-line all"
+}
+
+@test "Kubespray's run-ping.sh --quiet prints one line per host and passes the exit code on" {
+  copy_into_repo "${KUBESPRAY}/run-ping.sh"
+  local dir="${FAKE_REPO}/${KUBESPRAY}"
+  mkdir -p "${dir}/kubespray-repo" && touch "${dir}/kubespray-repo/ansible.cfg"
+  cd "${dir}" || exit 1
+  make_stub_script ansible 'printf "\033[0;31mnode1 | UNREACHABLE! => {}\033[0m\r\n"; exit 4'
+  run ./run-ping.sh --quiet
+  assert_failure 4
+  assert_line "node1 | UNREACHABLE! => {}"
+  assert_stub_calls "ansible --inventory inventory/hosts.yaml -m ping --one-line all"
+}
