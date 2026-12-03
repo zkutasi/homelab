@@ -10,7 +10,7 @@ Centralized network visibility and continuous asset discovery. Monitor devices, 
 
 ## The setup
 
-It runs on the first host of the `dnsserver` group and finds devices by ARP scanning the subnet.
+It runs on the `networkmonitoring` hosts and finds devices by ARP scanning the subnet.
 
 ## Prerequisites
 
@@ -69,5 +69,3 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
-
-- No Pi-hole plugin is loaded: Pi-hole runs in Docker's bridge network and only sees pseudo-MACs (`ip-…`) for its clients, which NetAlertX's Pi-hole plugins skip.

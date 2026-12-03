@@ -1,5 +1,5 @@
 - name: Deploy netalertx as docker
-  hosts: dnsserver[0]
+  hosts: networkmonitoring
   roles:
     - docker-compose
   vars:

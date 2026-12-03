@@ -587,18 +587,13 @@ standalone:
       docker_ipv6_ula_subnet: "{{ docker_ipv6_ula_subnet_prefix }}:f004::/64"
       exposed_services:
         - name: standalone-hosts-host04-exposed-services-0-name
+          icon: standalone-hosts-host04-exposed-services-0-icon
           type: standalone-hosts-host04-exposed-services-0-type
           proxy_url_prefix: standalone-hosts-host04-exposed-services-0-proxy-url-prefix
-          backend_port: "{{ port_netalertx }}"
-        - name: standalone-hosts-host04-exposed-services-1-name
-          icon: standalone-hosts-host04-exposed-services-1-icon
-          type: standalone-hosts-host04-exposed-services-1-type
-          proxy_url_prefix: standalone-hosts-host04-exposed-services-1-proxy-url-prefix
           backend_port: "{{ port_pihole_webui_http }}"
-          redirection_path: "/srv/standalone-hosts-host04-exposed-services-1-redirection-path"
+          redirection_path: "/srv/standalone-hosts-host04-exposed-services-0-redirection-path"
       gotify_token: standalone-hosts-host04-gotify-token
       id: standalone-hosts-host04-id
-      netalertx_interface: standalone-hosts-host04-netalertx-interface
       pihole_docker_network_3digit: "standalone-hosts-host04-pihole-docker-network-3digit"
       pushover_token: standalone-hosts-host04-pushover-token
       urbackup_authkey: standalone-hosts-host04-urbackup-authkey
@@ -626,30 +621,35 @@ standalone:
           backend_port: "{{ port_gatus }}"
           insecure_also: true
         - name: standalone-hosts-host05-exposed-services-1-name
-          icon: standalone-hosts-host05-exposed-services-1-icon
           type: standalone-hosts-host05-exposed-services-1-type
           proxy_url_prefix: standalone-hosts-host05-exposed-services-1-proxy-url-prefix
-          backend_port: "{{ port_pihole_webui_http }}"
-          redirection_path: "/srv/standalone-hosts-host05-exposed-services-1-redirection-path"
+          backend_port: "{{ port_netalertx }}"
         - name: standalone-hosts-host05-exposed-services-2-name
+          icon: standalone-hosts-host05-exposed-services-2-icon
           type: standalone-hosts-host05-exposed-services-2-type
           proxy_url_prefix: standalone-hosts-host05-exposed-services-2-proxy-url-prefix
-          backend_port: "{{ port_smokeping }}"
+          backend_port: "{{ port_pihole_webui_http }}"
           redirection_path: "/srv/standalone-hosts-host05-exposed-services-2-redirection-path"
         - name: standalone-hosts-host05-exposed-services-3-name
           type: standalone-hosts-host05-exposed-services-3-type
           proxy_url_prefix: standalone-hosts-host05-exposed-services-3-proxy-url-prefix
-          backend_port: "{{ port_speedtest_tracker_http }}"
+          backend_port: "{{ port_smokeping }}"
+          redirection_path: "/srv/standalone-hosts-host05-exposed-services-3-redirection-path"
         - name: standalone-hosts-host05-exposed-services-4-name
           type: standalone-hosts-host05-exposed-services-4-type
           proxy_url_prefix: standalone-hosts-host05-exposed-services-4-proxy-url-prefix
-          backend_port: "{{ port_yadnsb }}"
+          backend_port: "{{ port_speedtest_tracker_http }}"
         - name: standalone-hosts-host05-exposed-services-5-name
           type: standalone-hosts-host05-exposed-services-5-type
           proxy_url_prefix: standalone-hosts-host05-exposed-services-5-proxy-url-prefix
+          backend_port: "{{ port_yadnsb }}"
+        - name: standalone-hosts-host05-exposed-services-6-name
+          type: standalone-hosts-host05-exposed-services-6-type
+          proxy_url_prefix: standalone-hosts-host05-exposed-services-6-proxy-url-prefix
           backend_port: "{{ port_watchyourlan }}"
       gotify_token: standalone-hosts-host05-gotify-token
       id: standalone-hosts-host05-id
+      netalertx_interface: standalone-hosts-host05-netalertx-interface
       ntopng_interface: standalone-hosts-host05-ntopng-interface
       pihole_docker_network_3digit: "standalone-hosts-host05-pihole-docker-network-3digit"
       pushover_token: standalone-hosts-host05-pushover-token
