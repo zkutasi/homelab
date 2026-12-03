@@ -56,3 +56,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - With fail2ban's SSH jail, if it is set to `mode=aggressive`, the connectivity check trips the ban. Either turn off the connectivity check on hosts you use fail2ban with this mode, or turn back to the normal mode.
+- `termix` has no healthcheck in its compose file, as its image defines one

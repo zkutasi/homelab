@@ -55,3 +55,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- `borgui` has no healthcheck in its compose file, as its image defines one

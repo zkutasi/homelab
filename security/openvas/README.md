@@ -60,3 +60,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 - The feed data images, nginx and gvm-config have no version tags, and Greenbone removes old digests within days, so they stay untagged and Renovate doesn't track them. Their services always pull, so every redeploy fetches the current images.
 - The restart policies follow Greenbone's own compose file instead of the repository's `unless-stopped` rule: several services wait for the data containers to complete, which `unless-stopped` would break.
+- `vulnerability-tests`, `notus-data`, `scap-data`, `cert-bund-data`, `dfn-cert-data`, `data-objects`, `report-formats`, `pg-gvm-migrator` and `gvm-config` have no healthcheck in their compose file, as their images define one

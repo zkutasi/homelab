@@ -56,3 +56,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 - The smartcards are very limited, usually they show one single info only. In case of Emby for example it only shows one library type's number of elements. No way to show more data in a wider card.
 - CORS is very fundamental for Homer, the remote services shall be configured properly for CORS to function. Mixed content still is not allowed though.
 - The `Ping` widget seems very limited: more often than not it cannot show a service as online, due to either CORS issues or Unauthorized access problems, but sometimes the reason was simply not found.
+- `homer` has no healthcheck in its compose file, as its image defines one

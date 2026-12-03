@@ -60,3 +60,5 @@ docker exec -ti paperless-ngx document_retagger -T -t -c -s -f
 - f is for overwriting (force mode)
 
 ## Notable comments
+
+- `paperless-ngx` has no healthcheck in its compose file, as its image defines one

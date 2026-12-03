@@ -58,3 +58,5 @@ Then Navigate to the User Settings, and generate an API key and set it as well.
 ## Commands
 
 ## Notable comments
+
+- `immich-server`, `immich-machine-learning` and `database` have no healthcheck in their compose file, as their images define one

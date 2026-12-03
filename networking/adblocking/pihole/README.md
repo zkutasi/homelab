@@ -82,3 +82,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 - Some features had to be switched off as it caused major instability:
   - DNSSEC validation
   - IPv6
+- `pihole` has no healthcheck in its compose file, as its image defines one

@@ -64,3 +64,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - I have chosen `network_mode=host`, because otherwise I would need to give a very specific IP address to the Synology NUT Server as allowed remote hosts.
+- `nut-exporter` has no healthcheck in its compose file, as its image defines one

@@ -66,3 +66,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 - The agent runs as root, which the convention allows here:
   - the image has no non-root user and ignores `PUID`/`PGID` (still in 2.1.0): supervisord starts nginx, the agent and the backend as root;
   - it updates containers through the Docker socket, which is root-equivalent anyway.
+- `tugtainer` has no healthcheck in its compose file, as its image defines one
