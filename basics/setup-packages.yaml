@@ -14,6 +14,7 @@
       - jq
       - logrotate
       - needrestart
+      - rsync
       - sudo
       - ufw
       - unzip
