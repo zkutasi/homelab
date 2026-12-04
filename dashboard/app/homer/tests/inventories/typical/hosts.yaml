@@ -1,5 +1,5 @@
 # The usual setup: the dashboard host, a host with web services (each kind of icon, extra accepted status codes,
-# the Pi-hole and Gatus widgets) and a host with a TCP-only service, and two Kubernetes proxies, one with a
+# the Pi-hole and Gatus widgets) and a host with a TCP-only service (no section), and two Kubernetes proxies, one with a
 # health endpoint
 all:
   vars:
