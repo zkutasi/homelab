@@ -31,6 +31,11 @@ services:
 
   f2b-geoexporter:
     container_name: f2b-geoexporter
+    depends_on:
+      fail2ban:
+        condition: service_healthy
+      geoipupdate:
+        condition: service_completed_successfully
     environment:
       - TZ={{ timezone }}
     healthcheck:
@@ -52,6 +57,9 @@ services:
 
   f2b-exporter:
     container_name: f2b-exporter
+    depends_on:
+      fail2ban:
+        condition: service_healthy
     environment:
       - TZ={{ timezone }}
     hostname: {{ id }}-f2b-exporter
