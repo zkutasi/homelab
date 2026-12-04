@@ -24,7 +24,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |qbittorrent_username|all|M|The qBittorrent WebUI username|
     |qbittorrent_password|all|M|The qBittorrent WebUI password|
-    |port_qbittorrent|all|M|The host port of the qBittorrent web UI and API|
     |port_qbittorrent_exporter|all|M|The host port of the qBittorrent exporter metrics endpoint|
 
 ### Deploy the app

@@ -4,9 +4,6 @@ qbittorrent_username:
 qbittorrent_password:
   from: torrenting/qbittorrent
   required: true
-port_qbittorrent:
-  from: torrenting/qbittorrent
-  required: true
 port_qbittorrent_exporter:
   required: true
   type: int

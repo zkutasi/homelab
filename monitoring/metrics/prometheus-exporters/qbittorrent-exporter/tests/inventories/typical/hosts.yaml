@@ -3,7 +3,6 @@ all:
   vars:
     qbittorrent_username: admin
     qbittorrent_password: test-qbittorrent-password
-    port_qbittorrent: 48080
     port_qbittorrent_exporter: 8090
 torrent:
   hosts:

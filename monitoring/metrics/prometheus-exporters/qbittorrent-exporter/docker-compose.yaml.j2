@@ -4,7 +4,7 @@ services:
     environment:
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
-      QBITTORRENT_BASE_URL: http://qbittorrent-nox:{{ port_qbittorrent }}
+      QBITTORRENT_BASE_URL: http://qbittorrent-nox:48080
       QBITTORRENT_PASSWORD: {{ qbittorrent_password }}
       QBITTORRENT_USERNAME: {{ qbittorrent_username }}
       TZ: {{ timezone }}

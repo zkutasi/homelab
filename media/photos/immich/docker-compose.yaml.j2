@@ -83,7 +83,7 @@ services:
       DB_PASSWORD: {{ immich_db_password }}
       HOSTNAME: 0.0.0.0
       IMMICH_API_KEY: {{ immich_api_key }}
-      IMMICH_URL: "http://immich-server:{{ port_immich }}"
+      IMMICH_URL: "http://immich-server:2283"
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
       interval: 30s
