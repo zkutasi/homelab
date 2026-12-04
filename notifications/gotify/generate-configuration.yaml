@@ -1,4 +1,4 @@
-- name: Generate dynamic configuration for Semaphore UI
+- name: Generate dynamic configuration for Gotify
   hosts: localhost
   gather_facts: false
   tasks:

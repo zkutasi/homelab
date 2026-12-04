@@ -1,4 +1,4 @@
-- name: Generate dynamic configuration for Homelable
+- name: Generate dynamic configuration for Kener
   hosts: localhost
   gather_facts: false
   tasks:

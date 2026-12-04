@@ -62,7 +62,7 @@
         monitor_parent_name: "{{ 'k8s' if inventory_hostname.startswith('k8s') else inventory_hostname }}"
         monitor_type: "ping"
         monitor_hostname: "{{ ansible_host }}"
-- name: Generate dynamnic configuration for Uptime Kuma for K8s services
+- name: Generate dynamic configuration for Uptime Kuma for K8s services
   hosts: localhost
   gather_facts: false
   vars:
