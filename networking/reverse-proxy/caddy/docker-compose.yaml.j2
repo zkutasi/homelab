@@ -3,6 +3,12 @@ services:
     container_name: caddy
     environment:
       - TZ={{ timezone }}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:2019/metrics"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     hostname: {{ id }}-caddy
     image: {{ requested_image_version['caddy'] }}
     ports:
