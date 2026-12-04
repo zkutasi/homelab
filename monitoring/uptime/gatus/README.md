@@ -62,3 +62,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- The agents have no healthcheck: the image is built from scratch, with only the Gatus binary and no shell or HTTP client, and the binary has no health command. Their /health endpoint can only be checked from outside the container.
