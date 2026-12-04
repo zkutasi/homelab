@@ -12,6 +12,12 @@ services:
       - CRONJOB_KEY={{ borgwarehouse_cronjob_key }}
       - TZ={{ timezone }}
       - "HOSTNAME=::"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:3000/login"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     hostname: {{ id }}-borgwarehouse
     image: {{ requested_image_version['borgwarehouse'] }}
 {% if docker_compose_ipv6 %}

@@ -32,6 +32,12 @@ services:
 {% endif %}
       - TZ={{ timezone }}
       - USER={{ ansible_user }}
+    healthcheck:
+      test: ["CMD", "curl", "-sk", "-o", "/dev/null", "https://localhost:51515/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     hostname: {{ id }}-kopia
     image: {{ requested_image_version['kopia'] }}
 {% if docker_compose_ipv6 %}
