@@ -4,11 +4,17 @@ services:
     environment:
       - ENABLE_LOG_STARTUP=Y
       - LOG=true
-      - LOG_LEVEL=DEBUG
-      - LOG_WERKZEUG=true
+      - LOG_LEVEL=INFO
+      - LOG_WERKZEUG=false
       - SECRET_KEY={{ nutify_secret_key }}
       - TZ={{ timezone }}
       - UDEV=1
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5050/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 1m
     hostname: {{ id }}-nutify
     image: {{ requested_image_version['nutify'] }}
     network_mode: host

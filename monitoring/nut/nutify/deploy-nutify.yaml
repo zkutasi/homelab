@@ -1,5 +1,5 @@
 - name: Deploy nutify as docker
-  hosts: nutserver
+  hosts: synology216
   roles:
     - docker-compose
   vars:
