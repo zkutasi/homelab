@@ -5,6 +5,12 @@ services:
       - PUID={{ ansible_user_uid }}
       - PGID={{ ansible_user_gid }}
       - TZ={{ timezone }}
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8337"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     hostname: {{ id }}-beets
     image: {{ requested_image_version['beets'] }}
     ports:

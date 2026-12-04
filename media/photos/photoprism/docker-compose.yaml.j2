@@ -4,7 +4,8 @@ services:
     command:
     container_name: photoprism
     depends_on:
-      - photoprism-mariadb
+      photoprism-mariadb:
+        condition: service_healthy
     environment:
       PUID: {{ ansible_user_uid }}
       PGID: {{ ansible_user_gid }}
@@ -23,6 +24,12 @@ services:
       PHOTOPRISM_HTTP_COMPRESSION: "gzip"
       PHOTOPRISM_UID: {{ ansible_user_uid }}
       PHOTOPRISM_GID: {{ ansible_user_gid }}
+    healthcheck:
+      test: ["CMD", "photoprism", "status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 1m
     hostname: {{ id }}-photoprism
     image: {{ requested_image_version['photoprism'] }}
     ports:
@@ -47,6 +54,12 @@ services:
       MARIADB_PASSWORD: {{ photoprism_db_password }}
       MARIADB_ROOT_PASSWORD: {{ photoprism_db_root_password }}
       TZ: {{ timezone }}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 1m
     hostname: {{ id }}-photoprism-mariadb
     image: {{ requested_image_version['mariadb'] }}
     restart: unless-stopped

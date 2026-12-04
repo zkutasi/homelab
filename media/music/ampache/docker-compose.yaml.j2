@@ -17,6 +17,12 @@ services:
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
       UID: {{ ansible_user_uid }}
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1/login.php', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 1m
     hostname: {{ id }}-ampache
     image: {{ requested_image_version['ampache'] }}
     ports:

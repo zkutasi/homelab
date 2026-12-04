@@ -7,6 +7,12 @@ services:
       TZ: {{ timezone }}
       LASTFM_API_KEY: {{ yourlastfm_lastfm_api_key }}
       LASTFM_USERNAME: {{ lastfm_username }}
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:1533/', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 1m
     hostname: {{ id }}-yourlastfm
     image: {{ requested_image_version['yourlastfm'] }}
     ports:
