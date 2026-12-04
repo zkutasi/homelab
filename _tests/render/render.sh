@@ -209,7 +209,6 @@ for DIR in "${!PLAYBOOKS_OF[@]}"; do
       for PLAYBOOK in ${PLAYBOOKS_OF[${DIR}]}; do
         echo "- ansible.builtin.import_playbook: /code/${PLAYBOOK}"
       done
-      cat "${RENDER_DIR}/record-ids.yaml"
     } > "${RUN}/render.yaml"
   done
 done
@@ -223,13 +222,15 @@ DOCKER_RUN=(docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp
   -e ANSIBLE_CONFIG=/code/ansible.cfg -e ANSIBLE_CALLBACKS_ENABLED=ansible.builtin.default -e ANSIBLE_ROLES_PATH=/code/automation/ansible/roles
   -e ANSIBLE_LOCALHOST_WARNING=False -e ANSIBLE_INVENTORY_UNPARSED_WARNING=False -e ANSIBLE_GATHERING=explicit
   -v "${REPO_ROOT}:/code:ro" -v "${WORK_DIR}:/work" -w /work)
-# The runs, one per CPU at a time in one container
+# The runs, one per CPU at a time in one container; after each, ansible-inventory records every host's variables as
+# Ansible resolves them from the same inventories, for the rule checks (the host's id)
 function run_all() {
   # shellcheck disable=SC2016
   "${DOCKER_RUN[@]}" --entrypoint sh "${EE_IMAGE}" -c '
-    ls /work/runs | xargs -r -P "$(nproc)" -I {} sh -c "R=/work/runs/{}; cd \$R && ansible-playbook -i /work/facts.json -i /code/_tests/render/base-inventory.yaml -i \$R/runtime.json \
-        -i \$(cat \$R/inventory) \$R/render.yaml --tags render-test -e @/work/extra-vars.json -e @\$R/out-vars.json \
-      > \$R/ansible.log 2>&1; echo \$? > \$R/rc"'
+    ls /work/runs | xargs -r -P "$(nproc)" -I {} sh -c "R=/work/runs/{}; cd \$R \
+      && INVENTORIES=\"-i /work/facts.json -i /code/_tests/render/base-inventory.yaml -i \$R/runtime.json -i \$(cat \$R/inventory)\" \
+      && ansible-playbook \$INVENTORIES \$R/render.yaml --tags render-test -e @/work/extra-vars.json -e @\$R/out-vars.json \
+        > \$R/ansible.log 2>&1; echo \$? > \$R/rc; ansible-inventory \$INVENTORIES --list > \$R/hostvars.json 2>> \$R/ansible.log"'
 }
 [ -n "$(ls "${WORK_DIR}/runs")" ] && run_all
 for RUN in "${WORK_DIR}"/runs/*/; do
@@ -240,8 +241,7 @@ for RUN in "${WORK_DIR}"/runs/*/; do
     tail -10 "${RUN}/ansible.log"
     FAILED_RUNS=1
   # A test inventory on which no play of its App targets a host tests nothing
-  elif awk '/^PLAY \[/ { cur = ($0 !~ /^PLAY \[Record each host/); plays += cur; next }
-            /^skipping: no hosts matched/ && cur { unmatched++ }
+  elif awk '/^PLAY \[/ { plays++ } /^skipping: no hosts matched/ { unmatched++ }
             END { exit plays != unmatched }' "${RUN}/ansible.log"; then
     echo "FAIL ${LABEL}: no play of the App targets a host of the test inventory, nothing rendered"
     FAILED_RUNS=1
@@ -249,19 +249,21 @@ for RUN in "${WORK_DIR}"/runs/*/; do
 done
 find "${WORK_DIR}/out" -mindepth 1 -type d -empty -delete
 
-# What the rule checks expect of each rendered compose file, next to it: the host's id (recorded by the run), its
-# docker_compose_rootdir as the run saw it, the project (the folder) and the images its App pins
+# What the rule checks expect of each rendered compose file, next to it: the host's id (as its run's inventories
+# resolve it), its docker_compose_rootdir as the run saw it, the project (the folder) and the images its App pins
 FAILED=$(( ${UNCOVERED:-0} | FAILED_RUNS ))
 while read -r COMPOSE; do
   PROJECT_DIR=$(dirname "${COMPOSE}")
   HOST_DIR=$(dirname "${PROJECT_DIR}")
-  APP_DIR=${HOST_DIR#"${WORK_DIR}"/out/}
-  APP_DIR=${APP_DIR%%/tests/inventories/*}
+  LABEL=${HOST_DIR#"${WORK_DIR}"/out/}
+  LABEL=${LABEL%/*}
+  APP_DIR=${LABEL%%/tests/inventories/*}
   IMAGES=$(cd "${REPO_ROOT}" && for PLAYBOOK in ${PLAYBOOKS_OF[${APP_DIR}]}; do yq -o=json '[.[].vars.requested_image_version // {}]' "${PLAYBOOK}"; done \
     | jq -s 'add | add // {}')
-  jq -n --arg id "$(cat "${HOST_DIR}/id" 2>/dev/null)" --arg rootdir "/work/${HOST_DIR#"${WORK_DIR}"/}" \
+  jq --arg host "$(basename "${HOST_DIR}")" --arg rootdir "/work/${HOST_DIR#"${WORK_DIR}"/}" \
     --arg project "$(basename "${PROJECT_DIR}")" --argjson images "${IMAGES}" \
-    '{id: $id, rootdir: $rootdir, project: $project, images: $images}' > "${PROJECT_DIR}/expected.json"
+    '{id: (._meta.hostvars[$host].id // ""), rootdir: $rootdir, project: $project, images: $images}' \
+    "${WORK_DIR}/runs/${LABEL//\//-}/hostvars.json" > "${PROJECT_DIR}/expected.json"
 done < <(find "${WORK_DIR}/out" -name docker-compose.yaml | sort)
 
 # The rendered config files in a format with a parser: YAML through yq, JSON through jq; the others stay unchecked

@@ -202,17 +202,14 @@ for LABEL in "${SCENARIOS[@]}"; do
   done < <(yq -r '.[] | select(has("ansible.builtin.import_playbook")) | .["ansible.builtin.import_playbook"]'     "${REPO_ROOT}/${APP_DIR}/generate-configuration.yaml")
 done
 
-# Each test inventory's run is its App's generate playbook as it is, in the App's copy, with --tags render-test: its
-# relative paths resolve next to the playbook, so the files land in the copy, as they would in the repository; the
-# tasks that reach a live service (the cluster, an API) carry no tag and are skipped, their results coming from the
-# App's tests/runtime.yaml stand-ins. The last play records the internal domain, for the rule checks; the shared
-# copy's Apps have nothing to generate, so its run only records the domain, from the base inventory.
-echo "- ansible.builtin.import_playbook: /code/_tests/render/record-internal-domain.yaml" > "${WORK_DIR}/generate.yaml"
+# Each test inventory's run (_tests/render/run-scenario.sh) is its App's generate playbook as it is, in the App's
+# copy, with --tags render-test: its relative paths resolve next to the playbook, so the files land in the copy, as
+# they would in the repository; the tasks that reach a live service (the cluster, an API) carry no tag and are
+# skipped, their results coming from the App's tests/runtime.yaml stand-ins. Then ansible-inventory records the
+# internal domain as the run's inventories resolve it, for the rule checks; the shared copy's Apps have nothing to
+# generate, so theirs comes from the base inventory alone.
 : > "${WORK_DIR}/scenarios.list"
 for LABEL in "${SCENARIOS[@]}"; do
-  ROOT="/work/scenarios/${LABEL}"
-  printf '%s\n' "- ansible.builtin.import_playbook: ${ROOT}/repo/${LABEL%%/tests/inventories/*}/generate-configuration.yaml" \
-    "- ansible.builtin.import_playbook: /code/_tests/render/record-internal-domain.yaml" > "${WORK_DIR}/scenarios/${LABEL}/generate.yaml"
   # The App's run-time stand-ins (its own and its parent folders' tests/runtime.yaml), before the test inventory
   mapfile -t RUNTIME < <(runtime_files "${LABEL%%/tests/inventories/*}")
   if [ "${#RUNTIME[@]}" -gt 0 ]; then
@@ -233,24 +230,18 @@ DOCKER_RUN=(docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp
   -v "${REPO_ROOT}:/code:ro" -v "${WORK_DIR}:/work" -w /work)
 EXTRA_VARS='{"ansible_connection": "local", "ansible_python_interpreter": "{{ ansible_playbook_python }}", "ansible_become": false,
   "ansible_remote_tmp": "/tmp/.ansible/tmp"}'
-# The shared copy's run (the internal domain only), and the test inventories' runs (one per CPU at a time, in one container), side by side
-"${DOCKER_RUN[@]}" --entrypoint ansible-playbook "${EE_IMAGE}" \
-    -i /code/_tests/render/base-inventory.yaml /work/generate.yaml --tags render-test -e "${EXTRA_VARS}" -e render_root=/work \
-    > "${WORK_DIR}/ansible.log" 2>&1 &
-SHARED_PID=$!
-if [ -s "${WORK_DIR}/scenarios.list" ]; then
-  # shellcheck disable=SC2016
-  "${DOCKER_RUN[@]}" -e EXTRA_VARS="${EXTRA_VARS}" --entrypoint sh "${EE_IMAGE}" -c '
-    xargs -r -P "$(nproc)" -I {} sh -c "cd \"/work/scenarios/{}\" && ansible-playbook -i /code/_tests/render/base-inventory.yaml \
-      -i runtime.json -i \"/code/{}/hosts.yaml\" generate.yaml --tags render-test -e \"\${EXTRA_VARS}\" \
-      -e render_root=\"/work/scenarios/{}\" > ansible.log 2>&1; echo \$? > rc" < /work/scenarios.list'
-fi
-wait "${SHARED_PID}"
-ANSIBLE_RC=$?
-if [ "${ANSIBLE_RC}" -ne 0 ] || [ ! -f "${WORK_DIR}/internal-domain" ]; then
-  echo "ERROR: ansible-playbook failed (exit ${ANSIBLE_RC}):"
+# The shared copy's internal domain, from the base inventory
+"${DOCKER_RUN[@]}" --entrypoint ansible-inventory "${EE_IMAGE}" -i /code/_tests/render/base-inventory.yaml --host localhost \
+  2> "${WORK_DIR}/ansible.log" | jq -r '.kubernetes_internal_domain // empty' > "${WORK_DIR}/internal-domain"
+if [ ! -s "${WORK_DIR}/internal-domain" ]; then
+  echo "ERROR: ansible-inventory found no kubernetes_internal_domain in the base inventory:"
   tail -20 "${WORK_DIR}/ansible.log"
   exit 1
+fi
+# The test inventories' runs, one per CPU at a time, in one container
+if [ -s "${WORK_DIR}/scenarios.list" ]; then
+  "${DOCKER_RUN[@]}" -e EXTRA_VARS="${EXTRA_VARS}" --entrypoint sh "${EE_IMAGE}" -c \
+    'xargs -r -P "$(nproc)" -n 1 sh /code/_tests/render/run-scenario.sh < /work/scenarios.list'
 fi
 # The name a copy's App is reported by: the App, or the test inventory it was generated from
 function display() {
@@ -265,6 +256,9 @@ for LABEL in "${SCENARIOS[@]}"; do
     FAILED=1
     continue
   fi
+  # The internal domain the run's inventories resolve, for the rule checks
+  jq -r '.kubernetes_internal_domain // empty' "${WORK_DIR}/scenarios/${LABEL}/localhost-vars.json" \
+    > "${WORK_DIR}/scenarios/${LABEL}/internal-domain"
   COUNT=$(find "${WORK_DIR}/scenarios/${LABEL}/repo" -type f -newer "${WORK_DIR}/generate-start" | wc -l)
   if [ "${COUNT}" -eq 0 ]; then
     echo "FAIL ${LABEL}: its generate playbook generated nothing (tag its generate plays render-test)"
