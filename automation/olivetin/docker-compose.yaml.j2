@@ -5,6 +5,12 @@ services:
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:1337/readyz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     hostname: {{ id }}-olivetin
     image: {{ requested_image_version['olivetin'] }}
     ports:
