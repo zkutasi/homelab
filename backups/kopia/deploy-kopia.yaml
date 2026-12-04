@@ -33,10 +33,31 @@
     - name: Wait until the SSL certs are present before continuing
       ansible.builtin.wait_for:
         path: "{{ docker_compose_rootdir }}/kopia/ssl-certs/fullchain.pem"
-- name: Deploy kopia as docker
+- name: Deploy the kopia repository server as docker
   hosts:
     - backupserver
-    - backupclient
+  roles:
+    - docker-compose
+  vars:
+    docker_compose_projectname: kopia
+    requested_image_version:
+      kopia: "kopia/kopia:0.22.3"
+    docker_ipv6_ipam_subnet: "{{ docker_ipv6_ipam_subnet_kopia }}"
+    kopia_generate_certs: false
+  post_tasks:
+    - name: Wait until the repository server is healthy
+      when: not ansible_check_mode
+      become: "{{ docker_with_sudo }}"
+      ansible.builtin.command:
+        cmd: "{{ docker_cli_path }} inspect --format '{% raw %}{{.State.Health.Status}}{% endraw %}' kopia"
+      register: kopia_health
+      until: kopia_health.stdout == 'healthy'
+      retries: 30
+      delay: 5
+      changed_when: false
+- name: Deploy the kopia clients as docker
+  hosts:
+    - backupclient:!backupserver
   roles:
     - docker-compose
   vars:

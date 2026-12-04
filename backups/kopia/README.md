@@ -52,7 +52,8 @@ This will do the following:
 1. Check if the self-generated SSL certs are already there
    1. If not, deploy Kopia to generate them
    2. Wait until the certs are generated
-2. Deploy Kopia on every host, properly configured
+2. Deploy Kopia on the repository server and wait until it is healthy
+3. Deploy Kopia on the clients, so they don't start before the server answers
 
 ### Configure the Server and the clients
 
