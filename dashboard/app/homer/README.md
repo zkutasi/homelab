@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |pihole_apikey|all|M|The API key (app password) of the Primary Pi-hole instance, generated on its web UI|
+    |pihole_apikey|all|O|The API key (app password) of the Primary Pi-hole instance, generated on its web UI. If not set, the Pi-hole service is shown as a plain Ping item|
     |port_homer|all|M|The host port of the Homer web UI|
 
 ### Deploy the app

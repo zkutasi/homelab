@@ -1,6 +1,7 @@
 pihole_apikey:
   from: networking/adblocking/pihole
-  required: true
+  required: false
+  note: If not set, the Pi-hole service is shown as a plain Ping item
 port_homer:
   required: true
   type: int

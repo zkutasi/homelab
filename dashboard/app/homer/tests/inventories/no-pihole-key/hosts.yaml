@@ -1,0 +1,18 @@
+# A Pi-hole web service but no API key: it falls back to a plain Ping item instead of the Pi-hole widget
+all:
+  vars:
+    port_homer: 8080
+    contour_endpoints: []
+  hosts:
+    host02:
+      id: host02
+      ansible_host: 192.0.2.42
+      exposed_services:
+        - name: pihole
+          backend_port:
+            http:
+              - 8453
+          proxy_url_prefix: pihole
+dashboard:
+  hosts:
+    host01:

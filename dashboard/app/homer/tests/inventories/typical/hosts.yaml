@@ -58,7 +58,3 @@ all:
 dashboard:
   hosts:
     host01:
-dnsserver:
-  hosts:
-    host04:
-      ansible_host: 192.0.2.53

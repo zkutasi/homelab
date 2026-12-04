@@ -1,10 +1,8 @@
-# The usual setup: the dashboard host, a host with web services (each kind of icon, extra accepted status codes,
-# the Pi-hole and Gatus widgets) and a host with a TCP-only service, and two Kubernetes proxies, one with a
-# health endpoint
+# The usual setup: the dashboard host, a host with web services (each kind of icon, extra accepted status codes)
+# and a host with a TCP-only service (no section), and two Kubernetes proxies, one with a health endpoint
 all:
   vars:
     port_dashy: 8080
-    pihole_apikey: test-pihole-apikey
     contour_endpoints:
       - metadata:
           annotations:
@@ -58,7 +56,3 @@ all:
 dashboard:
   hosts:
     host01:
-dnsserver:
-  hosts:
-    host04:
-      ansible_host: 192.0.2.53

@@ -34,7 +34,7 @@ services:
         logo: "{{ service_icon_url }}"
         url: "{{ domain }}"
         target: "_blank"
-{% if service.name == "pihole"%}
+{% if service.name == "pihole" and pihole_apikey is defined %}
         type: "PiHole"
         apiVersion: 6
         apikey: "{{ pihole_apikey }}"

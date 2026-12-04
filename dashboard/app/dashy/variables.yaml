@@ -1,6 +1,3 @@
-pihole_apikey:
-  from: networking/adblocking/pihole
-  required: true
 port_dashy:
   required: true
   type: int

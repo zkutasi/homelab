@@ -22,7 +22,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |pihole_apikey|all|M|The API key (app password) of the Primary Pi-hole instance, generated on its web UI|
     |port_dashy|all|M|The host port of the Dashy web UI|
 
 ### Deploy the app

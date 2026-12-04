@@ -2,12 +2,7 @@
 all:
   vars:
     port_dashy: 8080
-    pihole_apikey: test-pihole-apikey
     contour_endpoints: []
 dashboard:
   hosts:
     host01:
-dnsserver:
-  hosts:
-    host04:
-      ansible_host: 192.0.2.53
