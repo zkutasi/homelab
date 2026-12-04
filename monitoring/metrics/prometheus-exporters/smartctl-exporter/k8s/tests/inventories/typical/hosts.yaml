@@ -1,0 +1,12 @@
+# The usual setup: every smart host's exporter is scraped
+all:
+  vars:
+    port_smartctl_exporter: 9633
+smart:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.11
+    host02:
+      id: host02
+      ansible_host: 192.0.2.12

@@ -18,18 +18,13 @@ Self-hosted SSH and remote desktop management.
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |port_termix|M|The host port of the Termix web UI|
-    |port_termix_guacd|M|The host port of the bundled Guacamole daemon (guacd)|
-    |termix_rdp|O|If Guacd is required as well to support RDP. Default is False|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |port_termix|all|M|The host port of the Termix web UI|
+    |port_termix_guacd|all|M|The host port of the bundled Guacamole daemon (guacd)|
+    |termix_rdp|all|O|Whether to run the bundled Guacamole daemon (guacd) too, which Termix needs for RDP. Default is false|
 
 ### Deploy the app
 

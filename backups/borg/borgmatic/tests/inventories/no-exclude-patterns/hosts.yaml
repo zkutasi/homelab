@@ -1,0 +1,19 @@
+# An empty exclude list drops the exclude_patterns section
+all:
+  vars:
+    backupserver_hostname: backup.home.example.com
+    port_borgwarehouse: 3001
+    port_borgwarehouse_ssh: 2222
+    borgwarehouse_cronjob_key: test-cronjob-key
+    borgmatic_encryption_passphrase: test-passphrase
+    backupfolders:
+      - /home
+    backup_exclude_patterns: []
+backupserver:
+  hosts:
+    host01:
+backupclient:
+  hosts:
+    host02:
+      id: host02
+      ansible_host: 192.0.2.22

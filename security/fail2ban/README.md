@@ -25,17 +25,12 @@ I have deployed a full stack of some tools to help me visualize the banned IPs:
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |port_fail2ban_exporter|M|The host port of the Fail2ban exporter metrics endpoint|
-    |port_fail2ban_geoexporter|M|The host port of the Fail2ban geo exporter metrics endpoint|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |port_fail2ban_exporter|all|M|The host port of the Fail2ban exporter metrics endpoint|
+    |port_fail2ban_geoexporter|all|M|The host port of the Fail2ban geo exporter metrics endpoint|
 
 ### Deploy the app
 

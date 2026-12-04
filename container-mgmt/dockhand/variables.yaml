@@ -1,0 +1,19 @@
+dockhand_agent_token:
+  required: true
+  type: string
+  description: The token to securely communicate with the Agent
+dockhand_database_password:
+  required: true
+  type: string
+  description: The Database password to use
+dockhand_url:
+  required: true
+  type: string
+  format: url
+  example: https://dockhand.kubernetes.example.com
+  description: The URL of the central Dockhand, used to register the agents as environments
+port_dockhand:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Dockhand agents

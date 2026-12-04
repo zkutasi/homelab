@@ -1,0 +1,35 @@
+ddns_hostname:
+  required: true
+  type: string
+  description: The Dynamic DNS hostname to be updated with the correct IP
+ddns_password:
+  required: true
+  type: string
+  description: The password to connect towards the DDNS service
+ddns_username:
+  required: true
+  type: string
+  description: The username to connect towards the DDNS service
+ddns_aliases:
+  required: false
+  level: host
+  type: list
+  items:
+    type: string
+    format: hostname
+  description: The list of aliases to set the IP on. If empty, the DDNS client is not deployed on that host
+ddns_interface:
+  required: true
+  level: host
+  type: string
+  description: The network interface to check for the IP address on
+ddns_ipv4:
+  required: false
+  level: host
+  type: bool
+  description: Specify whether IPv4 IPs are needed. Defaults to true.
+ddns_ipv6:
+  required: false
+  level: host
+  type: bool
+  description: Specify whether IPv6 IPs are needed. Defaults to true.

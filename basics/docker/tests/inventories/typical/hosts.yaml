@@ -1,0 +1,4 @@
+# The usual setup: one Docker host, the default data root in daemon.json, one daemon metrics scrape target
+docker:
+  hosts:
+    host01:

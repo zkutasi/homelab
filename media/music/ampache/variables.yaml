@@ -1,0 +1,21 @@
+ampache_admin_password:
+  required: true
+  type: string
+  description: The password of Ampache's `admin` user, created on the first start
+ampache_db_password:
+  required: true
+  type: string
+  description: The password of the `ampache` database user
+ampache_mysql_password:
+  required: true
+  type: string
+  description: The password of the bundled MariaDB's `admin` user
+port_ampache:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Ampache web UI
+email_full:
+  from: automation/ansible
+  required: true
+  note: Ampache gives it to its admin user

@@ -1,0 +1,12 @@
+port_beets:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Beets web UI
+discogs_user_token:
+  from: automation/ansible
+  required: true
+music_mounts:
+  from: media/music
+  required: true
+  note: Beets imports into the first one

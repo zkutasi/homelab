@@ -1,0 +1,5 @@
+arpwatch_interface:
+  required: true
+  level: host
+  type: string
+  description: The network interface to listen on (e.g. `eth0`)

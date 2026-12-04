@@ -1,0 +1,5 @@
+# The usual setup: the encryption key and the JWT secret
+all:
+  vars:
+    arcane_encryption_key: test-encryption-key
+    arcane_jwt_secret: test-jwt-secret

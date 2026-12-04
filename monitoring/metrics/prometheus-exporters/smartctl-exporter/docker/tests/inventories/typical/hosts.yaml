@@ -1,0 +1,16 @@
+# The usual setup: on a Docker host in the smart group, watching two disks (one with extra smartctl arguments); a
+# smart host without Docker is left out
+all:
+  vars:
+    port_smartctl_exporter: 9633
+smart:
+  hosts:
+    host01:
+      disk_devices:
+        - path: /dev/sda
+        - path: /dev/sdb
+          smartctlexporter_extra_args: -d sat
+    host02:
+docker:
+  hosts:
+    host01:

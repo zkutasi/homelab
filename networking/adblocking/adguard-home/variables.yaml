@@ -1,0 +1,24 @@
+adguardhome_docker_network_3digit:
+  required: true
+  type: string
+  description: The used docker network between AdguardHome and Unbound. Only give the first 3 digits, the last digit is not needed.
+port_adguardhome_init_webui_http:
+  required: true
+  type: int
+  format: port
+  description: The host port of the AdGuard Home first-time setup web UI
+port_adguardhome_unbound:
+  required: true
+  type: int
+  format: port
+  description: The host port of the bundled Unbound DNS resolver (TCP and UDP)
+port_adguardhome_webui_http:
+  required: true
+  type: int
+  format: port
+  description: The host port of the AdGuard Home web UI over HTTP
+port_adguardhome_webui_https:
+  required: true
+  type: int
+  format: port
+  description: The host port of the AdGuard Home web UI over HTTPS

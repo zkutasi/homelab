@@ -1,0 +1,8 @@
+# The usual setup: an agent on a Docker host, named after the host's id
+all:
+  vars:
+    dockhand_agent_token: test-agent-token
+    port_dockhand: 2376
+docker:
+  hosts:
+    host01:

@@ -1,0 +1,15 @@
+disk_devices:
+  required: false
+  level: host
+  type: list
+  fields:
+    path:
+      required: true
+      type: string
+      example: /dev/sda
+      description: The /dev path of the disk (e.g. `/dev/sda`)
+    smartctlexporter_extra_args:
+      required: false
+      type: string
+      description: Extra smartctl arguments for this disk (e.g. `-d sat`)
+  description: A list of the disks (the /dev devices) of the host to monitor

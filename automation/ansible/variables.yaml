@@ -1,0 +1,228 @@
+discogs_user_token:
+  required: false
+  type: string
+  description: The API token of the user's Discogs account
+email_full:
+  required: false
+  type: string
+  format: email
+  description: The email address used to send (and receive) notification emails
+email_password:
+  required: false
+  type: string
+  description: The password of the SMTP account
+email_port:
+  required: false
+  type: int
+  format: port
+  description: The port of the SMTP server. Default is 587
+email_server:
+  required: false
+  type: string
+  format: hostname
+  description: The SMTP server to send emails through. If not set, OMV's email notifications are left as they are
+email_tls:
+  required: false
+  type: string
+  choices: [none, ssl, starttls, auto]
+  description: 'How the SMTP connection is encrypted: `none`, `ssl`, `starttls` or `auto`. Default is starttls'
+email_username:
+  required: false
+  type: string
+  description: The username of the SMTP account
+geoip_account_id:
+  required: false
+  type: string
+  description: The account ID of a (free) MaxMind GeoLite2 account, to download the GeoIP databases
+geoip_license_key:
+  required: false
+  type: string
+  description: A license key of that MaxMind account
+github_access_token:
+  required: false
+  type: string
+  description: A GitHub personal access token of the user
+github_homelab_repo:
+  required: false
+  type: string
+  description: The name of the user's homelab repository on GitHub
+lastfm_username:
+  required: false
+  type: string
+  description: The user's Last.fm username
+listenbrainz_token:
+  required: false
+  type: string
+  description: The user's ListenBrainz token
+listenbrainz_username:
+  required: false
+  type: string
+  description: The user's ListenBrainz username
+pushover_user:
+  required: false
+  type: string
+  description: The Pushover user key of the account to send to
+timezone:
+  required: true
+  type: string
+  example: Etc/UTC
+  description: The timezone to be set in all containers and on the host as well
+localdns_extra_cname_entries:
+  required: false
+  type: map
+  items:
+    type: string
+    format: hostname
+  description: 'A map of extra CNAME records, alias name to target name, both without the domain (e.g. `files: nas`)'
+localdns_extra_entries:
+  required: false
+  type: map
+  items:
+    type: string
+    format: ip
+  description: 'A map of extra DNS records, name to IP address, the name without the domain (e.g. `nas: 192.168.1.5`)'
+network_domain:
+  required: true
+  type: string
+  format: domain
+  description: The local network domain all hosts and services are reachable under (e.g. `home`)
+network_subnet:
+  required: true
+  type: string
+  format: cidr
+  description: The network subnet that defines all of the machines' IP addresses, CIDR notation
+pihole_address:
+  required: true
+  type: string
+  format: url
+  description: The full URL to the Primary Pi-hole instance in order to call its API
+pihole_password:
+  required: true
+  type: string
+  description: The password set up for Pi-hole, the same on both instances
+reverseproxy_internal_domain:
+  required: true
+  type: string
+  format: domain
+  description: The common suffix of the reverseproxy domain
+exposed_services:
+  required: false
+  level: host
+  type: list
+  fields:
+    name:
+      required: true
+      type: string
+      format: hostname
+      description: The name of the service
+    backend_port:
+      required: true
+      type: map
+      fields:
+        http:
+          required: true
+          required_when: a web service
+          type: list
+          items:
+            type: int
+            format: port
+          description: 'The ports a web service listens on, which the reverse proxy balances across (usually one). Only a service with `http` ports is a web service: proxied, on the dashboards and monitored over HTTP'
+
+        tcp:
+          required: false
+          type: list
+          items:
+            type: int
+            format: port
+          description: The TCP ports of the service, monitored by connecting to each
+        udp:
+          required: false
+          type: list
+          items:
+            type: int
+            format: port
+          description: The UDP ports of the service, monitored by connecting to each
+      description: The ports the service listens on, by protocol
+    proxy_url_prefix:
+      required: true
+      required_when: a web service
+      type: string
+      format: hostname
+      description: The subdomain the service gets under the reverse proxy domain
+    icon:
+      required: false
+      type: string
+      description: 'The icon of the service: a selfh.st icon name or a full URL. Default is the service name'
+    insecure_also:
+      required: false
+      type: bool
+      description: Whether the service is also reachable over plain HTTP. Default is false
+    redirection_path:
+      required: false
+      type: string
+      example: /admin
+      description: A path the root URL redirects to (e.g. `/admin`)
+    https_skip_verify:
+      required: false
+      type: bool
+      description: Whether the backend speaks HTTPS with a certificate that is not verified. Default is false
+    accepted_extra_statuscodes:
+      required: false
+      type: list
+      items:
+        type: int
+        example: 401
+      description: A list of extra HTTP status codes that count as healthy (e.g. `[401]` for a login-protected service)
+  description: A list of the services running on the host that are published on the network
+network_interface:
+  required: false
+  level: host
+  type: string
+  description: The name of the host's main network interface (e.g. `eno1`)
+ansible_connection:
+  required: false
+  level: host
+  type: string
+  example: local
+  description: If you set up the local ansible host as well, set this to local on that inventory host
+ansible_host:
+  required: true
+  level: host
+  type: string
+  format: ip
+  description: The IP address of the machine
+ansible_port:
+  required: false
+  level: host
+  type: int
+  format: port
+  description: If the port of the SSH access is different than 22, set it here. Default is 22
+ansible_user:
+  required: true
+  level: host
+  type: string
+  description: The user to enter via SSH onto the corresponding host
+ansible_ssh_pass:
+  required: false
+  level: host
+  type: string
+  description: If you have SSH password set, set it here, otherwise set passwordless SSH with SSH keys
+ansible_become_pass:
+  required: false
+  level: host
+  type: string
+  description: If you have sudo password set, set it here, otherwise set up passwordless sudo first
+id:
+  required: true
+  level: host
+  type: string
+  format: hostname
+  description: The string identifier of a corresponding host, used throughout all of the roles. Usually it is the name of the server/client/host
+path_extension_list:
+  required: false
+  level: host
+  type: list
+  items:
+    type: string
+    format: path
+  description: A list of extra folders to put in front of the PATH when running commands

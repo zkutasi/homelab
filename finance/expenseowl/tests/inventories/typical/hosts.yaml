@@ -1,0 +1,4 @@
+# The usual setup: the database password
+all:
+  vars:
+    expenseowl_database_password: test-database-password

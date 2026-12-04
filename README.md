@@ -223,7 +223,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - The top-level folders are categories (monitoring, media, backups, etc...), sometimes with sub-categories. Their README describes the requirements and the investigated contenders for that kind of App.
 - Each App has its own folder below its category, with a README describing the setup, the inventory variables, the deployment and any notable comments.
 - Apps with more than one component split them into sub-folders: `central` for the main component and `agents` for what runs on the other hosts, or `k8s`, `docker` and `host` when the same App can be deployed in multiple ways.
-- Shared helpers live in the repository root as `common-*.sh`, reusable Ansible roles in `automation/ansible/roles`, the scaffolding for new Apps in `_templates`, and the tests in `tests`.
+- Shared helpers live in the repository root as `common-*.sh`, reusable Ansible roles in `automation/ansible/roles`, the scaffolding for new Apps and the README tooling (the variable-table generator, the variables files' schema) in `_templates`, and the tests in `tests`.
 
 #### File naming
 
@@ -338,7 +338,7 @@ How this repository is organised and the conventions every App follows. Follow t
 #### Documentation
 
 - Every App and category has a README following `_templates/README.layer1.md` (category) or `_templates/README.layer2.md` (App). The structure they give is fixed: chapter names and order, the numbered step sentences, and the tables and steps stay, even when empty. Only the content inside them is edited; information that doesn't fit goes into a row or a paragraph, or the template itself is changed for all READMEs.
-- Inventory variable tables use `|Name|Mandatory/Optional|Details|`; Details describe what the value is, never which Apps or playbooks use it.
+- Inventory variable tables use `|Name|Level|Mandatory/Optional|Details|` (the old per-level `|Name|Mandatory/Optional|Details|` tables until their README is converted, see Variables files); Details describe what the value is, never which Apps or playbooks use it.
 - A structured variable gets a row of its own, then one dotted row per field, where the field's M/O applies within its parent (`app_entries`, `app_entries.src`, ...). The keys of a dictionary are written as an escaped placeholder (`app_disks.\<label\>.role`), so that GitHub shows `<label>`. The structure is never described in the parent's Details.
 - Each variable is documented once at the most generic level it belongs to:
   - user-specific, network-specific and host connection variables in the Ansible README;
@@ -355,6 +355,28 @@ How this repository is organised and the conventions every App follows. Follow t
   - playbooks with their full path from the repository root through `./common-ansible-run-playbook.sh … --no-check`;
   - Kubernetes deploys as a bare `./deploy-k8s.sh`, run from the folder that holds it (the component's sub-folder for split Apps).
 - Running a playbook stays an explicit README step, never hidden inside `deploy-k8s.sh`.
+
+##### Variables files
+
+- A README's inventory variables are declared in a `variables.yaml` next to it; the templates and `kickstart-app-project.sh` start every new App with one (`{}` when it has no variables of its own).
+- A README without an "Ansible inventory setup" chapter, or whose chapter has no variable table, has no inventory variables, and no `variables.yaml` either.
+- A README with one has a single `|Name|Level|Mandatory/Optional|Details|` table in its "Ansible inventory setup" chapter, under one step saying where the Level column's values usually go. A dotted field row leaves the Level empty, as it goes with its parent.
+- `_templates/variables-tables.sh` writes that table from the file. The table is never edited by hand; a commit hook checks that it's current.
+- Each top-level key is a variable, in the order of its table, declared with:
+  - `required`: `true` or `false`, and `required_when`: a condition, shown as `M (<condition>)`;
+  - `level`: where it usually goes, `all` (the default), `host` or a group's name; any can be set at another level where needed;
+  - `type`: `string`, `int`, `bool`, `list` or `map`;
+  - `format`: `ip`, `cidr`, `url`, `domain`, `hostname`, `path` or `email` for strings, `port` for ints;
+  - `choices`: the fixed values it can take, and `example`: a value the render tests use as is;
+  - `items`: the declaration of a list's items or a map's values;
+  - `fields`: the fields of a list's maps or of a map, declared the same way, up to three levels deep, and `key_name`: the placeholder of a dictionary's keys;
+  - `description`: the Details column, on one line and without a `|`.
+- A variable is declared in full only once, in its owner's file: the App it belongs to, usually the one its name starts with. Every other App that uses it refers to it instead, so its row still shows in that App's README:
+  - `from`: the owner's folder, from the repository root;
+  - `required` and `required_when`: this App's own;
+  - `note`: an optional sentence added to the owner's description, such as what happens when it isn't set.
+- `_templates/variables-resolve.sh` fills the references in from their owners, for the table generator and the render tests; a variable declared in full in two files fails the commit hook.
+- `_templates/variables.schema.yaml` holds these rules as a JSON Schema, which a commit hook checks every variables file against: unknown or missing keys, and keys that don't fit the type (a `format` of the wrong type, `fields` on a string), fail.
 
 #### Tests
 
@@ -392,22 +414,39 @@ How this repository is organised and the conventions every App follows. Follow t
 
 ##### Docker render tests
 
-- `tests/run.sh --render` renders every Docker App's compose file and config templates against a fake inventory in `tests/render/inventory`, for one host of its play, without contacting any host.
+- `tests/run.sh --render` renders every Docker App's compose file and config templates against the App's own test inventories, without contacting any host.
 - Each compose file must pass `docker compose config` and the Docker App rules above, and a full run fails when two Apps share a `container_name` or an App with a `docker-compose.yaml.j2` isn't rendered.
 - The rendered config files that are YAML or JSON (by their extension) must parse.
 - `tests/render/playbooks.tsv` lists other playbooks that write an App's config files, like the dashboards; their template tasks are rendered and parsed too.
 - Accepted deviations go into `tests/render/allowlist.tsv` with their reason, Apps that need a specific host into `tests/render/skip.tsv`.
-- The fake inventory has the real one's groups and variable names but dummy values and generic host names: rerun `tests/render/make-fake-inventory.sh` after inventory changes and review the result before committing.
 - Values that a playbook's earlier play fetches at run time get stand-ins in `tests/render/runtime.yaml`.
+- Every App needs a `variables.yaml` next to its README, and renders against its own test inventories, each in a run of its own, so no App or test case sees another's hosts:
+  - a test inventory is a fixed Ansible inventory in `<App>/tests/inventories/<name>/hosts.yaml`, one per case: it places hosts in the groups the case needs (a server and its clients, a group a template loops over) and sets the values the case needs, as host or group variables;
+  - test inventories are written by hand, like test cases, from what the App's templates and playbooks use, never generated from the declarations;
+  - `typical` comes first: the App's usual setup, with realistic values for the variables it uses;
+  - a few edge cases follow, each named after the branch, filter or loop it triggers (`ipv6`, `synology-excluded`), setting only what differs from the typical case's purpose;
+  - values are realistic but fake: IP addresses from the documentation ranges (`192.0.2.0/24`, `2001:db8::/32`), domains under `example.com`, no real secrets;
+  - `tests/render/base-inventory.yaml` holds the mandatory values of the Ansible, Docker and Kubernetes levels, and is loaded before every test inventory, which can override them;
+  - every variable the base or a test inventory sets must be declared in a variables file it can reach (the base: the Ansible, Docker and Kubernetes levels; a test inventory: those and its App's own and its parent folders' files), and a template that reads a variable no inventory sets fails;
+  - a test inventory may also set the stand-ins of `tests/render/facts.yaml` and `tests/render/runtime.yaml`, to vary a fact or a run-time value per case;
+  - an App that is both a Docker and a Kubernetes App (a scrape config next to its compose file) shares its test inventories between the two render tests, so its values go into `all: vars:`, which reach the Docker hosts and the Kubernetes side's `localhost` alike;
+  - a case with several hosts gives each its own `id` and `ansible_host`, as the base gives every host the same ones;
+  - each of the App's playbooks renders on every host it targets there, and must target at least one;
+  - a play on `localhost` (a file generated from the inventory) renders once per case, and reads the case's hosts through `hostvars`;
+  - test hosts are named `host01`, `host02`, …, as the run-time stand-ins in `tests/render/runtime.yaml` use those names, and never like a group; a template that reads a host by name gets a host of that name;
+  - a group a template loops over exists in every case, empty where the case has no host in it, as the real inventory always has it;
+  - an App with a `variables.yaml` needs at least one test inventory, so a missing `typical` case fails the render.
 
 ##### Kubernetes render tests
 
-- `tests/run.sh --render-k8s` does the same for the Kubernetes Apps, with the same fake inventory, in a copy of each App's files as they are in the working tree (committed or not, without the ignored private files). It renders, for the Kubernetes version Kubespray's `run-upgrade.sh` installs:
+- `tests/run.sh --render-k8s` does the same for the Kubernetes Apps, with the same test inventories, in a copy of each App's files as they are in the working tree (committed or not, without the ignored private files). It renders, for the Kubernetes version Kubespray's `run-upgrade.sh` installs:
   - the templates of every `generate-configuration.yaml`;
   - each Helm or Kustomize App through its own `deploy-k8s.sh --template-output`.
 - `kubeconform -strict` then validates the renders and every `extra-manifests` file, with the custom resources' schemas from the CRDs-catalog pinned to one commit.
 - `tests/render/check-k8s-conventions.sh` checks the Kubernetes App rules above.
-- Accepted deviations go into `tests/render/allowlist-k8s.tsv` with their reason, Apps the harness can't render into `tests/render/skip-k8s.tsv`.
+- A Kubernetes App with a generate playbook generates its files once per test inventory, after the base inventory, in a copy of its own, rendered and checked there; its failures are reported under the test inventory's name.
+- A Kubernetes App without one is rendered and checked as it is, once.
+- Accepted deviations go into `tests/render/allowlist-k8s.tsv` with their reason, Apps the harness can't render into `tests/render/skip-k8s.tsv`; the allowlist names Apps, so it covers an App's test inventories too.
 - Symlinks to the internal CA become dummy files in the copy, so the real CA key is never read.
 - Charts, the local charts' dependencies and the schemas are cached in `~/.cache/homelab-tests`.
 
@@ -436,7 +475,8 @@ How this repository is organised and the conventions every App follows. Follow t
 
 - `kickstart-app-project.sh` creates the folder of a new App from the `_templates` folder, for the chosen deployment type (binary, Docker Compose, or Kubernetes with Helm, Kustomize, Kompose or TrueCharts).
 - It needs `curl`, `jq` and `yq` from the control host prerequisites.
-- It can start from the upstream project's docker-compose file: it converts it into the matching templates, fills in the README links and the latest released version, and turns the sensitive environment variables into inventory variables.
+- It can start from the upstream project's docker-compose file: it converts it into the matching templates, fills in the README links and the latest released version, and turns the sensitive environment variables into inventory variables, declared in the App's `variables.yaml` (their descriptions left to fill in) and so in its README table.
+- For a new Docker App, the run reminds to write its test inventories by hand.
 - It does about 90% of the work; the rest is always finished by hand, and the end of the run lists every placeholder still to fill in. Re-running it over an existing App folder overwrites the generated files (it asks first, defaulting to yes), which is handy while working on the script itself.
 - The `<UPPER_CASE>` markers in `_templates`, such as `<HELM_REPO_URL>`, are deliberate reminders of how a setting is written; they stay in the templates.
 
@@ -446,5 +486,5 @@ How this repository is organised and the conventions every App follows. Follow t
 
 #### Linting
 
-- Pre-commit hooks run on every commit: file hygiene (whitespace, line endings, large files, executable scripts), YAML and Markdown linting, two spell checkers, secret detection, the check that the SOPS-encrypted files are up-to-date, and the check that a `ca.key` is only committed as a symlink.
+- Pre-commit hooks run on every commit: file hygiene (whitespace, line endings, large files, executable scripts), YAML and Markdown linting, two spell checkers, secret detection, the check that the SOPS-encrypted files are up-to-date, the check that a `ca.key` is only committed as a symlink, the check of the variables files against their schema, and the check that the README variable tables match their `variables.yaml`.
 - `tests/run.sh --lint` lints the Ansible code in the execution environment; with `--changed <files>`, only what they affect (see the Tests chapter).

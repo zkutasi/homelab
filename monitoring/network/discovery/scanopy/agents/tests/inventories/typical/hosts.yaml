@@ -1,0 +1,15 @@
+# The usual setup: a daemon on each non-external Docker host, reporting to the central server; the external host is
+# left out
+all:
+  vars:
+    port_scanopy_daemon: 60073
+    scanopy_api_key: test-api-key
+    scanopy_network_id: 00000000-0000-0000-0000-000000000001
+    scanopy_server_host: https://scanopy.kubernetes.example.com:443
+docker:
+  hosts:
+    host01:
+    host02:
+external:
+  hosts:
+    host02:

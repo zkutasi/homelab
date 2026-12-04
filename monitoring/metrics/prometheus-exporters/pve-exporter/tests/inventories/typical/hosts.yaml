@@ -1,0 +1,9 @@
+# The usual setup: every Proxmox host's exporter is scraped
+all:
+  vars:
+    port_pve_exporter: 9221
+proxmox:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.11

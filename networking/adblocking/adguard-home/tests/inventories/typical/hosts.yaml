@@ -1,0 +1,11 @@
+# The usual setup: AdGuard Home with its Unbound resolver on a DNS server
+all:
+  vars:
+    adguardhome_docker_network_3digit: 172.30.54
+    port_adguardhome_init_webui_http: 3000
+    port_adguardhome_unbound: 5336
+    port_adguardhome_webui_http: 8054
+    port_adguardhome_webui_https: 8454
+dnsserver:
+  hosts:
+    host01:

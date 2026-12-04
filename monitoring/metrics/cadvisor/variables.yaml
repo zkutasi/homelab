@@ -1,0 +1,5 @@
+port_cadvisor:
+  required: true
+  type: int
+  format: port
+  description: The host port of the cAdvisor web UI and metrics endpoint

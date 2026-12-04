@@ -1,0 +1,5 @@
+port_pve_exporter:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Proxmox VE exporter metrics endpoint

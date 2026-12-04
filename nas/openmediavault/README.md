@@ -32,38 +32,33 @@ Since this is an OS in itself, just a fresh empty host is required.
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |omv_password|O|The password of an OMV web UI user, for API access|
-    |omv_username|O|The username of an OMV web UI user, for API access|
-    |port_omv|O|The port of the OpenMediaVault web UI (80 by default)|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |omv_input_disks|M|The disks to configure, keyed by disk label. Disks with other labels are left alone|
-    |omv_input_disks.\<label\>.snapraid_role|M|The role of the disk in the SnapRAID array: `data` or `parity`|
-    |omv_input_disks.\<label\>.shared_folders|O|A list of the shared folders on the disk|
-    |omv_input_disks.\<label\>.shared_folders.name|M|The name of the shared folder in OMV, unique across all disks and pools|
-    |omv_input_disks.\<label\>.shared_folders.path|M|The folder, relative to the root of the disk|
-    |omv_input_disks.\<label\>.shared_folders.privileges|O|A list of `user:<name>:ro`, `user:<name>:rw`, `group:<name>:ro` or `group:<name>:rw`. Without it, the privileges already in OMV are kept|
-    |omv_input_disks.\<label\>.shared_folders.share_as_nfs|O|Whether the folder is exported read-only over NFS. Default is `omv_shared_folders_as_nfs_shares` (false)|
-    |omv_input_disks.\<label\>.shared_folders.share_as_samba|O|Whether the folder is shared over Samba. Default is `omv_shared_folders_as_samba_shares` (true)|
-    |omv_mergerfs_createpolicy|O|The MergerFS create policy of the pools. Default is `erofs`, which refuses to create files, so the pools stay read-only|
-    |omv_mergerfs_pools|M|The MergerFS pools, keyed by pool name|
-    |omv_mergerfs_pools.\<pool\>.shared_folders|M|A list of the shared folders on the pool, always exported read-only over NFS|
-    |omv_mergerfs_pools.\<pool\>.shared_folders.name|M|The name of the shared folder in OMV, unique across all disks and pools|
-    |omv_mergerfs_pools.\<pool\>.shared_folders.path|M|The folder, relative to the root of the pool|
-    |omv_mergerfs_pools.\<pool\>.shared_folders.privileges|O|Same form as for the disks' shared folders|
-    |omv_mergerfs_pools.\<pool\>.shared_folders.share_as_samba|O|Same as for the disks' shared folders|
-    |omv_nfs_allowed_clients|M|The clients allowed to mount the NFS exports: a host name, an IP address or a network (e.g. `192.168.1.0/24`)|
-    |omv_shared_folders_as_nfs_shares|O|Whether a shared folder without `share_as_nfs` is exported over NFS. Default is false|
-    |omv_samba_share_modes|O|The modes of files and folders created over Samba, as OMV's `OMV_SAMBA_SHARE_*` settings: `CREATEMASK`, `FORCECREATEMODE`, `DIRECTORYMASK`, `FORCEDIRECTORYMODE`. Default is 0640 for files and 0750 for folders|
-    |omv_shared_folders_as_samba_shares|O|Whether a shared folder without `share_as_samba` is shared over Samba. Default is true|
-    |omv_snapraid_array_name|M|The name of the SnapRAID array to create|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |omv_password|all|O|The password of an OMV web UI user, for API access|
+    |omv_username|all|O|The username of an OMV web UI user, for API access|
+    |port_omv|all|O|The port of the OpenMediaVault web UI (80 by default)|
+    |omv_input_disks|host|M|The disks to configure, keyed by disk label. Disks with other labels are left alone|
+    |omv_input_disks.\<label\>.snapraid_role||M|The role of the disk in the SnapRAID array: `data` or `parity`|
+    |omv_input_disks.\<label\>.shared_folders||O|A list of the shared folders on the disk|
+    |omv_input_disks.\<label\>.shared_folders.name||M|The name of the shared folder in OMV, unique across all disks and pools|
+    |omv_input_disks.\<label\>.shared_folders.path||M|The folder, relative to the root of the disk|
+    |omv_input_disks.\<label\>.shared_folders.privileges||O|A list of `user:<name>:ro`, `user:<name>:rw`, `group:<name>:ro` or `group:<name>:rw`. Without it, the privileges already in OMV are kept|
+    |omv_input_disks.\<label\>.shared_folders.share_as_nfs||O|Whether the folder is exported read-only over NFS. Default is `omv_shared_folders_as_nfs_shares` (false)|
+    |omv_input_disks.\<label\>.shared_folders.share_as_samba||O|Whether the folder is shared over Samba. Default is `omv_shared_folders_as_samba_shares` (true)|
+    |omv_mergerfs_createpolicy|host|O|The MergerFS create policy of the pools. Default is `erofs`, which refuses to create files, so the pools stay read-only|
+    |omv_mergerfs_pools|host|M|The MergerFS pools, keyed by pool name|
+    |omv_mergerfs_pools.\<pool\>.shared_folders||M|A list of the shared folders on the pool, always exported read-only over NFS|
+    |omv_mergerfs_pools.\<pool\>.shared_folders.name||M|The name of the shared folder in OMV, unique across all disks and pools|
+    |omv_mergerfs_pools.\<pool\>.shared_folders.path||M|The folder, relative to the root of the pool|
+    |omv_mergerfs_pools.\<pool\>.shared_folders.privileges||O|Same form as for the disks' shared folders|
+    |omv_mergerfs_pools.\<pool\>.shared_folders.share_as_samba||O|Same as for the disks' shared folders|
+    |omv_nfs_allowed_clients|host|M|The clients allowed to mount the NFS exports: a host name, an IP address or a network (e.g. `192.168.1.0/24`)|
+    |omv_shared_folders_as_nfs_shares|host|O|Whether a shared folder without `share_as_nfs` is exported over NFS. Default is false|
+    |omv_samba_share_modes|host|O|The modes of files and folders created over Samba, by OMV's `OMV_SAMBA_SHARE_*` setting name: `CREATEMASK`, `FORCECREATEMODE`, `DIRECTORYMASK`, `FORCEDIRECTORYMODE`. Default is 0640 for files and 0750 for folders|
+    |omv_shared_folders_as_samba_shares|host|O|Whether a shared folder without `share_as_samba` is shared over Samba. Default is true|
+    |omv_snapraid_array_name|host|M|The name of the SnapRAID array to create|
 
 ### Deploy the app
 

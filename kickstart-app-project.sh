@@ -362,21 +362,23 @@ function populate_readme() {
     fi
   fi
 
-  if [ "${#APP_ENV_SECRET_PLACEHOLDERS[@]}" -gt 0 ]; then
-    echo "Documenting sensitive environment variables in README.md ..."
-    local -a var_names=()
+  if [ "${#APP_ENV_SECRET_PLACEHOLDERS[@]}" -gt 0 ] && [ -f "${APP_TARGET_DIR}/variables.yaml" ]; then
+    echo "Declaring sensitive environment variables in variables.yaml ..."
     local entry
     for entry in "${APP_ENV_SECRET_PLACEHOLDERS[@]}"; do
-      var_names+=("${entry#*=}")
+      # Mandatory, set in group_vars/all (see populate_inventory); the description is left to fill in by hand
+      NAME="${entry#*=}" yq -i '.[strenv(NAME)] = {"required": true, "type": "string", "description": "<DESCRIPTION>"}' \
+        "${APP_TARGET_DIR}/variables.yaml"
     done
-
-    local rows
-    rows=$(printf '%s\n' "${var_names[@]}" | awk '!seen[$0]++ { printf "    |%s|M||\n", $0 }')
-    rows="${rows}"$'\n'
-    awk -v rows="${rows}" '
-      { print }
-      !inserted && /^    \|----\|------------------\|-------\|$/ { printf "%s", rows; inserted = 1 }
-    ' "${APP_TARGET_DIR}/README.md" > "${APP_TARGET_DIR}/README.md.tmp" && mv "${APP_TARGET_DIR}/README.md.tmp" "${APP_TARGET_DIR}/README.md"
+  fi
+  # The README's variable table, written from variables.yaml; a variable another App declares as well is reported,
+  # to be turned into a reference ('from') by hand
+  if [ -f "${APP_TARGET_DIR}/variables.yaml" ]; then
+    local output
+    if ! output=$("${REPO_ROOT}/_templates/variables-tables.sh" "${APP_TARGET_DIR#"${REPO_ROOT}"/}/variables.yaml"); then
+      printf '%s\n' "${output}" | grep -v '^INFO: Updated'
+      echo "WARNING: The variable table needs attention, see above"
+    fi
   fi
 }
 
@@ -404,6 +406,13 @@ function populate_inventory() {
       INVENTORY_ADDED+=("${var_name}")
     fi
   done
+}
+
+function note_test_inventory() {
+  # A Docker App renders against its own test inventories, written by hand from its templates
+  [ "${MAINTYPE}" == "docker" ] && [ -f "${APP_TARGET_DIR}/variables.yaml" ] || return
+  echo "NOTE: Write the App's test inventories by hand, from what its templates use: a typical case first, in"
+  echo "      ${APP_TARGET_DIR#"${REPO_ROOT}"/}/tests/inventories/typical/hosts.yaml, then edge cases (see the README)"
 }
 
 function swap_out_templates() {
@@ -643,8 +652,8 @@ function kickstart_k8s_truecharts_local() {
       esac
     done
     echo "Converting docker-compose.yaml for Truecharts values.yaml ..."
-    echo > "${APP_TARGET_DIR}/app-values.yaml"
-    echo > "${APP_TARGET_DIR}/app-values-dimensioning.yaml"
+    : > "${APP_TARGET_DIR}/app-values.yaml"
+    : > "${APP_TARGET_DIR}/app-values-dimensioning.yaml"
     if [ -n "${postgresql}" ]; then
       echo "Setting up a CNPG instance ..."
       yq -i ".cnpg.main.enabled = true" "${APP_TARGET_DIR}/app-values.yaml"
@@ -931,7 +940,7 @@ function kickstart_k8s() {
     cp -r "${REPO_ROOT}/_templates/${TYPE}"/* "${APP_TARGET_DIR}"
   fi
   mkdir -p "${APP_TARGET_DIR}/config/templates"
-  echo > "${APP_TARGET_DIR}/config/templates/app-values-private.yaml.j2"
+  : > "${APP_TARGET_DIR}/config/templates/app-values-private.yaml.j2"
   if [ "${SUBTYPE}" == "truecharts" ]; then
     kickstart_k8s_truecharts
   elif [ "${SUBTYPE}" == "truecharts-local" ]; then
@@ -1089,6 +1098,7 @@ populate_inventory
 
 swap_out_templates
 rename_files
+note_test_inventory
 
 # The kompose type deploys by converting docker-compose.yaml, so it stays
 if [ "${TYPE}" != "k8s.kompose" ]; then

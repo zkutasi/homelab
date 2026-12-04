@@ -1,0 +1,5 @@
+port_windows_exporter:
+  required: true
+  type: int
+  format: port
+  description: The port of the Windows exporter metrics endpoint on the Windows hosts

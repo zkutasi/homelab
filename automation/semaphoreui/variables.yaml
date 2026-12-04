@@ -1,0 +1,8 @@
+semaphoreui_username:
+  required: true
+  type: string
+  description: The username of the admin user to create
+semaphoreui_password:
+  required: true
+  type: string
+  description: The password of the admin user

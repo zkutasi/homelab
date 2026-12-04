@@ -20,20 +20,14 @@ It runs on the `networkmonitoring` hosts and finds devices by ARP scanning the s
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |netalertx_api_token|M|API token for interacting with the service from other Apps|
-    |netalertx_interface|M|The interface to scan for devices from.|
-    |netalertx_subnet|M|The subnet to scan for devices.|
-    |port_netalertx|M|The host port of the NetAlertX web UI|
-    |port_netalertx_graphql|M|The host port of the NetAlertX GraphQL API, also serving its metrics|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |netalertx_api_token|all|M|API token for interacting with the service from other Apps|
+    |netalertx_interface|all|M|The interface to scan for devices from.|
+    |port_netalertx|all|M|The host port of the NetAlertX web UI|
+    |port_netalertx_graphql|all|M|The host port of the NetAlertX GraphQL API, also serving its metrics|
 
 ### Deploy the app
 

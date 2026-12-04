@@ -1,0 +1,11 @@
+port_portracker:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Portracker agents
+portracker_hostname:
+  required: true
+  type: string
+  format: url
+  example: https://portracker.kubernetes.example.com
+  description: The URL of the central Portracker, which the peers communicate with

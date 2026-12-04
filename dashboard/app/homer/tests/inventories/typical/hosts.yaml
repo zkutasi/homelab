@@ -1,0 +1,64 @@
+# The usual setup: the dashboard host, a host with web services (each kind of icon, extra accepted status codes,
+# the Pi-hole and Gatus widgets) and a host with a TCP-only service, and two Kubernetes proxies, one with a
+# health endpoint
+all:
+  vars:
+    port_homer: 8080
+    pihole_apikey: test-pihole-apikey
+    contour_endpoints:
+      - metadata:
+          annotations:
+            homelab/health-endpoint: /api/health
+        spec:
+          virtualhost:
+            fqdn: gatus.kubernetes.example.com
+      - metadata:
+          annotations: {}
+        spec:
+          virtualhost:
+            fqdn: linkding.kubernetes.example.com
+  hosts:
+    host02:
+      id: host02
+      ansible_host: 192.0.2.42
+      exposed_services:
+        - name: navidrome
+          backend_port:
+            http:
+              - 4533
+          proxy_url_prefix: music
+          icon: https://icons.example.com/navidrome.png
+        - name: grafana
+          backend_port:
+            http:
+              - 3000
+          proxy_url_prefix: grafana
+          icon: grafana
+          accepted_extra_statuscodes:
+            - 401
+            - 403
+        - name: pihole
+          backend_port:
+            http:
+              - 8453
+          proxy_url_prefix: pihole
+        - name: gatus
+          backend_port:
+            http:
+              - 8080
+          proxy_url_prefix: status
+    host03:
+      id: host03
+      ansible_host: 192.0.2.43
+      exposed_services:
+        - name: mqtt
+          backend_port:
+            tcp:
+              - 1883
+dashboard:
+  hosts:
+    host01:
+dnsserver:
+  hosts:
+    host04:
+      ansible_host: 192.0.2.53

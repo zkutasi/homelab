@@ -38,29 +38,19 @@ Then all client hosts need a Borgmatic docker container as well, even the backup
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |borgwarehouse_cronjob_key|M|A Secret key generated via `openssl rand -base64 32` for example|
-    |port_borgwarehouse_ssh|M|The SSH port the borg server will listen on, on the backupserver host|
-    |borgmatic_encryption_passphrase|M|The encryption passphrase of the Borg repositories|
-    |borgwarehouse_api_key|M|An API token generated on the BorgWarehouse UI, to access its REST API|
-    |port_borgwarehouse|M|The host port of the BorgWarehouse web UI and API|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |borgwarehouse_alert|O|The amount of seconds borgwarehouse shall alert after the last backup. Default is 604800 (7 days).|
-    |borgwarehouse_storage_size|O|The size of the storage quota. Default is 10 GB.|
-    |docker_ipv6_ipam_subnet_borgmatic|O|An IPv6 subnet ending in `::` for the Borgmatic docker network (e.g. `fd00:10::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
-    |docker_ipv6_ipam_subnet_borgwarehouse|O|The same, for the Borgwarehouse docker network|
-
-3. For the `backupserver` group set up the following variables:
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |borgwarehouse_cronjob_key|all|M|A Secret key generated via `openssl rand -base64 32` for example|
+    |port_borgwarehouse_ssh|all|M|The SSH port the borg server will listen on, on the backupserver host|
+    |borgmatic_encryption_passphrase|all|M|The encryption passphrase of the Borg repositories|
+    |borgwarehouse_api_key|all|M|An API token generated on the BorgWarehouse UI, to access its REST API|
+    |port_borgwarehouse|all|M|The host port of the BorgWarehouse web UI and API|
+    |borgwarehouse_alert|host|O|The amount of seconds borgwarehouse shall alert after the last backup. Default is 604800 (7 days).|
+    |borgwarehouse_storage_size|host|O|The size of the storage quota. Default is 10 GB.|
+    |docker_ipv6_ipam_subnet_borgmatic|host|O|An IPv6 subnet ending in `::` for the Borgmatic docker network (e.g. `fd00:10::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
+    |docker_ipv6_ipam_subnet_borgwarehouse|host|O|The same, for the Borgwarehouse docker network|
 
 ### Deploy Borgwarehouse (GUI)
 

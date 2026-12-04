@@ -1,0 +1,6 @@
+# Neither group has a host: the scrape config has no targets; both groups exist, as in the real inventory
+all:
+  vars:
+    port_node_exporter: 9100
+proxmox:
+docker:

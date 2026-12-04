@@ -1,0 +1,27 @@
+kopia_client_password:
+  required: true
+  type: string
+  description: The password on the client side
+kopia_repo_password:
+  required: true
+  type: string
+  description: The Repository password
+kopia_server_username:
+  required: true
+  type: string
+  description: The Kopia central server username, also acts as the control-server username
+kopia_server_password:
+  required: true
+  type: string
+  description: The above user's password
+port_kopia:
+  required: true
+  type: int
+  format: port
+  description: The Kopia Server port any Server will listen on
+docker_ipv6_ipam_subnet_kopia:
+  required: false
+  level: host
+  type: string
+  example: fd00:11::/64
+  description: An IPv6 subnet ending in `::` for the Kopia docker network (e.g. `fd00:11::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only

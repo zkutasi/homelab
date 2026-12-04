@@ -1,0 +1,8 @@
+# One host without services, no Windows group and no Kubernetes proxy: only its SSH and ping checks
+all:
+  vars:
+    gatus_database_password: test-database-password
+    contour_endpoints: []
+  hosts:
+    host01:
+      ansible_host: 192.0.2.11

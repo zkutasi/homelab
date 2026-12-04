@@ -1,0 +1,14 @@
+kopia_client_password:
+  from: backups/kopia
+  required: true
+port_kopia:
+  from: backups/kopia
+  required: true
+port_kopia_exporter:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Kopia exporter metrics endpoint
+backupserver_hostname:
+  from: backups
+  required: true

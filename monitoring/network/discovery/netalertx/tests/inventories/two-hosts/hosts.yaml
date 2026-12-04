@@ -1,0 +1,15 @@
+# Two scanning hosts: a scrape target each, labelled with its own id
+all:
+  vars:
+    netalertx_api_token: test-api-token
+    netalertx_interface: eth0
+    port_netalertx: 20211
+    port_netalertx_graphql: 20212
+networkmonitoring:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.31
+    host02:
+      id: host02
+      ansible_host: 192.0.2.32

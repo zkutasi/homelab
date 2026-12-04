@@ -1,0 +1,8 @@
+# The usual setup: two DNS servers; the sync runs on the first only, copying the primary Pi-hole to the secondary
+all:
+  vars:
+    pihole_secondary_address: https://192.0.2.54
+dnsserver:
+  hosts:
+    host01:
+    host02:

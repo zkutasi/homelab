@@ -1,0 +1,8 @@
+# A host without slave mount support (like a Synology device): /proc, /sys and / are mounted separately
+all:
+  vars:
+    port_node_exporter: 9100
+docker:
+  hosts:
+    host01:
+      docker_is_slave_mount_allowed: false

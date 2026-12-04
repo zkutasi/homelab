@@ -1,0 +1,14 @@
+# The usual setup: a standalone host and a Synology host, both running and scraped
+all:
+  vars:
+    port_conntrack_exporter: 9318
+standalone:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.11
+synology:
+  hosts:
+    host02:
+      id: host02
+      ansible_host: 192.0.2.12

@@ -1,0 +1,12 @@
+# The usual setup: on the torrent host, with an extra download folder next to the user's home, IPv6 off
+all:
+  vars:
+    qbittorrent_username: admin
+    qbittorrent_password: test-qbittorrent-password
+    port_qbittorrent: 48080
+torrent:
+  hosts:
+    host01:
+      qbittorrent_extra_mounts:
+        - from: /mnt/downloads
+          to: /downloads

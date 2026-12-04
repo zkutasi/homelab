@@ -1,0 +1,15 @@
+koito_apikey:
+  required: false
+  type: string
+  description: A Koito API key, generated on the Koito UI. If not set, scrobbling to Koito is disabled
+koito_endpoint_url:
+  required: false
+  type: string
+  format: url
+  example: https://koito.internal.example.com/apis/listenbrainz/1/
+  description: The Koito endpoint URL, needed together with `koito_apikey`
+port_koito:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Koito web UI

@@ -1,0 +1,5 @@
+port_conntrack_exporter:
+  required: true
+  type: int
+  format: port
+  description: The host port of the conntrack exporter metrics endpoint

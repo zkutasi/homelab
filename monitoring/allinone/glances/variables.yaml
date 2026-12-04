@@ -1,0 +1,5 @@
+port_glances:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Glances agents' web UI and API

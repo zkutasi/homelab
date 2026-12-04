@@ -18,19 +18,14 @@ Easily access your Docker container web interfaces and keep them up to date — 
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |dockpeek_secret_key|M|A randomly generated secret|
-    |dockpeek_username|M|The login username|
-    |dockpeek_password|M|The login password|
-    |port_dockpeek|M|The port of the Docker socket proxy on each host that Dockpeek connects to|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |dockpeek_secret_key|all|M|A randomly generated secret|
+    |dockpeek_username|all|M|The login username|
+    |dockpeek_password|all|M|The login password|
+    |port_dockpeek|all|M|The port of the Docker socket proxy on each host that Dockpeek connects to|
 
 ### Deploy the central component
 

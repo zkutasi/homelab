@@ -1,0 +1,8 @@
+# The usual setup: on the network monitoring host, listening on its LAN interface
+all:
+  vars:
+    port_watchyourlan: 8840
+networkmonitoring:
+  hosts:
+    host01:
+      watchyourlan_interface: eth0

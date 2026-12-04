@@ -1,0 +1,32 @@
+# The usual setup: Caddy on the reverse proxy host, proxying a second host's web services (one balanced across two
+# ports) and skipping its TCP-only service; the Kubernetes side scrapes Caddy's API (values in all: vars reach both)
+all:
+  vars:
+    port_caddy_api: 2019
+    port_reverseproxy_http: 80
+    port_reverseproxy_https: 443
+  hosts:
+    host02:
+      id: host02
+      ansible_host: 192.0.2.42
+      exposed_services:
+        - name: navidrome
+          backend_port:
+            http:
+              - 4533
+          proxy_url_prefix: music
+        - name: grafana
+          backend_port:
+            http:
+              - 3000
+              - 3001
+          proxy_url_prefix: grafana
+        - name: mqtt
+          backend_port:
+            tcp:
+              - 1883
+reverseproxy:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.40

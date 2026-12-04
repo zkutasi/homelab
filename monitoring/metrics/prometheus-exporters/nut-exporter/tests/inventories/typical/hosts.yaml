@@ -1,0 +1,17 @@
+# The usual setup: the exporter on the NUT server, labelled with its UPS's description
+all:
+  vars:
+    port_nut_exporter: 9199
+    nut_server_monitoring_username: monuser
+    nut_server_monitoring_password: test-nut-password
+nutserver:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.70
+      ups:
+        name: ups
+        driver: usbhid-ups
+        vendorid: 051d
+        productid: "0002"
+        desc: Office UPS

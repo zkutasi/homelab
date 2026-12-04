@@ -1,0 +1,45 @@
+# The usual setup: a host's web services (one with extra accepted status codes, one also over plain HTTP) and its
+# TCP and UDP ports; SSH and ping checks for every host but SSH not for the Windows host, the cluster's nodes grouped
+# as k8s; and a Kubernetes proxy with its health endpoint
+all:
+  vars:
+    gatus_database_password: test-database-password
+    contour_endpoints:
+      - metadata:
+          annotations:
+            homelab/health-endpoint: /api/health
+        spec:
+          virtualhost:
+            fqdn: linkding.kubernetes.example.com
+  hosts:
+    host01:
+      ansible_host: 192.0.2.11
+      exposed_services:
+        - name: grafana
+          backend_port:
+            http:
+              - 3000
+          proxy_url_prefix: grafana
+          accepted_extra_statuscodes:
+            - 401
+        - name: homeassistant
+          backend_port:
+            http:
+              - 8123
+          proxy_url_prefix: home
+          insecure_also: true
+        - name: dns
+          backend_port:
+            tcp:
+              - 53
+            udp:
+              - 53
+    host02:
+      ansible_host: 192.0.2.12
+      ansible_port: 2222
+    k8s01:
+      ansible_host: 192.0.2.21
+windows:
+  hosts:
+    host03:
+      ansible_host: 192.0.2.13

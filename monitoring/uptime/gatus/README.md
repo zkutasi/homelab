@@ -20,17 +20,16 @@ The central Gatus runs in Kubernetes. A second, standalone Gatus instance runs i
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |gatus_database_password|M|The Postgres database password|
-    |port_gatus|M|The host port of the Gatus agents' web UI|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |gatus_database_password|all|M|The Postgres database password|
+    |port_gatus|all|M|The host port of the Gatus agents' web UI|
+    |ddns_hostname|all|M (a host has `ddns_aliases`)|The Dynamic DNS hostname to be updated with the correct IP|
+    |ddns_aliases|host|O|The list of aliases to set the IP on. If empty, the DDNS client is not deployed on that host. Gatus pings each alias over IPv4 and IPv6|
+    |ddns_ipv4|host|O|Specify whether IPv4 IPs are needed. Defaults to true.|
+    |ddns_ipv6|host|O|Specify whether IPv6 IPs are needed. Defaults to true.|
 
 ### Deploy the central component
 

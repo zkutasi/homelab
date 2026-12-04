@@ -1,0 +1,9 @@
+port_medialyze:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Medialyze web UI
+fstab_entries:
+  from: basics
+  required: false
+  note: Medialyze sees each network share read-only under `/media`

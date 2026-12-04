@@ -20,17 +20,12 @@ Run the dashboard and the data-stack in Kubernetes, and install the agents into 
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |wazuh_manager_hostname|M|The manager IP or hostname that the agents use to communicate with|
-    |wazuh_registration_password|M|This is the enrollment password that the Agents use to enroll|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |wazuh_manager_hostname|all|M|The manager IP or hostname that the agents use to communicate with|
+    |wazuh_registration_password|all|M|This is the enrollment password that the Agents use to enroll|
 
 ### Deploy the central component
 

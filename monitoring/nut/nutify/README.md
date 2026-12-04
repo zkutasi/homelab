@@ -22,17 +22,12 @@ The UPS is plugged into one of the Synology NAS Hosts. I am using the Synology D
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |nutify_secret_key|M|A string to encrypt the database with|
-    |port_nutify_web|O|The port of the Nutify web UI (5050 by default)|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |nutify_secret_key|all|M|A string to encrypt the database with|
+    |port_nutify_web|all|O|The port of the Nutify web UI (5050 by default)|
 
 ### Deploy the app
 

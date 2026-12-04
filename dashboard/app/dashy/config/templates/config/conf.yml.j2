@@ -22,11 +22,11 @@ sections:
       #     apiKey: {{ pihole_apikey }}
 {% for host in groups['all'] | sort %}
 {# A section needs items, and only HTTP services become items #}
-{% if hostvars[host].exposed_services | default([]) | selectattr('type', 'equalto', 'http') | list %}
+{% if hostvars[host].exposed_services | default([]) | selectattr('backend_port.http', 'defined') | list %}
   - name: {{ host }}
     items:
 {% for service in hostvars[host].exposed_services %}
-{% if service.type == "http" %}
+{% if service.backend_port.http is defined %}
 {% set domain = 'https://' + service.proxy_url_prefix + '.' + reverseproxy_internal_domain %}
 {% if service.icon is defined %}
 {% if service.icon.startswith('http') %}

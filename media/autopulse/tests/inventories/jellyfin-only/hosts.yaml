@@ -1,0 +1,10 @@
+# Only Jellyfin's API key: its target alone
+all:
+  vars:
+    port_autopulse: 2875
+    autopulse_username: admin
+    autopulse_password: test-autopulse-password
+    autopulse_jellyfin_apikey: test-jellyfin-apikey
+openmediavault:
+  hosts:
+    host01:

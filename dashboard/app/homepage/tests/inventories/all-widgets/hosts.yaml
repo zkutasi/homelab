@@ -1,0 +1,103 @@
+# Every widget branch: a service of each widget's name, with every credential set
+all:
+  vars:
+    homepage_allowed_hosts: 192.0.2.10:3000
+    port_homepage: 3000
+    contour_endpoints:
+      - metadata:
+          annotations: {}
+        spec:
+          virtualhost:
+            fqdn: gatus.kubernetes.example.com
+    grimmory_username: test-user
+    grimmory_password: test-password
+    homepage_emby_apikey: test-emby-key
+    immich_api_key: test-immich-key
+    homepage_jellyfin_apikey: test-jellyfin-key
+    kopia_server_username: test-user
+    kopia_server_password: test-password
+    netalertx_api_token: test-netalertx-token
+    omv_username: test-user
+    omv_password: test-password
+    pihole_apikey: test-pihole-key
+    port_pihole_webui_https: 8443
+    plex_token: test-plex-token
+    speedtest_tracker_api_key: test-speedtest-key
+    urbackup_username: test-user
+    urbackup_password: test-password
+dashboard:
+  hosts:
+    host01:
+      qbittorrent_username: test-user
+      qbittorrent_password: test-password
+      exposed_services:
+        - name: grimmory
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: grimmory
+        - name: emby
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: emby
+        - name: gatus
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: gatus
+        - name: immich
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: immich
+        - name: jellyfin
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: jellyfin
+        - name: kopia
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: kopia
+        - name: netalertx
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: netalertx
+        - name: omv
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: omv
+        - name: pihole
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: pihole
+        - name: plex
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: plex
+        - name: peanut
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: peanut
+        - name: qbittorrent
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: qbittorrent
+        - name: speedtest-tracker
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: speedtest-tracker
+        - name: urbackup
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: urbackup

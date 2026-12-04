@@ -1,0 +1,23 @@
+scanopy_network_id:
+  required: true
+  type: string
+  description: The Network ID the agents will report against
+scanopy_api_key:
+  required: true
+  type: string
+  description: An API key for daemons to communicate with Scanopy Server
+scanopy_server_host:
+  required: true
+  type: string
+  format: url
+  example: https://scanopy.kubernetes.example.com:443
+  description: The URL of the Scanopy server, with its port
+scanopy_database_password:
+  required: true
+  type: string
+  description: The Postgres database password
+port_scanopy_daemon:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Scanopy daemons

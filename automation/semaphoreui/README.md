@@ -25,17 +25,12 @@ The homelab has a bunch of Ansible playbooks. Some of them require scheduled exe
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |semaphoreui_username|M|The username of the admin user to create|
-    |semaphoreui_password|M|The password of the admin user|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |semaphoreui_username|all|M|The username of the admin user to create|
+    |semaphoreui_password|all|M|The password of the admin user|
 
 ### Deploy the app
 

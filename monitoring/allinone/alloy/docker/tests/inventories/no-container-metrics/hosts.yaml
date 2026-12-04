@@ -1,0 +1,10 @@
+# The host's containers not monitored: the Docker metrics section is left out
+all:
+  vars:
+    port_alloy: 12345
+docker:
+  hosts:
+    host01:
+      alloy_monitor_containers: false
+external:
+  hosts: {}

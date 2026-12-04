@@ -1,0 +1,4 @@
+budgetboard_database_password:
+  required: true
+  type: string
+  description: The Postgres database password

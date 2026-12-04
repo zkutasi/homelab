@@ -1,0 +1,15 @@
+# The usual setup: the central component lists two Docker hosts' agents or socket proxies
+all:
+  vars:
+    port_wud: 2375
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.11
+    host02:
+      id: host02
+      ansible_host: 192.0.2.12
+docker:
+  hosts:
+    host01:
+    host02:

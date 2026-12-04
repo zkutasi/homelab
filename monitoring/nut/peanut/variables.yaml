@@ -1,0 +1,9 @@
+peanut_api_password:
+  required: true
+  type: string
+  description: A password to protect the PeaNUT API with
+port_peanut:
+  required: true
+  type: int
+  format: port
+  description: The host port of the PeaNUT web UI

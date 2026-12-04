@@ -43,15 +43,10 @@ If a piece of software only supports the most popular scrobbler, you should use 
 
 Variables that are shared more widely than this group of Apps are not listed here, but in the more generic README files higher up in the folder structure. Only the variables shared by the Apps of this group are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |music_mounts|O|The folders to mount into the container for music|
-    |music_mounts.from|M|The folder on the host|
-    |music_mounts.to|M|Where the folder appears inside the container|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |music_mounts|host|O|The folders to mount into the container for music|
+    |music_mounts.from||M|The folder on the host|
+    |music_mounts.to||M|Where the folder appears inside the container, under its music folder (e.g. `library`)|

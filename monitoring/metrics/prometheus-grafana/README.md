@@ -37,23 +37,18 @@ The used helm chart is the `kube-prometheus-stack`, which installs the following
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |grafana_admin_user|M|The Grafana admin username|
-    |grafana_admin_password|M|The Grafana admin password|
-    |grafana_api_token_editor|O|The token of the Editor service account, created in the post deployment step, used to load dashboards|
-    |grafana_api_token_readonly|O|The token of the Viewer service account, created in the post deployment step, used to save dashboards|
-    |grafana_hostname|O|The full URL Grafana is reached on (e.g. `https://grafana.example.home`)|
-    |grafana_dashboards|O|A list of the Grafana dashboards to save into the repo and load back into Grafana. If not set, no dashboards are saved or loaded|
-    |grafana_dashboards.uid|M|The UID of the dashboard, see the dashboard URL|
-    |grafana_dashboards.save_name|M|The file name to save it as, without the .json extension|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |grafana_admin_user|all|M|The Grafana admin username|
+    |grafana_admin_password|all|M|The Grafana admin password|
+    |grafana_api_token_editor|all|O|The token of the Editor service account, created in the post deployment step, used to load dashboards|
+    |grafana_api_token_readonly|all|O|The token of the Viewer service account, created in the post deployment step, used to save dashboards|
+    |grafana_hostname|all|O|The full URL Grafana is reached on (e.g. `https://grafana.example.home`)|
+    |grafana_dashboards|all|O|A list of the Grafana dashboards to save into the repo and load back into Grafana. If not set, no dashboards are saved or loaded|
+    |grafana_dashboards.uid||M|The UID of the dashboard, see the dashboard URL|
+    |grafana_dashboards.save_name||M|The file name to save it as, without the .json extension|
 
 ### Deploy the app
 

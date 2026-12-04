@@ -1,0 +1,16 @@
+# IPv6 on, with the App's own subnet: the network gets an ipam config and the subnet's ::1 as gateway
+all:
+  vars:
+    backupserver_hostname: backup.home.example.com
+    urbackup_authkey: test-authkey
+    port_urbackup_client_fileserver: 35621
+    port_urbackup_client_discovery: 35622
+    port_urbackup_client_commands: 35623
+    backupfolders:
+      - /home
+      - /etc
+    docker_compose_ipv6: true
+    docker_ipv6_ipam_subnet_urbackup_client: fd00:db8:12::/64
+backupclient:
+  hosts:
+    host01:

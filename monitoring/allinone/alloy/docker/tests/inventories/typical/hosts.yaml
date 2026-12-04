@@ -1,0 +1,12 @@
+# The usual setup: Alloy on the Docker hosts, its containers monitored and Beyla off; the external Docker host is
+# left out
+all:
+  vars:
+    port_alloy: 12345
+docker:
+  hosts:
+    host01:
+    host02:
+external:
+  hosts:
+    host02:

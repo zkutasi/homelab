@@ -1,0 +1,7 @@
+# The usual setup: the login, the secret, the URL and the subnet to scan (the base inventory's)
+all:
+  vars:
+    homelable_auth_username: admin
+    homelable_auth_password_hash: $2b$12$abcdefghijklmnopqrstuuJ6tP2kSIDtRZ4X5sHVi7pH9Vy7G0n3a
+    homelable_secret_key: test-secret-key
+    homelable_url: https://homelable.kubernetes.example.com

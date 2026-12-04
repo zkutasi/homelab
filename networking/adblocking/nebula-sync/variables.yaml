@@ -1,0 +1,3 @@
+pihole_secondary_address:
+  from: networking/adblocking/pihole
+  required: true

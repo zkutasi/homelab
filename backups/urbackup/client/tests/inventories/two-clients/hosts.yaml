@@ -1,0 +1,19 @@
+# Two clients: each registers under its own id as client name and hostname
+all:
+  vars:
+    backupserver_hostname: backup.home.example.com
+    urbackup_authkey: test-authkey
+    port_urbackup_client_fileserver: 35621
+    port_urbackup_client_discovery: 35622
+    port_urbackup_client_commands: 35623
+    backupfolders:
+      - /home
+      - /etc
+backupclient:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.21
+    host02:
+      id: host02
+      ansible_host: 192.0.2.22

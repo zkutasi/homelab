@@ -1,0 +1,7 @@
+# The usual setup: on the OpenMediaVault host
+all:
+  vars:
+    port_flood: 3001
+openmediavault:
+  hosts:
+    host01:

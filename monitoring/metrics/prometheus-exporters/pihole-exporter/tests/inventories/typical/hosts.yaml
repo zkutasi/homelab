@@ -1,0 +1,15 @@
+# The usual setup: on the first DNS server, exporting the primary Pi-hole only
+all:
+  vars:
+    pihole_apikey: test-pihole-apikey
+    port_pihole_exporter: 9617
+    port_pihole_webui_https: 8453
+    pihole_hostname: 192.0.2.53
+dnsserver:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.53
+    host02:
+      id: host02
+      ansible_host: 192.0.2.54

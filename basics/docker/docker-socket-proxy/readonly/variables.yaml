@@ -1,0 +1,5 @@
+port_docker_socket_proxy:
+  required: true
+  type: int
+  format: port
+  description: The host port of the read-only Docker socket proxy

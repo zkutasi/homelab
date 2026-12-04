@@ -1,0 +1,18 @@
+immich_db_password:
+  required: true
+  type: string
+  description: The postgres database password
+immich_api_key:
+  required: true
+  type: string
+  description: API key for external apps to access Immich
+port_immich:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Immich web UI
+port_immich_power_tools:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Immich Power Tools web UI

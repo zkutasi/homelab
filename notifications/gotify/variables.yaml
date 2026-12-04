@@ -1,0 +1,4 @@
+gotify_default_user_pass:
+  required: true
+  type: string
+  description: The password of the default admin user

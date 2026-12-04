@@ -1,0 +1,17 @@
+# The usual setup: on the books host, with two book folders mounted
+all:
+  vars:
+    bookorbit_app_url: https://bookorbit.internal.example.com
+    bookorbit_bootstrap_token: test-bootstrap-token
+    bookorbit_jwt_secret: test-jwt-secret
+    bookorbit_postgres_password: test-postgres-password
+    port_bookorbit: 6060
+    port_bookorbit_postgres: 55433
+books:
+  hosts:
+    host01:
+      books_mounts:
+        - from: /mnt/media/books
+          to: library
+        - from: /mnt/media/comics
+          to: comics

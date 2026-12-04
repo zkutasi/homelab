@@ -18,19 +18,14 @@ AI-Powered Photos App
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |photoprism_db_password|M|The password for the MariaDB|
-    |photoprism_db_root_password|M|The root password for the MariaDB|
-    |photoprism_admin_password|M|The initial Admin password for the app|
-    |port_photoprism|M|The host port of the PhotoPrism web UI|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |photoprism_db_password|all|M|The password for the MariaDB|
+    |photoprism_db_root_password|all|M|The root password for the MariaDB|
+    |photoprism_admin_password|all|M|The initial Admin password for the app|
+    |port_photoprism|all|M|The host port of the PhotoPrism web UI|
 
 ### Deploy the app
 

@@ -1,0 +1,8 @@
+uptimekuma_username:
+  required: true
+  type: string
+  description: For Autokuma
+uptimekuma_password:
+  required: true
+  type: string
+  description: For Autokuma

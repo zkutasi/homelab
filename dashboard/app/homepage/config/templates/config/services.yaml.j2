@@ -1,8 +1,8 @@
 {% for host in groups['all'] | sort %}
-{% if hostvars[host].exposed_services is defined and hostvars[host].exposed_services | selectattr("type", "equalto", "http") | list | length > 0 %}
+{% if hostvars[host].exposed_services is defined and hostvars[host].exposed_services | selectattr("backend_port.http", "defined") | list | length > 0 %}
 - {{ host }}:
 {% for service in hostvars[host].exposed_services %}
-{% if service.type == "http" %}
+{% if service.backend_port.http is defined %}
 {% set domain = 'https://' + service.proxy_url_prefix + '.' + reverseproxy_internal_domain %}
 {% if service.icon is defined %}
 {% if service.icon.startswith('http') %}
@@ -18,7 +18,7 @@
       icon: {{ service_icon_url }}
       href: {{ domain }}
       siteMonitor: {{ domain }}
-{% if service.name == "grimmory" and grimmory_username is defined %}
+{% if service.name == "grimmory" and grimmory_username is defined and grimmory_password is defined %}
       widget:
         type: booklore
         url: {{ domain }}
@@ -81,7 +81,7 @@
           username: {{ omv_username }}
           password: {{ omv_password }}
           method: smart.getListBg
-{% elif service.name == "pihole" and pihole_apikey is defined %}
+{% elif service.name == "pihole" and pihole_apikey is defined and port_pihole_webui_https is defined %}
       widget:
         type: pihole
         url: https://{{ hostvars[host].ansible_host }}:{{ port_pihole_webui_https }}

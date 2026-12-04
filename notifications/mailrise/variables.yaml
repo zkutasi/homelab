@@ -1,0 +1,5 @@
+port_mailrise:
+  required: true
+  type: int
+  format: port
+  description: The port of the Mailrise SMTP server

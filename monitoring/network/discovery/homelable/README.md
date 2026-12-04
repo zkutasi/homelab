@@ -18,19 +18,14 @@ Self-hosted homelab infrastructure visualizer — interactive network diagram wi
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |homelable_auth_username|M|The login username|
-    |homelable_auth_password_hash|M|The hash of the login password (not the password itself)|
-    |homelable_secret_key|M|A randomly generated secret|
-    |homelable_url|M|The full URL the app is reached on (e.g. `https://homelable.example.home`)|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |homelable_auth_username|all|M|The login username|
+    |homelable_auth_password_hash|all|M|The hash of the login password (not the password itself)|
+    |homelable_secret_key|all|M|A randomly generated secret|
+    |homelable_url|all|M|The full URL the app is reached on (e.g. `https://homelable.example.home`)|
 
 ### Deploy the app
 

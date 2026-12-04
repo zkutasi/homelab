@@ -1,0 +1,26 @@
+portabase_url:
+  required: true
+  type: string
+  format: url
+  example: https://portabase.kubernetes.example.com
+  description: The URL to access Portabase on
+portabase_secret:
+  required: true
+  type: string
+  description: A randomly generated secret
+portabase_edge_key:
+  required: true
+  type: string
+  description: The central server's key for the agents
+grimmory_db_user_password:
+  from: media/books/grimmory
+  required: false
+  note: If not set, that database is not configured in Portabase
+paperless_ngx_db_password:
+  from: documents/paperless-ngx
+  required: false
+  note: If not set, that database is not configured in Portabase
+wygiwyh_database_password:
+  from: finance/wygiwyh
+  required: false
+  note: If not set, that database is not configured in Portabase

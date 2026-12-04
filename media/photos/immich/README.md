@@ -29,19 +29,14 @@ Immich Power Tools - An unofficial immich client to provide better tools to orga
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |immich_db_password|M|The postgres database password|
-    |immich_api_key|M|API key for external apps to access Immich|
-    |port_immich|M|The host port of the Immich web UI|
-    |port_immich_power_tools|M|The host port of the Immich Power Tools web UI|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |immich_db_password|all|M|The postgres database password|
+    |immich_api_key|all|M|API key for external apps to access Immich|
+    |port_immich|all|M|The host port of the Immich web UI|
+    |port_immich_power_tools|all|M|The host port of the Immich Power Tools web UI|
 
 ### Deploy the app
 

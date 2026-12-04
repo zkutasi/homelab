@@ -20,16 +20,11 @@ It is great if things go well, but if not, one wants to get notified about any i
 
 Variables that are shared more widely than this group of Apps are not listed here, but in the more generic README files higher up in the folder structure. Only the variables shared by the Apps of this group are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |apprise_api_hostname|M|The Apprise API hostname to configure the notification architecture with|
-    |apprise_target_key|M|The apprise endpoint that identifies the configuration to use for the whole notification pipeline|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |gotify_token|O|The app token for Gotify to identify the host in the notifications|
-    |pushover_token|O|The app token for Pushover to identify the host in the notifications|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |apprise_api_hostname|all|M|The Apprise API hostname to configure the notification architecture with|
+    |apprise_target_key|all|M|The apprise endpoint that identifies the configuration to use for the whole notification pipeline|
+    |gotify_token|host|O|The app token for Gotify to identify the host in the notifications|
+    |pushover_token|host|O|The app token for Pushover to identify the host in the notifications|

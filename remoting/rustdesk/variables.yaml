@@ -1,0 +1,9 @@
+rustdesk_server_address:
+  required: true
+  type: string
+  description: To generate the config, this has to be set
+rustdesk_password:
+  required: true
+  level: host
+  type: string
+  description: The host's password to login remotely after

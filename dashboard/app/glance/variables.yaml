@@ -1,0 +1,9 @@
+port_glance:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Glance web UI
+github_access_token:
+  from: automation/ansible
+  required: true
+  note: Glance shows the GitHub releases with it

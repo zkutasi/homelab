@@ -18,21 +18,16 @@ automated lightweight service that updates media servers like Plex and Jellyfin 
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |autopulse_password|M|The password of the Autopulse login|
-    |autopulse_username|M|The username of the Autopulse login|
-    |autopulse_emby_apikey|O|An Emby API key for Autopulse, generated on Emby. If not set, Emby is not updated|
-    |autopulse_jellyfin_apikey|O|A Jellyfin API key for Autopulse, generated on Jellyfin. If not set, Jellyfin is not updated|
-    |plex_token|O|The Plex authentication token (X-Plex-Token) of the server. If not set, Plex is not updated|
-    |port_autopulse|M|The host port of the Autopulse API|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |autopulse_password|all|M|The password of the Autopulse login|
+    |autopulse_username|all|M|The username of the Autopulse login|
+    |autopulse_emby_apikey|all|O|An Emby API key for Autopulse, generated on Emby. If not set, Emby is not updated|
+    |autopulse_jellyfin_apikey|all|O|A Jellyfin API key for Autopulse, generated on Jellyfin. If not set, Jellyfin is not updated|
+    |plex_token|all|O|The Plex authentication token (X-Plex-Token) of the server. If not set, Plex is not updated|
+    |port_autopulse|all|M|The host port of the Autopulse API|
 
 ### Deploy the app
 

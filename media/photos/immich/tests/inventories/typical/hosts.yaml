@@ -1,0 +1,15 @@
+# The usual setup: on the photos host, with two photo folders mounted
+all:
+  vars:
+    immich_db_password: test-db-password
+    immich_api_key: test-immich-api-key
+    port_immich: 2283
+    port_immich_power_tools: 8001
+photos:
+  hosts:
+    host01:
+      photos_mounts:
+        - from: /mnt/media/photos
+          to: /photos/library
+        - from: /mnt/media/camera
+          to: /photos/camera

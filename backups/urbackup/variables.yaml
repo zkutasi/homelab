@@ -1,0 +1,55 @@
+port_urbackup_client_commands:
+  required: true
+  type: int
+  format: port
+  description: The host port of the UrBackup client commands channel (UDP)
+port_urbackup_client_discovery:
+  required: true
+  type: int
+  format: port
+  description: The host port of the UrBackup client discovery (UDP)
+port_urbackup_client_fileserver:
+  required: true
+  type: int
+  format: port
+  description: The host port of the UrBackup client file server (UDP)
+port_urbackup_server_fastcgi:
+  required: true
+  type: int
+  format: port
+  description: The host port of the UrBackup server FastCGI interface
+port_urbackup_server_http:
+  required: true
+  type: int
+  format: port
+  description: The host port of the UrBackup server web UI and API
+port_urbackup_server_internet_clients:
+  required: true
+  type: int
+  format: port
+  description: The host port of the UrBackup server for internet clients
+urbackup_password:
+  required: true
+  type: string
+  description: The password of that UrBackup Server user
+urbackup_username:
+  required: true
+  type: string
+  description: A UrBackup Server web UI username
+urbackup_authkey:
+  required: true
+  level: host
+  type: string
+  description: This is the client auth-key the server expects in case of manual internet-client setup. This is a unique key per client and can be acquired by trying to add a named client on the UI, then on the next page where the client download links are, copy the generated new key and set it in the inventory.
+docker_ipv6_ipam_subnet_urbackup_client:
+  required: false
+  level: host
+  type: string
+  example: fd00:12::/64
+  description: An IPv6 subnet ending in `::` for the UrBackup client docker network (e.g. `fd00:12::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only
+docker_ipv6_ipam_subnet_urbackup_server:
+  required: false
+  level: host
+  type: string
+  example: fd00:13::/64
+  description: The same, for the UrBackup server docker network

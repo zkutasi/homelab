@@ -1,0 +1,25 @@
+port_emby_http:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Emby web UI over HTTP
+port_emby_https:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Emby web UI over HTTPS
+emby_embyignores:
+  required: false
+  level: host
+  type: list
+  fields:
+    destination:
+      required: true
+      type: string
+      format: path
+      description: The media folder to put the `.embyignore` file into
+    content:
+      required: true
+      type: string
+      description: The content of the `.embyignore` file (the patterns to ignore)
+  description: A list of `.embyignore` files to place on the host holding the media files

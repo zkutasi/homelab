@@ -1,0 +1,5 @@
+port_shelfmark:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Shelfmark web UI

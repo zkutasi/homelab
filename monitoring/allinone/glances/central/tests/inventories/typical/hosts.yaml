@@ -1,0 +1,15 @@
+# The usual setup: the central Glances lists every Docker host's agent, numbered in name order
+all:
+  vars:
+    port_glances: 61208
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.11
+    host02:
+      id: host02
+      ansible_host: 192.0.2.12
+docker:
+  hosts:
+    host01:
+    host02:

@@ -21,19 +21,15 @@ Run InfluxDB 2.x although 3.x is out there, because of simplicity: 3.x requires 
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |influxdb_user|M|The username of the admin user to create|
-    |influxdb_password|M|The password of the admin user|
-    |influxdb_admin_token|M|A randomly generated API token for the admin user|
-    |influxdb_hostname|M|The hostname InfluxDB is reachable on|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |influxdb_user|all|M|The username of the admin user to create|
+    |influxdb_password|all|M|The password of the admin user|
+    |influxdb_admin_token|all|M|A randomly generated API token for the admin user|
+    |influxdb_hostname|all|O|The hostname InfluxDB is reachable on|
+    |port_influxdb|all|O|The port InfluxDB is reached on (e.g. 443 behind the reverse proxy)|
 
 ### Deploy the app
 

@@ -1,0 +1,7 @@
+# No network shares on the host: only its own config folder is mounted
+all:
+  vars:
+    port_medialyze: 8085
+mediaserver:
+  hosts:
+    host01:

@@ -24,19 +24,14 @@ Also Alloy bundles Beyla, for no-code instrumentation eBPF application observabi
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |alloy_beyla_enabled|O|Whether to enable Beyla's eBPF collector. Default is False|
-    |alloy_beyla_geoip_enabled|O|Whether to enable Beyla's GeoIP features. Default is False|
-    |port_alloy|M|The host port of the Alloy web UI and API|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |alloy_monitor_containers|O|Whether to monitor docker containers or not. Default is True|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |alloy_beyla_enabled|all|O|Whether to enable Beyla's eBPF collector. Default is False|
+    |alloy_beyla_geoip_enabled|all|O|Whether to enable Beyla's GeoIP features. Default is False|
+    |port_alloy|all|M|The host port of the Alloy web UI and API|
+    |alloy_monitor_containers|host|O|Whether to monitor docker containers or not. Default is True|
 
 ### Deploy the kubernetes deployment
 

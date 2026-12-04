@@ -1,0 +1,10 @@
+pdfding_secret_key:
+  required: true
+  type: string
+  description: A randomly generated secret
+pdfding_hostname:
+  required: true
+  type: string
+  format: hostname
+  example: pdfding.kubernetes.example.com
+  description: The App's hostname, required due to ALLOWED_HOSTS

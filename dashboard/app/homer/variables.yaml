@@ -1,0 +1,8 @@
+pihole_apikey:
+  from: networking/adblocking/pihole
+  required: true
+port_homer:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Homer web UI

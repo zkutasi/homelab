@@ -1,0 +1,15 @@
+portainer_hostname:
+  required: true
+  type: string
+  format: url
+  example: https://portainer.kubernetes.example.com
+  description: The URL of the Portainer service, to access its REST API
+portainer_access_token:
+  required: true
+  type: string
+  description: An access token generated on the Portainer UI, to access its REST API
+port_portainer_agent:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Portainer agents

@@ -1,0 +1,16 @@
+# The usual setup: the exporter on the backup server reads the Borg repositories; the scrape config targets the server
+all:
+  vars:
+    backups_folder: /mnt/backups
+    borgmatic_encryption_passphrase: test-passphrase
+    port_borgmatic_exporter: 9996
+backupserver:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.21
+backupclient:
+  hosts:
+    host02:
+      id: host02
+      ansible_host: 192.0.2.22

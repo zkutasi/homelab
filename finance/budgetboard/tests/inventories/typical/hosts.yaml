@@ -1,0 +1,4 @@
+# The usual setup: the database password
+all:
+  vars:
+    budgetboard_database_password: test-database-password

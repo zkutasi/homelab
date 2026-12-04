@@ -1,0 +1,7 @@
+# The usual setup: on the control server
+all:
+  vars:
+    nexterm_encryption_key: test-encryption-key
+controlserver:
+  hosts:
+    host01:

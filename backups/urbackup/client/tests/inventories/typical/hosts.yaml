@@ -1,0 +1,14 @@
+# The usual setup: one client backing up two folders, IPv6 off (the docker-compose role's default)
+all:
+  vars:
+    backupserver_hostname: backup.home.example.com
+    urbackup_authkey: test-authkey
+    port_urbackup_client_fileserver: 35621
+    port_urbackup_client_discovery: 35622
+    port_urbackup_client_commands: 35623
+    backupfolders:
+      - /home
+      - /etc
+backupclient:
+  hosts:
+    host01:

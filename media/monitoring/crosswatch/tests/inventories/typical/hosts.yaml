@@ -1,0 +1,7 @@
+# The usual setup: on the media server
+all:
+  vars:
+    port_crosswatch: 8787
+mediaserver:
+  hosts:
+    host01:

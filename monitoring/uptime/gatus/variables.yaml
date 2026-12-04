@@ -1,0 +1,23 @@
+gatus_database_password:
+  required: true
+  type: string
+  description: The Postgres database password
+port_gatus:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Gatus agents' web UI
+ddns_hostname:
+  from: networking/ddns
+  required: true
+  required_when: a host has `ddns_aliases`
+ddns_aliases:
+  from: networking/ddns
+  required: false
+  note: Gatus pings each alias over IPv4 and IPv6
+ddns_ipv4:
+  from: networking/ddns
+  required: false
+ddns_ipv6:
+  from: networking/ddns
+  required: false

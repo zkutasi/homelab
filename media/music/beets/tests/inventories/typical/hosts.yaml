@@ -1,0 +1,14 @@
+# The usual setup: on the music host, importing into the first of its two music folders (Beets mounts them at
+# their `to` as is, so these are absolute)
+all:
+  vars:
+    discogs_user_token: test-discogs-token
+    port_beets: 8337
+music:
+  hosts:
+    host01:
+      music_mounts:
+        - from: /mnt/media/music
+          to: /music
+        - from: /mnt/media/incoming
+          to: /incoming

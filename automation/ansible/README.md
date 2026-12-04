@@ -99,85 +99,58 @@ Groups by App:
 |`smart`|Hosts that require S.M.A.R.T. data to be collected|
 |`torrent`|Hosts that run torrent clients|
 
-#### User-specific variables
+#### Variables
 
 App-specific variables are documented in each App's own README.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |discogs_user_token|O|The API token of the user's Discogs account|
-    |email_full|O|The email address used to send (and receive) notification emails|
-    |email_password|O|The password of the SMTP account|
-    |email_port|O|The port of the SMTP server. Default is 587|
-    |email_server|O|The SMTP server to send emails through. If not set, OMV's email notifications are left as they are|
-    |email_tls|O|How the SMTP connection is encrypted: `none`, `ssl`, `starttls` or `auto`. Default is starttls|
-    |email_username|O|The username of the SMTP account|
-    |geoip_account_id|O|The account ID of a (free) MaxMind GeoLite2 account, to download the GeoIP databases|
-    |geoip_license_key|O|A license key of that MaxMind account|
-    |github_access_token|O|A GitHub personal access token of the user|
-    |github_homelab_repo|O|The name of the user's homelab repository on GitHub|
-    |lastfm_username|O|The user's Last.fm username|
-    |listenbrainz_token|O|The user's ListenBrainz token|
-    |listenbrainz_username|O|The user's ListenBrainz username|
-    |pushover_user|O|The Pushover user key of the account to send to|
-    |timezone|M|The timezone to be set in all containers and on the host as well|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-
-#### Network-specific variables
-
-1. Add the following variables into the `all` group_vars file:
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |localdns_extra_cname_entries|O|A map of extra CNAME records, alias name to target name, both without the domain (e.g. `files: nas`)|
-    |localdns_extra_entries|O|A map of extra DNS records, name to IP address, the name without the domain (e.g. `nas: 192.168.1.5`)|
-    |network_domain|M|The local network domain all hosts and services are reachable under (e.g. `home`)|
-    |network_subnet|M|The network subnet that defines all of the machines' IP addresses, CIDR notation|
-    |pihole_address|M|The full URL to the Primary Pi-hole instance in order to call its API|
-    |pihole_password|M|The password set up for Pi-hole, the same on both instances|
-    |reverseproxy_internal_domain|M|The common suffix of the reverseproxy domain|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |exposed_services|O|A list of the services running on the host that are published on the network|
-    |exposed_services.name|M|The name of the service|
-    |exposed_services.type|M|The kind of service: `http` for web services behind the reverse proxy, `tcp` for plain network ports|
-    |exposed_services.backend_port|M|For `http`, the port the service listens on. For `tcp`, a map with `tcp` and/or `udp` lists of ports|
-    |exposed_services.proxy_url_prefix|M (http)|The subdomain the service gets under the reverse proxy domain|
-    |exposed_services.icon|O|The icon of the service: a selfh.st icon name or a full URL. Default is the service name|
-    |exposed_services.insecure_also|O|Whether the service is also reachable over plain HTTP. Default is false|
-    |exposed_services.redirection_path|O|A path the root URL redirects to (e.g. `/admin`)|
-    |exposed_services.https_skip_verify|O|Whether the backend speaks HTTPS with a certificate that is not verified. Default is false|
-    |exposed_services.accepted_extra_statuscodes|O|A list of extra HTTP status codes that count as healthy (e.g. `[401]` for a login-protected service)|
-    |network_interface|O|The name of the host's main network interface (e.g. `eno1`)|
-
-#### Host variables
-
-1. Add the following variables into the `all` group_vars file:
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-
-2. For each Ansible host, the following variables can be set (a common default can also go into `group_vars/all`)
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |ansible_connection|O|If you set up the local ansible host as well, set this to local on that inventory host|
-    |ansible_host|M|The IP address of the machine|
-    |ansible_port|O|If the port of the SSH access is different than 22, set it here. Default is 22|
-    |ansible_user|M|The user to enter via SSH onto the corresponding host|
-    |ansible_ssh_pass|O|If you have SSH password set, set it here, otherwise set passwordless SSH with SSH keys|
-    |ansible_become_pass|O|If you have sudo password set, set it here, otherwise set up passwordless sudo first|
-    |id|M|The string identifier of a corresponding host, used throughout all of the roles. Usually it is the name of the server/client/host|
-    |path_extension_list|O|A list of extra folders to put in front of the PATH when running commands|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |discogs_user_token|all|O|The API token of the user's Discogs account|
+    |email_full|all|O|The email address used to send (and receive) notification emails|
+    |email_password|all|O|The password of the SMTP account|
+    |email_port|all|O|The port of the SMTP server. Default is 587|
+    |email_server|all|O|The SMTP server to send emails through. If not set, OMV's email notifications are left as they are|
+    |email_tls|all|O|How the SMTP connection is encrypted: `none`, `ssl`, `starttls` or `auto`. Default is starttls|
+    |email_username|all|O|The username of the SMTP account|
+    |geoip_account_id|all|O|The account ID of a (free) MaxMind GeoLite2 account, to download the GeoIP databases|
+    |geoip_license_key|all|O|A license key of that MaxMind account|
+    |github_access_token|all|O|A GitHub personal access token of the user|
+    |github_homelab_repo|all|O|The name of the user's homelab repository on GitHub|
+    |lastfm_username|all|O|The user's Last.fm username|
+    |listenbrainz_token|all|O|The user's ListenBrainz token|
+    |listenbrainz_username|all|O|The user's ListenBrainz username|
+    |pushover_user|all|O|The Pushover user key of the account to send to|
+    |timezone|all|M|The timezone to be set in all containers and on the host as well|
+    |localdns_extra_cname_entries|all|O|A map of extra CNAME records, alias name to target name, both without the domain (e.g. `files: nas`)|
+    |localdns_extra_entries|all|O|A map of extra DNS records, name to IP address, the name without the domain (e.g. `nas: 192.168.1.5`)|
+    |network_domain|all|M|The local network domain all hosts and services are reachable under (e.g. `home`)|
+    |network_subnet|all|M|The network subnet that defines all of the machines' IP addresses, CIDR notation|
+    |pihole_address|all|M|The full URL to the Primary Pi-hole instance in order to call its API|
+    |pihole_password|all|M|The password set up for Pi-hole, the same on both instances|
+    |reverseproxy_internal_domain|all|M|The common suffix of the reverseproxy domain|
+    |exposed_services|host|O|A list of the services running on the host that are published on the network|
+    |exposed_services.name||M|The name of the service|
+    |exposed_services.backend_port||M|The ports the service listens on, by protocol|
+    |exposed_services.backend_port.http||M (a web service)|The ports a web service listens on, which the reverse proxy balances across (usually one). Only a service with `http` ports is a web service: proxied, on the dashboards and monitored over HTTP|
+    |exposed_services.backend_port.tcp||O|The TCP ports of the service, monitored by connecting to each|
+    |exposed_services.backend_port.udp||O|The UDP ports of the service, monitored by connecting to each|
+    |exposed_services.proxy_url_prefix||M (a web service)|The subdomain the service gets under the reverse proxy domain|
+    |exposed_services.icon||O|The icon of the service: a selfh.st icon name or a full URL. Default is the service name|
+    |exposed_services.insecure_also||O|Whether the service is also reachable over plain HTTP. Default is false|
+    |exposed_services.redirection_path||O|A path the root URL redirects to (e.g. `/admin`)|
+    |exposed_services.https_skip_verify||O|Whether the backend speaks HTTPS with a certificate that is not verified. Default is false|
+    |exposed_services.accepted_extra_statuscodes||O|A list of extra HTTP status codes that count as healthy (e.g. `[401]` for a login-protected service)|
+    |network_interface|host|O|The name of the host's main network interface (e.g. `eno1`)|
+    |ansible_connection|host|O|If you set up the local ansible host as well, set this to local on that inventory host|
+    |ansible_host|host|M|The IP address of the machine|
+    |ansible_port|host|O|If the port of the SSH access is different than 22, set it here. Default is 22|
+    |ansible_user|host|M|The user to enter via SSH onto the corresponding host|
+    |ansible_ssh_pass|host|O|If you have SSH password set, set it here, otherwise set passwordless SSH with SSH keys|
+    |ansible_become_pass|host|O|If you have sudo password set, set it here, otherwise set up passwordless sudo first|
+    |id|host|M|The string identifier of a corresponding host, used throughout all of the roles. Usually it is the name of the server/client/host|
+    |path_extension_list|host|O|A list of extra folders to put in front of the PATH when running commands|
 
 ### Post deployment
 

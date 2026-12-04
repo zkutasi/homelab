@@ -1,0 +1,7 @@
+# The usual setup: on the music host
+all:
+  vars:
+    port_koito: 4110
+music:
+  hosts:
+    host01:

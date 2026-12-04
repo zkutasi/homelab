@@ -1,0 +1,13 @@
+# The usual setup: two Docker hosts, each reached through its socket proxy, numbered in name order
+all:
+  vars:
+    dockpeek_secret_key: test-secret-key
+    dockpeek_username: admin
+    dockpeek_password: test-dockpeek-password
+    port_dockpeek: 2375
+docker:
+  hosts:
+    host01:
+      ansible_host: 192.0.2.11
+    host02:
+      ansible_host: 192.0.2.12

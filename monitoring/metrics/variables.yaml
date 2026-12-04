@@ -1,0 +1,6 @@
+node_exporter_textfiles_dir:
+  required: true
+  level: host
+  type: string
+  format: path
+  description: The directory where node-exporter reads the textfiles from

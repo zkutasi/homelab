@@ -1,0 +1,14 @@
+# No host has a token and there are no Proxmox or Kubernetes hosts: only the ntfy target, with every host's tag
+all:
+  vars:
+    apprise_api_hostname: apprise.kubernetes.example.com
+    apprise_target_key: homelab
+  hosts:
+    host01:
+      id: host01
+    host02:
+      id: host02
+proxmox:
+  hosts: {}
+kubernetes:
+  hosts: {}

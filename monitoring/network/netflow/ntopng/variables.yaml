@@ -1,0 +1,14 @@
+ntopng_redis_password:
+  required: true
+  type: string
+  description: A randomly generated password for the bundled Redis instance
+port_ntopng_redis:
+  required: true
+  type: int
+  format: port
+  description: The local host port of the ntopng Redis database
+ntopng_interface:
+  required: true
+  level: host
+  type: string
+  description: The interface to listen on

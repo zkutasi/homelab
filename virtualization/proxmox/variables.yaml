@@ -1,0 +1,14 @@
+influxdb_admin_token:
+  from: monitoring/metrics/influxdb
+  required: false
+influxdb_hostname:
+  from: monitoring/metrics/influxdb
+  required: false
+port_influxdb:
+  from: monitoring/metrics/influxdb
+  required: true
+port_proxmox:
+  required: false
+  type: int
+  format: port
+  description: The port of the Proxmox VE web UI (8006 by default)

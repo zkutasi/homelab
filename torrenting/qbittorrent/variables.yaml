@@ -1,0 +1,34 @@
+qbittorrent_username:
+  required: true
+  type: string
+  description: The qBittorrent WebUI username
+qbittorrent_password:
+  required: true
+  type: string
+  description: The qBittorrent WebUI password
+port_qbittorrent:
+  required: true
+  type: int
+  format: port
+  description: The host port of the qBittorrent web UI and API
+qbittorrent_extra_mounts:
+  required: false
+  level: host
+  type: list
+  fields:
+    from:
+      required: true
+      type: string
+      format: path
+      description: The folder on the host
+    to:
+      required: true
+      type: string
+      description: Where the folder appears inside the container
+  description: A list of extra folders to mount into the container, to transfer data from/to
+docker_ipv6_ipam_subnet_qbittorrent_nox:
+  required: false
+  level: host
+  type: string
+  example: fd00:13::/64
+  description: An IPv6 subnet ending in `::` for the qBittorrent docker network (e.g. `fd00:13::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only

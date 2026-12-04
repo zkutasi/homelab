@@ -1,0 +1,11 @@
+# The usual setup: the Grafana admin, and the cluster's controller nodes scraped (a worker node is left out)
+all:
+  vars:
+    grafana_admin_user: admin
+    grafana_admin_password: test-grafana-password
+kubernetes:
+  hosts:
+    controller01:
+      ansible_host: 192.0.2.101
+    worker01:
+      ansible_host: 192.0.2.111

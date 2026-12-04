@@ -1,0 +1,41 @@
+port_nutserver:
+  required: true
+  type: int
+  format: port
+  description: The port of the NUT server
+nut_server_monitoring_password:
+  required: true
+  level: host
+  type: string
+  description: The password of the NUT monitoring user
+nut_server_monitoring_username:
+  required: true
+  level: host
+  type: string
+  description: The username of the NUT monitoring user (monuser)
+ups:
+  required: false
+  level: host
+  type: map
+  fields:
+    name:
+      required: true
+      type: string
+      description: The name of the UPS to identify
+    driver:
+      required: true
+      type: string
+      description: The USB driver to use. Use nut-scanner to discover the value required.
+    vendorid:
+      required: true
+      type: string
+      description: The UPS Vendor ID. Use nut-scanner to discover the value required.
+    productid:
+      required: true
+      type: string
+      description: The UPS Product ID. Use nut-scanner to discover the value required.
+    desc:
+      required: true
+      type: string
+      description: The UPS description
+  description: If the host has a UPS attached, create this mapping

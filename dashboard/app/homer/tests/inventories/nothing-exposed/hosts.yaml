@@ -1,0 +1,13 @@
+# No host exposes a service and no Kubernetes proxy exists: only the fixed parts
+all:
+  vars:
+    port_homer: 8080
+    pihole_apikey: test-pihole-apikey
+    contour_endpoints: []
+dashboard:
+  hosts:
+    host01:
+dnsserver:
+  hosts:
+    host04:
+      ansible_host: 192.0.2.53

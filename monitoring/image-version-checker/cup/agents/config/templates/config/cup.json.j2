@@ -6,8 +6,8 @@
   "registries": {
 {% for registry in registries | dict2items %}
     "{{ registry.key }}": {
-      "authentication": "{{ registry.value.authentication }}"{{ ", " if not loop.last else "" }}
-    }
+      "authentication": "{{ registry.value.authentication }}"
+    }{{ "," if not loop.last else "" }}
 {% endfor %}
   }{{ ", " if registries | length > 0 else "" }}
 {% endif %}

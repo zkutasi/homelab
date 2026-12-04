@@ -1,0 +1,8 @@
+arcane_encryption_key:
+  required: true
+  type: string
+  description: A randomly generated encryption key
+arcane_jwt_secret:
+  required: true
+  type: string
+  description: A randomly generated secret

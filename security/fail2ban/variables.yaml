@@ -1,0 +1,10 @@
+port_fail2ban_exporter:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Fail2ban exporter metrics endpoint
+port_fail2ban_geoexporter:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Fail2ban geo exporter metrics endpoint

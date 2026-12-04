@@ -1,0 +1,12 @@
+snmp_auth_pass:
+  required: true
+  type: string
+  description: The SNMPv3 authentication passphrase of the read-only user
+snmp_priv_pass:
+  required: true
+  type: string
+  description: The SNMPv3 privacy (encryption) passphrase of the read-only user
+librenms_appkey:
+  required: true
+  type: string
+  description: Generate a Laravel App-key with this [Laravel Key Generator](https://generate-random.org/laravel-key-generator)

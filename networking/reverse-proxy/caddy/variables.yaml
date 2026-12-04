@@ -1,0 +1,15 @@
+port_caddy_api:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Caddy admin API, also serving its metrics
+port_reverseproxy_http:
+  required: true
+  type: int
+  format: port
+  description: The host port of the reverse proxy over HTTP
+port_reverseproxy_https:
+  required: true
+  type: int
+  format: port
+  description: The host port of the reverse proxy over HTTPS (TCP and UDP)

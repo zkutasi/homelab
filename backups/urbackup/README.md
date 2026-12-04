@@ -30,26 +30,21 @@ If you have a Synology and the backup server is going to be there, these items h
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |port_urbackup_client_commands|M|The host port of the UrBackup client commands channel (UDP)|
-    |port_urbackup_client_discovery|M|The host port of the UrBackup client discovery (UDP)|
-    |port_urbackup_client_fileserver|M|The host port of the UrBackup client file server (UDP)|
-    |port_urbackup_server_fastcgi|M|The host port of the UrBackup server FastCGI interface|
-    |port_urbackup_server_http|M|The host port of the UrBackup server web UI and API|
-    |port_urbackup_server_internet_clients|M|The host port of the UrBackup server for internet clients|
-    |urbackup_password|M|The password of that UrBackup Server user|
-    |urbackup_username|M|A UrBackup Server web UI username|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |urbackup_authkey|M|This is the client auth-key the server expects in case of manual internet-client setup. This is a unique key per client and can be acquired by trying to add a named client on the UI, then on the next page where the client download links are, copy the generated new key and set it in the inventory.|
-    |docker_ipv6_ipam_subnet_urbackup_client|O|An IPv6 subnet ending in `::` for the UrBackup client docker network (e.g. `fd00:12::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
-    |docker_ipv6_ipam_subnet_urbackup_server|O|The same, for the UrBackup server docker network|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |port_urbackup_client_commands|all|M|The host port of the UrBackup client commands channel (UDP)|
+    |port_urbackup_client_discovery|all|M|The host port of the UrBackup client discovery (UDP)|
+    |port_urbackup_client_fileserver|all|M|The host port of the UrBackup client file server (UDP)|
+    |port_urbackup_server_fastcgi|all|M|The host port of the UrBackup server FastCGI interface|
+    |port_urbackup_server_http|all|M|The host port of the UrBackup server web UI and API|
+    |port_urbackup_server_internet_clients|all|M|The host port of the UrBackup server for internet clients|
+    |urbackup_password|all|M|The password of that UrBackup Server user|
+    |urbackup_username|all|M|A UrBackup Server web UI username|
+    |urbackup_authkey|host|M|This is the client auth-key the server expects in case of manual internet-client setup. This is a unique key per client and can be acquired by trying to add a named client on the UI, then on the next page where the client download links are, copy the generated new key and set it in the inventory.|
+    |docker_ipv6_ipam_subnet_urbackup_client|host|O|An IPv6 subnet ending in `::` for the UrBackup client docker network (e.g. `fd00:12::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
+    |docker_ipv6_ipam_subnet_urbackup_server|host|O|The same, for the UrBackup server docker network|
 
 ### Deploy the server
 

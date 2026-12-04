@@ -1,0 +1,20 @@
+port_jellyfin_http:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Jellyfin web UI over HTTP
+jellyfin_ignores:
+  required: false
+  level: host
+  type: list
+  fields:
+    destination:
+      required: true
+      type: string
+      format: path
+      description: The media folder to put the `.ignore` file into
+    content:
+      required: true
+      type: string
+      description: The content of the `.ignore` file (the patterns to ignore)
+  description: A list of `.ignore` files to place on the host holding the media files

@@ -26,26 +26,21 @@ On Synology, Docker and Docker Compose come from DSM (Container Manager); only s
 
 ### Ansible inventory setup
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |port_docker_daemon_metrics|M|The host port of the Docker daemon metrics endpoint|
-
-2. For each Ansible host, the following variables can be set (a common default can also go into `group_vars/all`)
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |docker_cli_path|M|The path of the docker CLI on the host (e.g. `/usr/bin/docker`; elsewhere on Synology devices, where it is not on the PATH)|
-    |docker_compose_files_group|O|The group (name or GID) of the folders and files created for Docker apps on the host. Default is the Ansible user's primary group, the one the containers run with|
-    |docker_compose_files_owner|O|The owner (user name or UID) of the folders and files created for Docker apps on the host. Default is the Ansible user|
-    |docker_compose_ipv6|O|Whether Docker Apps that support it get their own IPv6-enabled network on the host. Each such App then also needs its own IPv6 subnet variable set. Default is false|
-    |docker_compose_rootdir|M|The folder on the host under which each Docker App gets its own folder (e.g. `"{{ ansible_user_dir }}/docker-compose"`)|
-    |docker_data_root|O|The folder where docker stores its data. Default is /var/lib/docker (`/volume1/@docker` on Synology devices)|
-    |docker_docker_group_id|M|The group ID (GID) of the `docker` group on the host, see `getent group docker`|
-    |docker_ipv6_ula_subnet|M|The IPv6 ULA subnet for the default docker bridge network (e.g. `fd00:dead:beef::/48`)|
-    |docker_is_slave_mount_allowed|O|Whether the host allows mounting `/` into containers with slave propagation (`rslave`). Default is true; set it to false on hosts that do not support it (e.g. Synology devices)|
-    |docker_with_sudo|M|Whether docker requires sudo to be executed (`false` once sudoless docker is set up)|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |port_docker_daemon_metrics|all|M|The host port of the Docker daemon metrics endpoint|
+    |docker_cli_path|host|M|The path of the docker CLI on the host (e.g. `/usr/bin/docker`; elsewhere on Synology devices, where it is not on the PATH)|
+    |docker_compose_files_group|host|O|The group (name or GID) of the folders and files created for Docker apps on the host. Default is the Ansible user's primary group, the one the containers run with|
+    |docker_compose_files_owner|host|O|The owner (user name or UID) of the folders and files created for Docker apps on the host. Default is the Ansible user|
+    |docker_compose_ipv6|host|O|Whether Docker Apps that support it get their own IPv6-enabled network on the host. Each such App then also needs its own IPv6 subnet variable set. Default is false|
+    |docker_compose_rootdir|host|M|The folder on the host under which each Docker App gets its own folder (e.g. `"{{ ansible_user_dir }}/docker-compose"`)|
+    |docker_data_root|host|O|The folder where docker stores its data. Default is /var/lib/docker (`/volume1/@docker` on Synology devices)|
+    |docker_docker_group_id|host|M|The group ID (GID) of the `docker` group on the host, see `getent group docker`|
+    |docker_ipv6_ula_subnet|host|M|The IPv6 ULA subnet for the default docker bridge network (e.g. `fd00:dead:beef::/48`)|
+    |docker_is_slave_mount_allowed|host|O|Whether the host allows mounting `/` into containers with slave propagation (`rslave`). Default is true; set it to false on hosts that do not support it (e.g. Synology devices)|
+    |docker_with_sudo|host|M|Whether docker requires sudo to be executed (`false` once sudoless docker is set up)|
 
 ### Deploy the app
 

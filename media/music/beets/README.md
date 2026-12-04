@@ -31,16 +31,15 @@ The used plugins are:
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |port_beets|M|The host port of the Beets web UI|
-
-2. For Music NAS host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |port_beets|all|M|The host port of the Beets web UI|
+    |discogs_user_token|all|M|The API token of the user's Discogs account|
+    |music_mounts|host|M|The folders to mount into the container for music. Beets imports into the first one|
+    |music_mounts.from||M|The folder on the host|
+    |music_mounts.to||M|Where the folder appears inside the container, under its music folder (e.g. `library`)|
 
 ### Deploy the app
 

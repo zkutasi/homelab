@@ -1,0 +1,18 @@
+# The usual setup: one Proxmox host running node-exporter as a service and two Docker hosts running it in Docker,
+# a scrape target each
+all:
+  vars:
+    port_node_exporter: 9100
+proxmox:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.61
+docker:
+  hosts:
+    host02:
+      id: host02
+      ansible_host: 192.0.2.62
+    host03:
+      id: host03
+      ansible_host: 192.0.2.63

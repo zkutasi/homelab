@@ -18,18 +18,14 @@ A Prometheus exporter for Kopia backup repositories.
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |kopia_client_password|M|The password on the client side|
-    |port_kopia|M|The Kopia Server port any Server will listen on|
-    |port_kopia_exporter|M|The host port of the Kopia exporter metrics endpoint|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |kopia_client_password|all|M|The password on the client side|
+    |port_kopia|all|M|The Kopia Server port any Server will listen on|
+    |port_kopia_exporter|all|M|The host port of the Kopia exporter metrics endpoint|
+    |backupserver_hostname|host|M|The hostname or IP address of the backupserver from the point of client. This can be different if the backupserver is on your LAN or external, from the point of the corresponding client|
 
 ### Deploy the app
 

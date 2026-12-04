@@ -1,0 +1,16 @@
+# Kopia's own IPv6-enabled network, with its subnet
+all:
+  vars:
+    backups_folder: /mnt/backups
+    kopia_client_password: test-client-password
+    kopia_repo_password: test-repo-password
+    kopia_server_username: kopia
+    kopia_server_password: test-server-password
+    port_kopia: 51515
+    backupfolders:
+      - /home
+    docker_compose_ipv6: true
+    docker_ipv6_ipam_subnet_kopia: fd00:db8:11::/64
+backupserver:
+  hosts:
+    host01:

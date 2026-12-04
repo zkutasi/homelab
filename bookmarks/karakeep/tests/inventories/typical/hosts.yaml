@@ -1,0 +1,4 @@
+# The usual setup: the NextAuth secret
+all:
+  vars:
+    karakeep_nextauth_secret: test-nextauth-secret

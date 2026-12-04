@@ -20,20 +20,15 @@ Deploy Agents to everywhere and deploy the Server into Kubernetes.
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |scanopy_network_id|M|The Network ID the agents will report against|
-    |scanopy_api_key|M|An API key for daemons to communicate with Scanopy Server|
-    |scanopy_server_host|M|The host and port of the Scanopy server|
-    |scanopy_database_password|M|The Postgres database password|
-    |port_scanopy_daemon|M|The host port of the Scanopy daemons|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |scanopy_network_id|all|M|The Network ID the agents will report against|
+    |scanopy_api_key|all|M|An API key for daemons to communicate with Scanopy Server|
+    |scanopy_server_host|all|M|The URL of the Scanopy server, with its port|
+    |scanopy_database_password|all|M|The Postgres database password|
+    |port_scanopy_daemon|all|M|The host port of the Scanopy daemons|
 
 ### Deploy the central server
 

@@ -1,0 +1,22 @@
+# A Kopia server and a client: the server gets the repository password and folder, the client its own password
+all:
+  vars:
+    backups_folder: /mnt/backups
+    kopia_client_password: test-client-password
+    kopia_repo_password: test-repo-password
+    kopia_server_username: kopia
+    kopia_server_password: test-server-password
+    port_kopia: 51515
+    backupfolders:
+      - /home
+      - /etc
+backupserver:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.21
+backupclient:
+  hosts:
+    host02:
+      id: host02
+      ansible_host: 192.0.2.22

@@ -1,0 +1,7 @@
+# The usual setup: Plex with Tautulli on the media server
+all:
+  vars:
+    port_tautulli: 8181
+mediaserver:
+  hosts:
+    host01:

@@ -1,0 +1,8 @@
+keel_username:
+  required: true
+  type: string
+  description: The dashboard login (basic auth) username
+keel_password:
+  required: true
+  type: string
+  description: The dashboard login (basic auth) password

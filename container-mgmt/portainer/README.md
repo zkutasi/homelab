@@ -22,18 +22,13 @@ The central management server is deployed on the Kubernetes cluster, and it mana
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |portainer_hostname|M|The FQDN hostname of the portainer service|
-    |portainer_access_token|M|An access token generated on the Portainer UI, to access its REST API|
-    |port_portainer_agent|M|The host port of the Portainer agents|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |portainer_hostname|all|M|The URL of the Portainer service, to access its REST API|
+    |portainer_access_token|all|M|An access token generated on the Portainer UI, to access its REST API|
+    |port_portainer_agent|all|M|The host port of the Portainer agents|
 
 ### Deploy the central component
 

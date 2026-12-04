@@ -18,17 +18,13 @@ Turn your Last.fm scrobbles into a complete, private dashboard.
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |port_yourlastfm|M|The host port of the YourLastFM web UI|
-    |yourlastfm_lastfm_api_key|M|A read-only last.fm API account key|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |port_yourlastfm|all|M|The host port of the YourLastFM web UI|
+    |yourlastfm_lastfm_api_key|all|M|A read-only last.fm API account key|
+    |lastfm_username|all|M|The user's Last.fm username|
 
 ### Deploy the app
 

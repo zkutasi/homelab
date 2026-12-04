@@ -18,17 +18,12 @@ Selfhosted PDF manager, viewer and editor offering a seamless user experience on
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |pdfding_secret_key|M|A randomly generated secret|
-    |pdfding_hostname|M|The App's hostname, required due to ALLOWED_HOSTS|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |pdfding_secret_key|all|M|A randomly generated secret|
+    |pdfding_hostname|all|M|The App's hostname, required due to ALLOWED_HOSTS|
 
 ### Deploy the app
 

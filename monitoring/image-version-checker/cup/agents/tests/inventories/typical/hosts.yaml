@@ -1,0 +1,7 @@
+# The usual setup: an agent on a Docker host, without registry tokens or a control server
+all:
+  vars:
+    port_cup: 8000
+docker:
+  hosts:
+    host01:

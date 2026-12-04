@@ -1,0 +1,65 @@
+# The usual setup: the dashboard host and a second host, services with each kind of icon, a TCP-only service
+# (skipped), the two widgets that need no credentials (gatus, peanut), and Kubernetes proxies with their widgets
+all:
+  vars:
+    homepage_allowed_hosts: 192.0.2.10:3000,dashboard.internal.example.com
+    port_homepage: 3000
+    contour_endpoints:
+      - metadata:
+          annotations:
+            homelab/health-endpoint: /api/health
+        spec:
+          virtualhost:
+            fqdn: dockhand.kubernetes.example.com
+      - metadata:
+          annotations: {}
+        spec:
+          virtualhost:
+            fqdn: prometheus.kubernetes.example.com
+      - metadata:
+          annotations: {}
+        spec:
+          virtualhost:
+            fqdn: linkding.kubernetes.example.com
+  hosts:
+    host02:
+      id: host02
+      ansible_host: 192.0.2.42
+      exposed_services:
+        - name: navidrome
+          backend_port:
+            http:
+              - 4533
+          proxy_url_prefix: music
+          icon: https://icons.example.com/navidrome.png
+        - name: peanut
+          backend_port:
+            http:
+              - 8080
+          proxy_url_prefix: ups
+dashboard:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.41
+      exposed_services:
+        - name: homepage
+          backend_port:
+            http:
+              - 3000
+          proxy_url_prefix: dashboard
+        - name: grafana
+          backend_port:
+            http:
+              - 3001
+          proxy_url_prefix: grafana
+          icon: grafana
+        - name: syncthing-sync
+          backend_port:
+            tcp:
+              - 22000
+        - name: gatus-local
+          backend_port:
+            http:
+              - 8081
+          proxy_url_prefix: status

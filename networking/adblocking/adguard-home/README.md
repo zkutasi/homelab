@@ -18,20 +18,15 @@ Network-wide ads & trackers blocking DNS server
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |adguardhome_docker_network_3digit|M|The used docker network between AdguardHome and Unbound. Only give the first 3 digits, the last digit is not needed.|
-    |port_adguardhome_init_webui_http|M|The host port of the AdGuard Home first-time setup web UI|
-    |port_adguardhome_unbound|M|The host port of the bundled Unbound DNS resolver (TCP and UDP)|
-    |port_adguardhome_webui_http|M|The host port of the AdGuard Home web UI over HTTP|
-    |port_adguardhome_webui_https|M|The host port of the AdGuard Home web UI over HTTPS|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |adguardhome_docker_network_3digit|all|M|The used docker network between AdguardHome and Unbound. Only give the first 3 digits, the last digit is not needed.|
+    |port_adguardhome_init_webui_http|all|M|The host port of the AdGuard Home first-time setup web UI|
+    |port_adguardhome_unbound|all|M|The host port of the bundled Unbound DNS resolver (TCP and UDP)|
+    |port_adguardhome_webui_http|all|M|The host port of the AdGuard Home web UI over HTTP|
+    |port_adguardhome_webui_https|all|M|The host port of the AdGuard Home web UI over HTTPS|
 
 ### Deploy the app
 

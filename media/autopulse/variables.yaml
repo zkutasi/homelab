@@ -1,0 +1,25 @@
+autopulse_password:
+  required: true
+  type: string
+  description: The password of the Autopulse login
+autopulse_username:
+  required: true
+  type: string
+  description: The username of the Autopulse login
+autopulse_emby_apikey:
+  required: false
+  type: string
+  description: An Emby API key for Autopulse, generated on Emby. If not set, Emby is not updated
+autopulse_jellyfin_apikey:
+  required: false
+  type: string
+  description: A Jellyfin API key for Autopulse, generated on Jellyfin. If not set, Jellyfin is not updated
+plex_token:
+  from: media/allinone/plex
+  required: false
+  note: If not set, Plex is not updated
+port_autopulse:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Autopulse API

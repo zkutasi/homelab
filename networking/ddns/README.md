@@ -20,19 +20,14 @@ Dynamic DNS Clients I have investigated and used or using.
 
 Variables that are shared more widely than this group of Apps are not listed here, but in the more generic README files higher up in the folder structure. Only the variables shared by the Apps of this group are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |ddns_hostname|M|The Dynamic DNS hostname to be updated with the correct IP|
-    |ddns_password|M|The password to connect towards the DDNS service|
-    |ddns_username|M|The username to connect towards the DDNS service|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |ddns_aliases|O|The list of aliases to set the IP on. If empty, the DDNS client is not deployed on that host|
-    |ddns_interface|M|The network interface to check for the IP address on|
-    |ddns_ipv4|O|Specify whether IPv4 IPs are needed. Defaults to true.|
-    |ddns_ipv6|O|Specify whether IPv6 IPs are needed. Defaults to true.|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |ddns_hostname|all|M|The Dynamic DNS hostname to be updated with the correct IP|
+    |ddns_password|all|M|The password to connect towards the DDNS service|
+    |ddns_username|all|M|The username to connect towards the DDNS service|
+    |ddns_aliases|host|O|The list of aliases to set the IP on. If empty, the DDNS client is not deployed on that host|
+    |ddns_interface|host|M|The network interface to check for the IP address on|
+    |ddns_ipv4|host|O|Specify whether IPv4 IPs are needed. Defaults to true.|
+    |ddns_ipv6|host|O|Specify whether IPv6 IPs are needed. Defaults to true.|

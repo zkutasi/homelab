@@ -1,0 +1,10 @@
+# The usual setup: an agent on a Docker host, with its two disks
+all:
+  vars:
+    port_glances: 61208
+docker:
+  hosts:
+    host01:
+      disk_devices:
+        - path: /dev/sda
+        - path: /dev/nvme0n1

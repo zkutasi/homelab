@@ -26,21 +26,16 @@ Tautulli - The best web application to monitor, view analytics, and receive noti
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |plex_token|O|The Plex authentication token (X-Plex-Token) of the server|
-    |port_plex_http|O|The port of the Plex web UI (32400 by default)|
-    |port_tautulli|M|The host port of the Tautulli web UI|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |plex_plexignores|O|A list of `.plexignore` files to place on the host holding the media files|
-    |plex_plexignores.destination|M|The media folder to put the `.plexignore` file into|
-    |plex_plexignores.content|M|The content of the `.plexignore` file (the patterns to ignore)|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |plex_token|all|O|The Plex authentication token (X-Plex-Token) of the server|
+    |port_plex_http|all|O|The port of the Plex web UI (32400 by default)|
+    |port_tautulli|all|M|The host port of the Tautulli web UI|
+    |plex_plexignores|host|O|A list of `.plexignore` files to place on the host holding the media files|
+    |plex_plexignores.destination||M|The media folder to put the `.plexignore` file into|
+    |plex_plexignores.content||M|The content of the `.plexignore` file (the patterns to ignore)|
 
 ### Deploy the app
 

@@ -1,0 +1,10 @@
+# The usual setup: one host scanning the home network, one scrape target
+all:
+  vars:
+    netalertx_api_token: test-api-token
+    netalertx_interface: eth0
+    port_netalertx: 20211
+    port_netalertx_graphql: 20212
+networkmonitoring:
+  hosts:
+    host01:

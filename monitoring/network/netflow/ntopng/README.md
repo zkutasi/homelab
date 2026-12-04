@@ -20,18 +20,13 @@ On the router-side that transfers all ingress and egress traffic into the local 
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |ntopng_redis_password|M|A randomly generated password for the bundled Redis instance|
-    |port_ntopng_redis|M|The local host port of the ntopng Redis database|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |ntopng_interface|M|The interface to listen on|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |ntopng_redis_password|all|M|A randomly generated password for the bundled Redis instance|
+    |port_ntopng_redis|all|M|The local host port of the ntopng Redis database|
+    |ntopng_interface|host|M|The interface to listen on|
 
 ### Deploy the app
 

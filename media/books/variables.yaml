@@ -1,0 +1,15 @@
+books_mounts:
+  required: false
+  level: host
+  type: list
+  fields:
+    from:
+      required: true
+      type: string
+      format: path
+      description: The folder on the host
+    to:
+      required: true
+      type: string
+      description: The sub-folder name under `/books` inside the container
+  description: A list of the book folders to mount into the container

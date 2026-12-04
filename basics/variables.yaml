@@ -1,0 +1,26 @@
+port_mailrise:
+  from: notifications/mailrise
+  required: true
+fstab_entries:
+  required: false
+  level: host
+  type: list
+  fields:
+    src:
+      required: true
+      type: string
+      description: The source of the share (e.g. `nas.home:/export/media`)
+    path:
+      required: true
+      type: string
+      format: path
+      description: The local mount point
+    fstype:
+      required: false
+      type: string
+      description: The filesystem type. Default is nfs
+    opts:
+      required: false
+      type: string
+      description: The mount options. Default is a set of NFS options that mount the share read-only, wait for the network and do not block the boot
+  description: A list of network shares to mount on the host

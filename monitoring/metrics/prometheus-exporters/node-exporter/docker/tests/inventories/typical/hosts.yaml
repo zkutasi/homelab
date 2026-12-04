@@ -1,0 +1,7 @@
+# The usual setup: a Docker host that allows slave mounts (the default), so / is mounted once with rslave
+all:
+  vars:
+    port_node_exporter: 9100
+docker:
+  hosts:
+    host01:

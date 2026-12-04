@@ -1,0 +1,7 @@
+# The usual setup: a Periphery agent on a Docker host, trusting Core's public key (a run-time stand-in)
+all:
+  vars:
+    port_komodo_periphery: 8120
+docker:
+  hosts:
+    host01:

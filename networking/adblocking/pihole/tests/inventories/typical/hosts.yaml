@@ -1,0 +1,12 @@
+# The usual setup: Pi-hole with its Unbound resolver on a DNS server, answering with the host's own address
+all:
+  vars:
+    pihole_docker_network_3digit: 172.30.53
+    pihole_apikey: test-pihole-apikey
+    port_pihole_unbound: 5335
+    port_pihole_webui_http: 8053
+    port_pihole_webui_https: 8453
+dnsserver:
+  hosts:
+    host01:
+      ansible_host: 192.0.2.53

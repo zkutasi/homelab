@@ -1,0 +1,1 @@
+# The usual setup: Databasus's manifests only use the cluster's internal domain, from the base inventory

@@ -24,21 +24,16 @@ The UPS will be plugged into a single Host via USB.
 
 Variables that are shared more widely than this group of Apps are not listed here, but in the more generic README files higher up in the folder structure. Only the variables shared by the Apps of this group are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |port_nutserver|M|The port of the NUT server|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |nut_server_monitoring_password|M|The password of the NUT monitoring user|
-    |nut_server_monitoring_username|M|The username of the NUT monitoring user (monuser)|
-    |ups|O|If the host has a UPS attached, create this mapping|
-    |ups.name|M|The name of the UPS to identify|
-    |ups.driver|M|The USB driver to use. Use nut-scanner to discover the value required.|
-    |ups.vendorid|M|The UPS Vendor ID. Use nut-scanner to discover the value required.|
-    |ups.productid|M|The UPS Product ID. Use nut-scanner to discover the value required.|
-    |ups.desc|M|The UPS description|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |port_nutserver|all|M|The port of the NUT server|
+    |nut_server_monitoring_password|host|M|The password of the NUT monitoring user|
+    |nut_server_monitoring_username|host|M|The username of the NUT monitoring user (monuser)|
+    |ups|host|O|If the host has a UPS attached, create this mapping|
+    |ups.name||M|The name of the UPS to identify|
+    |ups.driver||M|The USB driver to use. Use nut-scanner to discover the value required.|
+    |ups.vendorid||M|The UPS Vendor ID. Use nut-scanner to discover the value required.|
+    |ups.productid||M|The UPS Product ID. Use nut-scanner to discover the value required.|
+    |ups.desc||M|The UPS description|

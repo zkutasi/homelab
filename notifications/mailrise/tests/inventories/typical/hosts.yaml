@@ -1,0 +1,8 @@
+# The usual setup: one email notifier host, forwarding to the Apprise API in the cluster
+all:
+  vars:
+    port_mailrise: 8025
+    apprise_target_key: homelab
+emailnotifiers:
+  hosts:
+    host01:

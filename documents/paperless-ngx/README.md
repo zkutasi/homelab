@@ -18,20 +18,15 @@ A community-supported supercharged document management system: scan, index and a
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |paperless_ngx_db_password|M|The Postgres database password|
-    |paperless_ngx_secret_key|M|A randomly generated secret|
-    |paperless_ngx_url|M|The full URL the app is reached on (e.g. `https://paperless.example.home`)|
-    |port_paperless_ngx|M|The host port of the Paperless-ngx web UI|
-    |port_paperless_ngx_postgres|M|The host port of the Paperless-ngx PostgreSQL database|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |paperless_ngx_db_password|all|M|The Postgres database password|
+    |paperless_ngx_secret_key|all|M|A randomly generated secret|
+    |paperless_ngx_url|all|M|The full URL the app is reached on (e.g. `https://paperless.example.home`)|
+    |port_paperless_ngx|all|M|The host port of the Paperless-ngx web UI|
+    |port_paperless_ngx_postgres|all|M|The host port of the Paperless-ngx PostgreSQL database|
 
 ### Deploy the app
 

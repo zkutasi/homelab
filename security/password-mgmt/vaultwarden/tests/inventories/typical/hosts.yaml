@@ -1,0 +1,7 @@
+# The usual setup: on the control server
+all:
+  vars:
+    port_vaultwarden: 8222
+controlserver:
+  hosts:
+    host01:

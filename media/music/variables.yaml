@@ -1,0 +1,15 @@
+music_mounts:
+  required: false
+  level: host
+  type: list
+  fields:
+    from:
+      required: true
+      type: string
+      format: path
+      description: The folder on the host
+    to:
+      required: true
+      type: string
+      description: Where the folder appears inside the container, under its music folder (e.g. `library`)
+  description: The folders to mount into the container for music

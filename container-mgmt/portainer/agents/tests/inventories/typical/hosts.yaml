@@ -1,0 +1,7 @@
+# The usual setup: an agent on a Docker host
+all:
+  vars:
+    port_portainer_agent: 9001
+docker:
+  hosts:
+    host01:

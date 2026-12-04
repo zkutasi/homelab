@@ -1,0 +1,13 @@
+# A Synology host is a Docker host that neither the daemon setup nor the daemon metrics scrape config covers:
+# only host01 gets a daemon.json and a scrape target
+docker:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.11
+    host02:
+      id: host02
+      ansible_host: 192.0.2.12
+synology:
+  hosts:
+    host02:

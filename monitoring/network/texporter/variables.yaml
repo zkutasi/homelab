@@ -1,0 +1,10 @@
+port_texporter:
+  required: true
+  type: int
+  format: port
+  description: The port of the texporter metrics endpoint
+texporter_interface:
+  required: false
+  level: host
+  type: string
+  description: The interface to listen on. If not defined, that host will not have texporter installed.

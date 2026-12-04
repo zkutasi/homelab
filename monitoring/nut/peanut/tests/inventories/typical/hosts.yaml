@@ -1,0 +1,12 @@
+# The usual setup: on the NUT server, connecting to it with the monitoring user
+all:
+  vars:
+    peanut_api_password: test-api-password
+    port_peanut: 8089
+    port_nutserver: 3493
+nutserver:
+  hosts:
+    host01:
+      ansible_host: 192.0.2.70
+      nut_server_monitoring_username: monuser
+      nut_server_monitoring_password: test-nut-password

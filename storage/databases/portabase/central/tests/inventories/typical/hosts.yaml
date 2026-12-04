@@ -1,0 +1,5 @@
+# The usual setup: the URL Portabase is reached at and its secret
+all:
+  vars:
+    portabase_url: https://portabase.kubernetes.example.com
+    portabase_secret: test-portabase-secret

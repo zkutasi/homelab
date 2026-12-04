@@ -1,0 +1,35 @@
+grafana_admin_user:
+  required: true
+  type: string
+  description: The Grafana admin username
+grafana_admin_password:
+  required: true
+  type: string
+  description: The Grafana admin password
+grafana_api_token_editor:
+  required: false
+  type: string
+  description: The token of the Editor service account, created in the post deployment step, used to load dashboards
+grafana_api_token_readonly:
+  required: false
+  type: string
+  description: The token of the Viewer service account, created in the post deployment step, used to save dashboards
+grafana_hostname:
+  required: false
+  type: string
+  format: url
+  example: https://grafana.kubernetes.example.com
+  description: The full URL Grafana is reached on (e.g. `https://grafana.example.home`)
+grafana_dashboards:
+  required: false
+  type: list
+  fields:
+    uid:
+      required: true
+      type: string
+      description: The UID of the dashboard, see the dashboard URL
+    save_name:
+      required: true
+      type: string
+      description: The file name to save it as, without the .json extension
+  description: A list of the Grafana dashboards to save into the repo and load back into Grafana. If not set, no dashboards are saved or loaded

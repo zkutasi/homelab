@@ -1,0 +1,9 @@
+# The usual setup: every Windows host's exporter is scraped
+all:
+  vars:
+    port_windows_exporter: 9182
+windows:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.81

@@ -1,0 +1,15 @@
+# IPv6 updates off: only the IPv4 entries, and IPv6 not allowed
+all:
+  vars:
+    ddns_hostname: home.example.com
+    ddns_username: test-ddns-user
+    ddns_password: test-ddns-password
+external:
+  hosts:
+    host01:
+      ddns_interface: eth0
+      ddns_ipv6: false
+      ddns_aliases:
+        - vps.example.com
+backupserver:
+  hosts: {}

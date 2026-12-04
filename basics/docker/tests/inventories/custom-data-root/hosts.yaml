@@ -1,0 +1,5 @@
+# Docker's data on another disk: daemon.json gets that data root instead of /var/lib/docker
+docker:
+  hosts:
+    host01:
+      docker_data_root: /mnt/ssd/docker

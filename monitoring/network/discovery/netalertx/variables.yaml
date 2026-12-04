@@ -1,0 +1,18 @@
+netalertx_api_token:
+  required: true
+  type: string
+  description: API token for interacting with the service from other Apps
+netalertx_interface:
+  required: true
+  type: string
+  description: The interface to scan for devices from.
+port_netalertx:
+  required: true
+  type: int
+  format: port
+  description: The host port of the NetAlertX web UI
+port_netalertx_graphql:
+  required: true
+  type: int
+  format: port
+  description: The host port of the NetAlertX GraphQL API, also serving its metrics

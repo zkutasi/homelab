@@ -1,0 +1,46 @@
+# Only the first value of each credential pair: the widget is left out, the page still renders
+all:
+  vars:
+    homepage_allowed_hosts: 192.0.2.10:3000
+    port_homepage: 3000
+    contour_endpoints: []
+    grimmory_username: test-user
+    pihole_apikey: test-pihole-key
+    kopia_server_username: test-user
+    omv_username: test-user
+    urbackup_username: test-user
+dashboard:
+  hosts:
+    host01:
+      qbittorrent_username: test-user
+      exposed_services:
+        - name: grimmory
+          backend_port:
+            http:
+              - 6060
+          proxy_url_prefix: books
+        - name: pihole
+          backend_port:
+            http:
+              - 8001
+          proxy_url_prefix: pihole
+        - name: kopia
+          backend_port:
+            http:
+              - 51515
+          proxy_url_prefix: kopia
+        - name: omv
+          backend_port:
+            http:
+              - 8002
+          proxy_url_prefix: omv
+        - name: qbittorrent
+          backend_port:
+            http:
+              - 8003
+          proxy_url_prefix: torrent
+        - name: urbackup
+          backend_port:
+            http:
+              - 55414
+          proxy_url_prefix: backup

@@ -1,0 +1,8 @@
+# The usual setup: an agent on a Docker host, sharing its secret with the central component
+all:
+  vars:
+    port_tugtainer_agent: 9413
+    tugtainer_agent_secret: test-agent-secret
+docker:
+  hosts:
+    host01:

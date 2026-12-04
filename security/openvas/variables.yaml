@@ -1,0 +1,10 @@
+port_openvas_http:
+  required: true
+  type: int
+  format: port
+  description: The host port of the OpenVAS web UI over HTTP
+port_openvas_https:
+  required: true
+  type: int
+  format: port
+  description: The host port of the OpenVAS web UI over HTTPS

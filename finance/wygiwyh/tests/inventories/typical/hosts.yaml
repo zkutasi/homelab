@@ -1,0 +1,6 @@
+# The usual setup: the database password, the Django secret and the URL the browser uses
+all:
+  vars:
+    wygiwyh_database_password: test-database-password
+    wygiwyh_secret_key: test-secret-key
+    wygiwyh_url: wygiwyh.kubernetes.example.com

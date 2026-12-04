@@ -1,0 +1,17 @@
+urbackup_username:
+  from: backups/urbackup
+  required: true
+urbackup_password:
+  from: backups/urbackup
+  required: true
+port_urbackup_exporter:
+  required: true
+  type: int
+  format: port
+  description: The host port of the UrBackup exporter metrics endpoint
+port_urbackup_server_http:
+  from: backups/urbackup
+  required: true
+backupserver_hostname:
+  from: backups
+  required: true

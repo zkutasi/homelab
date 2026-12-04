@@ -18,21 +18,18 @@ Scrobble plays from multiple sources to multiple clients
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |multiscrobbler_baseurl|M|The Callback URL used by interactive login sites|
-    |multiscrobbler_lastfm_api_key|M|The LastFM API KEY for MultiScrobbler|
-    |multiscrobbler_lastfm_secret|M|The LastFM API secret for MultiScrobbler|
-    |koito_endpoint_url|O|The Koito endpoint URL, needed together with `koito_apikey`|
-    |koito_apikey|O|A Koito API key, generated on the Koito UI. If not set, scrobbling to Koito is disabled|
-    |port_multi_scrobbler|M|The host port of the Multi-Scrobbler web UI|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |multiscrobbler_baseurl|all|M|The Callback URL used by interactive login sites|
+    |multiscrobbler_lastfm_api_key|all|M|The LastFM API KEY for MultiScrobbler|
+    |multiscrobbler_lastfm_secret|all|M|The LastFM API secret for MultiScrobbler|
+    |koito_endpoint_url|all|O|The Koito endpoint URL, needed together with `koito_apikey`|
+    |koito_apikey|all|O|A Koito API key, generated on the Koito UI. If not set, scrobbling to Koito is disabled|
+    |port_multi_scrobbler|all|M|The host port of the Multi-Scrobbler web UI|
+    |listenbrainz_token|all|M|The user's ListenBrainz token|
+    |listenbrainz_username|all|M|The user's ListenBrainz username|
 
 ### Deploy the app
 

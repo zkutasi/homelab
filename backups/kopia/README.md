@@ -30,21 +30,16 @@ If you have a Synology and the backup server is going to be there, these items h
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |kopia_client_password|M|The password on the client side|
-    |kopia_repo_password|M|The Repository password|
-    |kopia_server_username|M|The Kopia central server username, also acts as the control-server username|
-    |kopia_server_password|M|The above user's password|
-    |port_kopia|M|The Kopia Server port any Server will listen on|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |docker_ipv6_ipam_subnet_kopia|O|An IPv6 subnet ending in `::` for the Kopia docker network (e.g. `fd00:11::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |kopia_client_password|all|M|The password on the client side|
+    |kopia_repo_password|all|M|The Repository password|
+    |kopia_server_username|all|M|The Kopia central server username, also acts as the control-server username|
+    |kopia_server_password|all|M|The above user's password|
+    |port_kopia|all|M|The Kopia Server port any Server will listen on|
+    |docker_ipv6_ipam_subnet_kopia|host|O|An IPv6 subnet ending in `::` for the Kopia docker network (e.g. `fd00:11::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
 
 ### Deploy Kopia Server and clients
 

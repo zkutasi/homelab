@@ -1,0 +1,4 @@
+karakeep_nextauth_secret:
+  required: true
+  type: string
+  description: A randomly generated secret

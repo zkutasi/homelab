@@ -1,0 +1,19 @@
+# The usual setup: the exporter on the backup server connects to Kopia with the server's certificate fingerprint (a
+# run-time stand-in, set here too for the Kubernetes side)
+all:
+  vars:
+    backupserver_hostname: backup.home.example.com
+    kopia_client_password: test-client-password
+    kopia_server_fingerprint: "0000000000000000000000000000000000000000000000000000000000000000"
+    port_kopia: 51515
+    port_kopia_exporter: 9997
+backupserver:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.21
+backupclient:
+  hosts:
+    host02:
+      id: host02
+      ansible_host: 192.0.2.22

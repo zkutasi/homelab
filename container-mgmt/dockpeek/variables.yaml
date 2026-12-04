@@ -1,0 +1,17 @@
+dockpeek_secret_key:
+  required: true
+  type: string
+  description: A randomly generated secret
+dockpeek_username:
+  required: true
+  type: string
+  description: The login username
+dockpeek_password:
+  required: true
+  type: string
+  description: The login password
+port_dockpeek:
+  required: true
+  type: int
+  format: port
+  description: The port of the Docker socket proxy on each host that Dockpeek connects to

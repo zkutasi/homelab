@@ -18,21 +18,16 @@ A Prometheus exporter for PI-Hole's Raspberry PI ad blocker
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |pihole_apikey|M|The API key (app password) of the Primary Pi-hole instance, generated on its web UI|
-    |pihole_secondary_apikey|O|The API key (app password) of the Secondary Pi-hole instance, if there is one|
-    |port_pihole_exporter|M|The host port of the Pi-hole exporter metrics endpoint|
-    |port_pihole_webui_https|M|The host port of the Pi-hole web UI over HTTPS|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |pihole_hostname|M|The hostname of the Primary Pi-hole instance|
-    |pihole_secondary_hostname|O|The hostname of the Secondary Pi-hole instance|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |pihole_apikey|all|M|The API key (app password) of the Primary Pi-hole instance, generated on its web UI|
+    |pihole_secondary_apikey|all|O|The API key (app password) of the Secondary Pi-hole instance, if there is one|
+    |port_pihole_exporter|all|M|The host port of the Pi-hole exporter metrics endpoint|
+    |port_pihole_webui_https|all|M|The host port of the Pi-hole web UI over HTTPS|
+    |pihole_hostname|host|M|The hostname of the Primary Pi-hole instance|
+    |pihole_secondary_hostname|host|O|The hostname of the Secondary Pi-hole instance|
 
 ### Deploy the app
 

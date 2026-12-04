@@ -1,0 +1,28 @@
+bookorbit_app_url:
+  required: true
+  type: string
+  format: url
+  example: https://bookorbit.internal.example.com
+  description: The full URL the app is reached on (e.g. `https://bookorbit.example.home`)
+bookorbit_bootstrap_token:
+  required: true
+  type: string
+  description: A randomly generated secret
+bookorbit_jwt_secret:
+  required: true
+  type: string
+  description: A randomly generated secret
+bookorbit_postgres_password:
+  required: true
+  type: string
+  description: The DB password
+port_bookorbit:
+  required: true
+  type: int
+  format: port
+  description: The host port of the BookOrbit web UI
+port_bookorbit_postgres:
+  required: true
+  type: int
+  format: port
+  description: The host port of the BookOrbit PostgreSQL database

@@ -1,0 +1,7 @@
+# The usual setup: on the network monitoring host
+all:
+  vars:
+    port_smokeping: 8082
+networkmonitoring:
+  hosts:
+    host01:

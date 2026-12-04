@@ -1,0 +1,17 @@
+# Registry tokens on every agent, and host01 the control server listing the other agents as remotes
+all:
+  vars:
+    port_cup: 8000
+    cup_control_server: host01
+    cup_registries:
+      ghcr.io:
+        authentication: test-ghcr-token
+      registry-1.docker.io:
+        authentication: test-docker-token
+    cup_servers:
+      host02: http://192.0.2.12:8000
+      host03: http://192.0.2.13:8000
+docker:
+  hosts:
+    host01:
+    host02:

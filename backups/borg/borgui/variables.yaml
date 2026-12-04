@@ -1,0 +1,13 @@
+borgui_username:
+  required: true
+  type: string
+  description: The Borg UI login username
+borgui_password:
+  required: true
+  type: string
+  description: The Borg UI login password (the one set after changing the default)
+port_borgui:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Borg UI web UI

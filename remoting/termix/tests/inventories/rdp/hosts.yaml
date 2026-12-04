@@ -1,0 +1,18 @@
+# RDP support: the bundled Guacamole daemon runs next to Termix, which waits for it
+all:
+  vars:
+    port_termix: 8090
+    port_termix_guacd: 4822
+    termix_rdp: true
+controlserver:
+  hosts:
+    host01:
+linux:
+  hosts:
+    host01:
+docker:
+  hosts: {}
+proxmox:
+  hosts: {}
+kubernetes:
+  hosts: {}

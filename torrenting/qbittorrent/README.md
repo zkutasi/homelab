@@ -20,22 +20,17 @@ Multiple clients (in docker) run on multiple hosts independently.
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |qbittorrent_username|M|The qBittorrent WebUI username|
-    |qbittorrent_password|M|The qBittorrent WebUI password|
-    |port_qbittorrent|M|The host port of the qBittorrent web UI and API|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |qbittorrent_extra_mounts|O|A list of extra folders to mount into the container, to transfer data from/to|
-    |qbittorrent_extra_mounts.from|M|The folder on the host|
-    |qbittorrent_extra_mounts.to|M|Where the folder appears inside the container|
-    |docker_ipv6_ipam_subnet_qbittorrent_nox|O|An IPv6 subnet ending in `::` for the qBittorrent docker network (e.g. `fd00:13::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |qbittorrent_username|all|M|The qBittorrent WebUI username|
+    |qbittorrent_password|all|M|The qBittorrent WebUI password|
+    |port_qbittorrent|all|M|The host port of the qBittorrent web UI and API|
+    |qbittorrent_extra_mounts|host|O|A list of extra folders to mount into the container, to transfer data from/to|
+    |qbittorrent_extra_mounts.from||M|The folder on the host|
+    |qbittorrent_extra_mounts.to||M|Where the folder appears inside the container|
+    |docker_ipv6_ipam_subnet_qbittorrent_nox|host|O|An IPv6 subnet ending in `::` for the qBittorrent docker network (e.g. `fd00:13::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
 
 ### Deploy the app
 

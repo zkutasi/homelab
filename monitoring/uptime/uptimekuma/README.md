@@ -26,17 +26,12 @@ AutoKuma - AutoKuma is a utility that automates the creation of Uptime Kuma moni
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |uptimekuma_username|M|For Autokuma|
-    |uptimekuma_password|M|For Autokuma|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |uptimekuma_username|all|M|For Autokuma|
+    |uptimekuma_password|all|M|For Autokuma|
 
 ### Deploy the app
 

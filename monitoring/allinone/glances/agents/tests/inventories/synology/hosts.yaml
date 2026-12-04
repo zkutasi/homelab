@@ -1,0 +1,8 @@
+# A Synology host (its id starts with synology): its /etc/os-release is not mounted, and no disks listed
+all:
+  vars:
+    port_glances: 61208
+docker:
+  hosts:
+    host01:
+      id: synology01

@@ -1,0 +1,22 @@
+influxdb_user:
+  required: true
+  type: string
+  description: The username of the admin user to create
+influxdb_password:
+  required: true
+  type: string
+  description: The password of the admin user
+influxdb_admin_token:
+  required: true
+  type: string
+  description: A randomly generated API token for the admin user
+influxdb_hostname:
+  required: false
+  type: string
+  format: hostname
+  description: The hostname InfluxDB is reachable on
+port_influxdb:
+  required: false
+  type: int
+  format: port
+  description: The port InfluxDB is reached on (e.g. 443 behind the reverse proxy)

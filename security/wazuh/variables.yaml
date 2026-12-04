@@ -1,0 +1,8 @@
+wazuh_manager_hostname:
+  required: true
+  type: string
+  description: The manager IP or hostname that the agents use to communicate with
+wazuh_registration_password:
+  required: true
+  type: string
+  description: This is the enrollment password that the Agents use to enroll

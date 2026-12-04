@@ -18,19 +18,14 @@ SeaweedFS is a distributed storage system for object storage (S3), file systems,
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |seaweedfs_admin_accessKey|M|The S3 access key of the admin user|
-    |seaweedfs_admin_secretKey|M|The S3 secret key of the admin user|
-    |seaweedfs_read_accessKey|M|The S3 access key of the read-only user|
-    |seaweedfs_read_secretKey|M|The S3 secret key of the read-only user|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |seaweedfs_admin_access_key|all|M|The S3 access key of the admin user|
+    |seaweedfs_admin_secret_key|all|M|The S3 secret key of the admin user|
+    |seaweedfs_read_access_key|all|M|The S3 access key of the read-only user|
+    |seaweedfs_read_secret_key|all|M|The S3 secret key of the read-only user|
 
 ### Deploy the app
 

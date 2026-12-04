@@ -22,21 +22,16 @@ Since I already want to expose relevant databases to be able to browse them, the
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |portabase_url|M|The URL to access Portabase on|
-    |portabase_secret|M|A randomly generated secret|
-    |portabase_edge_key|M|The central server's key for the agents|
-    |grimmory_db_user_password|O|The DB user password. If not set, that database is not configured in Portabase|
-    |paperless_ngx_db_password|O|The Postgres database password. If not set, that database is not configured in Portabase|
-    |wygiwyh_database_password|O|The Postgres database password. If not set, that database is not configured in Portabase|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |portabase_url|all|M|The URL to access Portabase on|
+    |portabase_secret|all|M|A randomly generated secret|
+    |portabase_edge_key|all|M|The central server's key for the agents|
+    |grimmory_db_user_password|all|O|The DB user password. If not set, that database is not configured in Portabase|
+    |paperless_ngx_db_password|all|O|The Postgres database password. If not set, that database is not configured in Portabase|
+    |wygiwyh_database_password|all|O|The Postgres database password. If not set, that database is not configured in Portabase|
 
 ### Deploy the central UI
 

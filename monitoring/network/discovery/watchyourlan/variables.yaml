@@ -1,0 +1,10 @@
+port_watchyourlan:
+  required: true
+  type: int
+  format: port
+  description: The host port of the WatchYourLAN web UI
+watchyourlan_interface:
+  required: true
+  level: host
+  type: string
+  description: The interface to listen on

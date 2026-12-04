@@ -22,16 +22,11 @@ The deploy playbook downloads the pinned version of the Linux console build from
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |hdsentinel_dir|M|The folder holding the HDSentinel binary and its HTML report|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |hdsentinel_dir|host|M|The folder holding the HDSentinel binary and its HTML report|
 
 ### Deploy the app
 

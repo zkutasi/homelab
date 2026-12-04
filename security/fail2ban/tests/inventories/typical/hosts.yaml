@@ -1,0 +1,16 @@
+# The usual setup: Fail2ban on two external hosts, each scraped by its own address under its id (the values in
+# all: vars reach the Kubernetes side's scrape configs too)
+all:
+  vars:
+    geoip_account_id: "123456"
+    geoip_license_key: test-geoip-license-key
+    port_fail2ban_exporter: 9191
+    port_fail2ban_geoexporter: 8007
+external:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.41
+    host02:
+      id: host02
+      ansible_host: 192.0.2.42

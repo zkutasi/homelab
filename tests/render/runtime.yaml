@@ -1,7 +1,11 @@
 # Stand-ins for values that an earlier play of the same playbook fetches at run time (an API answer, a
-# certificate fingerprint), which the rendered templates then read. make-fake-inventory.sh copies this file into the
-# generated inventory.
+# certificate fingerprint), which the rendered templates then read.
 kopia_server_fingerprint: "0000000000000000000000000000000000000000000000000000000000000000"
+# Komodo Core's public key, read from its API before the Periphery agents deploy
+komodo_core_public_key: komodo-core-public-key
+# The Beszel hub's universal token and SSH key, read on localhost by logging in to the hub before the agents deploy
+beszel_universal_token: beszel-universal-token
+beszel_ssh_key: beszel-ssh-key
 # The BorgWarehouse API's repository list, with one repository per generic host
 borgwarehouse_repos:
   json:

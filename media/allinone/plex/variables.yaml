@@ -1,0 +1,29 @@
+plex_token:
+  required: false
+  type: string
+  description: The Plex authentication token (X-Plex-Token) of the server
+port_plex_http:
+  required: false
+  type: int
+  format: port
+  description: The port of the Plex web UI (32400 by default)
+port_tautulli:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Tautulli web UI
+plex_plexignores:
+  required: false
+  level: host
+  type: list
+  fields:
+    destination:
+      required: true
+      type: string
+      format: path
+      description: The media folder to put the `.plexignore` file into
+    content:
+      required: true
+      type: string
+      description: The content of the `.plexignore` file (the patterns to ignore)
+  description: A list of `.plexignore` files to place on the host holding the media files

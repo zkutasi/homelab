@@ -1,0 +1,80 @@
+# The same services without any credentials: only gatus and peanut, which need none, get a widget
+all:
+  vars:
+    homepage_allowed_hosts: 192.0.2.10:3000
+    port_homepage: 3000
+    contour_endpoints: []
+dashboard:
+  hosts:
+    host01:
+      exposed_services:
+        - name: grimmory
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: grimmory
+        - name: emby
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: emby
+        - name: gatus
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: gatus
+        - name: immich
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: immich
+        - name: jellyfin
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: jellyfin
+        - name: kopia
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: kopia
+        - name: netalertx
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: netalertx
+        - name: omv
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: omv
+        - name: pihole
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: pihole
+        - name: plex
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: plex
+        - name: peanut
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: peanut
+        - name: qbittorrent
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: qbittorrent
+        - name: speedtest-tracker
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: speedtest-tracker
+        - name: urbackup
+          backend_port:
+            http:
+              - 8000
+          proxy_url_prefix: urbackup

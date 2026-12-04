@@ -1,0 +1,12 @@
+# The usual setup: Plex, Emby and Jellyfin all updated, reached under the reverse proxy's internal domain
+all:
+  vars:
+    port_autopulse: 2875
+    autopulse_username: admin
+    autopulse_password: test-autopulse-password
+    plex_token: test-plex-token
+    autopulse_emby_apikey: test-emby-apikey
+    autopulse_jellyfin_apikey: test-jellyfin-apikey
+openmediavault:
+  hosts:
+    host01:

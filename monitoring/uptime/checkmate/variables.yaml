@@ -1,0 +1,10 @@
+checkmate_jwt_secret:
+  required: true
+  type: string
+  description: A randomly generated secret
+checkmate_url:
+  required: true
+  type: string
+  format: url
+  example: https://checkmate.kubernetes.example.com
+  description: The full URL the app is reached on (e.g. `https://checkmate.example.home`)

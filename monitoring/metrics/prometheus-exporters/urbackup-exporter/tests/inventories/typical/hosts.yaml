@@ -1,0 +1,13 @@
+# The usual setup: the exporter on the backup server, reading UrBackup's API
+all:
+  vars:
+    backupserver_hostname: backup.home.example.com
+    urbackup_username: admin
+    urbackup_password: test-urbackup-password
+    port_urbackup_exporter: 9554
+    port_urbackup_server_http: 55414
+backupserver:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.21

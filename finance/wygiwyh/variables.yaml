@@ -1,0 +1,13 @@
+wygiwyh_database_password:
+  required: true
+  type: string
+  description: The Postgres database password
+wygiwyh_secret_key:
+  required: true
+  type: string
+  description: A randomly generated secret
+wygiwyh_url:
+  required: true
+  type: string
+  format: hostname
+  description: The full used URL in the browser, for CSRF protection, hostname part only

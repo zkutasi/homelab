@@ -12,6 +12,11 @@ repos:
         entry: "bash -c 'for f in \"$@\"; do [ -L \"$f\" ] || { echo \"ERROR: $f is a real key, only symlinks are allowed\"; exit 1; }; done' --"
         language: system
         files: (^|/)ca\.key$
+      - id: variables-tables
+        name: Check that the README variable tables match their variables.yaml
+        entry: _templates/variables-tables.sh --check
+        language: script
+        files: (^|/)(variables\.yaml|README\.md)$
       - id: bats
         name: Run the bats tests that cover the changed files
         entry: tests/run.sh --bats --changed
@@ -24,14 +29,14 @@ repos:
         entry: tests/run.sh --render --changed
         language: script
         require_serial: true
-        files: (^tests/render/|/docker-compose\.yaml\.j2$|/deploy-[^/]*\.yaml$|/configure-[^/]*\.yaml$|/generate-hosts-json\.yaml$|/config/templates/|^automation/ansible/roles/docker-compose/|^ansible\.cfg$)
+        files: (^tests/render/|(^|/)variables\.yaml$|/tests/inventories/[^/]+/(hosts\.yaml|host_vars/|group_vars/)|/docker-compose\.yaml\.j2$|/deploy-[^/]*\.yaml$|/configure-[^/]*\.yaml$|/generate-hosts-json\.yaml$|/config/templates/|^automation/ansible/roles/docker-compose/|^ansible\.cfg$)
         stages: [manual]
       - id: render-k8s
         name: Generate, render and validate the Kubernetes Apps whose files changed
         entry: tests/run.sh --render-k8s --changed
         language: script
         require_serial: true
-        files: (^tests/render/|^common-[^/]*\.sh$|/deploy-k8s\.sh$|/app-values[^/]*\.yaml$|/extra-manifests/|/config/templates/|/chart/|/kustomization\.yaml$|/generate-configuration\.yaml$|^ansible\.cfg$|^kubernetes/k8s-install/kubespray/run-upgrade\.sh$)
+        files: (^tests/render/|(^|/)variables\.yaml$|/tests/inventories/[^/]+/(hosts\.yaml|host_vars/|group_vars/)|^common-[^/]*\.sh$|/deploy-k8s\.sh$|/app-values[^/]*\.yaml$|/extra-manifests/|/config/templates/|/chart/|/kustomization\.yaml$|/generate-configuration\.yaml$|^ansible\.cfg$|^kubernetes/k8s-install/kubespray/run-upgrade\.sh$)
         stages: [manual]
       - id: molecule
         name: Run the Molecule scenarios of the changed roles
@@ -66,6 +71,13 @@ repos:
     rev: v1.37.1
     hooks:
       - id: yamllint
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.40.0
+    hooks:
+      - id: check-jsonschema
+        name: Check the variables files against their schema
+        files: (^|/)variables\.yaml$
+        args: [--schemafile, _templates/variables.schema.yaml]
   - repo: https://github.com/crate-ci/typos
     rev: v1.36.2
     hooks:
@@ -94,4 +106,4 @@ repos:
         args: ["--severity=warning"]
         types: [file]
         files: (\.(sh|bash|bats)$|^tests/bats/stubs/)
-        exclude: ^(_templates|tests/renovate/fixtures)/
+        exclude: ^(_templates/[^/]+/|tests/renovate/fixtures/)

@@ -1,0 +1,30 @@
+# The per-service options: also over plain HTTP (a second site), a redirect from the root, and an HTTPS backend
+# with its certificate not verified
+all:
+  vars:
+    port_caddy_api: 2019
+    port_reverseproxy_http: 80
+    port_reverseproxy_https: 443
+  hosts:
+    host02:
+      id: host02
+      ansible_host: 192.0.2.42
+      exposed_services:
+        - name: homeassistant
+          backend_port:
+            http:
+              - 8123
+          proxy_url_prefix: home
+          insecure_also: true
+          redirection_path: /lovelace
+        - name: proxmox
+          backend_port:
+            http:
+              - 8006
+          proxy_url_prefix: pve
+          https_skip_verify: true
+reverseproxy:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.40

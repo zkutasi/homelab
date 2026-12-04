@@ -1,0 +1,14 @@
+# The usual setup: on the network monitoring host, testing on a schedule; the Kubernetes side scrapes its metrics
+# (values in all: vars reach both)
+all:
+  vars:
+    speedtest_tracker_app_key: base64:dGVzdC1zcGVlZHRlc3QtYXBwLWtleS0wMDAwMDA=
+    speedtest_tracker_app_url: https://speedtest.internal.example.com
+    speedtest_tracker_schedule: 0 */6 * * *
+    port_speedtest_tracker_http: 8765
+    port_speedtest_tracker_https: 8766
+networkmonitoring:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.31

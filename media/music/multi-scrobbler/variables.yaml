@@ -1,0 +1,31 @@
+multiscrobbler_baseurl:
+  required: true
+  type: string
+  format: url
+  example: https://scrobble.internal.example.com
+  description: The Callback URL used by interactive login sites
+multiscrobbler_lastfm_api_key:
+  required: true
+  type: string
+  description: The LastFM API KEY for MultiScrobbler
+multiscrobbler_lastfm_secret:
+  required: true
+  type: string
+  description: The LastFM API secret for MultiScrobbler
+koito_endpoint_url:
+  from: media/music/koito
+  required: false
+koito_apikey:
+  from: media/music/koito
+  required: false
+port_multi_scrobbler:
+  required: true
+  type: int
+  format: port
+  description: The host port of the Multi-Scrobbler web UI
+listenbrainz_token:
+  from: automation/ansible
+  required: true
+listenbrainz_username:
+  from: automation/ansible
+  required: true

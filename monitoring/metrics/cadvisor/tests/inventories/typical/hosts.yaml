@@ -1,0 +1,13 @@
+# The usual setup: cAdvisor on two external hosts, each scraped by its own address (values in all: vars reach the
+# Kubernetes side's scrape config too)
+all:
+  vars:
+    port_cadvisor: 8081
+external:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.41
+    host02:
+      id: host02
+      ansible_host: 192.0.2.42

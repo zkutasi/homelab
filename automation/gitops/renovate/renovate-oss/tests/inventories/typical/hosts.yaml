@@ -1,0 +1,5 @@
+# The usual setup: the PAT, and the repository Renovate works on (its owner logs in to the registries)
+all:
+  vars:
+    github_pat_renovate: test-github-pat
+    github_homelab_repo: example-user/homelab

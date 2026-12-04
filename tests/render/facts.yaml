@@ -1,5 +1,4 @@
 # Stand-ins for the facts and connection details the templates read, as no host is contacted when rendering.
-# make-fake-inventory.sh copies this file into the generated inventory.
 ansible_user: tester
 ansible_user_id: tester
 ansible_user_uid: 1000

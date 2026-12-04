@@ -20,19 +20,15 @@ Run this in my Kubernetes cluster and configured so that it watches all of the r
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |cup_control_server|O|The name of the cup instance that shall be the controller of the system, if any. In my case, this will be not set as the control-server will be running inside K8s|
-    |cup_registries|O|A map of registries and their access tokens if a rate-limit is reached and the app starts behaving erratic due to the Unauthorized issues.|
-    |cup_servers|O|A map of server names to URLs the control-server shall handle as remotes. Since the control-server runs in Kubernetes, this is not needed here.|
-    |port_cup|M|The host port of the Cup agents|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |cup_control_server|all|O|The name of the cup instance that shall be the controller of the system, if any. In my case, this will be not set as the control-server will be running inside K8s|
+    |cup_registries|all|O|A map of registries and their access tokens if a rate-limit is reached and the app starts behaving erratic due to the Unauthorized issues.|
+    |cup_registries.\<registry\>.authentication||M|The access token Cup logs in to the registry with|
+    |cup_servers|all|O|A map of server names to URLs the control-server shall handle as remotes. Since the control-server runs in Kubernetes, this is not needed here.|
+    |port_cup|all|M|The host port of the Cup agents|
 
 ### Deploy the agents
 

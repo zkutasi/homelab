@@ -1,0 +1,12 @@
+# The usual setup: the exporter next to qBittorrent on the torrent host
+all:
+  vars:
+    qbittorrent_username: admin
+    qbittorrent_password: test-qbittorrent-password
+    port_qbittorrent: 48080
+    port_qbittorrent_exporter: 8090
+torrent:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.31

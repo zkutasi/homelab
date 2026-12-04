@@ -113,18 +113,13 @@ Linux has to be up-to-date, these tools make it obvious if they are lagging behi
 
 Variables that are shared more widely than this group of Apps are not listed here, but in the more generic README files higher up in the folder structure. Only the variables shared by the Apps of this group are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |disk_devices|O|A list of the disks (the /dev devices) of the host to monitor|
-    |disk_devices.path|M|The /dev path of the disk (e.g. `/dev/sda`)|
-    |disk_devices.smartctlexporter_extra_args|O|Extra smartctl arguments for this disk (e.g. `-d sat`)|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |disk_devices|host|O|A list of the disks (the /dev devices) of the host to monitor|
+    |disk_devices.path||M|The /dev path of the disk (e.g. `/dev/sda`)|
+    |disk_devices.smartctlexporter_extra_args||O|Extra smartctl arguments for this disk (e.g. `-d sat`)|
 
 ## Notable comments
 

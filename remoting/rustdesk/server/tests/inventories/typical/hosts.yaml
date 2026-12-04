@@ -1,0 +1,4 @@
+# The usual setup: the relay and rendezvous servers on an external host
+external:
+  hosts:
+    host01:

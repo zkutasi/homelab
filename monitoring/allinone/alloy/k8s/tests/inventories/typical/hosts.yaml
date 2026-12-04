@@ -1,0 +1,25 @@
+# The usual setup: the cluster's Alloy scrapes the non-external Docker hosts and the Proxmox hosts, each once
+all:
+  vars:
+    port_alloy: 12345
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.11
+    host02:
+      id: host02
+      ansible_host: 192.0.2.12
+    host03:
+      id: host03
+      ansible_host: 192.0.2.13
+docker:
+  hosts:
+    host01:
+    host02:
+    host03:
+external:
+  hosts:
+    host02:
+proxmox:
+  hosts:
+    host03:

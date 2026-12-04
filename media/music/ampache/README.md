@@ -18,19 +18,15 @@ A web based audio/video streaming application and file manager allowing you to a
 
 Variables that are shared by several Apps are not listed here, but in the more generic README files higher up in the folder structure, that cover all Apps or a whole group of Apps. Only the variables specific to this App are listed below.
 
-1. Add the following variables into the `all` group_vars file:
+1. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
-    |ampache_admin_password|M|The password of Ampache's `admin` user, created on the first start|
-    |ampache_db_password|M|The password of the `ampache` database user|
-    |ampache_mysql_password|M|The password of the bundled MariaDB's `admin` user|
-    |port_ampache|M|The host port of the Ampache web UI|
-
-2. For each Ansible host, the following variables can be set
-
-    |Name|Mandatory/Optional|Details|
-    |----|------------------|-------|
+    |Name|Level|Mandatory/Optional|Details|
+    |----|-----|------------------|-------|
+    |ampache_admin_password|all|M|The password of Ampache's `admin` user, created on the first start|
+    |ampache_db_password|all|M|The password of the `ampache` database user|
+    |ampache_mysql_password|all|M|The password of the bundled MariaDB's `admin` user|
+    |port_ampache|all|M|The host port of the Ampache web UI|
+    |email_full|all|M|The email address used to send (and receive) notification emails. Ampache gives it to its admin user|
 
 ### Deploy the app
 

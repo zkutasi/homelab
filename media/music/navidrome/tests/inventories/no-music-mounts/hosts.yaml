@@ -1,0 +1,9 @@
+# No music folders set: only the data volume is mounted
+all:
+  vars:
+    port_navidrome: 4533
+mediaserver:
+  hosts:
+    htpc:
+      id: htpc
+      ansible_host: 192.0.2.51

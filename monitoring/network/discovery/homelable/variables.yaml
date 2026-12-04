@@ -1,0 +1,18 @@
+homelable_auth_username:
+  required: true
+  type: string
+  description: The login username
+homelable_auth_password_hash:
+  required: true
+  type: string
+  description: The hash of the login password (not the password itself)
+homelable_secret_key:
+  required: true
+  type: string
+  description: A randomly generated secret
+homelable_url:
+  required: true
+  type: string
+  format: url
+  example: https://homelable.kubernetes.example.com
+  description: The full URL the app is reached on (e.g. `https://homelable.example.home`)

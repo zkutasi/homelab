@@ -1,0 +1,8 @@
+# The usual setup: on the dashboard host, with the GitHub token for its releases widget
+all:
+  vars:
+    port_glance: 8080
+    github_access_token: test-github-token
+dashboard:
+  hosts:
+    host01:

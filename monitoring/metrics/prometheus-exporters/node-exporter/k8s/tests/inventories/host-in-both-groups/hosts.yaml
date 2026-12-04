@@ -1,0 +1,15 @@
+# A host in both groups (Docker running on the Proxmox host itself): it is scraped once
+all:
+  vars:
+    port_node_exporter: 9100
+proxmox:
+  hosts:
+    host01:
+      id: host01
+      ansible_host: 192.0.2.61
+docker:
+  hosts:
+    host01:
+    host02:
+      id: host02
+      ansible_host: 192.0.2.62

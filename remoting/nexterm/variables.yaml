@@ -1,0 +1,4 @@
+nexterm_encryption_key:
+  required: true
+  type: string
+  description: The encryption key used

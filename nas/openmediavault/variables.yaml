@@ -1,0 +1,116 @@
+omv_password:
+  required: false
+  type: string
+  description: The password of an OMV web UI user, for API access
+omv_username:
+  required: false
+  type: string
+  description: The username of an OMV web UI user, for API access
+port_omv:
+  required: false
+  type: int
+  format: port
+  description: The port of the OpenMediaVault web UI (80 by default)
+omv_input_disks:
+  required: true
+  level: host
+  type: map
+  key_name: label
+  fields:
+    snapraid_role:
+      required: true
+      type: string
+      choices:
+        - data
+        - parity
+      description: 'The role of the disk in the SnapRAID array: `data` or `parity`'
+    shared_folders:
+      required: false
+      type: list
+      fields:
+        name:
+          required: true
+          type: string
+          description: The name of the shared folder in OMV, unique across all disks and pools
+        path:
+          required: true
+          type: string
+          description: The folder, relative to the root of the disk
+        privileges:
+          required: false
+          type: list
+          items:
+            type: string
+          description: A list of `user:<name>:ro`, `user:<name>:rw`, `group:<name>:ro` or `group:<name>:rw`. Without it, the privileges already in OMV are kept
+        share_as_nfs:
+          required: false
+          type: bool
+          description: Whether the folder is exported read-only over NFS. Default is `omv_shared_folders_as_nfs_shares` (false)
+        share_as_samba:
+          required: false
+          type: bool
+          description: Whether the folder is shared over Samba. Default is `omv_shared_folders_as_samba_shares` (true)
+      description: A list of the shared folders on the disk
+  description: The disks to configure, keyed by disk label. Disks with other labels are left alone
+omv_mergerfs_createpolicy:
+  required: false
+  level: host
+  type: string
+  description: The MergerFS create policy of the pools. Default is `erofs`, which refuses to create files, so the pools stay read-only
+omv_mergerfs_pools:
+  required: true
+  level: host
+  type: map
+  key_name: pool
+  fields:
+    shared_folders:
+      required: true
+      type: list
+      fields:
+        name:
+          required: true
+          type: string
+          description: The name of the shared folder in OMV, unique across all disks and pools
+        path:
+          required: true
+          type: string
+          description: The folder, relative to the root of the pool
+        privileges:
+          required: false
+          type: list
+          items:
+            type: string
+          description: Same form as for the disks' shared folders
+        share_as_samba:
+          required: false
+          type: bool
+          description: Same as for the disks' shared folders
+      description: A list of the shared folders on the pool, always exported read-only over NFS
+  description: The MergerFS pools, keyed by pool name
+omv_nfs_allowed_clients:
+  required: true
+  level: host
+  type: string
+  description: 'The clients allowed to mount the NFS exports: a host name, an IP address or a network (e.g. `192.168.1.0/24`)'
+omv_shared_folders_as_nfs_shares:
+  required: false
+  level: host
+  type: bool
+  description: Whether a shared folder without `share_as_nfs` is exported over NFS. Default is false
+omv_samba_share_modes:
+  required: false
+  level: host
+  type: map
+  items:
+    type: string
+  description: 'The modes of files and folders created over Samba, by OMV''s `OMV_SAMBA_SHARE_*` setting name: `CREATEMASK`, `FORCECREATEMODE`, `DIRECTORYMASK`, `FORCEDIRECTORYMODE`. Default is 0640 for files and 0750 for folders'
+omv_shared_folders_as_samba_shares:
+  required: false
+  level: host
+  type: bool
+  description: Whether a shared folder without `share_as_samba` is shared over Samba. Default is true
+omv_snapraid_array_name:
+  required: true
+  level: host
+  type: string
+  description: The name of the SnapRAID array to create

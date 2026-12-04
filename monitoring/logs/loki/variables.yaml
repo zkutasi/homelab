@@ -1,0 +1,6 @@
+seaweedfs_admin_access_key:
+  from: storage/s3/seaweedfs
+  required: true
+seaweedfs_admin_secret_key:
+  from: storage/s3/seaweedfs
+  required: true

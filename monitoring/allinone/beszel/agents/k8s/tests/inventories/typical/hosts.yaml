@@ -1,0 +1,6 @@
+# The usual setup: the cluster's agents only use the hub's token and key, which the playbook reads from the hub at run
+# time (their stand-ins, set here as the Kubernetes render loads no run-time file)
+all:
+  vars:
+    beszel_universal_token: beszel-universal-token
+    beszel_ssh_key: beszel-ssh-key

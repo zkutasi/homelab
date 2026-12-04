@@ -1,0 +1,15 @@
+# The server's own IPv6-enabled network, with its subnet
+all:
+  vars:
+    backupserver_hostname: backup.home.example.com
+    backups_folder: /mnt/backups
+    backups_gid: 1100
+    port_borgwarehouse: 3001
+    port_borgwarehouse_ssh: 2222
+    borgwarehouse_cronjob_key: test-cronjob-key
+    borgwarehouse_api_key: test-api-key
+    docker_compose_ipv6: true
+    docker_ipv6_ipam_subnet_borgwarehouse: fd00:db8:14::/64
+backupserver:
+  hosts:
+    host01:

@@ -1,0 +1,13 @@
+# The usual setup: on the media server, which sees its two network shares read-only under /media
+all:
+  vars:
+    port_medialyze: 8085
+mediaserver:
+  hosts:
+    host01:
+      fstab_entries:
+        - src: nas.home.example.com:/export/movies
+          path: /mnt/movies
+        - src: nas.home.example.com:/export/series
+          path: /mnt/series
+          fstype: nfs4

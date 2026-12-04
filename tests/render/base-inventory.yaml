@@ -1,0 +1,22 @@
+# The common levels' mandatory values, loaded before every test inventory, which can override them; maintained by hand
+all:
+  vars:
+    timezone: Europe/Budapest
+    network_domain: home.example.com
+    network_subnet: 192.0.2.0/24
+    pihole_address: http://192.0.2.53
+    pihole_password: pihole-test-password
+    reverseproxy_internal_domain: internal.example.com
+    ansible_host: 192.0.2.10
+    ansible_user: admin
+    id: host01
+    port_docker_daemon_metrics: 9323
+    docker_cli_path: /usr/bin/docker
+    docker_compose_rootdir: /home/admin/docker-compose
+    docker_docker_group_id: 999
+    docker_ipv6_ula_subnet: fd00:db8:d0c::/48
+    docker_with_sudo: false
+    kubernetes_ingress_ips:
+      - 192.0.2.200
+      - 192.0.2.201
+    kubernetes_internal_domain: kubernetes.example.com

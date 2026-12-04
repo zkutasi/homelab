@@ -1,0 +1,6 @@
+hdsentinel_dir:
+  required: true
+  level: host
+  type: string
+  format: path
+  description: The folder holding the HDSentinel binary and its HTML report
