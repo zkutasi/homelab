@@ -29,6 +29,12 @@ services:
       BEYLA_GEOIP_MAXMIND_ASN_PATH: "/geoip/GeoLite2-ASN.mmdb"
       BEYLA_GEOIP_MAXMIND_COUNTRY_PATH: "/geoip/GeoLite2-Country.mmdb"
 {% endif %}
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/12345 && printf 'GET /-/healthy HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200 '"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     hostname: {{ id }}-alloy
     image: {{ requested_image_version['alloy'] }}
 {% if alloy_beyla_enabled | default(false) %}
