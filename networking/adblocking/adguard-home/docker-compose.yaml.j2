@@ -2,11 +2,18 @@ services:
   adguard-home:
     container_name: adguard-home
     depends_on:
-      - adguard-home-unbound
+      adguard-home-unbound:
+        condition: service_healthy
     environment:
       PUID: {{ ansible_user_uid }}
       PGID: {{ ansible_user_gid }}
       TZ: {{ timezone }}
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "53"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     hostname: {{ id }}-adguard-home
     image: {{ requested_image_version['adguard-home'] }}
     networks:
@@ -27,6 +34,13 @@ services:
     container_name: adguard-home-unbound
     environment:
       TZ: "{{ timezone }}"
+      EXTENDED_HEALTHCHECK: true
+    healthcheck:
+      test: /usr/local/unbound/sbin/healthcheck.sh
+      interval: 60s
+      retries: 3
+      start_period: 5s
+      timeout: 15s
     hostname: {{ id }}-adguard-home-unbound
     image: {{ requested_image_version['unbound'] }}
     networks:
