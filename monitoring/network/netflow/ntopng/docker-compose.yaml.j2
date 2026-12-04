@@ -12,10 +12,19 @@ services:
       - --redis
       - 127.0.0.1:{{ port_ntopng_redis }}:{{ ntopng_redis_password }}
     container_name: ntopng
+    depends_on:
+      ntopng-redis:
+        condition: service_healthy
     environment:
       - PUID={{ ansible_user_uid }}
       - PGID={{ ansible_user_gid }}
       - TZ={{ timezone }}
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:3000/lua/login.lua"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 1m
     hostname: {{ id }}-ntopng
     image: {{ requested_image_version['ntopng'] }}
     network_mode: host
