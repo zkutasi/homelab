@@ -1,5 +1,0 @@
-port_flood:
-  required: true
-  type: int
-  format: port
-  description: The host port of the Flood web UI

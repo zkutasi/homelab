@@ -1,6 +1,0 @@
-- name: Delete Flood containers
-  hosts: openmediavault
-  roles:
-    - docker-compose-remove
-  vars:
-    docker_compose_projectname: flood
