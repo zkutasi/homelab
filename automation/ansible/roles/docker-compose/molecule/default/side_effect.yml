@@ -4,7 +4,7 @@
   gather_subset:
     - min
   vars_files:
-    - ../../../../../../tests/molecule/fixture-app/vars/main.yml
+    - ../../../../../../_tests/molecule/fixture-app/vars/main.yml
   tasks:
     - name: Read the container's ID
       ansible.builtin.command:
@@ -33,7 +33,7 @@
   gather_subset:
     - min
   vars_files:
-    - ../../../../../../tests/molecule/fixture-app/vars/main.yml
+    - ../../../../../../_tests/molecule/fixture-app/vars/main.yml
   tasks:
     - name: Read the container's ID
       ansible.builtin.command:
@@ -70,7 +70,7 @@
   gather_subset:
     - min
   vars_files:
-    - ../../../../../../tests/molecule/fixture-app/vars/main.yml
+    - ../../../../../../_tests/molecule/fixture-app/vars/main.yml
   tasks:
     # Stopped like after an interrupted shutdown: unless-stopped then keeps it down
     - name: Stop the container

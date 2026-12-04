@@ -8,7 +8,7 @@ function usage() {
     echo "Usage: $0 [--changed <file>...]"
     echo ""
     echo "Generates the private files of every Kubernetes App from each of its own test inventories"
-    echo "(<App>/tests/inventories/<name>/hosts.yaml, after tests/render/base-inventory.yaml), the way its"
+    echo "(<App>/tests/inventories/<name>/hosts.yaml, after _tests/render/base-inventory.yaml), the way its"
     echo "generate-configuration.yaml does, each into a copy of the App's folder in a work folder, then renders each Helm"
     echo "or Kustomize App there through its own deploy-k8s.sh --template-output, for the cluster's Kubernetes version."
     echo "Then kubeconform -strict validates the renders and every App's extra manifests (CRD schemas from the pinned"
@@ -59,14 +59,14 @@ if [ "${CHANGED}" -eq 0 ] && [ "${#CHANGED_FILES[@]}" -gt 0 ]; then
 fi
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
-RENDER_DIR="${REPO_ROOT}/tests/render"
-# shellcheck source=tests/render/worktree-files.sh
+RENDER_DIR="${REPO_ROOT}/_tests/render"
+# shellcheck source=_tests/render/worktree-files.sh
 source "${RENDER_DIR}/worktree-files.sh"
-# shellcheck source=tests/render/test-inventories.sh
+# shellcheck source=_tests/render/test-inventories.sh
 source "${RENDER_DIR}/test-inventories.sh"
 
 # The Kubernetes Apps: every folder with a deploy-k8s.sh in the working tree, minus the skipped ones
-mapfile -t APP_DIRS < <(cd "${REPO_ROOT}" && worktree_files '*/deploy-k8s.sh' ':!:_templates/**' ':!:tests/**' | xargs -0 -r -n 1 dirname | sort)
+mapfile -t APP_DIRS < <(cd "${REPO_ROOT}" && worktree_files '*/deploy-k8s.sh' ':!:_templates/**' ':!:_tests/**' | xargs -0 -r -n 1 dirname | sort)
 declare -A SKIP
 while IFS=$'\t' read -r APP_DIR REASON; do
   [[ -z "${APP_DIR}" || "${APP_DIR}" == \#* ]] && continue
@@ -82,7 +82,7 @@ if [ "${CHANGED}" -eq 1 ]; then
   FULL=0
   for FILE in "${CHANGED_FILES[@]}"; do
     case "${FILE}" in
-      tests/render/*|common-*.sh|ansible.cfg|kubernetes/k8s-install/kubespray/run-upgrade.sh)
+      _tests/render/*|common-*.sh|ansible.cfg|kubernetes/k8s-install/kubespray/run-upgrade.sh)
         FULL=1
         ;;
       automation/ansible/variables.yaml|kubernetes/variables.yaml)
@@ -108,7 +108,7 @@ if [ "${#SELECTED[@]}" -eq 0 ]; then
   echo "INFO: No Kubernetes App is affected by the changed files"
   exit 0
 fi
-echo "INFO: Handling ${#SELECTED[@]} Kubernetes App(s), ${#SKIP[@]} skipped (see tests/render/skip-k8s.tsv)"
+echo "INFO: Handling ${#SELECTED[@]} Kubernetes App(s), ${#SKIP[@]} skipped (see _tests/render/skip-k8s.tsv)"
 
 # An App with a generate playbook generates its files once per test inventory, after the base inventory, each in a
 # copy of its own (scenarios/<App>/tests/inventories/<name>/ in the work folder), rendered and checked there; the
@@ -151,7 +151,7 @@ done
 if [ "${#SCENARIOS[@]}" -gt 0 ]; then
   PROBLEM=$(base_problem)
   if [ -n "${PROBLEM}" ]; then
-    echo "FAIL tests/render/base-inventory.yaml: ${PROBLEM}"
+    echo "FAIL _tests/render/base-inventory.yaml: ${PROBLEM}"
     FAILED=1
   fi
 fi
@@ -199,7 +199,7 @@ function generate_play() {
       "name": "Generate " + strenv(APP_DIR),
       "hosts": "localhost",
       "gather_facts": false,
-      "tasks": [{"ansible.builtin.include_tasks": "/code/tests/render/generate-app.yaml",
+      "tasks": [{"ansible.builtin.include_tasks": "/code/_tests/render/generate-app.yaml",
         "vars": {"render_app_dir": strenv(APP_DIR), "render_repo": strenv(RENDER_REPO),
           "render_templates": [.[].tasks[] | select(has("ansible.builtin.template")) | .["ansible.builtin.template"] | {"src": .src, "dest": .dest}]}}]
     }]' "${REPO_ROOT}/${APP_DIR}/generate-configuration.yaml" > "${WORK_DIR}/${RENDER_REPO#/work/}/${APP_DIR}/render-generate.yaml"
@@ -242,12 +242,12 @@ DOCKER_RUN=(docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp
 EXTRA_VARS='{"ansible_connection": "local", "ansible_python_interpreter": "{{ ansible_playbook_python }}", "ansible_become": false}'
 # The shared copy's run (the internal domain only), and the test inventories' runs (one per CPU at a time, in one container), side by side
 "${DOCKER_RUN[@]}" --entrypoint ansible-playbook "${EE_IMAGE}" \
-    -i /code/tests/render/base-inventory.yaml /work/generate.yaml -e "${EXTRA_VARS}" > "${WORK_DIR}/ansible.log" 2>&1 &
+    -i /code/_tests/render/base-inventory.yaml /work/generate.yaml -e "${EXTRA_VARS}" > "${WORK_DIR}/ansible.log" 2>&1 &
 SHARED_PID=$!
 if [ -s "${WORK_DIR}/scenarios.list" ]; then
   # shellcheck disable=SC2016
   "${DOCKER_RUN[@]}" -e EXTRA_VARS="${EXTRA_VARS}" --entrypoint sh "${EE_IMAGE}" -c '
-    xargs -r -P "$(nproc)" -I {} sh -c "cd \"/work/scenarios/{}\" && ansible-playbook -i /code/tests/render/base-inventory.yaml \
+    xargs -r -P "$(nproc)" -I {} sh -c "cd \"/work/scenarios/{}\" && ansible-playbook -i /code/_tests/render/base-inventory.yaml \
       -i \"/code/{}/hosts.yaml\" generate.yaml -e \"\${EXTRA_VARS}\" > ansible.log 2>&1; echo \$? > rc" < /work/scenarios.list'
 fi
 wait "${SHARED_PID}"
@@ -303,7 +303,7 @@ CACHE_DIR="${HOME}/.cache/homelab-tests"
 mkdir -p "${CACHE_DIR}/helm/cache" "${CACHE_DIR}/helm/config" "${CACHE_DIR}/helm/data" "${CACHE_DIR}/chart-dependencies"
 mkdir -p "${WORK_DIR}/repo/.git" "${WORK_DIR}/bin" "${WORK_DIR}/out"
 # The wrappers only ask git for the repository root, which the bats tests' git stub answers
-cp "${REPO_ROOT}/tests/bats/stubs/git" "${WORK_DIR}/bin/git"
+cp "${REPO_ROOT}/_tests/bats/stubs/git" "${WORK_DIR}/bin/git"
 for ROOT in "${ROOTS[@]}"; do
   if [ "${ROOT}" = . ]; then APPS=("${SHARED[@]}"); else APPS=("${ROOT#scenarios/}"); APPS=("${APPS[0]%%/tests/inventories/*}"); fi
   for APP_DIR in "${APPS[@]}"; do

@@ -20,7 +20,7 @@ setup_file() {
   export FAKE_REPO="${BATS_FILE_TMPDIR}/repo" STUB_DIR="${BATS_FILE_TMPDIR}/stubs" STUB_LOG="${BATS_FILE_TMPDIR}/stub-calls.log"
   mkdir -p "${FAKE_REPO}/.git" "${STUB_DIR}"
   : > "${STUB_LOG}"
-  cp "${REPO_ROOT}/tests/bats/stubs/git" "${STUB_DIR}/git"
+  cp "${REPO_ROOT}/_tests/bats/stubs/git" "${STUB_DIR}/git"
   export PATH="${STUB_DIR}:${PATH}"
   local helper
   for helper in "${REPO_ROOT}"/common-*.sh; do
@@ -30,9 +30,9 @@ setup_file() {
   make_stub helm
   # The wrappers of the real repository, as paths relative to its root
   (cd "${REPO_ROOT}" && find . \
-      \( -path ./.git -o -path ./_templates -o -path ./tests -o -name kubespray-repo -o -name wazuh-kubernetes \) -prune \
+      \( -path ./.git -o -path ./_templates -o -path ./_tests -o -name kubespray-repo -o -name wazuh-kubernetes \) -prune \
       -o -type f \( -name deploy-k8s.sh -o -name undeploy-k8s.sh \) -print | sed 's|^\./||' | sort) > "${BATS_FILE_TMPDIR}/wrappers.txt"
-  # tests/run.sh --bats --changed passes the changed wrappers in WRAPPERS_ONLY: then only those are checked
+  # _tests/run.sh --bats --changed passes the changed wrappers in WRAPPERS_ONLY: then only those are checked
   if [ -n "${WRAPPERS_ONLY:-}" ]; then
     tr ' ' '\n' <<< "${WRAPPERS_ONLY}" | grep -Fx -f - "${BATS_FILE_TMPDIR}/wrappers.txt" > "${BATS_FILE_TMPDIR}/only.txt" || true
     mv "${BATS_FILE_TMPDIR}/only.txt" "${BATS_FILE_TMPDIR}/wrappers.txt"

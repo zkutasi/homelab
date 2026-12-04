@@ -4,7 +4,7 @@ function usage() {
     echo "Usage: $0 [--changed <file>... | --list] [--keep] [--quiet] [<role>...]"
     echo ""
     echo "Runs every Molecule scenario of the given roles (all roles with a molecule folder by default) inside the"
-    echo "Ansible execution environment, against systemd containers built from tests/molecule/Dockerfile."
+    echo "Ansible execution environment, against systemd containers built from _tests/molecule/Dockerfile."
     echo ""
     echo "Options:"
     echo "  --changed     The arguments are changed files (relative to the repository root): test only the roles they belong"
@@ -66,7 +66,7 @@ if [ "${CHANGED}" -eq 1 ]; then
   declare -A SELECTED
   for FILE in "${ARGS[@]}"; do
     case "${FILE}" in
-      tests/molecule/*|automation/ansible/ansible-execution-environment/*)
+      _tests/molecule/*|automation/ansible/ansible-execution-environment/*)
         for ROLE in "${ALL_ROLES[@]}"; do SELECTED[${ROLE}]=1; done
         ;;
       automation/ansible/roles/*/*)
@@ -107,7 +107,7 @@ if [ "${LIST}" -eq 1 ]; then
 fi
 
 # The targets are built locally, and rebuilt only when their Dockerfile changes (its hash is a label of the image)
-DOCKERFILE="${REPO_ROOT}/tests/molecule/Dockerfile"
+DOCKERFILE="${REPO_ROOT}/_tests/molecule/Dockerfile"
 DOCKERFILE_HASH=$(sha256sum "${DOCKERFILE}" | cut -c1-16)
 # build_target <stage> <image>
 function build_target() {
@@ -144,7 +144,7 @@ for ROLE in "${ROLES[@]}"; do
   function molecule_in_ee() {
     docker run --rm "${TTY[@]}" --user "$(id -u):$(id -g)" --group-add "${DOCKER_GID}" -e HOME=/tmp "${QUIET_ENV[@]}" \
       -v /var/run/docker.sock:/var/run/docker.sock -v "${REPO_ROOT}:/code" -w "/code/automation/ansible/roles/${ROLE}" \
-      --entrypoint molecule "${EE_IMAGE}" -c /code/tests/molecule/config.yml "$@"
+      --entrypoint molecule "${EE_IMAGE}" -c /code/_tests/molecule/config.yml "$@"
   }
   if [ "${KEEP}" -eq 0 ]; then
     molecule_in_ee test --all || FAILED+=("${ROLE}")

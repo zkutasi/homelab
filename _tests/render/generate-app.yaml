@@ -1,5 +1,5 @@
 # Renders the private files of one Kubernetes App the way its generate-configuration.yaml does. Included by the
-# playbook tests/render/render-k8s.sh generates in the App's copied folder; render_app_dir is the App's folder,
+# playbook _tests/render/render-k8s.sh generates in the App's copied folder; render_app_dir is the App's folder,
 # render_repo the copy it is in (default /work/repo),
 # render_templates the playbook's template tasks (src and dest, relative to the App's folder). Everything is rendered
 # with lookups into the render_results fact, as module runs cost about half a second each. The last play of the run

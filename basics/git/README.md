@@ -27,7 +27,7 @@ There are a handful of useful stuff set up:
   - [GitLeaks](https://github.com/gitleaks/gitleaks) - For avoiding to commit secrets in plaintext
   - [BetterLeaks](https://github.com/betterleaks/betterleaks) - A more modern and flexible secret scanner
   - [ShellCheck](https://github.com/shellcheck-py/shellcheck-py) - Static analysis of the shell scripts, at warning level
-  - Bats tests (local) - Runs the shell script tests when shell files or tests change, see `tests/run.sh`
+  - Bats tests (local) - Runs the shell script tests when shell files or tests change, see `_tests/run.sh`
   - Renovate extraction check (local) - Checks that Renovate still finds every pinned version, when its config or fixtures change
   - [Ansible-Lint](https://github.com/ansible/ansible-lint) (local, manual) - Lints the playbooks and roles in the execution environment, run by hand as it takes minutes
 

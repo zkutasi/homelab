@@ -1,4 +1,4 @@
-# Accepted deviations from the Docker App rules that tests/render/check-conventions.sh checks (tab-separated):
+# Accepted deviations from the Docker App rules that _tests/render/check-conventions.sh checks (tab-separated):
 # App folder, service, rule, reason. Each entry was decided on its own.
 media/allinone/emby	mount-check	restart	runs once and exits
 media/allinone/jellyfin	mount-check	restart	runs once and exits

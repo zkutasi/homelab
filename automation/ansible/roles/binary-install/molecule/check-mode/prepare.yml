@@ -1,2 +1,2 @@
 - name: Serve the fixtures
-  ansible.builtin.import_playbook: ../../../../../../tests/molecule/binary-fixtures.yml
+  ansible.builtin.import_playbook: ../../../../../../_tests/molecule/binary-fixtures.yml

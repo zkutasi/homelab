@@ -3,7 +3,7 @@ docker_cli_path: /usr/bin/docker
 docker_with_sudo: false
 docker_compose_rootdir: /home/tester/docker-compose
 docker_compose_projectname: fixture-app
-docker_compose_source_basepath: "{{ playbook_dir }}/../../../../../../tests/molecule/fixture-app"
+docker_compose_source_basepath: "{{ playbook_dir }}/../../../../../../_tests/molecule/fixture-app"
 requested_image_version:
   fixture-app: homelab-fixture:1
 docker_compose_create_dirs:

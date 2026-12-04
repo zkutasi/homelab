@@ -3,7 +3,7 @@
 function usage() {
     echo "Usage: $0 <work folder> <internal domain>"
     echo ""
-    echo "Checks the Kubernetes App rules on the work folder of tests/render/render-k8s.sh: every App's extra manifests"
+    echo "Checks the Kubernetes App rules on the work folder of _tests/render/render-k8s.sh: every App's extra manifests"
     echo "(repo/<App>/extra-manifests/*.yaml) and its render (out/<App with _ for />.yaml). Prints one tab-separated"
     echo "line per violation: App, object (kind/name), rule, detail. Prints nothing when everything follows the rules."
     echo ""

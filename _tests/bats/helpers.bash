@@ -16,7 +16,7 @@ function setup_fake_repo() {
   STUB_LOG="${BATS_TEST_TMPDIR}/stub-calls.log"
   mkdir -p "${FAKE_REPO}/.git" "${STUB_DIR}"
   : > "${STUB_LOG}"
-  cp "${REPO_ROOT}/tests/bats/stubs/git" "${STUB_DIR}/git"
+  cp "${REPO_ROOT}/_tests/bats/stubs/git" "${STUB_DIR}/git"
   PATH="${STUB_DIR}:${PATH}"
 }
 

@@ -1,5 +1,5 @@
 # Renders one Docker App the way the docker-compose role does, for the play's host. Included by the playbook
-# tests/render/render.sh generates; render_app_dir is the App's folder. Everything is rendered with lookups into the
+# _tests/render/render.sh generates; render_app_dir is the App's folder. Everything is rendered with lookups into the
 # host's render_results fact: set_fact runs on the controller, while every module run (template, file) costs about
 # half a second. The last play writes all results at once. The results are keyed by the App's folder, plus the host's
 # render_key_suffix where an App renders on more than one host (a declared App's test inventories).

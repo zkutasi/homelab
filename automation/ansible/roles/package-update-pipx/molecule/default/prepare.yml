@@ -1,5 +1,5 @@
 - name: Provide the fake Python packages
-  ansible.builtin.import_playbook: ../../../../../../tests/molecule/pipx-fixtures.yml
+  ansible.builtin.import_playbook: ../../../../../../_tests/molecule/pipx-fixtures.yml
 - name: Install the package unpinned, like its callers, then publish its next version
   hosts: all
   gather_subset:

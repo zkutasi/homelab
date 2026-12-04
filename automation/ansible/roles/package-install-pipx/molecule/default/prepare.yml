@@ -1,5 +1,5 @@
 - name: Provide the fake Python packages
-  ansible.builtin.import_playbook: ../../../../../../tests/molecule/pipx-fixtures.yml
+  ansible.builtin.import_playbook: ../../../../../../_tests/molecule/pipx-fixtures.yml
 - name: Make the next version available too
   hosts: all
   become: true

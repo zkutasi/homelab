@@ -1,7 +1,7 @@
 #!/bin/bash
 # Sourced by render.sh and render-k8s.sh: the declared Apps (a variables.yaml next to their README) and their test
 # inventories (<App>/tests/inventories/<name>/hosts.yaml, fixed and hand-maintained), loaded after the base inventory
-# (tests/render/base-inventory.yaml, the common levels' mandatory values). Needs REPO_ROOT.
+# (_tests/render/base-inventory.yaml, the common levels' mandatory values). Needs REPO_ROOT.
 
 # The variables files of the common levels: the base inventory may set what they declare
 BASE_LEVELS=("${REPO_ROOT}/automation/ansible/variables.yaml" "${REPO_ROOT}/basics/docker/variables.yaml"
@@ -62,15 +62,15 @@ function undeclared() {
 # What is wrong with the base inventory, if anything
 function base_problem() {
   local UNDECLARED
-  UNDECLARED=$(undeclared "${REPO_ROOT}/tests/render/base-inventory.yaml" "${BASE_LEVELS[@]}")
+  UNDECLARED=$(undeclared "${REPO_ROOT}/_tests/render/base-inventory.yaml" "${BASE_LEVELS[@]}")
   [ -z "${UNDECLARED}" ] || echo "sets variables the Ansible, Docker and Kubernetes levels don't declare: ${UNDECLARED}"
 }
 # What is wrong with a test inventory, if anything, given the variables files its App reaches. It may also set the
-# stand-ins of facts and run-time values (tests/render/facts.yaml, runtime.yaml), to vary them per case.
+# stand-ins of facts and run-time values (_tests/render/facts.yaml, runtime.yaml), to vary them per case.
 function inventory_problem() {
   local INVENTORY=$1 UNDECLARED CLASHES
   shift
-  UNDECLARED=$(undeclared "${INVENTORY}" "$@" "${REPO_ROOT}/tests/render/facts.yaml" "${REPO_ROOT}/tests/render/runtime.yaml")
+  UNDECLARED=$(undeclared "${INVENTORY}" "$@" "${REPO_ROOT}/_tests/render/facts.yaml" "${REPO_ROOT}/_tests/render/runtime.yaml")
   if [ -n "${UNDECLARED}" ]; then
     echo "sets variables no variables file of the App declares: ${UNDECLARED}"
     return

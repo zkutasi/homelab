@@ -19,42 +19,42 @@ repos:
         files: (^|/)(variables\.yaml|README\.md)$
       - id: bats
         name: Run the bats tests that cover the changed files
-        entry: tests/run.sh --bats --changed
+        entry: _tests/run.sh --bats --changed
         language: script
         require_serial: true
-        files: (\.(sh|bash|bats)$|^tests/)
+        files: (\.(sh|bash|bats)$|^_tests/)
         stages: [manual]
       - id: render
         name: Render and check the Docker Apps whose files changed
-        entry: tests/run.sh --render --changed
+        entry: _tests/run.sh --render --changed
         language: script
         require_serial: true
-        files: (^tests/render/|(^|/)variables\.yaml$|/tests/inventories/[^/]+/(hosts\.yaml|host_vars/|group_vars/)|/docker-compose\.yaml\.j2$|/deploy-[^/]*\.yaml$|/configure-[^/]*\.yaml$|/generate-hosts-json\.yaml$|/config/templates/|^automation/ansible/roles/docker-compose/|^ansible\.cfg$)
+        files: (^_tests/render/|(^|/)variables\.yaml$|/tests/inventories/[^/]+/(hosts\.yaml|host_vars/|group_vars/)|/docker-compose\.yaml\.j2$|/deploy-[^/]*\.yaml$|/configure-[^/]*\.yaml$|/generate-hosts-json\.yaml$|/config/templates/|^automation/ansible/roles/docker-compose/|^ansible\.cfg$)
         stages: [manual]
       - id: render-k8s
         name: Generate, render and validate the Kubernetes Apps whose files changed
-        entry: tests/run.sh --render-k8s --changed
+        entry: _tests/run.sh --render-k8s --changed
         language: script
         require_serial: true
-        files: (^tests/render/|(^|/)variables\.yaml$|/tests/inventories/[^/]+/(hosts\.yaml|host_vars/|group_vars/)|^common-[^/]*\.sh$|/deploy-k8s\.sh$|/app-values[^/]*\.yaml$|/extra-manifests/|/config/templates/|/chart/|/kustomization\.yaml$|/generate-configuration\.yaml$|^ansible\.cfg$|^kubernetes/k8s-install/kubespray/run-upgrade\.sh$)
+        files: (^_tests/render/|(^|/)variables\.yaml$|/tests/inventories/[^/]+/(hosts\.yaml|host_vars/|group_vars/)|^common-[^/]*\.sh$|/deploy-k8s\.sh$|/app-values[^/]*\.yaml$|/extra-manifests/|/config/templates/|/chart/|/kustomization\.yaml$|/generate-configuration\.yaml$|^ansible\.cfg$|^kubernetes/k8s-install/kubespray/run-upgrade\.sh$)
         stages: [manual]
       - id: molecule
         name: Run the Molecule scenarios of the changed roles
-        entry: tests/run.sh --molecule --changed
+        entry: _tests/run.sh --molecule --changed
         language: script
         require_serial: true
-        files: ^(automation/ansible/roles/|automation/ansible/ansible-execution-environment/|tests/molecule/)
+        files: ^(automation/ansible/roles/|automation/ansible/ansible-execution-environment/|_tests/molecule/)
         stages: [manual]
       - id: renovate-extract
         name: Check that Renovate still extracts the fixtures
-        entry: tests/run.sh --renovate
+        entry: _tests/run.sh --renovate
         language: script
         pass_filenames: false
-        files: ^(renovate\.json|tests/renovate/)
+        files: ^(renovate\.json|_tests/renovate/)
         stages: [manual]
       - id: ansible-lint
         name: Run ansible-lint in the execution environment
-        entry: tests/run.sh --lint --changed
+        entry: _tests/run.sh --lint --changed
         language: script
         require_serial: true
         stages: [manual]
@@ -105,5 +105,5 @@ repos:
       - id: shellcheck
         args: ["--severity=warning"]
         types: [file]
-        files: (\.(sh|bash|bats)$|^tests/bats/stubs/)
-        exclude: ^(_templates/[^/]+/|tests/renovate/fixtures/)
+        files: (\.(sh|bash|bats)$|^_tests/bats/stubs/)
+        exclude: ^(_templates/[^/]+/|_tests/renovate/fixtures/)

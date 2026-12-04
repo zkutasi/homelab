@@ -1,21 +1,21 @@
 #!/usr/bin/env bats
-# tests/molecule/molecule.sh: picks the roles to test and runs their scenarios in the execution environment
-# covers: tests/molecule/molecule.sh
+# _tests/molecule/molecule.sh: picks the roles to test and runs their scenarios in the execution environment
+# covers: _tests/molecule/molecule.sh
 
 load helpers
 
 setup() {
   setup_fake_repo
-  copy_into_repo tests/molecule/molecule.sh
-  RUNNER="${FAKE_REPO}/tests/molecule/molecule.sh"
+  copy_into_repo _tests/molecule/molecule.sh
+  RUNNER="${FAKE_REPO}/_tests/molecule/molecule.sh"
   ROLES="${FAKE_REPO}/automation/ansible/roles"
   # Two tested roles, the second one installing the first in its prepare, and a role without scenarios
   mkdir -p "${ROLES}/tool-install/molecule/default" "${ROLES}/tool-remove/molecule/default" "${ROLES}/other/tasks"
   printf -- '- name: Install\n  ansible.builtin.include_role:\n    name: tool-install\n' \
     > "${ROLES}/tool-remove/molecule/default/prepare.yml"
   printf -- '- name: Case\n  roles:\n    - tool-remove\n' > "${ROLES}/tool-remove/molecule/default/converge.yml"
-  echo "FROM ubuntu:24.04" > "${FAKE_REPO}/tests/molecule/Dockerfile"
-  DOCKERFILE_HASH=$(sha256sum "${FAKE_REPO}/tests/molecule/Dockerfile" | cut -c1-16)
+  echo "FROM ubuntu:24.04" > "${FAKE_REPO}/_tests/molecule/Dockerfile"
+  DOCKERFILE_HASH=$(sha256sum "${FAKE_REPO}/_tests/molecule/Dockerfile" | cut -c1-16)
   printf 'ansible-navigator:\n  execution-environment:\n    image: ee:latest\n' > "${FAKE_REPO}/.ansible-navigator.yaml"
   make_stub docker
   make_stub stat 0 999
@@ -41,7 +41,7 @@ tool-remove"
 
 @test "a change to the harness or the execution environment selects every role" {
   local harness
-  for harness in tests/molecule/config.yml tests/molecule/Dockerfile \
+  for harness in _tests/molecule/config.yml _tests/molecule/Dockerfile \
       automation/ansible/ansible-execution-environment/execution-environment.yaml; do
     run "${RUNNER}" --list --changed "${harness}"
     assert_success
@@ -86,7 +86,7 @@ function docker_answering() {
   assert_stub_called "docker build -q --target base --label homelab.dockerfile=${DOCKERFILE_HASH} -t homelab-molecule:testing -"
   run grep -c "^docker rmi" "${STUB_LOG}"
   assert_output "0"
-  run grep -c "^docker run --rm --user [0-9]*:[0-9]* --group-add 999 .* -v /var/run/docker.sock:/var/run/docker.sock .* -w /code/automation/ansible/roles/tool-install --entrypoint molecule ee:latest -c /code/tests/molecule/config.yml test --all$" "${STUB_LOG}"
+  run grep -c "^docker run --rm --user [0-9]*:[0-9]* --group-add 999 .* -v /var/run/docker.sock:/var/run/docker.sock .* -w /code/automation/ansible/roles/tool-install --entrypoint molecule ee:latest -c /code/_tests/molecule/config.yml test --all$" "${STUB_LOG}"
   assert_output "1"
 }
 

@@ -1,5 +1,5 @@
 - name: Serve the fixtures
-  ansible.builtin.import_playbook: ../../../../../../tests/molecule/binary-fixtures.yml
+  ansible.builtin.import_playbook: ../../../../../../_tests/molecule/binary-fixtures.yml
 # Like a NAS appliance that ships 7z but no unzip
 - name: Remove unzip
   hosts: all

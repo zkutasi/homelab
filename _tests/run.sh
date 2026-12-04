@@ -11,18 +11,18 @@ function usage() {
     echo ""
     echo "Suites:"
     echo "  --all         All of the suites below: bats, renovate, render, render-k8s, molecule, lint"
-    echo "  --bats        The bats tests of the given files or folders, or of all of tests/bats; with --changed, only the"
+    echo "  --bats        The bats tests of the given files or folders, or of all of _tests/bats; with --changed, only the"
     echo "                test files that cover the changed files (see the '# covers:' headers), all of them for a harness change"
     echo "  --lint        ansible-lint on the whole repository, inside the execution environment; with --changed, only the changed"
     echo "                YAML files, and the roles of changed role files with the playbooks that use them"
     echo "  --molecule    The Molecule scenarios of the given roles, or of all roles that have some, in the execution"
-    echo "                environment (tests/molecule/molecule.sh); with --changed, only those of the changed roles"
-    echo "  --render      Render the Docker Apps against their test inventories and check them (tests/render/render.sh);"
+    echo "                environment (_tests/molecule/molecule.sh); with --changed, only those of the changed roles"
+    echo "  --render      Render the Docker Apps against their test inventories and check them (_tests/render/render.sh);"
     echo "                with --changed, only the Apps the changed files belong to"
     echo "  --render-k8s  Generate, render and validate the Kubernetes Apps against their test inventories"
-    echo "                (tests/render/render-k8s.sh); with --changed, only the Apps the changed files belong to"
-    echo "  --renovate    Renovate's extract-only dry run on the fixtures, compared with tests/renovate/expected.tsv; with"
-    echo "                --changed, only when renovate.json or tests/renovate/ changed"
+    echo "                (_tests/render/render-k8s.sh); with --changed, only the Apps the changed files belong to"
+    echo "  --renovate    Renovate's extract-only dry run on the fixtures, compared with _tests/renovate/expected.tsv; with"
+    echo "                --changed, only when renovate.json or _tests/renovate/ changed"
     echo ""
     echo "Options:"
     echo "  --changed     The arguments are changed files, relative to the repository root, as the commit hooks pass them,"
@@ -111,31 +111,31 @@ function suite_molecule() (
   [ "${CHANGED}" -eq 1 ] && OPTIONS+=(--changed)
   [ "${LIST}" -eq 1 ] && OPTIONS+=(--list)
   [ "${KEEP}" -eq 1 ] && OPTIONS+=(--keep)
-  exec "${REPO_ROOT}/tests/molecule/molecule.sh" "${OPTIONS[@]}" "${TARGETS[@]}"
+  exec "${REPO_ROOT}/_tests/molecule/molecule.sh" "${OPTIONS[@]}" "${TARGETS[@]}"
 )
 
 function suite_render() (
   OPTIONS=()
   [ "${KEEP}" -eq 1 ] && OPTIONS+=(--keep)
   if [ "${CHANGED}" -eq 1 ]; then
-    exec "${REPO_ROOT}/tests/render/render.sh" "${OPTIONS[@]}" --changed "${TARGETS[@]}"
+    exec "${REPO_ROOT}/_tests/render/render.sh" "${OPTIONS[@]}" --changed "${TARGETS[@]}"
   fi
-  exec "${REPO_ROOT}/tests/render/render.sh" "${OPTIONS[@]}"
+  exec "${REPO_ROOT}/_tests/render/render.sh" "${OPTIONS[@]}"
 )
 
 function suite_render-k8s() (
   OPTIONS=()
   [ "${KEEP}" -eq 1 ] && OPTIONS+=(--keep)
   if [ "${CHANGED}" -eq 1 ]; then
-    exec "${REPO_ROOT}/tests/render/render-k8s.sh" "${OPTIONS[@]}" --changed "${TARGETS[@]}"
+    exec "${REPO_ROOT}/_tests/render/render-k8s.sh" "${OPTIONS[@]}" --changed "${TARGETS[@]}"
   fi
-  exec "${REPO_ROOT}/tests/render/render-k8s.sh" "${OPTIONS[@]}"
+  exec "${REPO_ROOT}/_tests/render/render-k8s.sh" "${OPTIONS[@]}"
 )
 
 function suite_renovate() (
   # With changed files, the check only concerns the rules and their fixtures, like its commit hook
-  if [ "${CHANGED}" -eq 1 ] && ! printf '%s\n' "${TARGETS[@]}" | grep -q -E '^(renovate\.json|tests/renovate/)'; then
-    echo "INFO: Neither renovate.json nor tests/renovate/ changed, nothing to check"
+  if [ "${CHANGED}" -eq 1 ] && ! printf '%s\n' "${TARGETS[@]}" | grep -q -E '^(renovate\.json|_tests/renovate/)'; then
+    echo "INFO: Neither renovate.json nor _tests/renovate/ changed, nothing to check"
     exit 0
   fi
   # The same image the deployed Renovate chart runs, like automation/gitops/renovate/dry-run.sh
@@ -151,7 +151,7 @@ function suite_renovate() (
   # The fixtures become a throwaway git repository with the real renovate.json
   WORK_DIR=$(mktemp -d)
   trap 'rm -rf "${WORK_DIR}"' EXIT
-  cp -r "${REPO_ROOT}/tests/renovate/fixtures/." "${WORK_DIR}/"
+  cp -r "${REPO_ROOT}/_tests/renovate/fixtures/." "${WORK_DIR}/"
   cp "${REPO_ROOT}/renovate.json" "${WORK_DIR}/"
   echo "INFO: Extracting the fixtures' dependencies with ${RENOVATE_IMAGE}..."
   if ! docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e LOG_LEVEL=warn \
@@ -164,11 +164,11 @@ function suite_renovate() (
   jq -r '.repositories.local.packageFiles | to_entries[] | .key as $m | .value[] | .packageFile as $f | .deps[]
       | [$m, $f, .depName, (.currentValue // "-"), (.datasource // "-"), (if .currentDigest then "digest" else "-" end)]
       | @tsv' "${WORK_DIR}/report.json" | LC_ALL=C sort > "${WORK_DIR}/actual.tsv"
-  if diff -u <(grep -v '^#' "${REPO_ROOT}/tests/renovate/expected.tsv") "${WORK_DIR}/actual.tsv"; then
+  if diff -u <(grep -v '^#' "${REPO_ROOT}/_tests/renovate/expected.tsv") "${WORK_DIR}/actual.tsv"; then
     echo "INFO: Renovate extracts exactly the expected $(wc -l < "${WORK_DIR}/actual.tsv") dependencies"
     exit 0
   fi
-  echo "ERROR: Renovate's extraction differs from tests/renovate/expected.tsv (- expected, + extracted)"
+  echo "ERROR: Renovate's extraction differs from _tests/renovate/expected.tsv (- expected, + extracted)"
   exit 1
 )
 
@@ -223,7 +223,7 @@ function suite_bats() (
   # Every test file declares what it covers in "# covers: <pattern>..." header lines: paths relative to the
   # repository root, where "*" also matches "/"
   declare -A COVERS
-  for TEST_FILE in "${REPO_ROOT}"/tests/bats/*.bats; do
+  for TEST_FILE in "${REPO_ROOT}"/_tests/bats/*.bats; do
     COVERS[${TEST_FILE}]=$(sed -n 's/^# covers: //p' "${TEST_FILE}" | tr '\n' ' ')
     # A literal path that no longer exists means its test silently lost what it covers (a rename, a deletion)
     # read -a splits the patterns without expanding them as file globs
@@ -244,12 +244,12 @@ function suite_bats() (
     HARNESS_CHANGED=0
     for FILE in "${CHANGED_FILES[@]}"; do
       case "${FILE}" in
-        tests/run.sh|tests/bats/helpers.bash|tests/bats/stubs/*)
+        _tests/run.sh|_tests/bats/helpers.bash|_tests/bats/stubs/*)
           HARNESS_CHANGED=1
           ;;
       esac
     done
-    for TEST_FILE in "${REPO_ROOT}"/tests/bats/*.bats; do
+    for TEST_FILE in "${REPO_ROOT}"/_tests/bats/*.bats; do
       TEST_REL=${TEST_FILE#"${REPO_ROOT}"/}
       read -r -a PATTERNS <<< "${COVERS[${TEST_FILE}]}"
       SELF_CHANGED=0
@@ -257,7 +257,7 @@ function suite_bats() (
       for FILE in "${CHANGED_FILES[@]}"; do
         [ "${FILE}" = "${TEST_REL}" ] && SELF_CHANGED=1
         # The Renovate fixtures look like the repository's files but are none of them
-        [[ "${FILE}" == tests/renovate/fixtures/* ]] && continue
+        [[ "${FILE}" == _tests/renovate/fixtures/* ]] && continue
         for PATTERN in "${PATTERNS[@]}"; do
           # shellcheck disable=SC2053 # matched as a pattern on purpose
           if [[ "${FILE}" == ${PATTERN} ]]; then
@@ -268,7 +268,7 @@ function suite_bats() (
       done
       if [ $((HARNESS_CHANGED + SELF_CHANGED)) -gt 0 ] || [ "${#MATCHED[@]}" -gt 0 ]; then
         TARGETS+=("${TEST_FILE}")
-        if [ "${TEST_REL}" = tests/bats/wrappers.bats ] && [ $((HARNESS_CHANGED + SELF_CHANGED)) -eq 0 ]; then
+        if [ "${TEST_REL}" = _tests/bats/wrappers.bats ] && [ $((HARNESS_CHANGED + SELF_CHANGED)) -eq 0 ]; then
           WRAPPERS_ONLY=("${MATCHED[@]}")
         fi
       fi
@@ -281,7 +281,7 @@ function suite_bats() (
 
   if [ "${LIST}" -eq 1 ]; then
     if [ "${#TARGETS[@]}" -eq 0 ]; then
-      TARGETS=("${REPO_ROOT}"/tests/bats/*.bats)
+      TARGETS=("${REPO_ROOT}"/_tests/bats/*.bats)
     fi
     for TARGET in "${TARGETS[@]}"; do
       TARGET=$(realpath "${TARGET}")
@@ -302,7 +302,7 @@ function suite_bats() (
     TARGET=$(realpath "${TARGET}")
     CONTAINER_TARGETS+=("/code/${TARGET#"${REPO_ROOT}"/}")
   done
-  [ "${#CONTAINER_TARGETS[@]}" -eq 0 ] && CONTAINER_TARGETS=(--recursive /code/tests/bats)
+  [ "${#CONTAINER_TARGETS[@]}" -eq 0 ] && CONTAINER_TARGETS=(--recursive /code/_tests/bats)
 
   # The tested scripts call these static tools; the host's own binaries are mounted, so the tests use the same versions
   TOOL_MOUNTS=()

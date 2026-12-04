@@ -8,7 +8,7 @@ function usage() {
     echo ""
     echo "Renders every Docker App's docker-compose.yaml.j2 and config templates against each of its own test"
     echo "inventories (<App>/tests/inventories/<name>/hosts.yaml, fixed and hand-maintained), on every host its plays"
-    echo "target there, after tests/render/base-inventory.yaml (the common levels' mandatory values), without contacting"
+    echo "target there, after _tests/render/base-inventory.yaml (the common levels' mandatory values), without contacting"
     echo "any host, then checks the compose files. Every App needs a variables.yaml next to its README, and every"
     echo "variable its test inventories set must be declared in a variables file the App can reach."
     echo ""
@@ -52,11 +52,11 @@ if [ "${CHANGED}" -eq 0 ] && [ "${#CHANGED_FILES[@]}" -gt 0 ]; then
 fi
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
-RENDER_DIR="${REPO_ROOT}/tests/render"
-# shellcheck source=tests/render/worktree-files.sh
+RENDER_DIR="${REPO_ROOT}/_tests/render"
+# shellcheck source=_tests/render/worktree-files.sh
 source "${RENDER_DIR}/worktree-files.sh"
 
-# shellcheck source=tests/render/test-inventories.sh
+# shellcheck source=_tests/render/test-inventories.sh
 source "${RENDER_DIR}/test-inventories.sh"
 
 # The Docker Apps: every deploy playbook with a play using the docker-compose role (`- docker-compose`, or
@@ -77,7 +77,7 @@ if [ "${CHANGED}" -eq 1 ]; then
   FULL=0
   for FILE in "${CHANGED_FILES[@]}"; do
     case "${FILE}" in
-      tests/render/*|automation/ansible/roles/docker-compose/*|ansible.cfg|automation/ansible/variables.yaml|basics/docker/variables.yaml)
+      _tests/render/*|automation/ansible/roles/docker-compose/*|ansible.cfg|automation/ansible/variables.yaml|basics/docker/variables.yaml)
         FULL=1
         ;;
     esac
@@ -104,7 +104,7 @@ if [ "${FULL}" -eq 1 ]; then
       echo "FAIL ${APP_DIR}: has a docker-compose.yaml.j2, but no deploy playbook using the docker-compose role was found"
       UNCOVERED=1
     fi
-  done < <(cd "${REPO_ROOT}" && worktree_files '*docker-compose.yaml.j2' ':!:_templates/**' ':!:tests/**' | xargs -0 -r -n 1 dirname | sort -u)
+  done < <(cd "${REPO_ROOT}" && worktree_files '*docker-compose.yaml.j2' ':!:_templates/**' ':!:_tests/**' | xargs -0 -r -n 1 dirname | sort -u)
 fi
 CONFIG_SELECTED=()
 for PLAYBOOK in "${CONFIG_PLAYBOOKS[@]}"; do
@@ -121,8 +121,8 @@ if [ $((${#SELECTED[@]} + ${#CONFIG_SELECTED[@]})) -eq 0 ]; then
   echo "INFO: No Docker App is affected by the changed files"
   exit 0
 fi
-echo "INFO: Rendering ${#SELECTED[@]} Docker App(s), ${#SKIP[@]} skipped (see tests/render/skip.tsv)," \
-  "and the templates of ${#CONFIG_SELECTED[@]} other playbook(s) (see tests/render/playbooks.tsv)"
+echo "INFO: Rendering ${#SELECTED[@]} Docker App(s), ${#SKIP[@]} skipped (see _tests/render/skip.tsv)," \
+  "and the templates of ${#CONFIG_SELECTED[@]} other playbook(s) (see _tests/render/playbooks.tsv)"
 
 WORK_DIR=$(mktemp -d)
 if [ "${KEEP}" -eq 1 ]; then
@@ -158,7 +158,7 @@ for PLAYBOOK in "${SELECTED[@]}"; do
       "hosts": (.hosts | ((select(tag == "!!seq") | join(",")) // .)),
       "gather_facts": false,
       "vars": (.vars + {"render_app_dir": strenv(APP_DIR)}),
-      "tasks": [{"ansible.builtin.include_tasks": "/code/tests/render/render-app.yaml"}]
+      "tasks": [{"ansible.builtin.include_tasks": "/code/_tests/render/render-app.yaml"}]
     }' "${REPO_ROOT}/${PLAYBOOK}" >> "${WORK_DIR}/plays-app-${APP_DIR//\//-}.jsonl"
 done
 # The other playbooks: every play with template tasks renders them with the play's and the task's vars, keyed by the
@@ -191,8 +191,8 @@ done
 
 # The runs: one per test inventory of the App (<App>/tests/inventories/<name>/hosts.yaml), a fixed,
 # hand-maintained inventory that places hosts in groups and sets every value its case needs. The common levels'
-# mandatory values come from tests/render/base-inventory.yaml, loaded before it, so the test inventory can override
-# them; facts and run-time values come from tests/render/facts.yaml and runtime.yaml. Every variable an inventory
+# mandatory values come from _tests/render/base-inventory.yaml, loaded before it, so the test inventory can override
+# them; facts and run-time values come from _tests/render/facts.yaml and runtime.yaml. Every variable an inventory
 # sets must be declared in a variables file it can reach: the common levels' (Ansible, Docker, Kubernetes: an App can
 # be both a Docker and a Kubernetes App, sharing its test inventories), a test inventory also its App's own and its
 # parent folders'.
@@ -203,7 +203,7 @@ EXPECTED_RENDERS=()
 if [ "${#DECLARED[@]}" -gt 0 ]; then
   PROBLEM=$(base_problem)
   if [ -n "${PROBLEM}" ]; then
-    echo "FAIL tests/render/base-inventory.yaml: ${PROBLEM}"
+    echo "FAIL _tests/render/base-inventory.yaml: ${PROBLEM}"
     FAILED_RUNS=1
   fi
 fi
@@ -272,7 +272,7 @@ function run_declared() {
   # shellcheck disable=SC2016
   "${DOCKER_RUN[@]}" --entrypoint sh "${EE_IMAGE}" -c '
     ls /work/runs | xargs -r -P "$(nproc)" -I {} sh -c "cd /work/runs/{} && ansible-playbook -i /work/defaults/hosts.yaml \
-      -i /work/declared/all.json -i /code/tests/render/base-inventory.yaml -i keys.json -i \$(cat inventory) render.yaml -e @/work/extra-vars.json \
+      -i /work/declared/all.json -i /code/_tests/render/base-inventory.yaml -i keys.json -i \$(cat inventory) render.yaml -e @/work/extra-vars.json \
       > ansible.log 2>&1; echo \$? > rc"'
 }
 [ -n "$(ls "${WORK_DIR}/runs")" ] && run_declared

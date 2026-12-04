@@ -138,7 +138,7 @@
     ]
   },
 
-  "ignorePaths": ["tests/renovate/fixtures/**"],
+  "ignorePaths": ["_tests/renovate/fixtures/**"],
 
   "kubernetes": {
     "managerFilePatterns": [

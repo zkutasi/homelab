@@ -223,7 +223,8 @@ How this repository is organised and the conventions every App follows. Follow t
 - The top-level folders are categories (monitoring, media, backups, etc...), sometimes with sub-categories. Their README describes the requirements and the investigated contenders for that kind of App.
 - Each App has its own folder below its category, with a README describing the setup, the inventory variables, the deployment and any notable comments.
 - Apps with more than one component split them into sub-folders: `central` for the main component and `agents` for what runs on the other hosts, or `k8s`, `docker` and `host` when the same App can be deployed in multiple ways.
-- Shared helpers live in the repository root as `common-*.sh`, reusable Ansible roles in `automation/ansible/roles`, the scaffolding for new Apps and the README tooling (the variable-table generator, the variables files' schema) in `_templates`, and the tests in `tests`.
+- Shared helpers live in the repository root as `common-*.sh`, reusable Ansible roles in `automation/ansible/roles`, the scaffolding for new Apps and the README tooling (the variable-table generator, the variables files' schema) in `_templates`, and the tests in `_tests`.
+- Top-level folders starting with `_` hold the repository's own infrastructure (scaffolding, tooling, tests), not Apps; an App's own test inventories stay in its `tests/inventories` folder.
 
 #### File naming
 
@@ -380,25 +381,25 @@ How this repository is organised and the conventions every App follows. Follow t
 
 #### Tests
 
-- Tests are written in Bash (bats) and YAML/Ansible only, never in Python. The harness lives in `tests/`: `run.sh`, `bats/`, `render/`, `renovate/` and `molecule/` (the Molecule base config, target image and fixtures); a role's Molecule scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`.
-- `tests/run.sh` runs the test suites in containers. There is no default: every run names its suites, or `--all` for every one of them:
-  - `--bats` for the bats tests in `tests/bats`;
+- Tests are written in Bash (bats) and YAML/Ansible only, never in Python. The harness lives in `_tests/`: `run.sh`, `bats/`, `render/`, `renovate/` and `molecule/` (the Molecule base config, target image and fixtures); a role's Molecule scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`.
+- `_tests/run.sh` runs the test suites in containers. There is no default: every run names its suites, or `--all` for every one of them:
+  - `--bats` for the bats tests in `_tests/bats`;
   - `--renovate` for the Renovate extraction check;
   - `--lint` for ansible-lint in the execution environment;
   - `--render` and `--render-k8s` for the render tests below;
   - `--molecule` for the role scenarios.
-- Several suites run in the order given, each of them even when an earlier one failed, and the run fails if any did. `--changed <files>` applies to all of them: each suite selects what the changed files affect (ansible-lint the changed YAML files, and for a changed role file the role and the playbooks that use it), and the Renovate check runs only when `renovate.json` or `tests/renovate/` changed. Test files or role names without `--changed` need a single suite.
+- Several suites run in the order given, each of them even when an earlier one failed, and the run fails if any did. `--changed <files>` applies to all of them: each suite selects what the changed files affect (ansible-lint the changed YAML files, and for a changed role file the role and the playbooks that use it), and the Renovate check runs only when `renovate.json` or `_tests/renovate/` changed. Test files or role names without `--changed` need a single suite.
 - Only Docker and the host's own static tools are needed: sops, age, yq and kustomize, plus helm, kubectl and kubeconform for `--render-k8s`, which also needs the network.
 - Bats tests never touch hosts, the cluster or the real files: each test works in a throwaway copy of the scripts it needs (a temporary folder with an empty `.git` marker), with stub commands on `PATH` that record their calls. The `git` stub only answers `rev-parse --show-toplevel`.
 - A script fix comes with a test that fails without it. A known bug can wait as a skipped test that names the reason.
 - The Grafana dashboards (`grafana-dashboards/*.json`) get no tests, bats or other: they are built and checked in Grafana's UI, and saved into the repository from there.
 - Tests never read a README: no test takes what to check or what to accept from README text or tables. A test may enforce a convention written here, but the rule lives in the test code, accepted exceptions go into an allowlist file with their reason, and per-App data a test needs lives in a data file of its own. Where documentation and test data have to agree, the documentation is generated from the data.
-- A new or changed Renovate rule gets a fixture under `tests/renovate/fixtures`, and `tests/renovate/expected.tsv` lists exactly what Renovate must extract from them.
-- Every test file names what it tests in `# covers:` header lines: paths or patterns from the repository root, where `*` also matches `/`. Keep them honest, as `tests/run.sh --bats --changed <files>` (and its manual pre-commit hook) picks the tests by them:
+- A new or changed Renovate rule gets a fixture under `_tests/renovate/fixtures`, and `_tests/renovate/expected.tsv` lists exactly what Renovate must extract from them.
+- Every test file names what it tests in `# covers:` header lines: paths or patterns from the repository root, where `*` also matches `/`. Keep them honest, as `_tests/run.sh --bats --changed <files>` (and its manual pre-commit hook) picks the tests by them:
   - it runs only the test files that cover the changed files;
   - a change to the harness itself runs all of them;
   - `wrappers.bats` checks only the changed wrappers.
-- `tests/run.sh --bats` alone still runs every test file.
+- `_tests/run.sh --bats` alone still runs every test file.
 - The test suites don't run on commit, to keep commits fast; every change has to pass the suites it affects before it is done.
 - They are pre-commit hooks in the manual stage:
   - the covering bats tests when shell files change;
@@ -414,60 +415,60 @@ How this repository is organised and the conventions every App follows. Follow t
 
 ##### Docker render tests
 
-- `tests/run.sh --render` renders every Docker App's compose file and config templates against the App's own test inventories, without contacting any host.
+- `_tests/run.sh --render` renders every Docker App's compose file and config templates against the App's own test inventories, without contacting any host.
 - Each compose file must pass `docker compose config` and the Docker App rules above, and a full run fails when two Apps share a `container_name` or an App with a `docker-compose.yaml.j2` isn't rendered.
 - The rendered config files that are YAML or JSON (by their extension) must parse.
-- `tests/render/playbooks.tsv` lists other playbooks that write an App's config files, like the dashboards; their template tasks are rendered and parsed too.
-- Accepted deviations go into `tests/render/allowlist.tsv` with their reason, Apps that need a specific host into `tests/render/skip.tsv`.
-- Values that a playbook's earlier play fetches at run time get stand-ins in `tests/render/runtime.yaml`.
+- `_tests/render/playbooks.tsv` lists other playbooks that write an App's config files, like the dashboards; their template tasks are rendered and parsed too.
+- Accepted deviations go into `_tests/render/allowlist.tsv` with their reason, Apps that need a specific host into `_tests/render/skip.tsv`.
+- Values that a playbook's earlier play fetches at run time get stand-ins in `_tests/render/runtime.yaml`.
 - Every App needs a `variables.yaml` next to its README, and renders against its own test inventories, each in a run of its own, so no App or test case sees another's hosts:
   - a test inventory is a fixed Ansible inventory in `<App>/tests/inventories/<name>/hosts.yaml`, one per case: it places hosts in the groups the case needs (a server and its clients, a group a template loops over) and sets the values the case needs, as host or group variables;
   - test inventories are written by hand, like test cases, from what the App's templates and playbooks use, never generated from the declarations;
   - `typical` comes first: the App's usual setup, with realistic values for the variables it uses;
   - a few edge cases follow, each named after the branch, filter or loop it triggers (`ipv6`, `synology-excluded`), setting only what differs from the typical case's purpose;
   - values are realistic but fake: IP addresses from the documentation ranges (`192.0.2.0/24`, `2001:db8::/32`), domains under `example.com`, no real secrets;
-  - `tests/render/base-inventory.yaml` holds the mandatory values of the Ansible, Docker and Kubernetes levels, and is loaded before every test inventory, which can override them;
+  - `_tests/render/base-inventory.yaml` holds the mandatory values of the Ansible, Docker and Kubernetes levels, and is loaded before every test inventory, which can override them;
   - every variable the base or a test inventory sets must be declared in a variables file it can reach (the base: the Ansible, Docker and Kubernetes levels; a test inventory: those and its App's own and its parent folders' files), and a template that reads a variable no inventory sets fails;
-  - a test inventory may also set the stand-ins of `tests/render/facts.yaml` and `tests/render/runtime.yaml`, to vary a fact or a run-time value per case;
+  - a test inventory may also set the stand-ins of `_tests/render/facts.yaml` and `_tests/render/runtime.yaml`, to vary a fact or a run-time value per case;
   - an App that is both a Docker and a Kubernetes App (a scrape config next to its compose file) shares its test inventories between the two render tests, so its values go into `all: vars:`, which reach the Docker hosts and the Kubernetes side's `localhost` alike;
   - a case with several hosts gives each its own `id` and `ansible_host`, as the base gives every host the same ones;
   - each of the App's playbooks renders on every host it targets there, and must target at least one;
   - a play on `localhost` (a file generated from the inventory) renders once per case, and reads the case's hosts through `hostvars`;
-  - test hosts are named `host01`, `host02`, …, as the run-time stand-ins in `tests/render/runtime.yaml` use those names, and never like a group; a template that reads a host by name gets a host of that name;
+  - test hosts are named `host01`, `host02`, …, as the run-time stand-ins in `_tests/render/runtime.yaml` use those names, and never like a group; a template that reads a host by name gets a host of that name;
   - a group a template loops over exists in every case, empty where the case has no host in it, as the real inventory always has it;
   - an App with a `variables.yaml` needs at least one test inventory, so a missing `typical` case fails the render.
 
 ##### Kubernetes render tests
 
-- `tests/run.sh --render-k8s` does the same for the Kubernetes Apps, with the same test inventories, in a copy of each App's files as they are in the working tree (committed or not, without the ignored private files). It renders, for the Kubernetes version Kubespray's `run-upgrade.sh` installs:
+- `_tests/run.sh --render-k8s` does the same for the Kubernetes Apps, with the same test inventories, in a copy of each App's files as they are in the working tree (committed or not, without the ignored private files). It renders, for the Kubernetes version Kubespray's `run-upgrade.sh` installs:
   - the templates of every `generate-configuration.yaml`;
   - each Helm or Kustomize App through its own `deploy-k8s.sh --template-output`.
 - `kubeconform -strict` then validates the renders and every `extra-manifests` file, with the custom resources' schemas from the CRDs-catalog pinned to one commit.
-- `tests/render/check-k8s-conventions.sh` checks the Kubernetes App rules above.
+- `_tests/render/check-k8s-conventions.sh` checks the Kubernetes App rules above.
 - A Kubernetes App with a generate playbook generates its files once per test inventory, after the base inventory, in a copy of its own, rendered and checked there; its failures are reported under the test inventory's name.
 - A Kubernetes App without one is rendered and checked as it is, once.
-- Accepted deviations go into `tests/render/allowlist-k8s.tsv` with their reason, Apps the harness can't render into `tests/render/skip-k8s.tsv`; the allowlist names Apps, so it covers an App's test inventories too.
+- Accepted deviations go into `_tests/render/allowlist-k8s.tsv` with their reason, Apps the harness can't render into `_tests/render/skip-k8s.tsv`; the allowlist names Apps, so it covers an App's test inventories too.
 - Symlinks to the internal CA become dummy files in the copy, so the real CA key is never read.
 - Charts, the local charts' dependencies and the schemas are cached in `~/.cache/homelab-tests`.
 
 ##### Molecule
 
-- `tests/run.sh --molecule [<role>...]` runs every Molecule scenario of the given roles, or of all roles that have some.
-- `tests/run.sh` runs Molecule with `--quiet`, compact like the other suites: Ansible's ok and skipped hosts are left out, changed and failed tasks, warnings and the recaps stay. `tests/molecule/molecule.sh` run on its own shows everything unless given `--quiet`.
+- `_tests/run.sh --molecule [<role>...]` runs every Molecule scenario of the given roles, or of all roles that have some.
+- `_tests/run.sh` runs Molecule with `--quiet`, compact like the other suites: Ansible's ok and skipped hosts are left out, changed and failed tasks, warnings and the recaps stay. `_tests/molecule/molecule.sh` run on its own shows everything unless given `--quiet`.
 - Molecule runs inside the execution environment, so tests and deploys share one ansible-core and one set of collections, and it drives the host's Docker through the mounted socket.
 - The scenarios run with the repository's `ansible.cfg`, like a real run, and connect as a normal user with passwordless sudo, like the hosts: a scenario's plays use `become` where the role's callers do, and setup or checks that need root use it too.
 - `--keep` runs the scenarios one by one without removing their target and stops at the first failed one, so its target can be inspected; the next run removes it.
-- Scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`, Ansible-only (prepare, converge, verify). They share the base config `tests/molecule/config.yml`, which `-c` passes:
+- Scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`, Ansible-only (prepare, converge, verify). They share the base config `_tests/molecule/config.yml`, which `-c` passes:
   - the targets;
   - the `docker_api` connection, as the execution environment has no docker CLI;
   - the roles path and pipelining;
-  - lean create and destroy playbooks of its own (`tests/molecule/create.yml`, `destroy.yml`), as the driver's poll with a 5-second delay and run steps the tests don't use.
-- Each scenario runs on one target, Ubuntu 24.04, the OS most hosts run; other hosts are left untested on purpose, to keep the tests on one image family. The target is built from `tests/molecule/Dockerfile` as `homelab-molecule:testing`. It's rebuilt only when the Dockerfile changes, and the replaced image is removed.
+  - lean create and destroy playbooks of its own (`_tests/molecule/create.yml`, `destroy.yml`), as the driver's poll with a 5-second delay and run steps the tests don't use.
+- Each scenario runs on one target, Ubuntu 24.04, the OS most hosts run; other hosts are left untested on purpose, to keep the tests on one image family. The target is built from `_tests/molecule/Dockerfile` as `homelab-molecule:testing`. It's rebuilt only when the Dockerfile changes, and the replaced image is removed.
 - The targets boot systemd without `privileged`: they share the host's cgroup namespace with `/sys/fs/cgroup` mounted read-write, and tmpfs on `/run`, `/run/lock` and `/tmp`.
 - A scenario that only tests code running on the controller, like the `openmediavault` filter plugin, needs no target: it uses Molecule's unmanaged `default` driver and runs only its verify playbook against localhost.
 - Roles that deploy with Docker run on a second target, `homelab-molecule-docker:testing`, from the Dockerfile's `docker` stage (docker-ce from Docker's repository, like the hosts). It needs `privileged`, as Docker can't set up container networking without it, a private cgroup namespace, and tmpfs for Docker's storage, which can't sit on the target's overlay. Each such scenario names this platform in its own `molecule.yml`, and the runner builds the image only when a selected role uses it.
 - Nothing is downloaded during a run:
-  - the prepare step builds fake binaries, archives, packages, Python wheels and a busybox image on each target and serves them on its localhost (`tests/molecule/*-fixtures.yml`);
+  - the prepare step builds fake binaries, archives, packages, Python wheels and a busybox image on each target and serves them on its localhost (`_tests/molecule/*-fixtures.yml`);
   - the package scenarios remove the distribution's APT sources first;
   - the `hosts` scenario answers its DNS lookups with a stub server on the target, and the `rest-api` scenario calls a mock API there.
 
@@ -487,4 +488,4 @@ How this repository is organised and the conventions every App follows. Follow t
 #### Linting
 
 - Pre-commit hooks run on every commit: file hygiene (whitespace, line endings, large files, executable scripts), YAML and Markdown linting, two spell checkers, secret detection, the check that the SOPS-encrypted files are up-to-date, the check that a `ca.key` is only committed as a symlink, the check of the variables files against their schema, and the check that the README variable tables match their `variables.yaml`.
-- `tests/run.sh --lint` lints the Ansible code in the execution environment; with `--changed <files>`, only what they affect (see the Tests chapter).
+- `_tests/run.sh --lint` lints the Ansible code in the execution environment; with `--changed <files>`, only what they affect (see the Tests chapter).

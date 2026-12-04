@@ -1,5 +1,5 @@
 - name: Serve the fixtures
-  ansible.builtin.import_playbook: ../../../../../../tests/molecule/package-fixtures.yml
+  ansible.builtin.import_playbook: ../../../../../../_tests/molecule/package-fixtures.yml
 - name: Install what the converge removes
   hosts: all
   become: true

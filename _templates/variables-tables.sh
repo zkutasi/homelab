@@ -41,7 +41,7 @@ done
 REPO_ROOT=$(git rev-parse --show-toplevel)
 cd "${REPO_ROOT}" || exit 1
 # Every variables file of the repository, committed or not
-mapfile -t ALL_FILES < <(find . \( -path ./.git -o -path ./_templates -o -path ./tests \) -prune -o -name variables.yaml -print \
+mapfile -t ALL_FILES < <(find . \( -path ./.git -o -path ./_templates -o -path ./_tests \) -prune -o -name variables.yaml -print \
   | sed 's|^\./||' | sort)
 [ "${#FILES[@]}" -eq 0 ] && FILES=("${ALL_FILES[@]}")
 

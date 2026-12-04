@@ -1,5 +1,5 @@
 - name: Serve the fixtures
-  ansible.builtin.import_playbook: ../../../../../../tests/molecule/binary-fixtures.yml
+  ansible.builtin.import_playbook: ../../../../../../_tests/molecule/binary-fixtures.yml
 # The converge then updates these to the versions it requests
 - name: Install older versions
   hosts: all

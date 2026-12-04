@@ -1,6 +1,6 @@
-# Dependencies Renovate must extract from tests/renovate/fixtures, one per line (tab-separated):
+# Dependencies Renovate must extract from _tests/renovate/fixtures, one per line (tab-separated):
 # manager, file, dependency, current value, datasource, and whether a digest is pinned.
-# tests/run.sh --renovate fails on any missing or additional line. Regenerate it only after checking the difference.
+# _tests/run.sh --renovate fails on any missing or additional line. Regenerate it only after checking the difference.
 ansible-galaxy	ee/requirements.yaml	community.general	>=12.0.0,<13.0.0	galaxy-collection	-
 ansible-galaxy	ee/requirements.yaml	example.role	1.0.0	galaxy	-
 helm-values	apps/web/app-values.yaml	ghcr.io/example/web-values	2.0.0	docker	-
