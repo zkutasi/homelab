@@ -51,6 +51,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 This does the following:
 
 - Sets a completion-script that runs every time a torrent Completes.
+- Turns on "Bypass authentication for clients on localhost", so the container's healthcheck can call the API: it stays unhealthy until this has run. Only requests from inside the container skip the login; other containers and the published port still log in.
 
 ## Metrics, Alerts, Notifications
 
