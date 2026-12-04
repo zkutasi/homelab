@@ -24,7 +24,8 @@ services:
     container_name: termix
 {% if termix_rdp | default(false) %}
     depends_on:
-      - guacd
+      guacd:
+        condition: service_healthy
 {% endif %}
     environment:
       PGID: {{ ansible_user_gid }}

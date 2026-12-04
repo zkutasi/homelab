@@ -82,3 +82,4 @@ rustdesk --get-id
 ## Notable comments
 
 - On Linux, Wayland is not supported on the controlled Host. One needs to switch back to the legacy system.
+- The server has no healthcheck: its image has only the hbbs/hbbr binaries, no shell or tools, and they have no health command. hbbs therefore waits only for hbbr to start.

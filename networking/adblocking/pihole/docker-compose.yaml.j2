@@ -2,7 +2,8 @@ services:
   pihole:
     container_name: pihole
     depends_on:
-      - pihole-unbound
+      pihole-unbound:
+        condition: service_healthy
     environment:
       TZ: "{{ timezone }}"
       FTLCONF_dns_reply_host_IPv4: {{ ansible_host }}

@@ -296,7 +296,8 @@ How this repository is organised and the conventions every App follows. Follow t
 - Each service:
   - sets `container_name`, `hostname: {{ id }}-<container_name>`, `restart: unless-stopped` (`restart: no` for services that run once and exit, like setup or check helpers) and `TZ: {{ timezone }}` (plus `PUID`/`PGID` where the image supports them);
   - takes its image from an entry of the deploy playbook's `requested_image_version`;
-  - mounts its folders from below `{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}`.
+  - mounts its folders from below `{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}`;
+  - waits for its dependencies with `condition: service_healthy` (or `service_completed_successfully` for one-shot helpers).
 - Each App runs as a non-root user, unless it needs root:
   - an image that honours `PUID`/`PGID` gets them, and drops to that user itself;
   - an image that ignores them gets `user: "{{ ansible_user_uid }}:{{ ansible_user_gid }}"`; the variables stay;

@@ -43,6 +43,7 @@ fi
 #   image           one of the App's requested_image_version entries
 #   mount           no bind mount into another App's folder below docker_compose_rootdir
 #   pull_policy     an image without a tag or digest is always pulled
+#   depends_on      every dependency waits for service_healthy or service_completed_successfully
 RULES='
   # Folds "." and "x/.." segments, so a path through another App'"'"'s folder can'"'"'t hide behind ".."
   def normpath: split("/") | reduce .[] as $p ([]; if $p == ".." then .[:-1] elif $p == "." or $p == "" then . else . + [$p] end) | "/" + join("/");
@@ -59,7 +60,10 @@ RULES='
         and ((.source == $e.rootdir + "/" + $e.project) or (.source | startswith($e.rootdir + "/" + $e.project + "/")) | not))
       | ["mount", (.source + " is in another App'"'"'s folder")]),
     (if ($v.image // "" | test(":[^/:]+$|@sha256:") | not) and ($v.pull_policy // "") != "always"
-     then ["pull_policy", ("untagged image " + ($v.image // "none") + " without pull_policy: always")] else empty end)
+     then ["pull_policy", ("untagged image " + ($v.image // "none") + " without pull_policy: always")] else empty end),
+    (($v.depends_on // {}) | to_entries[]
+      | select(.value.condition | IN("service_healthy", "service_completed_successfully") | not)
+      | ["depends_on", (.key + ": " + .value.condition)])
   ][] | [$app, $s] + . | @tsv
 '
 

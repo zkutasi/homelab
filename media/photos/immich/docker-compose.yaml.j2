@@ -3,8 +3,10 @@ services:
   immich-server:
     container_name: immich-server
     depends_on:
-      - redis
-      - database
+      redis:
+        condition: service_healthy
+      database:
+        condition: service_healthy
     environment:
       PUID: {{ ansible_user_uid }}
       PGID: {{ ansible_user_gid }}

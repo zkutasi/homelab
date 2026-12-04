@@ -4,6 +4,7 @@ media/allinone/emby	mount-check	restart	runs once and exits
 media/allinone/jellyfin	mount-check	restart	runs once and exits
 media/allinone/plex	mount-check	restart	runs once and exits
 monitoring/allinone/alloy/docker	geoipupdate	restart	runs once and exits
+remoting/rustdesk/server	rustdesk-hbbs	depends_on	hbbr's image has no shell or tools, so it can't have a healthcheck
 security/fail2ban	geoipupdate	restart	runs once and exits
 security/openvas/central	pg-gvm-migrator	restart	runs once and exits
 security/openvas/central	cert-bund-data	restart	follows Greenbone's compose file, whose start order depends on these policies
@@ -26,3 +27,8 @@ security/openvas/central	redis-server	restart	follows Greenbone's compose file, 
 security/openvas/central	report-formats	restart	follows Greenbone's compose file, whose start order depends on these policies
 security/openvas/central	scap-data	restart	follows Greenbone's compose file, whose start order depends on these policies
 security/openvas/central	vulnerability-tests	restart	follows Greenbone's compose file, whose start order depends on these policies
+security/openvas/central	gvmd	depends_on	follows Greenbone's compose file, whose start order depends on these policies
+security/openvas/central	gsad	depends_on	follows Greenbone's compose file, whose start order depends on these policies
+security/openvas/central	nginx	depends_on	follows Greenbone's compose file, whose start order depends on these policies
+security/openvas/central	ospd-openvas	depends_on	follows Greenbone's compose file, whose start order depends on these policies
+security/openvas/central	gvm-tools	depends_on	follows Greenbone's compose file, whose start order depends on these policies
