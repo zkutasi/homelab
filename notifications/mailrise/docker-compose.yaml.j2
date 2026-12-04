@@ -6,6 +6,12 @@ services:
       PUID: {{ ansible_user_uid }}
       PGID: {{ ansible_user_gid }}
       TZ: {{ timezone }}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import smtplib; smtplib.SMTP('localhost', 8025, timeout=4).noop()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     hostname: {{ id }}-mailrise
     image: {{ requested_image_version['mailrise'] }}
     ports:
