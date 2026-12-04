@@ -3,6 +3,12 @@ services:
     container_name: borgmatic-exporter
     environment:
       TZ: {{ timezone }}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9996/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     hostname: {{ id }}-borgmatic-exporter
     image: {{ requested_image_version['borgmatic-exporter'] }}
     ports:

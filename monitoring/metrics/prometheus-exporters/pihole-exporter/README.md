@@ -63,3 +63,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- No healthcheck: the image is distroless, with only the exporter binary and no shell or HTTP client, and the binary has no health command. Prometheus scraping it shows whether it's up.

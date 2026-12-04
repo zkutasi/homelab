@@ -12,6 +12,12 @@ services:
     container_name: node-exporter
     environment:
       - TZ={{ timezone }}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9100/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     hostname: {{ id }}-node-exporter
     image: {{ requested_image_version['node-exporter'] }}
     network_mode: host
