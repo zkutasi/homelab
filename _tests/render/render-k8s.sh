@@ -137,9 +137,10 @@ for APP_DIR in "${SELECTED[@]}"; do
     continue
   fi
   mapfile -t FILES < <(variables_files "${APP_DIR}" "${BASE_LEVELS[@]}")
+  mapfile -t RUNTIME < <(runtime_files "${APP_DIR}")
   for INVENTORY in "${INVENTORIES[@]}"; do
     LABEL="${APP_DIR}/tests/inventories/$(basename "$(dirname "${INVENTORY}")")"
-    PROBLEM=$(inventory_problem "${INVENTORY}" "${FILES[@]}")
+    PROBLEM=$(inventory_problem "${INVENTORY}" "${FILES[@]}" "${RUNTIME[@]}")
     if [ -n "${PROBLEM}" ]; then
       echo "FAIL ${LABEL}: ${PROBLEM}"
       FAILED=1
@@ -231,6 +232,13 @@ for LABEL in "${SCENARIOS[@]}"; do
   ROOT="/work/scenarios/${LABEL}"
   { generate_play "${LABEL%%/tests/inventories/*}" "${ROOT}/repo"; write_results_play "${ROOT}"; } \
     > "${WORK_DIR}/scenarios/${LABEL}/generate.yaml"
+  # The App's run-time stand-ins (its own and its parent folders' tests/runtime.yaml), before the test inventory
+  mapfile -t RUNTIME < <(runtime_files "${LABEL%%/tests/inventories/*}")
+  if [ "${#RUNTIME[@]}" -gt 0 ]; then
+    yq -o=json eval-all '. as $item ireduce ({}; . * $item) | {"all": {"vars": .}}' "${RUNTIME[@]}"
+  else
+    echo '{"all": {"vars": {}}}'
+  fi > "${WORK_DIR}/scenarios/${LABEL}/runtime.json"
   printf '%s\n' "${LABEL}" >> "${WORK_DIR}/scenarios.list"
 done
 
@@ -248,7 +256,7 @@ if [ -s "${WORK_DIR}/scenarios.list" ]; then
   # shellcheck disable=SC2016
   "${DOCKER_RUN[@]}" -e EXTRA_VARS="${EXTRA_VARS}" --entrypoint sh "${EE_IMAGE}" -c '
     xargs -r -P "$(nproc)" -I {} sh -c "cd \"/work/scenarios/{}\" && ansible-playbook -i /code/_tests/render/base-inventory.yaml \
-      -i \"/code/{}/hosts.yaml\" generate.yaml -e \"\${EXTRA_VARS}\" > ansible.log 2>&1; echo \$? > rc" < /work/scenarios.list'
+      -i runtime.json -i \"/code/{}/hosts.yaml\" generate.yaml -e \"\${EXTRA_VARS}\" > ansible.log 2>&1; echo \$? > rc" < /work/scenarios.list'
 fi
 wait "${SHARED_PID}"
 ANSIBLE_RC=$?

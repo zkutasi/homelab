@@ -4,17 +4,19 @@
     state: directory
     mode: '0755'
   register: docker_compose_dir
+  tags: render-test
 - name: Create bind mount directories
   ansible.builtin.file:
     path: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/{{ item.name }}"
     state: directory
     mode: "{{ item.folder_mode | default('0755') }}"
-    owner: "{{ item.owner | default(docker_compose_files_owner) }}"
-    group: "{{ item.group | default(docker_compose_files_group) }}"
+    owner: "{{ omit if docker_compose_render_only else item.owner | default(docker_compose_files_owner) }}"
+    group: "{{ omit if docker_compose_render_only else item.group | default(docker_compose_files_group) }}"
   loop: "{{ docker_compose_create_dirs }}"
   # Containers may re-own their data folders; keep going if the owner cannot be reset
   ignore_errors: true  # noqa: ignore-errors
-  become: "{{ item.owner is defined or item.group is defined }}"
+  become: "{{ (item.owner is defined or item.group is defined) and not docker_compose_render_only }}"
+  tags: render-test
 - name: Copy any static files necessary
   ansible.builtin.copy:
     src: "{{ docker_compose_source_basepath }}/config/static/{{ item.name }}/"   # Note the / at the end !
@@ -31,29 +33,32 @@
     path: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/{{ item.name | dirname }}"
     state: directory
     mode: "{{ item.folder_mode | default('0755') }}"
-    owner: "{{ item.owner | default(docker_compose_files_owner) }}"
-    group: "{{ item.group | default(docker_compose_files_group) }}"
+    owner: "{{ omit if docker_compose_render_only else item.owner | default(docker_compose_files_owner) }}"
+    group: "{{ omit if docker_compose_render_only else item.group | default(docker_compose_files_group) }}"
   loop: "{{ docker_compose_template_files_copy }}"
+  tags: render-test
 - name: Copy any template files necessary
   ansible.builtin.template:
     src: "{{ docker_compose_source_basepath }}/config/templates/{{ item.name }}.j2"
     dest: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/{{ item.name }}"
     mode: "{{ item.file_mode | default('0644') }}"
-    owner: "{{ item.owner | default(docker_compose_files_owner) }}"
-    group: "{{ item.group | default(docker_compose_files_group) }}"
+    owner: "{{ omit if docker_compose_render_only else item.owner | default(docker_compose_files_owner) }}"
+    group: "{{ omit if docker_compose_render_only else item.group | default(docker_compose_files_group) }}"
     follow: true
   loop: "{{ docker_compose_template_files_copy }}"
   notify:
     - Recreate the docker compose project
+  tags: render-test
 - name: Copy docker compose file
   ansible.builtin.template:
     src: "{{ docker_compose_source_basepath }}/docker-compose.yaml.j2"
     dest: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/docker-compose.yaml"
     mode: "0644"
-    owner: "{{ docker_compose_files_owner }}"
-    group: "{{ docker_compose_files_group }}"
+    owner: "{{ omit if docker_compose_render_only else docker_compose_files_owner }}"
+    group: "{{ omit if docker_compose_render_only else docker_compose_files_group }}"
   notify:
     - Recreate the docker compose project
+  tags: render-test
 - name: Gather docker compose stack state
   become: "{{ docker_with_sudo }}"
   check_mode: false

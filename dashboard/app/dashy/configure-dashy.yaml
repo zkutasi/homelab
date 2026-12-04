@@ -25,3 +25,4 @@
         src: config/templates/config/conf.yml.j2
         dest: "{{ docker_compose_rootdir }}/dashy/config/conf.yml"
         mode: "0644"
+      tags: render-test

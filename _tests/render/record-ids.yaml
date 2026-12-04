@@ -1,0 +1,12 @@
+# The last play of every render run: each host's id next to its rendered files, for the rule checks (hostname)
+- name: Record each host's id
+  hosts: all
+  gather_facts: false
+  tags: render-test
+  tasks:
+    - name: Write the host's id
+      ansible.builtin.copy:
+        content: "{{ id | default('') }}"
+        dest: "{{ docker_compose_rootdir }}/id"
+        mode: "0644"
+      when: docker_compose_rootdir is directory

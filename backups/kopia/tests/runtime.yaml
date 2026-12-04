@@ -1,0 +1,6 @@
+# Run-time stand-ins for the render tests (_tests/render): values that another task of the playbook fetches or
+# registers at deploy time, which a render run skips. A test inventory may override them per case.
+# The first play's check for the server's SSL certificates: none yet, so the init-certs play renders too
+certs:
+  stat:
+    exists: false

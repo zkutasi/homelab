@@ -1,0 +1,5 @@
+# Run-time stand-ins for the render tests (_tests/render): values that another task of the playbook fetches or
+# registers at deploy time, which a render run skips. A test inventory may override them per case.
+# The Beszel hub's universal token and SSH key, read on localhost by logging in to the hub before the agents deploy
+beszel_universal_token: beszel-universal-token
+beszel_ssh_key: beszel-ssh-key

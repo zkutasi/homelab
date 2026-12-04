@@ -7,16 +7,17 @@ function usage() {
     echo "Usage: $0 [--changed <file>...]"
     echo ""
     echo "Renders every Docker App's docker-compose.yaml.j2 and config templates against each of its own test"
-    echo "inventories (<App>/tests/inventories/<name>/hosts.yaml, fixed and hand-maintained), on every host its plays"
-    echo "target there, after _tests/render/base-inventory.yaml (the common levels' mandatory values), without contacting"
-    echo "any host, then checks the compose files. Every App needs a variables.yaml next to its README, and every"
-    echo "variable its test inventories set must be declared in a variables file the App can reach."
+    echo "inventories (<App>/tests/inventories/<name>/hosts.yaml, fixed and hand-maintained), by running its own playbooks"
+    echo "locally with --tags render-test, on every host they target there, after _tests/render/base-inventory.yaml (the"
+    echo "common levels' mandatory values), without contacting any host, then checks the compose files. Every App needs a"
+    echo "variables.yaml next to its README, and every variable its test inventories set must be declared in a variables"
+    echo "file the App can reach."
     echo ""
     echo "Options:"
     echo "  --changed     The arguments are changed files (relative to the repository root): render only the Apps they belong"
     echo "                to, or all of them when the render harness or the docker-compose role changed"
     echo "  --help        Display this help message"
-    echo "  --keep        Keep the work folder (rendered files, the generated playbook and its log) for debugging"
+    echo "  --keep        Keep the work folder (rendered files, each run's playbook and log) for debugging"
 }
 
 CHANGED=0
@@ -142,72 +143,36 @@ function undeclared_app() {
   FAILED_RUNS=1
 }
 
-# One play per App, in a playbook of its own: its own vars and its hosts pattern, rendering what the role renders on
-# every host it targets in the App's test inventories.
-# A failure is written next to the output instead of failing the play, so the host stays in the later plays.
-for PLAYBOOK in "${SELECTED[@]}"; do
+# The runs: one per test inventory of each declared App (<App>/tests/inventories/<name>/hosts.yaml), a fixed,
+# hand-maintained inventory that places hosts in groups and sets every value its case needs. Each run is the App's own
+# playbooks as they are, with --tags render-test: the docker-compose role (and the other playbooks' tagged template
+# tasks) only write their files, into out/<App>/tests/inventories/<name>/<host>/ as the host's docker_compose_rootdir,
+# and nothing else runs. The common levels' mandatory values come from _tests/render/base-inventory.yaml and the
+# facts from _tests/render/facts.yaml, loaded before the test inventory, so it can override them; values that other
+# tasks fetch at run time come from the App's and its parent folders' tests/runtime.yaml. Every variable an inventory
+# sets must be declared in a variables file it can reach: the common levels' (Ansible, Docker, Kubernetes: an App can
+# be both a Docker and a Kubernetes App, sharing its test inventories), its App's own and its parent folders'.
+declare -A PLAYBOOKS_OF
+for PLAYBOOK in "${SELECTED[@]}" "${CONFIG_SELECTED[@]}"; do
   APP_DIR=$(dirname "${PLAYBOOK}")
   if ! declared "${APP_DIR}"; then
-    undeclared_app "${APP_DIR}"
+    [ -n "${DECLARED[${APP_DIR}]+set}" ] || undeclared_app "${APP_DIR}"
+    DECLARED[${APP_DIR}]=0
     continue
   fi
   DECLARED[${APP_DIR}]=1
-  APP_DIR="${APP_DIR}" yq -o=json -I=0 '
-    ([.[] | select(.roles[]? == "docker-compose")] + [.[] | select(.roles[]?.role? == "docker-compose")])[0] | {
-      "name": "Render " + strenv(APP_DIR),
-      "hosts": (.hosts | ((select(tag == "!!seq") | join(",")) // .)),
-      "gather_facts": false,
-      "vars": (.vars + {"render_app_dir": strenv(APP_DIR)}),
-      "tasks": [{"ansible.builtin.include_tasks": "/code/_tests/render/render-app.yaml"}]
-    }' "${REPO_ROOT}/${PLAYBOOK}" >> "${WORK_DIR}/plays-app-${APP_DIR//\//-}.jsonl"
+  PLAYBOOKS_OF[${APP_DIR}]+="${PLAYBOOK} "
 done
-# The other playbooks: every play with template tasks renders them with the play's and the task's vars, keyed by the
-# template's path below config/templates
-for PLAYBOOK in "${CONFIG_SELECTED[@]}"; do
-  CONFIG_DIR=$(dirname "${PLAYBOOK}")
-  if ! declared "${CONFIG_DIR}"; then
-    undeclared_app "${CONFIG_DIR}"
-    continue
-  fi
-  DECLARED[${CONFIG_DIR}]=1
-  CONFIG_PLAYBOOK="${PLAYBOOK}" CONFIG_DIR="${CONFIG_DIR}" yq -o=json -I=0 '
-    .[] | select([.tasks[]? | has("ansible.builtin.template")] | any) | {
-      "name": "Render the templates of " + strenv(CONFIG_PLAYBOOK),
-      "hosts": (.hosts | ((select(tag == "!!seq") | join(",")) // .)),
-      "gather_facts": false,
-      "vars": ((.vars // {}) + {"render_playbook": strenv(CONFIG_PLAYBOOK)}),
-      "tasks": [{
-        "block": [.tasks[] | select(has("ansible.builtin.template")) | .["ansible.builtin.template"].src as $src | {
-          "name": "Render " + $src,
-          "ansible.builtin.set_fact": {"render_results": "{{ render_results | default({}) | combine({render_playbook ~ (render_key_suffix | default(\"\")): {\"files\": {\""
-            + ($src | sub("^config/templates/"; "") | sub("\\.j2$"; "")) + "\": lookup(\"ansible.builtin.template\", \"/code/"
-            + strenv(CONFIG_DIR) + "/" + $src + "\", convert_data=False)}}}, recursive=True) }}"},
-          "vars": (.vars // {})}],
-        "rescue": [{"name": "Record the failure", "ansible.builtin.set_fact": {"render_results":
-          "{{ render_results | default({}) | combine({render_playbook ~ (render_key_suffix | default(\"\")): {\"error\": ansible_failed_task.name ~ \": \" ~ (ansible_failed_result.msg | default(\"unknown error\"))}}) }}"}}]
-      }]
-    }' "${REPO_ROOT}/${PLAYBOOK}" >> "${WORK_DIR}/plays-app-${CONFIG_DIR//\//-}.jsonl"
-done
-
-# The runs: one per test inventory of the App (<App>/tests/inventories/<name>/hosts.yaml), a fixed,
-# hand-maintained inventory that places hosts in groups and sets every value its case needs. The common levels'
-# mandatory values come from _tests/render/base-inventory.yaml, loaded before it, so the test inventory can override
-# them; facts and run-time values come from _tests/render/facts.yaml and runtime.yaml. Every variable an inventory
-# sets must be declared in a variables file it can reach: the common levels' (Ansible, Docker, Kubernetes: an App can
-# be both a Docker and a Kubernetes App, sharing its test inventories), a test inventory also its App's own and its
-# parent folders'.
-mkdir -p "${WORK_DIR}/declared" "${WORK_DIR}/runs"
-yq -o=json eval-all '. as $item ireduce ({}; . * $item) | {"all": {"vars": .}}' "${RENDER_DIR}/facts.yaml" "${RENDER_DIR}/runtime.yaml" \
-  > "${WORK_DIR}/declared/all.json"
-EXPECTED_RENDERS=()
-if [ "${#DECLARED[@]}" -gt 0 ]; then
+mkdir -p "${WORK_DIR}/runs"
+yq -o=json '{"all": {"vars": .}}' "${RENDER_DIR}/facts.yaml" > "${WORK_DIR}/facts.json"
+if [ "${#PLAYBOOKS_OF[@]}" -gt 0 ]; then
   PROBLEM=$(base_problem)
   if [ -n "${PROBLEM}" ]; then
     echo "FAIL _tests/render/base-inventory.yaml: ${PROBLEM}"
     FAILED_RUNS=1
   fi
 fi
-for DIR in "${!DECLARED[@]}"; do
+for DIR in "${!PLAYBOOKS_OF[@]}"; do
   mapfile -t INVENTORIES < <(test_inventories "${DIR}")
   if [ "${#INVENTORIES[@]}" -eq 0 ]; then
     echo "FAIL ${DIR}: it has a variables file, but no test inventory (write one by hand, a typical case first:"
@@ -216,107 +181,88 @@ for DIR in "${!DECLARED[@]}"; do
     continue
   fi
   mapfile -t FILES < <(variables_files "${DIR}" "${BASE_LEVELS[@]}")
-
+  mapfile -t RUNTIME < <(runtime_files "${DIR}")
   for INVENTORY in "${INVENTORIES[@]}"; do
-    SCENARIO=$(basename "$(dirname "${INVENTORY}")")
-    LABEL="${DIR}/tests/inventories/${SCENARIO}"
-    PROBLEM=$(inventory_problem "${INVENTORY}" "${FILES[@]}")
+    LABEL="${DIR}/tests/inventories/$(basename "$(dirname "${INVENTORY}")")"
+    PROBLEM=$(inventory_problem "${INVENTORY}" "${FILES[@]}" "${RUNTIME[@]}")
     if [ -n "${PROBLEM}" ]; then
       echo "FAIL ${LABEL}: ${PROBLEM}"
       FAILED_RUNS=1
       continue
     fi
     RUN="${WORK_DIR}/runs/${LABEL//\//-}"
-    mkdir -p "${RUN}"
-    # The suffix that keys each host's results; the implicit localhost (a play on localhost) takes the all group's
-    yq -o=json '[.. | select(tag == "!!map" and has("hosts")) | .hosts | keys | .[]] | unique' "${INVENTORY}" \
-      | jq --arg scenario "${SCENARIO}" \
-          '{"all": {"hosts": (map({(.): {"render_key_suffix": ("/tests/inventories/" + $scenario + "/" + .)}}) | add),
-            "vars": {"render_key_suffix": ("/tests/inventories/" + $scenario + "/localhost")}}}' \
-      > "${RUN}/keys.json"
-    jq -s --arg run "/work/runs/${RUN##*/}" '. + [{
-        "name": "Write every host'"'"'s results at once",
-        "hosts": "localhost",
-        "gather_facts": false,
-        "tasks": [{"name": "Write the results", "ansible.builtin.copy": {
-          "content": "{{ (groups[\"all\"] + [\"localhost\"]) | map(\"extract\", hostvars) | map(attribute=\"render_results\", default={}) | combine | to_json }}",
-          "dest": ($run + "/results.json"), "mode": "0644"}}]
-      }]' "${WORK_DIR}/plays-app-${DIR//\//-}.jsonl" | yq -P '.' > "${RUN}/render.yaml"
+    mkdir -p "${RUN}" "${WORK_DIR}/out/${LABEL}/localhost"
+    printf '%s\n' "${LABEL}" > "${RUN}/label"
     printf '%s\n' "/code/${INVENTORY#"${REPO_ROOT}"/}" > "${RUN}/inventory"
-    # Every playbook of the App must render on at least one host of the test inventory
-    for PLAYBOOK in "${SELECTED[@]}" "${CONFIG_SELECTED[@]}"; do
-      if [ "$(dirname "${PLAYBOOK}")" = "${DIR}" ]; then
-        KEY=${DIR}
-        [[ " ${CONFIG_SELECTED[*]} " == *" ${PLAYBOOK} "* ]] && KEY=${PLAYBOOK}
-        EXPECTED_RENDERS+=("${KEY}/tests/inventories/${SCENARIO}/")
-      fi
-    done
+    # The App's run-time stand-ins, the more specific folders' last
+    if [ "${#RUNTIME[@]}" -gt 0 ]; then
+      yq -o=json eval-all '. as $item ireduce ({}; . * $item) | {"all": {"vars": .}}' "${RUNTIME[@]}"
+    else
+      echo '{"all": {"vars": {}}}'
+    fi > "${RUN}/runtime.json"
+    # Each host renders into its own folder: its docker_compose_rootdir, with the paths that other playbooks write
+    # outside of it below it
+    jq -n --arg out "/work/out/${LABEL}" '{"docker_compose_rootdir": ($out + "/{{ inventory_hostname }}"),
+      "docker_config_dir": ($out + "/{{ inventory_hostname }}/etc/docker"),
+      "termix_hosts_json": ($out + "/localhost/termix_hosts.json")}' > "${RUN}/out-vars.json"
+    {
+      for PLAYBOOK in ${PLAYBOOKS_OF[${DIR}]}; do
+        echo "- ansible.builtin.import_playbook: /code/${PLAYBOOK}"
+      done
+      cat "${RENDER_DIR}/record-ids.yaml"
+    } > "${RUN}/render.yaml"
   done
 done
 
-# The docker-compose role's defaults come from an inventory of their own, loaded first: the test inventories' values
-# then win over them, as inventory values win over role defaults in a real run, and no role has to be evaluated
-mkdir -p "${WORK_DIR}/defaults"
-yq '{"all": {"vars": .}}' "${REPO_ROOT}/automation/ansible/roles/docker-compose/defaults/main.yaml" > "${WORK_DIR}/defaults/hosts.yaml"
-
 EE_IMAGE=$(yq '.ansible-navigator.execution-environment.image' "${REPO_ROOT}/.ansible-navigator.yaml")
 # Everything runs locally in the EE container; the extra vars beat the inventory's connection settings
-echo '{"ansible_connection": "local", "ansible_python_interpreter": "{{ ansible_playbook_python }}", "ansible_become": false}' \
+echo '{"ansible_connection": "local", "ansible_python_interpreter": "{{ ansible_playbook_python }}", "ansible_become": false,
+  "ansible_remote_tmp": "/tmp/.ansible/tmp"}' \
   > "${WORK_DIR}/extra-vars.json"
 DOCKER_RUN=(docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp
   -e ANSIBLE_CONFIG=/code/ansible.cfg -e ANSIBLE_CALLBACKS_ENABLED=ansible.builtin.default -e ANSIBLE_ROLES_PATH=/code/automation/ansible/roles
-  -e ANSIBLE_LOCALHOST_WARNING=False -e ANSIBLE_INVENTORY_UNPARSED_WARNING=False
+  -e ANSIBLE_LOCALHOST_WARNING=False -e ANSIBLE_INVENTORY_UNPARSED_WARNING=False -e ANSIBLE_GATHERING=explicit
   -v "${REPO_ROOT}:/code:ro" -v "${WORK_DIR}:/work" -w /work)
-# The Apps' runs, each against its own inventories only, one per CPU at a time in one container
-function run_declared() {
+# The runs, one per CPU at a time in one container
+function run_all() {
   # shellcheck disable=SC2016
   "${DOCKER_RUN[@]}" --entrypoint sh "${EE_IMAGE}" -c '
-    ls /work/runs | xargs -r -P "$(nproc)" -I {} sh -c "cd /work/runs/{} && ansible-playbook -i /work/defaults/hosts.yaml \
-      -i /work/declared/all.json -i /code/_tests/render/base-inventory.yaml -i keys.json -i \$(cat inventory) render.yaml -e @/work/extra-vars.json \
-      > ansible.log 2>&1; echo \$? > rc"'
+    ls /work/runs | xargs -r -P "$(nproc)" -I {} sh -c "R=/work/runs/{}; cd \$R && ansible-playbook -i /work/facts.json -i /code/_tests/render/base-inventory.yaml -i \$R/runtime.json \
+        -i \$(cat \$R/inventory) \$R/render.yaml --tags render-test -e @/work/extra-vars.json -e @\$R/out-vars.json \
+      > \$R/ansible.log 2>&1; echo \$? > \$R/rc"'
 }
-[ -n "$(ls "${WORK_DIR}/runs")" ] && run_declared
+[ -n "$(ls "${WORK_DIR}/runs")" ] && run_all
 for RUN in "${WORK_DIR}"/runs/*/; do
   [ -d "${RUN}" ] || continue
-  if [ "$(cat "${RUN}/rc" 2>/dev/null)" != 0 ] || [ ! -f "${RUN}/results.json" ]; then
-    echo "FAIL $(sed 's|^/code/||; s|/hosts.yaml$||' "${RUN}/inventory"): ansible-playbook failed:"
+  LABEL=$(cat "${RUN}/label")
+  if [ "$(cat "${RUN}/rc" 2>/dev/null)" != 0 ]; then
+    echo "FAIL ${LABEL}: ansible-playbook failed:"
     tail -10 "${RUN}/ansible.log"
     FAILED_RUNS=1
-  fi
-done
-cat "${WORK_DIR}"/runs/*/results.json 2>/dev/null | jq -s 'add // {}' > "${WORK_DIR}/results.json"
-# A test inventory on which a playbook of its App targets no host renders nothing, and tests nothing
-for PREFIX in "${EXPECTED_RENDERS[@]}"; do
-  if ! jq -e --arg prefix "${PREFIX}" 'keys | any(startswith($prefix))' "${WORK_DIR}/results.json" > /dev/null; then
-    echo "FAIL ${PREFIX%/}: no host of the test inventory is targeted, nothing rendered"
+  # A test inventory on which no play of its App targets a host tests nothing
+  elif awk '/^PLAY \[/ { cur = ($0 !~ /^PLAY \[Record each host/); plays += cur; next }
+            /^skipping: no hosts matched/ && cur { unmatched++ }
+            END { exit plays != unmatched }' "${RUN}/ansible.log"; then
+    echo "FAIL ${LABEL}: no play of the App targets a host of the test inventory, nothing rendered"
     FAILED_RUNS=1
   fi
 done
+find "${WORK_DIR}/out" -mindepth 1 -type d -empty -delete
 
-# Split the results into the output folders in one jq pass of NUL-separated records: a failure, or a file's path and
-# content. Apps: out/<App>/docker-compose.yaml, expected.json and config/<file>; the other playbooks:
-# out/<playbook without .yaml>/config/<file>, once per host of each test inventory, into
-# out/<App>/tests/inventories/<inventory>/<host>/.
+# What the rule checks expect of each rendered compose file, next to it: the host's id (recorded by the run), its
+# docker_compose_rootdir as the run saw it, the project (the folder) and the images its App pins
 FAILED=$(( ${UNCOVERED:-0} | FAILED_RUNS ))
-# The renders, as they came: keyed by App or playbook, test inventory and host
-TARGETS=$(jq 'keys | map(select(test("/tests/")) | {key: ., out: ("out/" + sub("[.]yaml/tests/"; "/tests/"))})' \
-  "${WORK_DIR}/results.json")
-while IFS= read -r -d '' KIND && IFS= read -r -d '' TARGET && IFS= read -r -d '' CONTENT; do
-  if [ "${KIND}" = error ]; then
-    echo "FAIL ${TARGET}: rendering: ${CONTENT:0:400}"
-    FAILED=1
-  else
-    mkdir -p "$(dirname "${WORK_DIR}/${TARGET}")"
-    printf '%s\n' "${CONTENT}" > "${WORK_DIR}/${TARGET}"
-  fi
-done < <(jq -j --argjson targets "${TARGETS}" '. as $results | $targets[] | . as $t
-    | $results[$t.key] as $r
-    | if $r.error then ["error", $t.key, $r.error]
-      else (if $r.compose then ["file", $t.out + "/docker-compose.yaml", $r.compose],
-              ["file", $t.out + "/expected.json", ($r.expected | tojson)] else empty end),
-           ($r.files | to_entries[] | ["file", $t.out + "/config/" + .key, .value])
-      end
-    | map(. + "\u0000") | add' "${WORK_DIR}/results.json")
+while read -r COMPOSE; do
+  PROJECT_DIR=$(dirname "${COMPOSE}")
+  HOST_DIR=$(dirname "${PROJECT_DIR}")
+  APP_DIR=${HOST_DIR#"${WORK_DIR}"/out/}
+  APP_DIR=${APP_DIR%%/tests/inventories/*}
+  IMAGES=$(cd "${REPO_ROOT}" && for PLAYBOOK in ${PLAYBOOKS_OF[${APP_DIR}]}; do yq -o=json '[.[].vars.requested_image_version // {}]' "${PLAYBOOK}"; done \
+    | jq -s 'add | add // {}')
+  jq -n --arg id "$(cat "${HOST_DIR}/id" 2>/dev/null)" --arg rootdir "/work/${HOST_DIR#"${WORK_DIR}"/}" \
+    --arg project "$(basename "${PROJECT_DIR}")" --argjson images "${IMAGES}" \
+    '{id: $id, rootdir: $rootdir, project: $project, images: $images}' > "${PROJECT_DIR}/expected.json"
+done < <(find "${WORK_DIR}/out" -name docker-compose.yaml | sort)
 
 # The rendered config files in a format with a parser: YAML through yq, JSON through jq; the others stay unchecked
 while read -r FILE; do
@@ -329,7 +275,8 @@ while read -r FILE; do
     echo "FAIL ${REL#out/}: ${ERROR}" | head -3
     FAILED=1
   fi
-done < <(find "${WORK_DIR}/out" -path '*/config/*' -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) | sort)
+done < <(find "${WORK_DIR}/out" -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) \
+  ! -name docker-compose.yaml ! -name expected.json | sort)
 
 # docker compose config validates every rendered compose file, in one container, one file per CPU at a time
 docker run --rm --user "$(id -u):$(id -g)" -v "${WORK_DIR}:/work" -w /work --entrypoint sh "docker:${DOCKER_CLI_VERSION}" -c '

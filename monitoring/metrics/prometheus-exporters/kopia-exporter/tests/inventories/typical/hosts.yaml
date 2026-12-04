@@ -4,7 +4,6 @@ all:
   vars:
     backupserver_hostname: backup.home.example.com
     kopia_client_password: test-client-password
-    kopia_server_fingerprint: "0000000000000000000000000000000000000000000000000000000000000000"
     port_kopia: 51515
     port_kopia_exporter: 9997
 backupserver:

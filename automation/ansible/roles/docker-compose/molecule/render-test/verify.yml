@@ -1,0 +1,33 @@
+- name: Verify the render-test run only wrote the files
+  hosts: all
+  gather_facts: false
+  vars:
+    project_dir: /home/tester/docker-compose/fixture-app
+  tasks:
+    - name: Read the App's files and folders
+      ansible.builtin.stat:
+        path: "{{ project_dir }}/{{ item }}"
+      loop:
+        - docker-compose.yaml
+        - conf/app.conf
+        - data
+        - static
+      register: files
+    - name: Look for the container
+      ansible.builtin.command:
+        cmd: docker ps -a -q --filter name=fixture-app
+      register: containers
+      changed_when: false
+    - name: Check the templates and folders are written, the static files skipped, and no container started
+      ansible.builtin.assert:
+        that:
+          - files.results[0].stat.exists
+          - files.results[1].stat.exists
+          - files.results[2].stat.isdir | default(false)
+          - not files.results[3].stat.exists
+          - containers.stdout == ""
+        quiet: true
+    - name: Check no owner was set, so the data folder keeps the deploying user, not its declared owner
+      ansible.builtin.assert:
+        that: files.results[2].stat.pw_name == 'tester'
+        quiet: true

@@ -1,11 +1,14 @@
 - name: Generate Termix JSON from inventory
   hosts: localhost
   gather_facts: false
+  vars:
+    termix_hosts_json: "{{ playbook_dir }}/termix_hosts.json"
   tasks:
     - name: Generate Termix hosts JSON
       ansible.builtin.template:
         src: config/templates/termix_hosts.json.j2
-        dest: termix_hosts.json
+        dest: "{{ termix_hosts_json }}"
         mode: "0644"
+      tags: render-test
       vars:
         all_hosts: "{{ groups['all'] }}"

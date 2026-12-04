@@ -1,6 +1,8 @@
 - name: Setup docker
   hosts: docker:!synology
   become: true
+  vars:
+    docker_config_dir: /etc/docker
   tasks:
     - name: Install some packages
       ansible.builtin.include_role:
@@ -28,19 +30,23 @@
         append: true
     - name: Create Docker config directory
       ansible.builtin.file:
-        path: /etc/docker
+        path: "{{ docker_config_dir }}"
         state: directory
         mode: '0755'
+      tags: render-test
     - name: Prepare docker configuration in daemon.json
       ansible.builtin.template:
         src: config/templates/daemon.json.j2
-        dest: /etc/docker/daemon.json
-        owner: root
-        group: root
+        dest: "{{ docker_config_dir }}/daemon.json"
+        owner: "{{ omit if 'render-test' in ansible_run_tags else 'root' }}"
+        group: "{{ omit if 'render-test' in ansible_run_tags else 'root' }}"
         mode: '0644'
       notify: Restart Docker
+      tags: render-test
   handlers:
     - name: Restart Docker
+      # A render-test run only writes the config
+      when: "'render-test' not in ansible_run_tags"
       ansible.builtin.service:
         name: docker
         state: restarted

@@ -1,0 +1,20 @@
+# Runs the default scenario's deploy with --tags render-test, as the render tests do: it has to only write the files
+- name: Run the deploy with the render-test tag
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run the default scenario's converge with --tags render-test
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - --tags
+          - render-test
+          - --inventory
+          - "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/inventory"
+          - "{{ playbook_dir }}/../default/converge.yml"
+      register: render_run
+      changed_when: false
+    - name: Check the run didn't fail
+      ansible.builtin.assert:
+        that: render_run.rc == 0
+        quiet: true

@@ -42,6 +42,15 @@ function variables_files() {
     [ -f "${REPO_ROOT}/${PARENT}/variables.yaml" ] && echo "${REPO_ROOT}/${PARENT}/variables.yaml"
   done
 }
+# The run-time stand-ins an App folder reaches: its own and its parent folders' tests/runtime.yaml, the more specific
+# ones last. They stand in for values that other tasks fetch or register at run time, which a render run skips.
+function runtime_files() {
+  local DIR=$1 PARENT="" PART
+  for PART in ${DIR//\// }; do
+    PARENT=${PARENT:+${PARENT}/}${PART}
+    [ -f "${REPO_ROOT}/${PARENT}/tests/runtime.yaml" ] && echo "${REPO_ROOT}/${PARENT}/tests/runtime.yaml"
+  done
+}
 # The variable names an inventory sets, as host or group variables, in its file or its host_vars and group_vars folders
 function inventory_names() {
   local FOLDER
@@ -65,12 +74,12 @@ function base_problem() {
   UNDECLARED=$(undeclared "${REPO_ROOT}/_tests/render/base-inventory.yaml" "${BASE_LEVELS[@]}")
   [ -z "${UNDECLARED}" ] || echo "sets variables the Ansible, Docker and Kubernetes levels don't declare: ${UNDECLARED}"
 }
-# What is wrong with a test inventory, if anything, given the variables files its App reaches. It may also set the
-# stand-ins of facts and run-time values (_tests/render/facts.yaml, runtime.yaml), to vary them per case.
+# What is wrong with a test inventory, if anything, given the variables files and run-time stand-ins its App reaches.
+# It may also set the stand-ins of facts (_tests/render/facts.yaml) and run-time values, to vary them per case.
 function inventory_problem() {
   local INVENTORY=$1 UNDECLARED CLASHES
   shift
-  UNDECLARED=$(undeclared "${INVENTORY}" "$@" "${REPO_ROOT}/_tests/render/facts.yaml" "${REPO_ROOT}/_tests/render/runtime.yaml")
+  UNDECLARED=$(undeclared "${INVENTORY}" "$@" "${REPO_ROOT}/_tests/render/facts.yaml")
   if [ -n "${UNDECLARED}" ]; then
     echo "sets variables no variables file of the App declares: ${UNDECLARED}"
     return

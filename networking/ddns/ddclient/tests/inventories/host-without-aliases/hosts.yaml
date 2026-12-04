@@ -1,0 +1,16 @@
+# A host without aliases of its own: the backup server is skipped (no ddns_aliases), only the external host deploys
+all:
+  vars:
+    ddns_hostname: home.example.com
+    ddns_username: test-ddns-user
+    ddns_password: test-ddns-password
+external:
+  hosts:
+    host01:
+      ddns_interface: eth0
+      ddns_aliases:
+        - vps.example.com
+backupserver:
+  hosts:
+    host02:
+      ddns_interface: enp1s0

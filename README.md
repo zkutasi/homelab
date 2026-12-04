@@ -416,11 +416,14 @@ How this repository is organised and the conventions every App follows. Follow t
 ##### Docker render tests
 
 - `_tests/run.sh --render` renders every Docker App's compose file and config templates against the App's own test inventories, without contacting any host.
+- A render runs the App's own playbooks as they are, locally, with `--tags render-test`: only the tasks with that tag run, and each host's files land in a folder of its own, as its `docker_compose_rootdir`.
+- The `render-test` tag is for the render tests only: the `docker-compose` role's folder and file tasks carry it, and with it the role writes no owners and never touches the stack; a run on a real host would change its files without restarting anything.
+- A template task outside the role that the render tests should cover gets the `render-test` tag too, with no owner or restart under it; a destination outside `docker_compose_rootdir` becomes a variable, which `_tests/render/render.sh` points below the host's folder.
 - Each compose file must pass `docker compose config` and the Docker App rules above, and a full run fails when two Apps share a `container_name` or an App with a `docker-compose.yaml.j2` isn't rendered.
 - The rendered config files that are YAML or JSON (by their extension) must parse.
-- `_tests/render/playbooks.tsv` lists other playbooks that write an App's config files, like the dashboards; their template tasks are rendered and parsed too.
+- `_tests/render/playbooks.tsv` lists other playbooks that write an App's config files, like the dashboards; they run after the App's deploy playbook, and their files are parsed too.
 - Accepted deviations go into `_tests/render/allowlist.tsv` with their reason, Apps that need a specific host into `_tests/render/skip.tsv`.
-- Values that a playbook's earlier play fetches at run time get stand-ins in `_tests/render/runtime.yaml`.
+- Values that another task of a playbook fetches or registers at run time (skipped by the tag) get stand-ins in a `tests/runtime.yaml` of the App or of a parent folder, loaded before its test inventories.
 - Every App needs a `variables.yaml` next to its README, and renders against its own test inventories, each in a run of its own, so no App or test case sees another's hosts:
   - a test inventory is a fixed Ansible inventory in `<App>/tests/inventories/<name>/hosts.yaml`, one per case: it places hosts in the groups the case needs (a server and its clients, a group a template loops over) and sets the values the case needs, as host or group variables;
   - test inventories are written by hand, like test cases, from what the App's templates and playbooks use, never generated from the declarations;
@@ -429,12 +432,12 @@ How this repository is organised and the conventions every App follows. Follow t
   - values are realistic but fake: IP addresses from the documentation ranges (`192.0.2.0/24`, `2001:db8::/32`), domains under `example.com`, no real secrets;
   - `_tests/render/base-inventory.yaml` holds the mandatory values of the Ansible, Docker and Kubernetes levels, and is loaded before every test inventory, which can override them;
   - every variable the base or a test inventory sets must be declared in a variables file it can reach (the base: the Ansible, Docker and Kubernetes levels; a test inventory: those and its App's own and its parent folders' files), and a template that reads a variable no inventory sets fails;
-  - a test inventory may also set the stand-ins of `_tests/render/facts.yaml` and `_tests/render/runtime.yaml`, to vary a fact or a run-time value per case;
+  - a test inventory may also set the stand-ins of `_tests/render/facts.yaml` and of the `tests/runtime.yaml` files its App reaches, to vary a fact or a run-time value per case;
   - an App that is both a Docker and a Kubernetes App (a scrape config next to its compose file) shares its test inventories between the two render tests, so its values go into `all: vars:`, which reach the Docker hosts and the Kubernetes side's `localhost` alike;
   - a case with several hosts gives each its own `id` and `ansible_host`, as the base gives every host the same ones;
-  - each of the App's playbooks renders on every host it targets there, and must target at least one;
+  - each of the App's playbooks renders on every host it targets there, honouring the role's and the tasks' conditions, and at least one of its plays must target a host;
   - a play on `localhost` (a file generated from the inventory) renders once per case, and reads the case's hosts through `hostvars`;
-  - test hosts are named `host01`, `host02`, …, as the run-time stand-ins in `_tests/render/runtime.yaml` use those names, and never like a group; a template that reads a host by name gets a host of that name;
+  - test hosts are named `host01`, `host02`, …, as the run-time stand-ins use those names, and never like a group; a template that reads a host by name gets a host of that name;
   - a group a template loops over exists in every case, empty where the case has no host in it, as the real inventory always has it;
   - an App with a `variables.yaml` needs at least one test inventory, so a missing `typical` case fails the render.
 

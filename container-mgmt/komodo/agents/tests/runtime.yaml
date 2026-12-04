@@ -1,0 +1,4 @@
+# Run-time stand-ins for the render tests (_tests/render): values that another task of the playbook fetches or
+# registers at deploy time, which a render run skips. A test inventory may override them per case.
+# Komodo Core's public key, read from its API before the Periphery agents deploy
+komodo_core_public_key: komodo-core-public-key
