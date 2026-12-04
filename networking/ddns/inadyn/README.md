@@ -38,3 +38,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- No healthcheck: inadyn has no endpoint or status command, and it is the container's main process, so a crash stops the container and the restart policy brings it back. Its cache only changes when the IP does, so it can't tell how fresh the last update is.

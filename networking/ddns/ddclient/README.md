@@ -40,3 +40,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - Configuring IPv6 is a mess due to its legacy, and it was not flexible enough for the DDNS provider, sending incorrect API requests.
+- No healthcheck: ddclient has no endpoint or status command, and the image's supervisor (s6) restarts it if it dies. Its cache records whether the last update succeeded, which is a provider outcome, not the container's health.
