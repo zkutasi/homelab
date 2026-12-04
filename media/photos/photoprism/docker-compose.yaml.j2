@@ -31,7 +31,7 @@ services:
     user: "{{ ansible_user_uid }}:{{ ansible_user_gid }}"
     volumes:
 {% for volume in docker_compose_extra_volumes %}
-      - {{ volume.from }}:/photoprism/originals/{{ volume.to }}:ro
+      - {{ volume.from }}:/photoprism/originals/{{ volume.to | regex_replace('^/', '') }}:ro
 {% endfor %}
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/storage:/photoprism/storage
     working_dir: "/photoprism"

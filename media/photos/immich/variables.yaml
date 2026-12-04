@@ -16,3 +16,7 @@ port_immich_power_tools:
   type: int
   format: port
   description: The host port of the Immich Power Tools web UI
+photos_mounts:
+  from: media/photos
+  required: false
+  note: 'Unlike the `to` row says, Immich mounts each folder at its `to` as is, an absolute path, usually the same as `from`: its external libraries'' import paths, stored in its database, point there, so these mount points must not change'

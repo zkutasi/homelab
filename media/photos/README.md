@@ -36,4 +36,4 @@ Variables that are shared more widely than this group of Apps are not listed her
     |----|-----|------------------|-------|
     |photos_mounts|host|O|The input/original photos folders, a list to mount into the container|
     |photos_mounts.from||M|The folder on the host|
-    |photos_mounts.to||M|Where the folder appears inside the container|
+    |photos_mounts.to||M|Where the folder appears inside the container, under its photos folder (e.g. `library`)|

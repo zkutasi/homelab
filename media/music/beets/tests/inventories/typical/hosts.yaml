@@ -1,5 +1,5 @@
-# The usual setup: on the music host, importing into the first of its two music folders (Beets mounts them at
-# their `to` as is, so these are absolute)
+# The usual setup: on the music host, importing into the first of its two music folders, each mounted at its host
+# path as is (Beets's library database stores the absolute paths)
 all:
   vars:
     discogs_user_token: test-discogs-token
@@ -8,7 +8,7 @@ music:
   hosts:
     host01:
       music_mounts:
-        - from: /mnt/media/music
-          to: /music
-        - from: /mnt/media/incoming
-          to: /incoming
+        - from: /volume1/music/library
+          to: /volume1/music/library
+        - from: /volume1/music/incoming
+          to: /volume1/music/incoming

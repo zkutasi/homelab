@@ -10,6 +10,6 @@ photos:
     host01:
       photos_mounts:
         - from: /mnt/media/photos
-          to: /photos/library
+          to: /mnt/media/photos
         - from: /mnt/media/camera
-          to: /photos/camera
+          to: /mnt/media/camera

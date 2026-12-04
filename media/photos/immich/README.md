@@ -37,6 +37,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |immich_api_key|all|M|API key for external apps to access Immich|
     |port_immich|all|M|The host port of the Immich web UI|
     |port_immich_power_tools|all|M|The host port of the Immich Power Tools web UI|
+    |photos_mounts|host|O|The input/original photos folders, a list to mount into the container. Unlike the `to` row says, Immich mounts each folder at its `to` as is, an absolute path, usually the same as `from`: its external libraries' import paths, stored in its database, point there, so these mount points must not change|
+    |photos_mounts.from||M|The folder on the host|
+    |photos_mounts.to||M|Where the folder appears inside the container, under its photos folder (e.g. `library`)|
 
 ### Deploy the app
 

@@ -11,5 +11,5 @@ photos_mounts:
     to:
       required: true
       type: string
-      description: Where the folder appears inside the container
+      description: Where the folder appears inside the container, under its photos folder (e.g. `library`)
   description: The input/original photos folders, a list to mount into the container
