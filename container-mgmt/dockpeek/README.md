@@ -12,6 +12,12 @@ Easily access your Docker container web interfaces and keep them up to date — 
 
 ## Prerequisites
 
+The [read-only Docker socket proxy](../../basics/docker/docker-socket-proxy/readonly/README.md) runs on every `docker` host; Dockpeek has no agents and reads each host through it:
+
+```bash
+./common-ansible-run-playbook.sh --playbook basics/docker/docker-socket-proxy/readonly/deploy-docker-socket-proxy-readonly.yaml --no-check
+```
+
 ## Usage
 
 ### Ansible inventory setup
@@ -25,7 +31,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |dockpeek_secret_key|all|M|A randomly generated secret|
     |dockpeek_username|all|M|The login username|
     |dockpeek_password|all|M|The login password|
-    |port_dockpeek|all|M|The port of the Docker socket proxy on each host that Dockpeek connects to|
+    |port_dockpeek|all|M|The port of the Docker socket proxy on each host that Dockpeek connects to, the same as `port_docker_socket_proxy`|
 
 ### Deploy the central component
 
@@ -40,10 +46,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ```bash
     ./deploy-k8s.sh
     ```
-
-### Post deployment
-
-1. Deploy a docker socket proxy for each remote host, no agents required/possible
 
 ## Metrics, Alerts, Notifications
 

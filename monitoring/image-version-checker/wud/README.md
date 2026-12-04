@@ -12,6 +12,12 @@ Keep your containers up-to-date!
 
 ## Prerequisites
 
+The [read-only Docker socket proxy](../../../basics/docker/docker-socket-proxy/readonly/README.md) runs on every `docker` host; WUD has no agents and reads each host through it:
+
+```bash
+./common-ansible-run-playbook.sh --playbook basics/docker/docker-socket-proxy/readonly/deploy-docker-socket-proxy-readonly.yaml --no-check
+```
+
 ## Usage
 
 ### Ansible inventory setup
@@ -22,7 +28,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_wud|all|M|The port of the Docker socket proxy on each host that WUD connects to|
+    |port_wud|all|M|The port of the Docker socket proxy on each host that WUD connects to, the same as `port_docker_socket_proxy`|
 
 ### Deploy the app
 
@@ -37,10 +43,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ```bash
     ./deploy-k8s.sh
     ```
-
-### Post deployment
-
-1. Deploy a docker socket proxy for each remote host, no agents required/possible
 
 ## Metrics, Alerts, Notifications
 
