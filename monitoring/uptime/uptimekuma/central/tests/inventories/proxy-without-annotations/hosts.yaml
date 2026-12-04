@@ -1,0 +1,15 @@
+# A Kubernetes proxy without annotations, which Kubernetes then leaves out of its metadata: its monitor checks the
+# root URL
+all:
+  vars:
+    uptimekuma_username: test-user
+    uptimekuma_password: test-password
+    contour_endpoints:
+      - metadata:
+          name: app01
+        spec:
+          virtualhost:
+            fqdn: app01.kubernetes.example.com
+  hosts:
+    host01:
+      ansible_host: 192.0.2.11

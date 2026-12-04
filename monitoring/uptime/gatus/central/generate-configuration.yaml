@@ -21,19 +21,23 @@
         path: extra-manifests
         state: directory
         mode: "0755"
+      tags: render-test
     - name: Generate httpproxy from template
       ansible.builtin.template:
         src: config/templates/extra-manifests/httpproxy-private.yaml.j2
         dest: "extra-manifests/httpproxy-private.yaml"
         mode: "0644"
+      tags: render-test
     - name: Generate internal-certificate from template
       ansible.builtin.template:
         src: config/templates/extra-manifests/internal-certificate-private.yaml.j2
         dest: "extra-manifests/internal-certificate-private.yaml"
         mode: "0644"
+      tags: render-test
 - name: Generate dynamic configuration for Gatus
   hosts: localhost
   gather_facts: false
+  tags: render-test
   tasks:
     - name: Generate configuration file from template
       ansible.builtin.template:

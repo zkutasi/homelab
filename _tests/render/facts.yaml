@@ -1,10 +1,10 @@
-# Stand-ins for the facts and connection details the templates read, as no host is contacted when rendering.
-ansible_user: tester
-ansible_user_id: tester
+# Stand-ins for the facts the templates read, as no host is contacted when rendering; the user's follow
+# the connection user (ansible_user, from the base inventory or the case), as gathered facts would
+ansible_user_id: "{{ ansible_user }}"
 ansible_user_uid: 1000
 ansible_user_gid: 1000
-ansible_user_dir: /home/tester
+ansible_user_dir: "/home/{{ ansible_user }}"
 ansible_architecture: x86_64
 ansible_env:
-  HOME: /home/tester
+  HOME: "/home/{{ ansible_user }}"
   PATH: /usr/local/bin:/usr/bin:/bin

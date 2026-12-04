@@ -1,6 +1,7 @@
 - name: Generate dynamic configuration for Uptime Kuma
   hosts: localhost
   gather_facts: false
+  tags: render-test
   tasks:
     - name: Ensure output directory exists
       delegate_to: localhost
@@ -34,6 +35,7 @@
 - name: Generate dynamic configuration for Uptime Kuma per host
   hosts: all
   gather_facts: false
+  tags: render-test
   tasks:
     - name: Generate groups for hosts
       delegate_to: localhost
@@ -85,6 +87,7 @@
     - name: Initialize expected files list
       ansible.builtin.set_fact:
         host_expected_files: []
+      tags: render-test
     - name: Build expected files for host
       ansible.builtin.set_fact:
         host_expected_files: "{{ host_expected_files + [ monitor_base_dir ~ '/http-k8s-' ~ fqdn_prefix ~ '.json' ] }}"
@@ -93,12 +96,14 @@
         loop_var: proxy
       vars:
         fqdn_prefix: "{{ proxy.spec.virtualhost.fqdn.split('.')[0] }}"
+      tags: render-test
     - name: Find existing files for host
       delegate_to: localhost
       ansible.builtin.find:
         paths: "{{ monitor_base_dir }}"
         patterns: "http-k8s-*.json"
       register: host_found_files
+      tags: render-test
     - name: Remove obsolete monitor files for host
       delegate_to: localhost
       ansible.builtin.file:
@@ -110,6 +115,7 @@
           | map(attribute='path')
           | difference(host_expected_files)
         }}
+      tags: render-test
     - name: Generate HTTP monitor configuration
       delegate_to: localhost
       ansible.builtin.template:
@@ -125,9 +131,11 @@
         monitor_parent_name: "k8s"
         monitor_type: "http"
         monitor_url: "https://{{ proxy.spec.virtualhost.fqdn }}{{ proxy.metadata.annotations['homelab/health-endpoint'] | default('') }}"
+      tags: render-test
 - name: Generate the Helm values for Uptime Kuma, after all monitor files exist
   hosts: localhost
   gather_facts: false
+  tags: render-test
   tasks:
     - name: Generate configuration file from template
       ansible.builtin.template:

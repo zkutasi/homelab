@@ -1,6 +1,7 @@
 - name: Generate dynamic configuration for <APP_NAME_LOWERCASE>
   hosts: localhost
   gather_facts: false
+  tags: render-test
   tasks:
     - name: Make sure extra-manifests directory exists
       ansible.builtin.file:

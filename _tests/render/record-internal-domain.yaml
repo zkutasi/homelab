@@ -1,0 +1,11 @@
+# The last play of every Kubernetes render run: the internal domain the run saw, for the rule checks, into render_root
+- name: Record the internal domain
+  hosts: localhost
+  gather_facts: false
+  tags: render-test
+  tasks:
+    - name: Write the internal domain
+      ansible.builtin.copy:
+        content: "{{ kubernetes_internal_domain }}"
+        dest: "{{ render_root }}/internal-domain"
+        mode: "0644"

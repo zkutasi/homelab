@@ -1,6 +1,7 @@
 - name: Generate dynamic configuration for Converttoit
   hosts: localhost
   gather_facts: false
+  tags: render-test
   tasks:
     - name: Generate configuration file from template
       ansible.builtin.template:

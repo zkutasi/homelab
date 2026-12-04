@@ -8,9 +8,10 @@ function usage() {
     echo "Usage: $0 [--changed <file>...]"
     echo ""
     echo "Generates the private files of every Kubernetes App from each of its own test inventories"
-    echo "(<App>/tests/inventories/<name>/hosts.yaml, after _tests/render/base-inventory.yaml), the way its"
-    echo "generate-configuration.yaml does, each into a copy of the App's folder in a work folder, then renders each Helm"
-    echo "or Kustomize App there through its own deploy-k8s.sh --template-output, for the cluster's Kubernetes version."
+    echo "(<App>/tests/inventories/<name>/hosts.yaml, after _tests/render/base-inventory.yaml), by running its"
+    echo "generate-configuration.yaml with --tags render-test in a copy of the App's folder in a work folder, then renders"
+    echo "each Helm or Kustomize App there through its own deploy-k8s.sh --template-output, for the cluster's Kubernetes"
+    echo "version."
     echo "Then kubeconform -strict validates the renders and every App's extra manifests (CRD schemas from the pinned"
     echo "CRDs-catalog), and check-k8s-conventions.sh checks the Kubernetes App rules, minus allowlist-k8s.tsv."
     echo "Neither the repository nor any host or cluster is touched; chart and schema downloads need the network and are"
@@ -23,7 +24,7 @@ function usage() {
     echo "                belong to, or all of them when the render harness, a common-*.sh helper or the"
     echo "                Kubernetes version (kubernetes/k8s-install/kubespray/run-upgrade.sh) changed"
     echo "  --help        Display this help message"
-    echo "  --keep        Keep the work folder (the App copies, the generated playbook and its log) for debugging"
+    echo "  --keep        Keep the work folder (the App copies, each run's playbook and log) for debugging"
 }
 
 CHANGED=0
@@ -192,46 +193,26 @@ while IFS= read -r -d '' LINK; do
   fi
 done < <(find "${WORK_DIR}" -type l -print0)
 
-# One playbook per App with a generate playbook, next to it in the copy, so that its relative paths (template
-# sources, file lookups) resolve in the App's copied folder: the source and target of each of its template tasks
-function generate_play() {
-  export APP_DIR=$1 RENDER_REPO=$2
-  yq -P '[{
-      "name": "Generate " + strenv(APP_DIR),
-      "hosts": "localhost",
-      "gather_facts": false,
-      "tasks": [{"ansible.builtin.include_tasks": "/code/_tests/render/generate-app.yaml",
-        "vars": {"render_app_dir": strenv(APP_DIR), "render_repo": strenv(RENDER_REPO),
-          "render_templates": [.[].tasks[] | select(has("ansible.builtin.template")) | .["ansible.builtin.template"] | {"src": .src, "dest": .dest}]}}]
-    }]' "${REPO_ROOT}/${APP_DIR}/generate-configuration.yaml" > "${WORK_DIR}/${RENDER_REPO#/work/}/${APP_DIR}/render-generate.yaml"
-  echo "- ansible.builtin.import_playbook: ${RENDER_REPO}/${APP_DIR}/render-generate.yaml"
-}
-# The last play of a generate playbook: the results and the internal domain (for the rule checks), into the given folder
-function write_results_play() {
-  sed "s|@ROOT@|$1|" << 'EOF'
-- name: Write the results
-  hosts: localhost
-  gather_facts: false
-  tasks:
-    - name: Write the results
-      ansible.builtin.copy:
-        content: "{{ render_results | default({}) | to_json }}"
-        dest: @ROOT@/results.json
-        mode: "0644"
-    - name: Write the internal domain, for the rule checks
-      ansible.builtin.copy:
-        content: "{{ kubernetes_internal_domain }}"
-        dest: @ROOT@/internal-domain
-        mode: "0644"
-EOF
-}
-# The shared copy's Apps have nothing to generate: its run only writes the internal domain, from the base inventory
-write_results_play /work > "${WORK_DIR}/generate.yaml"
+# A playbook a generate playbook imports from outside its App's folder (a shared login play) is copied along, as
+# Ansible reads every imported playbook, even when the tag skips its plays
+for LABEL in "${SCENARIOS[@]}"; do
+  APP_DIR=${LABEL%%/tests/inventories/*}
+  while read -r IMPORTED; do
+    (cd "${REPO_ROOT}/${APP_DIR}" && cp --parents "${IMPORTED}" "${WORK_DIR}/scenarios/${LABEL}/repo/${APP_DIR}") || exit 1
+  done < <(yq -r '.[] | select(has("ansible.builtin.import_playbook")) | .["ansible.builtin.import_playbook"]'     "${REPO_ROOT}/${APP_DIR}/generate-configuration.yaml")
+done
+
+# Each test inventory's run is its App's generate playbook as it is, in the App's copy, with --tags render-test: its
+# relative paths resolve next to the playbook, so the files land in the copy, as they would in the repository; the
+# tasks that reach a live service (the cluster, an API) carry no tag and are skipped, their results coming from the
+# App's tests/runtime.yaml stand-ins. The last play records the internal domain, for the rule checks; the shared
+# copy's Apps have nothing to generate, so its run only records the domain, from the base inventory.
+echo "- ansible.builtin.import_playbook: /code/_tests/render/record-internal-domain.yaml" > "${WORK_DIR}/generate.yaml"
 : > "${WORK_DIR}/scenarios.list"
 for LABEL in "${SCENARIOS[@]}"; do
   ROOT="/work/scenarios/${LABEL}"
-  { generate_play "${LABEL%%/tests/inventories/*}" "${ROOT}/repo"; write_results_play "${ROOT}"; } \
-    > "${WORK_DIR}/scenarios/${LABEL}/generate.yaml"
+  printf '%s\n' "- ansible.builtin.import_playbook: ${ROOT}/repo/${LABEL%%/tests/inventories/*}/generate-configuration.yaml" \
+    "- ansible.builtin.import_playbook: /code/_tests/render/record-internal-domain.yaml" > "${WORK_DIR}/scenarios/${LABEL}/generate.yaml"
   # The App's run-time stand-ins (its own and its parent folders' tests/runtime.yaml), before the test inventory
   mapfile -t RUNTIME < <(runtime_files "${LABEL%%/tests/inventories/*}")
   if [ "${#RUNTIME[@]}" -gt 0 ]; then
@@ -241,26 +222,32 @@ for LABEL in "${SCENARIOS[@]}"; do
   fi > "${WORK_DIR}/scenarios/${LABEL}/runtime.json"
   printf '%s\n' "${LABEL}" >> "${WORK_DIR}/scenarios.list"
 done
+# What a run generated: the files newer than this marker
+touch "${WORK_DIR}/generate-start"
 
 EE_IMAGE=$(yq '.ansible-navigator.execution-environment.image' "${REPO_ROOT}/.ansible-navigator.yaml")
 DOCKER_RUN=(docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp
   -e ANSIBLE_CONFIG=/code/ansible.cfg -e ANSIBLE_CALLBACKS_ENABLED=ansible.builtin.default
+  -e ANSIBLE_ROLES_PATH=/code/automation/ansible/roles -e ANSIBLE_GATHERING=explicit
   -e ANSIBLE_LOCALHOST_WARNING=False -e ANSIBLE_INVENTORY_UNPARSED_WARNING=False
   -v "${REPO_ROOT}:/code:ro" -v "${WORK_DIR}:/work" -w /work)
-EXTRA_VARS='{"ansible_connection": "local", "ansible_python_interpreter": "{{ ansible_playbook_python }}", "ansible_become": false}'
+EXTRA_VARS='{"ansible_connection": "local", "ansible_python_interpreter": "{{ ansible_playbook_python }}", "ansible_become": false,
+  "ansible_remote_tmp": "/tmp/.ansible/tmp"}'
 # The shared copy's run (the internal domain only), and the test inventories' runs (one per CPU at a time, in one container), side by side
 "${DOCKER_RUN[@]}" --entrypoint ansible-playbook "${EE_IMAGE}" \
-    -i /code/_tests/render/base-inventory.yaml /work/generate.yaml -e "${EXTRA_VARS}" > "${WORK_DIR}/ansible.log" 2>&1 &
+    -i /code/_tests/render/base-inventory.yaml /work/generate.yaml --tags render-test -e "${EXTRA_VARS}" -e render_root=/work \
+    > "${WORK_DIR}/ansible.log" 2>&1 &
 SHARED_PID=$!
 if [ -s "${WORK_DIR}/scenarios.list" ]; then
   # shellcheck disable=SC2016
   "${DOCKER_RUN[@]}" -e EXTRA_VARS="${EXTRA_VARS}" --entrypoint sh "${EE_IMAGE}" -c '
     xargs -r -P "$(nproc)" -I {} sh -c "cd \"/work/scenarios/{}\" && ansible-playbook -i /code/_tests/render/base-inventory.yaml \
-      -i runtime.json -i \"/code/{}/hosts.yaml\" generate.yaml -e \"\${EXTRA_VARS}\" > ansible.log 2>&1; echo \$? > rc" < /work/scenarios.list'
+      -i runtime.json -i \"/code/{}/hosts.yaml\" generate.yaml --tags render-test -e \"\${EXTRA_VARS}\" \
+      -e render_root=\"/work/scenarios/{}\" > ansible.log 2>&1; echo \$? > rc" < /work/scenarios.list'
 fi
 wait "${SHARED_PID}"
 ANSIBLE_RC=$?
-if [ "${ANSIBLE_RC}" -ne 0 ] || [ ! -f "${WORK_DIR}/results.json" ]; then
+if [ "${ANSIBLE_RC}" -ne 0 ] || [ ! -f "${WORK_DIR}/internal-domain" ]; then
   echo "ERROR: ansible-playbook failed (exit ${ANSIBLE_RC}):"
   tail -20 "${WORK_DIR}/ansible.log"
   exit 1
@@ -270,34 +257,25 @@ function display() {
   if [ "$1" = . ]; then echo "$2"; else echo "${1#scenarios/}"; fi
 }
 ROOTS=(.)
+GENERATED=0
 for LABEL in "${SCENARIOS[@]}"; do
-  if [ "$(cat "${WORK_DIR}/scenarios/${LABEL}/rc" 2>/dev/null)" != 0 ] || [ ! -f "${WORK_DIR}/scenarios/${LABEL}/results.json" ]; then
+  if [ "$(cat "${WORK_DIR}/scenarios/${LABEL}/rc" 2>/dev/null)" != 0 ]; then
     echo "FAIL ${LABEL}: ansible-playbook failed:"
     tail -10 "${WORK_DIR}/scenarios/${LABEL}/ansible.log"
     FAILED=1
-  else
-    ROOTS+=("scenarios/${LABEL}")
+    continue
   fi
+  COUNT=$(find "${WORK_DIR}/scenarios/${LABEL}/repo" -type f -newer "${WORK_DIR}/generate-start" | wc -l)
+  if [ "${COUNT}" -eq 0 ]; then
+    echo "FAIL ${LABEL}: its generate playbook generated nothing (tag its generate plays render-test)"
+    FAILED=1
+    continue
+  fi
+  GENERATED=$((GENERATED + COUNT))
+  ROOTS+=("scenarios/${LABEL}")
 done
 
-# Write each App's generated files into its copy, at the generate playbook's own target paths
-GENERATED=0
-for ROOT in "${ROOTS[@]}"; do
-  while IFS=$'\t' read -r APP_DIR KIND VALUE; do
-    if [ "${KIND}" = "error" ]; then
-      echo "FAIL $(display "${ROOT}" "${APP_DIR}"): generating: ${VALUE:0:400}"
-      FAILED=1
-      continue
-    fi
-    mkdir -p "$(dirname "${WORK_DIR}/${ROOT}/repo/${APP_DIR}/${VALUE}")"
-    jq -r --arg app "${APP_DIR}" --arg dest "${VALUE}" '.[$app].files[$dest]' "${WORK_DIR}/${ROOT}/results.json" \
-      > "${WORK_DIR}/${ROOT}/repo/${APP_DIR}/${VALUE}"
-    GENERATED=$((GENERATED + 1))
-  done < <(jq -r 'to_entries[] | .key as $app | if .value.error then [$app, "error", (.value.error | gsub("[\t\n]"; " "))]
-      else (.value.files | keys[] | [$app, "file", .]) end | @tsv' "${WORK_DIR}/${ROOT}/results.json")
-done
-
-[ "${FAILED}" -eq 0 ] && echo "INFO: Generated ${GENERATED} private file(s) for ${#SCENARIOS[@]} test inventory(ies)"
+[ "${FAILED}" -eq 0 ] && echo "INFO: Generated ${GENERATED} file(s) for ${#SCENARIOS[@]} test inventory(ies)"
 
 # Render each Helm or Kustomize App through its own deploy-k8s.sh in the copy, for the cluster's Kubernetes version.
 # Plain-manifest Apps have nothing to render: their files are checked as they are.

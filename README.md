@@ -444,11 +444,12 @@ How this repository is organised and the conventions every App follows. Follow t
 ##### Kubernetes render tests
 
 - `_tests/run.sh --render-k8s` does the same for the Kubernetes Apps, with the same test inventories, in a copy of each App's files as they are in the working tree (committed or not, without the ignored private files). It renders, for the Kubernetes version Kubespray's `run-upgrade.sh` installs:
-  - the templates of every `generate-configuration.yaml`;
+  - the files of every `generate-configuration.yaml`, which runs as it is in the copy, with `--tags render-test`;
   - each Helm or Kustomize App through its own `deploy-k8s.sh --template-output`.
 - `kubeconform -strict` then validates the renders and every `extra-manifests` file, with the custom resources' schemas from the CRDs-catalog pinned to one commit.
 - `_tests/render/check-k8s-conventions.sh` checks the Kubernetes App rules above.
 - A Kubernetes App with a generate playbook generates its files once per test inventory, after the base inventory, in a copy of its own, rendered and checked there; its failures are reported under the test inventory's name.
+- Every play of a generate playbook carries the `render-test` tag, so a run that generates nothing fails; a task or play that reaches a live service (the cluster, an API) carries none, and what it fetches gets a stand-in in the App's `tests/runtime.yaml`.
 - A Kubernetes App without one is rendered and checked as it is, once.
 - Accepted deviations go into `_tests/render/allowlist-k8s.tsv` with their reason, Apps the harness can't render into `_tests/render/skip-k8s.tsv`; the allowlist names Apps, so it covers an App's test inventories too.
 - Symlinks to the internal CA become dummy files in the copy, so the real CA key is never read.

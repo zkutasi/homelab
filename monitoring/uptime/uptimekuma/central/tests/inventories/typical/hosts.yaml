@@ -1,0 +1,38 @@
+# The usual setup: a host's web services (one with extra accepted status codes) and a TCP-only service, which gets no
+# HTTP monitor; a host without services; a cluster node, grouped under k8s; and a Kubernetes proxy with its health
+# endpoint
+all:
+  vars:
+    uptimekuma_username: test-user
+    uptimekuma_password: test-password
+    contour_endpoints:
+      - metadata:
+          annotations:
+            homelab/health-endpoint: /api/health
+        spec:
+          virtualhost:
+            fqdn: linkding.kubernetes.example.com
+  hosts:
+    host01:
+      ansible_host: 192.0.2.11
+      exposed_services:
+        - name: grafana
+          backend_port:
+            http:
+              - 3000
+          proxy_url_prefix: grafana
+          accepted_extra_statuscodes:
+            - 401
+        - name: homeassistant
+          backend_port:
+            http:
+              - 8123
+          proxy_url_prefix: home
+        - name: dns
+          backend_port:
+            tcp:
+              - 53
+    host02:
+      ansible_host: 192.0.2.12
+    k8s01:
+      ansible_host: 192.0.2.21

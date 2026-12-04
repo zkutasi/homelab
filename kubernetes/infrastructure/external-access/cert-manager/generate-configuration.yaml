@@ -1,6 +1,7 @@
 - name: Generate dynamic configuration for cert-manager
   hosts: localhost
   gather_facts: false
+  tags: render-test
   tasks:
     - name: Generate the internal CA secret from template
       ansible.builtin.template:

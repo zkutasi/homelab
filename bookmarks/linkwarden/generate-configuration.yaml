@@ -1,6 +1,7 @@
 - name: Generate dynamic configuration for Linkwarden
   hosts: localhost
   gather_facts: false
+  tags: render-test
   tasks:
     - name: Make sure extra-manifests directory exists
       ansible.builtin.file:
