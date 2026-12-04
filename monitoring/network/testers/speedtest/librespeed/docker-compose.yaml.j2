@@ -4,6 +4,12 @@ services:
     environment:
       MODE: standalone
       TZ: {{ timezone }}
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     hostname: {{ id }}-librespeed
     image: {{ requested_image_version['librespeed'] }}
     ports:
