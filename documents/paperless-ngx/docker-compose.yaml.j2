@@ -5,6 +5,12 @@ services:
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     hostname: {{ id }}-paperless-ngx-redis
     image: {{ requested_image_version['valkey'] }}
     restart: unless-stopped
@@ -19,6 +25,12 @@ services:
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "paperless", "-d", "paperless"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     hostname: {{ id }}-paperless-ngx-postgres
     image: {{ requested_image_version['postgres'] }}
     ports:
@@ -29,8 +41,10 @@ services:
   paperless-ngx:
     container_name: paperless-ngx
     depends_on:
-      - db
-      - broker
+      db:
+        condition: service_healthy
+      broker:
+        condition: service_healthy
     environment:
       PAPERLESS_DATE_ORDER: YMD
       PAPERLESS_DBENGINE: postgresql
