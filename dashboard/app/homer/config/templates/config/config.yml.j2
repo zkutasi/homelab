@@ -49,6 +49,8 @@ services:
 {% endfor %}
 {% endif %}
 {% endfor %}
+{# A section needs items: only when the cluster has proxies #}
+{% if contour_endpoints %}
   - name: "Kubernetes"
     icon: "fas fa-cloud"
     items:
@@ -67,3 +69,4 @@ services:
         interval: 60
 {% endif %}
 {% endfor %}
+{% endif %}

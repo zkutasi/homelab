@@ -48,6 +48,8 @@ sections:
 {% endfor %}
 {% endif %}
 {% endfor %}
+{# A section needs items: only when the cluster has proxies #}
+{% if contour_endpoints %}
   - name: Kubernetes
     items:
 {% for proxy in contour_endpoints %}
@@ -62,3 +64,4 @@ sections:
       statusCheckUrl: "https://{{ proxy.spec.virtualhost.fqdn }}{{ health_endpoint }}"
 {% endif %}
 {% endfor %}
+{% endif %}

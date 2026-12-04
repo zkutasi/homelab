@@ -1,4 +1,4 @@
-# No host has a web service and the cluster has no proxies: no host sections, an empty Kubernetes section
+# No host has a web service and the cluster has no proxies: no host sections and no Kubernetes section
 all:
   vars:
     homepage_allowed_hosts: 192.0.2.10:3000

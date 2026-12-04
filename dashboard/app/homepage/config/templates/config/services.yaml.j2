@@ -125,6 +125,8 @@
 {% endfor %}
 {% endif %}
 {% endfor %}
+{# A group needs services: only when the cluster has proxies #}
+{% if contour_endpoints %}
 - Kubernetes:
 {% for proxy in contour_endpoints %}
 {% set fqdn_prefix = proxy.spec.virtualhost.fqdn.split('.')[0] %}
@@ -149,3 +151,4 @@
         url: https://{{ proxy.spec.virtualhost.fqdn }}
 {% endif %}
 {% endfor %}
+{% endif %}
