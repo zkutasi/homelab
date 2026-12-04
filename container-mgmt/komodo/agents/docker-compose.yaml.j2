@@ -10,6 +10,12 @@ services:
       - PERIPHERY_SSL_ENABLED=true
       - PERIPHERY_INCLUDE_DISK_MOUNTS=/etc/hostname
       - TZ={{ timezone }}
+    healthcheck:
+      test: ["CMD", "curl", "-fsk", "-o", "/dev/null", "https://localhost:8120/version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     hostname: {{ id }}-periphery
     image: {{ requested_image_version['komodo-periphery'] }}
     init: true

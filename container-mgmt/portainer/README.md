@@ -72,3 +72,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- The agents have no healthcheck: a `/ping` check was tried and removed, as it failed at random and left zombie processes (the agent runs as PID 1 and doesn't reap them).
