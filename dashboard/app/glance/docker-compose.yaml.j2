@@ -6,6 +6,12 @@ services:
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
       GITHUB_TOKEN: {{ github_access_token }}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/api/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     hostname: {{ id }}-glance
     image: {{ requested_image_version['glance'] }}
     ports:
