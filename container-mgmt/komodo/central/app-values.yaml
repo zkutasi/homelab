@@ -40,6 +40,7 @@ workload:
                 name: komodo-mongodbcreds
                 key: url
             KOMODO_LOCAL_AUTH: "true"
+            KOMODO_DISABLE_USER_REGISTRATION: "true"
           imageSelector: komodoImage
           probes:
             liveness:

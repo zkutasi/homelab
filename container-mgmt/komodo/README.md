@@ -29,8 +29,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |komodo_hostname|all|M|The URL of the Komodo service, to access its REST API|
     |komodo_database_password|all|M|The database password|
     |komodo_database_root_password|all|M|The MongoDB root password|
-    |komodo_api_key|all|M|An API key generated on the Komodo UI, to access its REST API|
-    |komodo_api_secret|all|M|The secret generated together with that Komodo API key|
+    |komodo_admin_username|all|M|The username of the first Komodo admin, created on the first start; the configure playbook logs in with it|
+    |komodo_admin_password|all|M|The password of that Komodo admin|
     |port_komodo_periphery|all|M|The host port of the Komodo Periphery agents|
 
 ### Deploy the central component
@@ -46,14 +46,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ```bash
     ./deploy-k8s.sh
     ```
-
-### Post deployment of the central component
-
-1. After going to the URL, enter your wanted credentials and hit the "Sign Up" button
-2. Generate an access token to access the REST API:
-    1. Log into the UI
-    2. Go to Settings -> Profile -> API Keys, and add a new one, two things will be generated an API Key and a Secret
-    3. Place this API Key & Secret into the inventory as `komodo_api_key` and `komodo_api_secret` into the `all` group_vars file
 
 ### Deploy the agents
 
@@ -76,3 +68,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- The first admin is created from `komodo_admin_username` and `komodo_admin_password` on the first start, and sign-up is closed: further users are created by the admin in the UI.
+- The configure playbook logs in as that admin and uses the returned token, so no API key is created on the UI.

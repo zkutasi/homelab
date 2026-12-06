@@ -8,5 +8,7 @@ workload:
         main:
           env:
             KOMODO_HOST: {{ komodo_hostname }}
+            KOMODO_INIT_ADMIN_USERNAME: {{ komodo_admin_username }}
+            KOMODO_INIT_ADMIN_PASSWORD: {{ komodo_admin_password }}
 
 TZ: "{{ timezone }}"

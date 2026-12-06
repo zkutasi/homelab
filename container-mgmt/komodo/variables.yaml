@@ -12,14 +12,14 @@ komodo_database_root_password:
   required: true
   type: string
   description: The MongoDB root password
-komodo_api_key:
+komodo_admin_username:
   required: true
   type: string
-  description: An API key generated on the Komodo UI, to access its REST API
-komodo_api_secret:
+  description: The username of the first Komodo admin, created on the first start; the configure playbook logs in with it
+komodo_admin_password:
   required: true
   type: string
-  description: The secret generated together with that Komodo API key
+  description: The password of that Komodo admin
 port_komodo_periphery:
   required: true
   type: int

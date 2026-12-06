@@ -1,3 +1,5 @@
+- name: Log in to Komodo Core
+  ansible.builtin.import_playbook: login-komodo.yaml
 - name: List all Servers on the REST API
   hosts: localhost
   tasks:
@@ -15,8 +17,7 @@
     rest_api_method: "POST"
     rest_api_run_in_check_mode: true
     rest_api_headers:
-      X-API-Key: "{{ komodo_api_key }}"
-      X-API-Secret: "{{ komodo_api_secret }}"
+      Authorization: "Bearer {{ hostvars['localhost'].komodo_jwt }}"
     rest_api_data:
       type: "ListServers"
       params: {}
@@ -45,8 +46,7 @@
     rest_api_endpoint: "/write"
     rest_api_method: "POST"
     rest_api_headers:
-      X-API-Key: "{{ komodo_api_key }}"
-      X-API-Secret: "{{ komodo_api_secret }}"
+      Authorization: "Bearer {{ hostvars['localhost'].komodo_jwt }}"
     rest_api_body_format: "json"
 - name: Reload all Servers from the REST API
   hosts: localhost
@@ -65,8 +65,7 @@
     rest_api_method: "POST"
     rest_api_run_in_check_mode: true
     rest_api_headers:
-      X-API-Key: "{{ komodo_api_key }}"
-      X-API-Secret: "{{ komodo_api_secret }}"
+      Authorization: "Bearer {{ hostvars['localhost'].komodo_jwt }}"
     rest_api_data:
       type: "ListServers"
       params: {}
@@ -102,8 +101,7 @@
     rest_api_method: "POST"
     rest_api_run_in_check_mode: true
     rest_api_headers:
-      X-API-Key: "{{ komodo_api_key }}"
-      X-API-Secret: "{{ komodo_api_secret }}"
+      Authorization: "Bearer {{ hostvars['localhost'].komodo_jwt }}"
     rest_api_data:
       type: "ListStacks"
       params: {}
@@ -123,8 +121,7 @@
     rest_api_method: "POST"
     rest_api_run_in_check_mode: true
     rest_api_headers:
-      X-API-Key: "{{ komodo_api_key }}"
-      X-API-Secret: "{{ komodo_api_secret }}"
+      Authorization: "Bearer {{ hostvars['localhost'].komodo_jwt }}"
     rest_api_data:
       type: "GetStack"
       params:
@@ -160,6 +157,5 @@
     rest_api_endpoint: "/write"
     rest_api_method: "POST"
     rest_api_headers:
-      X-API-Key: "{{ komodo_api_key }}"
-      X-API-Secret: "{{ komodo_api_secret }}"
+      Authorization: "Bearer {{ hostvars['localhost'].komodo_jwt }}"
     rest_api_body_format: "json"

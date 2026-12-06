@@ -1,3 +1,5 @@
+- name: Log in to Komodo Core
+  ansible.builtin.import_playbook: ../login-komodo.yaml
 - name: Read Komodo Core's public key
   hosts: localhost
   gather_facts: false
@@ -13,8 +15,7 @@
     rest_api_method: "POST"
     rest_api_run_in_check_mode: true
     rest_api_headers:
-      X-API-Key: "{{ komodo_api_key }}"
-      X-API-Secret: "{{ komodo_api_secret }}"
+      Authorization: "Bearer {{ hostvars['localhost'].komodo_jwt }}"
     rest_api_data:
       type: "GetCoreInfo"
       params: {}

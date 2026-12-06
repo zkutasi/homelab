@@ -1,6 +1,8 @@
-# The usual setup: the database passwords and the URL Komodo is reached at
+# The usual setup: the database passwords, the first admin and the URL Komodo is reached at
 all:
   vars:
     komodo_hostname: https://komodo.kubernetes.example.com
     komodo_database_password: test-database-password
     komodo_database_root_password: test-database-root-password
+    komodo_admin_username: test-admin
+    komodo_admin_password: test-admin-password
