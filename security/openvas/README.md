@@ -43,7 +43,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     --entrypoint /bin/bash \
     -v psql_data:/var/lib/postgresql \
     -v psql_socket:/var/run/postgresql \
-    registry.community.greenbone.net/community/pg-gvm:22.6.15 \
+    registry.community.greenbone.net/community/pg-gvm:stable \
         gosu postgres /usr/lib/postgresql/17/bin/initdb -D /var/lib/postgresql/17/main
     ```
 
@@ -53,6 +53,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Notable comments
 
-- The feed data images, nginx and gvm-config have no version tags, and Greenbone removes old digests within days, so they stay untagged and Renovate doesn't track them. Their services always pull, so every redeploy fetches the current images.
+- Greenbone's registry has no version tags: the feed data images, nginx and gvm-config are untagged, the others use `stable`. Greenbone removes old digests within days, so none is pinned to a digest and Renovate doesn't track them. Every service always pulls, so every redeploy fetches the current images.
 - The restart policies follow Greenbone's own compose file instead of the repository's `unless-stopped` rule: several services wait for the data containers to complete, which `unless-stopped` would break.
-- `vulnerability-tests`, `notus-data`, `scap-data`, `cert-bund-data`, `dfn-cert-data`, `data-objects`, `report-formats`, `pg-gvm-migrator` and `gvm-config` have no healthcheck in their compose file, as their images define one
+- `vulnerability-tests`, `notus-data`, `scap-data`, `cert-bund-data`, `dfn-cert-data`, `data-objects`, `report-formats`, `pg-gvm`, `pg-gvm-migrator`, `gvmd` and `gvm-config` have no healthcheck in their compose file, as their images define one
+- `gsad` and `openvasd` have no healthcheck: their images have no HTTP client, only Perl and Python
+- `openvas`, `gvm-tools` and `configure-openvas` have no healthcheck: the first only tails a log, the second is an idle shell, the third runs once

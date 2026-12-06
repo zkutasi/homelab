@@ -101,8 +101,14 @@ services:
     container_name: greenbone-redis-server
     environment:
       TZ: {{ timezone }}
+    healthcheck:
+      test: ["CMD", "redis-cli", "-s", "/run/redis/redis.sock", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     hostname: {{ id }}-greenbone-redis-server
     image: {{ requested_image_version['redis-server'] }}
+    pull_policy: always
     restart: on-failure
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/redis_socket:/run/redis/
@@ -116,6 +122,7 @@ services:
       TZ: {{ timezone }}
     hostname: {{ id }}-greenbone-pg-gvm
     image: {{ requested_image_version['pg-gvm'] }}
+    pull_policy: always
     restart: on-failure:10
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/psql_data:/var/lib/postgresql
@@ -127,6 +134,7 @@ services:
       TZ: {{ timezone }}
     hostname: {{ id }}-greenbone-pg-gvm-migrator
     image: {{ requested_image_version['pg-gvm-migrator'] }}
+    pull_policy: always
     restart: no
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/psql_data:/var/lib/postgresql
@@ -151,6 +159,7 @@ services:
       TZ: {{ timezone }}
     hostname: {{ id }}-greenbone-gvmd
     image: {{ requested_image_version['gvmd'] }}
+    pull_policy: always
     restart: on-failure
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/gvmd_data:/var/lib/gvm
@@ -174,6 +183,7 @@ services:
       start_period: 5s
     hostname: {{ id }}-greenbone-gsa
     image: {{ requested_image_version['gsa'] }}
+    pull_policy: always
     tmpfs:
       - /run/gsa
     volumes:
@@ -189,6 +199,7 @@ services:
       TZ: {{ timezone }}
     hostname: {{ id }}-greenbone-gsad
     image: {{ requested_image_version['gsad'] }}
+    pull_policy: always
     restart: on-failure
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/gvmd_socket:/run/gvmd
@@ -219,6 +230,11 @@ services:
         condition: service_started
     environment:
       TZ: {{ timezone }}
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:9392/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     hostname: {{ id }}-greenbone-nginx
     image: {{ requested_image_version['nginx'] }}
     pull_policy: always
@@ -249,6 +265,7 @@ services:
       TZ: {{ timezone }}
     hostname: {{ id }}-greenbone-configure-openvas
     image: {{ requested_image_version['openvas-scanner'] }}
+    pull_policy: always
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/openvas_data:/mnt
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/openvas_log_data:/var/log/openvas
@@ -269,6 +286,7 @@ services:
       TZ: {{ timezone }}
     hostname: {{ id }}-greenbone-openvas
     image: {{ requested_image_version['openvas-scanner'] }}
+    pull_policy: always
     restart: on-failure
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/openvas_data:/etc/openvas
@@ -294,6 +312,7 @@ services:
       TZ: {{ timezone }}
     hostname: {{ id }}-greenbone-openvasd
     image: {{ requested_image_version['openvas-scanner'] }}
+    pull_policy: always
     networks:
       default:
         aliases:
@@ -337,8 +356,14 @@ services:
         condition: service_healthy
     environment:
       TZ: {{ timezone }}
+    healthcheck:
+      test: ["CMD", "test", "-S", "/run/ospd/ospd-openvas.sock"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     hostname: {{ id }}-greenbone-ospd-openvas
     image: {{ requested_image_version['ospd-openvas'] }}
+    pull_policy: always
     restart: on-failure
     security_opt:
       - seccomp=unconfined
@@ -361,6 +386,7 @@ services:
       TZ: {{ timezone }}
     hostname: {{ id }}-greenbone-gvm-tools
     image: {{ requested_image_version['gvm-tools'] }}
+    pull_policy: always
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/gvmd_socket:/run/gvmd
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/ospd_openvas_socket:/run/ospd
