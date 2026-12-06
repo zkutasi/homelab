@@ -1,1 +1,5 @@
-# The usual setup: Linkding's manifests only use the cluster's internal domain, from the base inventory
+# The usual setup: the first superuser; the manifests only use the cluster's internal domain, from the base inventory
+all:
+  vars:
+    linkding_superuser_name: test-superuser
+    linkding_superuser_password: test-superuser-password

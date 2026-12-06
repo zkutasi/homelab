@@ -1,1 +1,8 @@
-{}
+linkding_superuser_name:
+  required: true
+  type: string
+  description: The username of the first linkding superuser, created on the first start
+linkding_superuser_password:
+  required: true
+  type: string
+  description: The password of that superuser

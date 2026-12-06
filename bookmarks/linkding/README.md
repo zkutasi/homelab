@@ -22,6 +22,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
+    |linkding_superuser_name|all|M|The username of the first linkding superuser, created on the first start|
+    |linkding_superuser_password|all|M|The password of that superuser|
 
 ### Deploy the app
 
@@ -39,14 +41,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. Create a superuser account
-
-    ```bash
-    kubectl -n linkding exec -ti deployment/linkding -- python manage.py createsuperuser --username=XXX --email=XXX
-    ```
-
 ## Metrics, Alerts, Notifications
 
 ## Commands
 
 ## Notable comments
+
+- linkding creates its first superuser on start from `LD_SUPERUSER_NAME` and `LD_SUPERUSER_PASSWORD`, which the chart presets to a public default (`superuser`/`somesecret`); the inventory's `linkding_superuser_name` and `linkding_superuser_password` override them. A user that already exists is left alone, so a changed password in the inventory doesn't reach it.

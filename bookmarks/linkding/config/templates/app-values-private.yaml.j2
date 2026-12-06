@@ -1,0 +1,8 @@
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          env:
+            LD_SUPERUSER_NAME: "{{ linkding_superuser_name }}"
+            LD_SUPERUSER_PASSWORD: "{{ linkding_superuser_password }}"
