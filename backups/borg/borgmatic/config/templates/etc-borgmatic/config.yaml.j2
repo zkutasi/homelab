@@ -8,6 +8,10 @@ relocated_repo_access_is_ok: true
 archive_name_format: '{{ id }}-{now}'
 encryption_passphrase: "{{ borgmatic_encryption_passphrase }}"
 
+borg_exit_codes:
+    - code: 107
+      treat_as: warning
+
 keep_daily: 7
 keep_weekly: 4
 keep_monthly: 6

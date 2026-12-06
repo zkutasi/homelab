@@ -150,6 +150,8 @@ docker exec -ti borgmatic borgmatic compact --progress
   - It is mandatory to have at least 1GB of RAM on the hosts, otherwise even the repo init will be potentially OOMKilled
   - It is required for each client to have its own public key in the backupserver's `authorized_keys` and also the backupserver's host key in its own `known_hosts` file. This is handled by the playbooks
   - No healthcheck: the container only runs crond, which has no endpoint or status command, and the image's s6 supervisor restarts it if it dies.
+  - Borg's exit code 107 (a file vanished while it was being backed up, e.g. a SQLite `-wal` file) counts as a warning, not an error: otherwise borgmatic stops before creating the archive, and one churning file fails every nightly backup.
+  - The scheduled run logs at verbosity 1 (`CRON_COMMAND`), so the container log names the files that borg warns about; the image's default of 0 hides them.
 - If you ever need to migrate the server's backup-folder, here is what I have used, between two Synology devices:
 
     ```bash
