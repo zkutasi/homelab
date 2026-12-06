@@ -3,16 +3,22 @@
 # under the metric names of node-exporter's systemd collector, so the alert rules written for that collector work.
 
 function usage() {
-  echo "Usage: $(basename "$0") --output <file.prom>"
+  echo "Usage: $(basename "$0") --output <file.prom> [--ignore <unit>,...]"
   echo "  --output  The textfile to write; it is written to <file>.tmp first, then renamed"
+  echo "  --ignore  Comma-separated services never reported as failed (e.g. vendor units that fail on this hardware)"
 }
 
 OUTPUT=""
+IGNORE=""
 
 while [ $# -ge 1 ]; do
   case "$1" in
     --output)
       OUTPUT="$2"
+      shift
+      ;;
+    --ignore)
+      IGNORE="$2"
       shift
       ;;
     --help)
@@ -38,6 +44,10 @@ if ! FAILED=$(systemctl list-units --type=service --state=failed --no-legend --p
   echo "ERROR: Listing the failed services failed"
   exit 1
 fi
+FAILED=$(awk -v ignore="${IGNORE}" '
+  BEGIN { n = split(ignore, names, ","); for (i = 1; i <= n; i++) skip[names[i]] = 1 }
+  NF && !($1 in skip)
+' <<< "${FAILED}")
 if ! UNITS=$(systemctl list-units --type=service --all --no-legend --plain); then
   echo "ERROR: Listing the services failed"
   exit 1

@@ -13,6 +13,8 @@ RUN runuser -u tester -- sh -c 'cd \
  && /tmp/bootstrap/bin/pip install --no-cache-dir pipx \
  && /tmp/bootstrap/bin/pipx install pipx \
  && rm -rf /tmp/bootstrap ~/.cache'
+# No console logins: privileged scenarios see the host's /dev/tty*, and a getty there hangs up the host's console
+RUN systemctl mask getty@.service serial-getty@.service console-getty.service getty.target
 STOPSIGNAL SIGRTMIN+3
 CMD ["/lib/systemd/systemd"]
 

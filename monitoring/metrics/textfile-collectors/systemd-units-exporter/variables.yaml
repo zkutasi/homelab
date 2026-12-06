@@ -1,1 +1,7 @@
-{}
+systemd_units_exporter_ignore:
+  required: false
+  level: host
+  type: list
+  items:
+    type: string
+  description: Services never reported as failed, for units that fail on this hardware by design (e.g. DSM units the model lacks the binary or kernel feature for). Default is none

@@ -102,6 +102,22 @@ node_systemd_service_restart_total{name="quotaon.service"} 3'
 node_systemd_unit_state{name="systemd-fsck@dev-disk-by\\x2duuid-1234.service",state="failed",type="service"} 1'
 }
 
+@test "--ignore leaves the listed services out of the failed ones, but not out of the restart counts" {
+  run "${SCRIPT}" --output "${OUT}" --ignore 'other.service,quotaon.service'
+  assert_success
+  run metrics
+  assert_output 'node_systemd_unit_state{name="systemd-fsck@dev-disk-by\\x2duuid-1234.service",state="failed",type="service"} 1
+node_systemd_service_restart_total{name="docker.service"} 12
+node_systemd_service_restart_total{name="quotaon.service"} 3'
+}
+
+@test "--ignore matches whole service names only" {
+  run "${SCRIPT}" --output "${OUT}" --ignore 'quotaon'
+  assert_success
+  run grep -c '^node_systemd_unit_state{' "${OUT}"
+  assert_output 2
+}
+
 @test "without any service it doesn't call systemctl show" {
   : > "${FAILED}"
   : > "${ALL}"

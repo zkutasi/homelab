@@ -1,3 +1,3 @@
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
-* * * * * root /usr/local/bin/systemd-units-exporter --output {{ node_exporter_textfiles_dir }}/systemd-units.prom
+* * * * * root /usr/local/bin/systemd-units-exporter --output {{ node_exporter_textfiles_dir }}/systemd-units.prom{% if systemd_units_exporter_ignore | default([]) %} --ignore {{ systemd_units_exporter_ignore | join(',') }}{% endif %}
