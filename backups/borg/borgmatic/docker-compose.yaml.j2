@@ -2,7 +2,7 @@ services:
   borgmatic:
     container_name: borgmatic
     environment:
-      - BACKUP_CRON={{ backup_cron | default('') }}
+      - BACKUP_CRON={{ backup_cron | default('false', true) }}
       - CRON_COMMAND=/usr/local/bin/borgmatic --stats -v 1 2>&1
       - TZ={{ timezone }}
     hostname: {{ id }}-borgmatic

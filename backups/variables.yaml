@@ -28,7 +28,7 @@ backup_cron:
   level: host
   type: string
   example: 0 3 * * *
-  description: The cron pattern when to execute the backups, default is empty, meaning nothing will be done automatically
+  description: The cron pattern when to execute the backups (Borgmatic and Kopia). If not set, neither backs up on a schedule
 backup_exclude_patterns:
   required: false
   level: host

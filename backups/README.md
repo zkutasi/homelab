@@ -183,7 +183,7 @@ Variables that are shared more widely than this group of Apps are not listed her
     |backups_gid|backupserver|M|The Group ID Synology created for the backup group|
     |backupserver_hostname|host|M|The hostname or IP address of the backupserver from the point of client. This can be different if the backupserver is on your LAN or external, from the point of the corresponding client|
     |backupfolders|host|M|A list containing the folders to back up on the client. Each will be mounted under a single root folder that will be backed up|
-    |backup_cron|host|O|The cron pattern when to execute the backups, default is empty, meaning nothing will be done automatically|
+    |backup_cron|host|O|The cron pattern when to execute the backups (Borgmatic and Kopia). If not set, neither backs up on a schedule|
     |backup_exclude_patterns|host|O|A list of things to exclude from the backup. Default is *.log.|
 
 ## Update the backed up folders
