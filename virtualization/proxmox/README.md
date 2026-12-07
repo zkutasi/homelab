@@ -81,3 +81,5 @@ Run any of them with:
 ## Commands
 
 ## Notable comments
+
+- `configure-proxmox-metrics.yaml` passes the InfluxDB token to `pvesh create|set --token`, as pvesh takes it no other way, so it shows in `ps` on the Proxmox hosts while pvesh runs. This is accepted: the call takes milliseconds and the tasks set `no_log`, so the token reaches neither the output nor the journal

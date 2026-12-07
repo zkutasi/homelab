@@ -48,3 +48,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 - ntopng opens the capture as root, then runs as the image's own `ntopng` user.
   - That user's uid and gid come from the Debian package in the image and change between image builds (994:989 in early 2026, 999:995 at the current digest). After an image update, check that `ntopng/` on the host belongs to the new `docker exec ntopng id ntopng`, and chown it if not; otherwise ntopng can't write its data.
+- ntopng and the bundled Valkey read their settings, the Redis password included, from `ntopng.conf` and `valkey.conf` (mode 0600, rendered from `config/templates/`), not from their command lines, so the password stays out of `ps`. Valkey reads its file as the image's `valkey` user (uid 999), which owns it.

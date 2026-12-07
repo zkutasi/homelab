@@ -1,0 +1,9 @@
+.. | select(tag == "!!map" and has("name") and (has("hosts") | not) and .no_log != true)
+| . as $task
+| to_entries[]
+| select(
+    (.key | test("^((ansible\.(builtin|legacy)\.)?(command|shell|raw)|(community\.docker\.)?docker_(compose_v2|container)_exec)$")
+      and (.value | to_yaml | test("\{\{[^}]*(" + strenv(SECRET_NAME) + ")[^}]*\}\}")))
+    or (.key | test("^(ansible\.(builtin|legacy)\.)?slurp$") and (.value | to_yaml | test("\.(key|pw)\b|privkey")))
+    or (.key | test("^(kubernetes\.core\.)?k8s$") and (.value | to_yaml | test("kind: Secret")) and (.value | to_yaml | test("\{\{"))))
+| filename + ":" + ($task | line) + ": " + $task.name

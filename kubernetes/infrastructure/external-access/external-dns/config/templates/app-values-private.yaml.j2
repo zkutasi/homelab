@@ -1,5 +1,10 @@
 extraArgs:
   - "--pihole-api-version=6"
   - "--pihole-server={{ pihole_address }}"
-  - "--pihole-password={{ pihole_password }}"
   - "--pihole-tls-skip-verify"
+env:
+  - name: EXTERNAL_DNS_PIHOLE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: external-dns-pihole
+        key: password

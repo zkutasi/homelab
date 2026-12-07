@@ -77,7 +77,7 @@ Now attach into the client UIs one by one and initiate a snapshot of the folder 
 For Windows clients or for clients not capable to be in automations, do the following:
 
 1. Install the client UI application manually
-2. Create a user@host user in the Repository Server to be able to connect: `docker exec -ti kopia kopia server users add <username>@<host> --user-password=<password>`
+2. Create a user@host user in the Repository Server to be able to connect: `docker exec -ti kopia kopia server users add <username>@<host> --ask-password` (it asks for the password, which keeps it out of the process list and the shell history)
 3. Restart the server docker container (`docker compose down; docker compose up -d`) or reload the config (or wait 5-10 minutes)
 4. Connect on the client UI to the Repository Server (using the URL, the fingerprint and the client password). Do not forget to set the same username@host that was created before.
 
@@ -94,6 +94,7 @@ For Windows clients or for clients not capable to be in automations, do the foll
 - Remote clients can only connect after the Server has established connection to its own filesystem
 - The same ENV variable means different things in the Repository Server and on a client (like the SERVER_PASSWORD), so watch out for this
 - Policy updates or any notable change require either a Server restart or a CLI server refresh
+- The server's credentials reach Kopia through `KOPIA_SERVER_USERNAME`, `KOPIA_SERVER_PASSWORD` and `KOPIA_SERVER_CONTROL_PASSWORD`, not its command line, so they don't show in `ps`; `kopia server refresh` inside the container reads the same variables. Only `kopia server users add --user-password` in `configure-kopia.yaml` still passes a password as an argument, briefly, since Kopia has no other non-interactive input for it (its task sets `no_log`)
 - If you ever need to migrate the server's backup-folder, here is what I have used, between two Synology devices:
 
     ```bash

@@ -64,3 +64,4 @@
       ansible.builtin.command:
         cmd: rustdesk --password {{ rustdesk_password }}
       changed_when: true
+      no_log: true

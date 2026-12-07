@@ -30,5 +30,7 @@
       - name: repo
     docker_compose_template_files_copy:
       - name: etc-borgmatic/config.yaml
+      - name: etc-borgmatic/borgwarehouse-auth.header
+        file_mode: "0600"
     borgwarehouse_repo_id: "{{ hostvars[groups['backupserver'][0]].borgwarehouse_repos.json.repoList | community.general.json_query('[?alias==`' + inventory_hostname + '`].repositoryName') | first }}"
     docker_ipv6_ipam_subnet: "{{ docker_ipv6_ipam_subnet_borgmatic }}"

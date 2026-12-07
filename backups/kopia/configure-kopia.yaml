@@ -54,6 +54,7 @@
           --user-password={{ kopia_client_password }}"
       loop: "{{ groups['backupclient'] }}"
       when: hostvars[item].ansible_user + '@' + hostvars[item].id not in kopia_repo_users.stdout
+      no_log: true
     - name: Print the current users again
       ansible.builtin.debug:
         msg: "{{ kopia_repo_users.stdout | split('\n') }}"
@@ -105,6 +106,4 @@
         service: kopia
         command: "kopia server refresh
           --address https://{{ backupserver_hostname }}:{{ port_kopia }}
-          --server-cert-fingerprint {{ hostvars[groups['backupserver'][0]].kopia_server_fingerprint }}
-          --server-control-username {{ kopia_server_username }}
-          --server-control-password {{ kopia_server_password }}"
+          --server-cert-fingerprint {{ hostvars[groups['backupserver'][0]].kopia_server_fingerprint }}"

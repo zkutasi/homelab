@@ -53,6 +53,7 @@
             {{ snmp_username }}
           when: snmp_username not in snmp_users.stdout_lines
           changed_when: true
+          no_log: true
           notify: Restart snmpd
         - name: Make sure snmpd service is running
           ansible.builtin.systemd_service:

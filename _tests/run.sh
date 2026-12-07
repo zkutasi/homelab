@@ -13,8 +13,9 @@ function usage() {
     echo "  --all         All of the suites below: bats, renovate, render, render-k8s, molecule, lint"
     echo "  --bats        The bats tests of the given files or folders, or of all of _tests/bats; with --changed, only the"
     echo "                test files that cover the changed files (see the '# covers:' headers), all of them for a harness change"
-    echo "  --lint        ansible-lint on the whole repository, inside the execution environment; with --changed, only the changed"
-    echo "                YAML files, and the roles of changed role files with the playbooks that use them"
+    echo "  --lint        ansible-lint on the whole repository, inside the execution environment, and the check that tasks"
+    echo "                pass no secret to a module without no_log (_tests/lint/check-no-log.sh); with --changed, only the"
+    echo "                changed YAML files, and the roles of changed role files with the playbooks that use them"
     echo "  --molecule    The Molecule scenarios of the given roles, or of all roles that have some, in the execution"
     echo "                environment (_tests/molecule/molecule.sh); with --changed, only those of the changed roles"
     echo "  --render      Render the Docker Apps against their test inventories and check them (_tests/render/render.sh);"
@@ -175,13 +176,14 @@ function suite_renovate() (
 function suite_lint() (
   PATHS=()
   # With changed files: a changed YAML file is linted itself, a changed role file its role and every playbook that
-  # uses the role; a change to the lint or Ansible configuration, or to the execution environment, lints everything
+  # uses the role; a change to the lint or Ansible configuration, the execution environment, the no_log check or the
+  # masking callback (its secret name pattern) lints everything
   if [ "${CHANGED}" -eq 1 ]; then
     declare -A PICKED
     FULL=0
     for FILE in "${TARGETS[@]}"; do
       case "${FILE}" in
-        .ansible-lint|ansible.cfg|automation/ansible/ansible-execution-environment/*)
+        .ansible-lint|ansible.cfg|automation/ansible/ansible-execution-environment/*|_tests/lint/*|automation/ansible/callback_plugins/*)
           FULL=1
           ;;
         automation/ansible/roles/*/*)
@@ -214,9 +216,12 @@ function suite_lint() (
       echo "INFO: Linting ${#PATHS[@]} changed or affected path(s)"
     fi
   fi
+  FAILED=0
+  "${REPO_ROOT}/_tests/lint/check-no-log.sh" "${PATHS[@]}" || FAILED=1
   EE_IMAGE=$(yq '.ansible-navigator.execution-environment.image' "${REPO_ROOT}/.ansible-navigator.yaml")
-  exec docker run --rm "${TTY[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp \
-    -v "${REPO_ROOT}:/code" -w /code --entrypoint ansible-lint "${EE_IMAGE}" "${PATHS[@]}"
+  docker run --rm "${TTY[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp \
+    -v "${REPO_ROOT}:/code" -w /code --entrypoint ansible-lint "${EE_IMAGE}" "${PATHS[@]}" || FAILED=1
+  exit "${FAILED}"
 )
 
 function suite_bats() (

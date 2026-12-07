@@ -12,3 +12,10 @@
         owner: 999  # ntopng
         group: 989  # ntopng
       - name: redis
+    docker_compose_template_files_copy:
+      - name: ntopng.conf
+        file_mode: "0600"
+      - name: valkey.conf
+        file_mode: "0600"
+        owner: 999  # valkey
+        group: 999  # valkey

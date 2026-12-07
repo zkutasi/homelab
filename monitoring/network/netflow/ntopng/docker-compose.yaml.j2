@@ -4,13 +4,7 @@ services:
       - NET_ADMIN
       - NET_RAW
     command:
-      - --community
-      - --interface
-      - {{ ntopng_interface}}
-      - --local-networks
-      - {{ network_subnet }}
-      - --redis
-      - 127.0.0.1:{{ port_ntopng_redis }}:{{ ntopng_redis_password }}
+      - /etc/ntopng/ntopng.conf
     container_name: ntopng
     depends_on:
       ntopng-redis:
@@ -31,9 +25,10 @@ services:
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/ntopng:/var/lib/ntopng:rw
+      - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/ntopng.conf:/etc/ntopng/ntopng.conf:ro
 
   ntopng-redis:
-    command: valkey-server --appendonly yes --requirepass {{ ntopng_redis_password }}
+    command: valkey-server /usr/local/etc/valkey/valkey.conf
     container_name: ntopng-redis
     environment:
       - PUID={{ ansible_user_uid }}
@@ -48,3 +43,4 @@ services:
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/redis:/data:rw
+      - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/valkey.conf:/usr/local/etc/valkey/valkey.conf:ro

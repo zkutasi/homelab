@@ -11,17 +11,11 @@ services:
       - --tls-key-file=/ssl-certs/privkey.pem
 {% if inventory_hostname in groups['backupserver'] %}
       - --address=0.0.0.0:51515
-      - --server-username={{ kopia_server_username }}
-      - --server-password={{ kopia_server_password }}
       - --server-control-username={{ kopia_server_username }}
-      - --server-control-password={{ kopia_server_password }}
 {% else %}
       # - --no-ui
       - --address=0.0.0.0:51515
-      - --server-username={{ kopia_server_username }}
-      - --server-password={{ kopia_server_password }}
       - --server-control-username={{ kopia_server_username }}
-      - --server-control-password={{ kopia_server_password }}
 {% endif %}
     container_name: kopia
     environment:
@@ -30,6 +24,9 @@ services:
 {% else %}
       - KOPIA_PASSWORD={{ kopia_client_password }}
 {% endif %}
+      - KOPIA_SERVER_USERNAME={{ kopia_server_username }}
+      - KOPIA_SERVER_PASSWORD={{ kopia_server_password }}
+      - KOPIA_SERVER_CONTROL_PASSWORD={{ kopia_server_password }}
       - TZ={{ timezone }}
       - USER={{ ansible_user }}
     healthcheck:

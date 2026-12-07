@@ -57,3 +57,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- The Pi-hole password reaches external-dns through the `external-dns-pihole` Secret, which `generate-configuration.yaml` writes into `extra-manifests/`, as the `EXTERNAL_DNS_PIHOLE_PASSWORD` env, not as a command line argument. A pod reads it only when it starts: after changing the password, regenerate, redeploy, then `kubectl -n external-dns rollout restart deployment external-dns`

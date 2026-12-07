@@ -291,6 +291,8 @@ How this repository is organised and the conventions every App follows. Follow t
   - The stdout callback `masked_default` (`automation/ansible/callback_plugins/`) replaces the values of inventory variables whose names contain `password`, `passwd`, `token`, `secret`, `api_key`/`apikey`, `authkey`, `passphrase`, `authentication` or a `pat` word, or end in `_key` or `_pass` (also keys at any depth inside a variable), and their base64 form, with `********` in task results and diffs. So secret variables are named that way; values under 6 characters are left alone.
   - Secrets that tasks return, such as API tokens, JWTs, session ids and cookies, are learned from the task results: values of 16 characters or more under keys named like the variables above, or containing `jwt`, `sid`, `cookie`, `session` or `authorization`, are masked from that result on. They are still never printed with `debug`.
   - `_tests/run.sh --render` runs with diffs on and fails when a value of a secret-named test inventory variable shows unmasked in the output.
+  - `ansible.cfg` sets `no_target_syslog`, so modules don't log their arguments to the targets' journals. Tasks that pass a secret on a command line also set `no_log: true`; the command still shows in `ps` while it runs.
+  - `_tests/run.sh --lint` fails when a task passes a secret-named variable to `command`, `shell`, `raw` or a Docker exec, slurps a key or `.pw` file, or builds a k8s Secret from templated data, without `no_log: true`.
 
 #### Docker Apps
 
@@ -389,7 +391,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - `_tests/run.sh` runs the test suites in containers. There is no default: every run names its suites, or `--all` for every one of them:
   - `--bats` for the bats tests in `_tests/bats`;
   - `--renovate` for the Renovate extraction check;
-  - `--lint` for ansible-lint in the execution environment;
+  - `--lint` for ansible-lint in the execution environment, and the check that no task passes a secret to a module without `no_log`;
   - `--render` and `--render-k8s` for the render tests below;
   - `--molecule` for the role scenarios.
 - Several suites run in the order given, each of them even when an earlier one failed, and the run fails if any did. `--changed <files>` applies to all of them: each suite selects what the changed files affect (ansible-lint the changed YAML files, and for a changed role file the role and the playbooks that use it), and the Renovate check runs only when `renovate.json` or `_tests/renovate/` changed. Test files or role names without `--changed` need a single suite.
@@ -411,7 +413,7 @@ How this repository is organised and the conventions every App follows. Follow t
   - the render tests for the Docker Apps and for the Kubernetes Apps whose files changed;
   - the Molecule scenarios of the changed roles and of the roles whose scenarios use them;
   - the Renovate check when `renovate.json` or its fixtures change;
-  - ansible-lint of the changed Ansible files, and of the roles and playbooks they affect.
+  - ansible-lint and the `no_log` check of the changed Ansible files, and of the roles and playbooks they affect.
 - To run them:
   - `pre-commit run --hook-stage manual` for the staged files;
   - `pre-commit run --hook-stage manual --all-files` for everything;
