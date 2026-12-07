@@ -28,7 +28,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |dockpeek_secret_key|all|M|A randomly generated secret|
+    |dockpeek_secret_key|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
     |dockpeek_username|all|M|The login username|
     |dockpeek_password|all|M|The login password|
     |port_dockpeek|all|M|The port of the Docker socket proxy on each host that Dockpeek connects to, the same as `port_docker_socket_proxy`|

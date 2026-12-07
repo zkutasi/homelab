@@ -30,7 +30,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |immich_api_key|all|O|API key for external apps to access Immich. If not set, the widget is not shown|
     |kopia_server_password|all|O|The above user's password. If not set, the widget is not shown|
     |kopia_server_username|all|O|The Kopia central server username, also acts as the control-server username. If not set, the widget is not shown|
-    |netalertx_api_token|all|O|API token for interacting with the service from other Apps. If not set, the widget is not shown|
+    |netalertx_api_token|all|O|API token for the API and its metrics, set into NetAlertX on every start. Any random letters and digits, e.g. from `openssl rand -hex 20`. If not set, the widget is not shown|
     |omv_password|all|O|The password of an OMV web UI user, for API access. If not set, the widget is not shown|
     |omv_username|all|O|The username of an OMV web UI user, for API access. If not set, the widget is not shown|
     |pihole_apikey|all|O|The API key (app password) of the Primary Pi-hole instance, generated on its web UI. If not set, the widget is not shown|

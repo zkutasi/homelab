@@ -1,7 +1,7 @@
 dockhand_agent_token:
   required: true
   type: string
-  description: The token to securely communicate with the Agent
+  description: The token to securely communicate with the Agent, e.g. from `openssl rand -hex 32`
 dockhand_database_password:
   required: true
   type: string

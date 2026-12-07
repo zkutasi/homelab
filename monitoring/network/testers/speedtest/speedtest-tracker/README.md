@@ -26,26 +26,20 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |speedtest_tracker_api_key|all|O|An API token generated on the Speedtest Tracker UI|
     |speedtest_tracker_schedule|all|M|A cron-expression to specify how many times a test should be scheduled|
-    |speedtest_tracker_app_key|all|M|A generated App-Key|
+    |speedtest_tracker_app_key|all|M|A Laravel App-key, `base64:` and 32 random bytes in base64, from `echo "base64:$(openssl rand -base64 32)"`|
     |speedtest_tracker_app_url|all|M|The App URL used in notifications and emails|
     |port_speedtest_tracker_http|all|M|The host port of the Speedtest Tracker web UI over HTTP, also serving its metrics|
     |port_speedtest_tracker_https|all|M|The host port of the Speedtest Tracker web UI over HTTPS|
 
 ### Deploy the app
 
-1. Generate an APP_KEY for encryption with the following command
-
-    ```bash
-    echo -n 'base64:'; openssl rand -base64 32;
-    ```
-
-2. Generate configuration from the Ansible inventory
+1. Generate configuration from the Ansible inventory
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook monitoring/network/testers/speedtest/speedtest-tracker/generate-configuration.yaml --no-check
     ```
 
-3. Install with the provided script
+2. Install with the provided script
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook monitoring/network/testers/speedtest/speedtest-tracker/deploy-speedtest-tracker.yaml --no-check

@@ -1,7 +1,7 @@
 checkmate_jwt_secret:
   required: true
   type: string
-  description: A randomly generated secret
+  description: A randomly generated secret, e.g. from `openssl rand -hex 32`
 checkmate_url:
   required: true
   type: string

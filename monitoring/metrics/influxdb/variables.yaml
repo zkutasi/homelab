@@ -9,7 +9,7 @@ influxdb_password:
 influxdb_admin_token:
   required: true
   type: string
-  description: A randomly generated API token for the admin user
+  description: A randomly generated API token for the admin user, e.g. from `openssl rand -hex 32`
 influxdb_hostname:
   required: false
   type: string

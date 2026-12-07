@@ -9,4 +9,4 @@ snmp_priv_pass:
 librenms_appkey:
   required: true
   type: string
-  description: Generate a Laravel App-key with this [Laravel Key Generator](https://generate-random.org/laravel-key-generator)
+  description: A Laravel App-key, `base64:` and 32 random bytes in base64, from `echo "base64:$(openssl rand -base64 32)"`

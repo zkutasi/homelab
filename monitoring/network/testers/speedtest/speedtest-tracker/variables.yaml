@@ -9,7 +9,7 @@ speedtest_tracker_schedule:
 speedtest_tracker_app_key:
   required: true
   type: string
-  description: A generated App-Key
+  description: A Laravel App-key, `base64:` and 32 random bytes in base64, from `echo "base64:$(openssl rand -base64 32)"`
 speedtest_tracker_app_url:
   required: true
   type: string

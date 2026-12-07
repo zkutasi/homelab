@@ -26,7 +26,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |nutify_secret_key|all|M|A string to encrypt the database with|
+    |nutify_secret_key|all|M|A string of at least 32 characters to encrypt the database with, e.g. from `openssl rand -hex 32`|
     |port_nutify_web|all|O|The port of the Nutify web UI (5050 by default)|
 
 ### Deploy the app

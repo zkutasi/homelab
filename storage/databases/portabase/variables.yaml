@@ -7,7 +7,7 @@ portabase_url:
 portabase_secret:
   required: true
   type: string
-  description: A randomly generated secret
+  description: A randomly generated secret, e.g. from `openssl rand -hex 32`
 portabase_edge_key:
   required: true
   type: string

@@ -25,7 +25,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |port_tugtainer_agent|all|M|The host port of the Tugtainer agents|
-    |tugtainer_agent_secret|all|M|A randomly generated secret shared between the central component and the agents|
+    |tugtainer_agent_secret|all|M|A randomly generated secret shared between the central component and the agents, e.g. from `openssl rand -hex 32`|
 
 ### Deploy the central component
 

@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |pdfding_secret_key|all|M|A randomly generated secret|
+    |pdfding_secret_key|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
     |pdfding_hostname|all|M|The App's hostname, required due to ALLOWED_HOSTS|
 
 ### Deploy the app

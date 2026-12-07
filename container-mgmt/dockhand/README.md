@@ -24,7 +24,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |dockhand_agent_token|all|M|The token to securely communicate with the Agent|
+    |dockhand_agent_token|all|M|The token to securely communicate with the Agent, e.g. from `openssl rand -hex 32`|
     |dockhand_database_password|all|M|The Database password to use|
     |dockhand_url|all|M|The URL of the central Dockhand, used to register the agents as environments|
     |port_dockhand|all|M|The host port of the Dockhand agents|

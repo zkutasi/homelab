@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |nexterm_encryption_key|all|M|The encryption key used|
+    |nexterm_encryption_key|all|M|The key encrypting the stored credentials, 64 hex characters, from `openssl rand -hex 32`|
 
 ### Deploy the app
 

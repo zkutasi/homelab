@@ -22,9 +22,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |patchmon_redis_password|all|M|A randomly generated password for the bundled Redis instance|
+    |patchmon_redis_password|all|M|A randomly generated password for the bundled Redis instance, of letters and digits only, e.g. from `openssl rand -hex 32`|
     |patchmon_database_password|all|M|The Postgres database password|
-    |patchmon_jwt_secret|all|M|A randomly generated secret|
+    |patchmon_jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 64`|
 
 ### Deploy the app
 

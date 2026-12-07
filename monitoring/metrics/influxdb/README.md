@@ -27,7 +27,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |influxdb_user|all|M|The username of the admin user to create|
     |influxdb_password|all|M|The password of the admin user|
-    |influxdb_admin_token|all|M|A randomly generated API token for the admin user|
+    |influxdb_admin_token|all|M|A randomly generated API token for the admin user, e.g. from `openssl rand -hex 32`|
     |influxdb_hostname|all|O|The hostname InfluxDB is reachable on|
     |port_influxdb|all|O|The port InfluxDB is reached on (e.g. 443 behind the reverse proxy)|
 

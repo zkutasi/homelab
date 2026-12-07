@@ -27,7 +27,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |portabase_url|all|M|The URL to access Portabase on|
-    |portabase_secret|all|M|A randomly generated secret|
+    |portabase_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
     |portabase_edge_key|all|M|The central server's key for the agents|
     |grimmory_db_user_password|all|O|The DB user password. If not set, that database is not configured in Portabase|
     |paperless_ngx_db_password|all|O|The Postgres database password. If not set, that database is not configured in Portabase|

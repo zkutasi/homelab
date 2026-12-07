@@ -1,4 +1,4 @@
 nexterm_encryption_key:
   required: true
   type: string
-  description: The encryption key used
+  description: The key encrypting the stored credentials, 64 hex characters, from `openssl rand -hex 32`

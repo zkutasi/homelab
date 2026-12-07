@@ -9,7 +9,7 @@ homelable_auth_password:
 homelable_secret_key:
   required: true
   type: string
-  description: A randomly generated secret
+  description: A randomly generated secret, e.g. from `openssl rand -hex 32`
 homelable_url:
   required: true
   type: string

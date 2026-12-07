@@ -13,7 +13,7 @@ wygiwyh_database_password:
 wygiwyh_secret_key:
   required: true
   type: string
-  description: A randomly generated secret
+  description: A randomly generated secret, e.g. from `openssl rand -hex 32`
 wygiwyh_url:
   required: true
   type: string

@@ -1,11 +1,11 @@
 kener_redis_password:
   required: true
   type: string
-  description: A randomly generated password for the bundled Redis instance
+  description: A randomly generated password for the bundled Redis instance, of letters and digits only, e.g. from `openssl rand -hex 32`
 kener_secret_key:
   required: true
   type: string
-  description: A randomly generated secret
+  description: A randomly generated secret, e.g. from `openssl rand -hex 32`
 kener_url:
   required: true
   type: string

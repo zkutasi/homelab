@@ -22,8 +22,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |kener_redis_password|all|M|A randomly generated password for the bundled Redis instance|
-    |kener_secret_key|all|M|A randomly generated secret|
+    |kener_redis_password|all|M|A randomly generated password for the bundled Redis instance, of letters and digits only, e.g. from `openssl rand -hex 32`|
+    |kener_secret_key|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
     |kener_url|all|M|The full URL the app is reached on (e.g. `https://kener.example.home`)|
 
 ### Deploy the app

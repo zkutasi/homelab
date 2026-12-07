@@ -25,7 +25,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |wygiwyh_admin_email|all|M|The email of the first WYGIWYH admin, which is also its login, created on the first start|
     |wygiwyh_admin_password|all|M|The password of that admin|
     |wygiwyh_database_password|all|M|The Postgres database password|
-    |wygiwyh_secret_key|all|M|A randomly generated secret|
+    |wygiwyh_secret_key|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
     |wygiwyh_url|all|M|The full used URL in the browser, for CSRF protection, hostname part only|
 
 ### Deploy the app
