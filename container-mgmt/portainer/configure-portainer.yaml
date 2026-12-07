@@ -23,12 +23,12 @@
     - name: Call the REST API
       ansible.builtin.include_role:
         name: rest-api
-      when: not (portainer_urls.json | selectattr('URL', 'contains', 'tcp://' + hostvars[item].ansible_host + ':9001'))
+      when: not (portainer_urls.json | selectattr('URL', 'contains', 'tcp://' ~ hostvars[item].ansible_host ~ ':' ~ hostvars[item].port_portainer_agent))
       loop: "{{ groups['docker'] }}"
       loop_control:
         label: "{{ hostvars[item].id }}"
       vars:
-        rest_api_data: Name={{ hostvars[item].id }}&EndpointCreationType=2&ContainerEngine=docker&URL=tcp://{{ hostvars[item].ansible_host }}:9001&TLS=true&TLSSkipVerify=true&TLSSkipClientVerify=true
+        rest_api_data: Name={{ hostvars[item].id }}&EndpointCreationType=2&ContainerEngine=docker&URL=tcp://{{ hostvars[item].ansible_host }}:{{ hostvars[item].port_portainer_agent }}&TLS=true&TLSSkipVerify=true&TLSSkipClientVerify=true
   vars:
     rest_api_url: "{{ portainer_hostname }}"
     rest_api_endpoint: "/api/endpoints"

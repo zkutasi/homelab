@@ -27,7 +27,7 @@
         rest_api_data:
           id: "{{ hostvars[item].id }}"
           label: "{{ hostvars[item].id }}"
-          url: "http://{{ hostvars[item].ansible_host }}:4999"
+          url: "http://{{ hostvars[item].ansible_host }}:{{ hostvars[item].port_portracker }}"
           type: "peer"
           unreachable: 1
           platform_type: "unknown"

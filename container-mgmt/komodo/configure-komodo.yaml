@@ -28,7 +28,7 @@
     - name: Call the REST API
       ansible.builtin.include_role:
         name: rest-api
-      when: not (komodo_servers.json | selectattr('info.address', 'contains', 'https://' + hostvars[item].ansible_host + ':8120'))
+      when: not (komodo_servers.json | selectattr('info.address', 'contains', 'https://' ~ hostvars[item].ansible_host ~ ':' ~ hostvars[item].port_komodo_periphery))
       loop: "{{ groups['docker'] }}"
       loop_control:
         label: "{{ hostvars[item].id }}"
@@ -38,7 +38,7 @@
           params:
             name: "{{ hostvars[item].id }}"
             config:
-              address: "https://{{ hostvars[item].ansible_host }}:8120"
+              address: "https://{{ hostvars[item].ansible_host }}:{{ hostvars[item].port_komodo_periphery }}"
               enabled: true
               auto_prune: false
   vars:
