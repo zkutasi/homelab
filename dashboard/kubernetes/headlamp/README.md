@@ -46,4 +46,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Notable comments
 
-- I had to bypass the authentication as it only supports OIDC and token-based ones. Used [this issue](https://github.com/kubernetes-sigs/headlamp/issues/1801) as inspiration.
+- I had to bypass the authentication as it only supports OIDC and token-based ones. Used [this issue](https://github.com/kubernetes-sigs/headlamp/issues/1801) as inspiration. Headlamp reads the cluster through a kubeconfig that uses its pod's own service account, which the chart binds to `cluster-admin`, so no token is created for its login screen.

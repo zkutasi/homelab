@@ -30,7 +30,3 @@ done
     --repo-url "${REPO_URL}" \
     --version "${VERSION}" \
     "${EXTRA_PARAMS[@]}"
-
-# kubectl -n $NS create serviceaccount headlamp-admin
-# kubectl create clusterrolebinding headlamp-admin --serviceaccount=$NS:headlamp-admin --clusterrole=cluster-admin
-# kubectl -n $NS create token headlamp-admin
