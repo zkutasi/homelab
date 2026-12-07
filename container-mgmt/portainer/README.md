@@ -27,7 +27,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |portainer_hostname|all|M|The URL of the Portainer service, to access its REST API|
-    |portainer_access_token|all|M|An access token generated on the Portainer UI, to access its REST API|
+    |portainer_admin_username|all|M|The admin's username, to log in to the REST API; admin on a fresh install, as Portainer names the admin it creates so|
+    |portainer_admin_password|all|M|The admin's password, set on the first start and used to log in to the REST API|
     |port_portainer_agent|all|M|The host port of the Portainer agents|
 
 ### Deploy the central component
@@ -43,13 +44,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ```bash
     ./deploy-k8s.sh
     ```
-
-### Post deployment of the central component
-
-1. Generate an access token to access the REST API:
-    1. Log into the UI
-    2. Go to My Account (top right corner) -> Access token, and add a new one
-    3. Place this access token into the inventory as `portainer_access_token` into the `all` group_vars file
 
 ### Deploy the agents
 
@@ -73,4 +67,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Notable comments
 
+- The admin is created on the first start through Portainer's `--admin-password` flag, with a bcrypt hash of `portainer_admin_password`. The chart has no setting for container arguments, so the flag goes in through `feature.flags`, which it passes on as they are. The hash's salt comes from the username and the hostname, so the arguments, and with them the pod, only change when one of the three does. Once an admin exists, Portainer skips the flag: a changed password in the inventory doesn't reach it.
+- `configure-portainer.yaml` logs in with the admin's credentials (`login-portainer.yaml`) and calls the REST API with the token it gets back, so no access token is made by hand.
 - The agents have no healthcheck: a `/ping` check was tried and removed, as it failed at random and left zombie processes (the agent runs as PID 1 and doesn't reap them).

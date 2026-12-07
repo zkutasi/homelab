@@ -1,0 +1,3 @@
+feature:
+  flags:
+    - --admin-password={{ portainer_admin_password | password_hash('bcrypt', salt=((portainer_admin_username ~ '@' ~ portainer_hostname) | hash('sha256'))[:21] ~ '.') }}

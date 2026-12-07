@@ -1,0 +1,21 @@
+- name: Log in to Portainer
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Call the REST API
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "portainer_login"
+    - name: Set fact for the JWT
+      ansible.builtin.set_fact:
+        portainer_jwt: "{{ portainer_login.json.jwt }}"
+  vars:
+    rest_api_url: "{{ portainer_hostname }}"
+    rest_api_endpoint: "/api/auth"
+    rest_api_method: "POST"
+    rest_api_run_in_check_mode: true
+    rest_api_data:
+      Username: "{{ portainer_admin_username }}"
+      Password: "{{ portainer_admin_password }}"
+    rest_api_body_format: "json"

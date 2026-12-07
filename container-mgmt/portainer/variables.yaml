@@ -4,10 +4,14 @@ portainer_hostname:
   format: url
   example: https://portainer.kubernetes.example.com
   description: The URL of the Portainer service, to access its REST API
-portainer_access_token:
+portainer_admin_username:
   required: true
   type: string
-  description: An access token generated on the Portainer UI, to access its REST API
+  description: The admin's username, to log in to the REST API; admin on a fresh install, as Portainer names the admin it creates so
+portainer_admin_password:
+  required: true
+  type: string
+  description: The admin's password, set on the first start and used to log in to the REST API
 port_portainer_agent:
   required: true
   type: int

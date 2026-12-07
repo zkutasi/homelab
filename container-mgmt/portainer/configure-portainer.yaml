@@ -1,3 +1,5 @@
+- name: Log in to Portainer
+  ansible.builtin.import_playbook: login-portainer.yaml
 - name: List all environments on the REST API
   hosts: localhost
   tasks:
@@ -14,7 +16,7 @@
     rest_api_endpoint: "/api/endpoints"
     rest_api_method: "GET"
     rest_api_headers:
-      X-API-Key: "{{ portainer_access_token }}"
+      Authorization: "Bearer {{ hostvars['localhost'].portainer_jwt }}"
 - name: Register in new docker endpoints
   hosts: localhost
   tasks:
@@ -33,7 +35,7 @@
     rest_api_method: "POST"
     rest_api_headers:
       Content-Type: "application/x-www-form-urlencoded; charset=utf-8"
-      X-API-Key: "{{ portainer_access_token }}"
+      Authorization: "Bearer {{ hostvars['localhost'].portainer_jwt }}"
 - name: Register in the Kubernetes endpoint
   hosts: localhost
   tasks:
@@ -49,4 +51,4 @@
     rest_api_method: "POST"
     rest_api_headers:
       Content-Type: "application/x-www-form-urlencoded; charset=utf-8"
-      X-API-Key: "{{ portainer_access_token }}"
+      Authorization: "Bearer {{ hostvars['localhost'].portainer_jwt }}"

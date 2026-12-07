@@ -1,1 +1,6 @@
-# The usual setup: Portainer's manifests only use the cluster's internal domain, from the base inventory
+# The usual setup: the admin and the URL Portainer is reached at; the manifests use the cluster's internal domain, from the base inventory
+all:
+  vars:
+    portainer_hostname: https://portainer.kubernetes.example.com
+    portainer_admin_username: admin
+    portainer_admin_password: test-admin-password
