@@ -2,6 +2,6 @@
 all:
   vars:
     homelable_auth_username: admin
-    homelable_auth_password_hash: $2b$12$abcdefghijklmnopqrstuuJ6tP2kSIDtRZ4X5sHVi7pH9Vy7G0n3a
+    homelable_auth_password: test-password
     homelable_secret_key: test-secret-key
     homelable_url: https://homelable.kubernetes.example.com

@@ -5,7 +5,7 @@ workload:
         backend:
           env:
             AUTH_USERNAME: {{ homelable_auth_username }}
-            AUTH_PASSWORD_HASH: '{{ homelable_auth_password_hash }}'
+            AUTH_PASSWORD_HASH: '{{ homelable_auth_password | password_hash('bcrypt', salt=((homelable_auth_username ~ '@' ~ homelable_url) | hash('sha256'))[:21] ~ '.') }}'
             CORS_ORIGINS: "[\"{{ homelable_url }}\"]"
             SCANNER_RANGES: "[\"{{ network_subnet }}\"]"
             SECRET_KEY: "{{ homelable_secret_key }}"

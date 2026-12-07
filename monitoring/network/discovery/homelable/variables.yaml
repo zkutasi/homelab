@@ -2,10 +2,10 @@ homelable_auth_username:
   required: true
   type: string
   description: The login username
-homelable_auth_password_hash:
+homelable_auth_password:
   required: true
   type: string
-  description: The hash of the login password (not the password itself)
+  description: The login password
 homelable_secret_key:
   required: true
   type: string
