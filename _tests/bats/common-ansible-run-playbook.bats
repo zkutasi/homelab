@@ -64,7 +64,7 @@ function make_navigator() {
   make_navigator
   run "${RUNNER}" --playbook site.yaml --extra-args --become
   assert_success
-  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --become --check --diff"
+  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --senv ANSIBLE_CALLBACK_PLUGINS=${FAKE_REPO}/automation/ansible/callback_plugins --become --check --diff"
 }
 
 # --- the command line ---
@@ -74,36 +74,36 @@ function make_navigator() {
   run "${RUNNER}" --playbook site.yaml
   assert_success
   assert_output --partial "Using ansible-navigator..."
-  assert_output --partial "Executing command: ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --check --diff"
-  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --check --diff"
+  assert_output --partial "Executing command: ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --senv ANSIBLE_CALLBACK_PLUGINS=${FAKE_REPO}/automation/ansible/callback_plugins --check --diff"
+  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --senv ANSIBLE_CALLBACK_PLUGINS=${FAKE_REPO}/automation/ansible/callback_plugins --check --diff"
 }
 
 @test "--no-check and --no-diff drop their flags" {
   make_navigator
   run "${RUNNER}" --playbook site.yaml --no-check
-  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --diff"
+  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --senv ANSIBLE_CALLBACK_PLUGINS=${FAKE_REPO}/automation/ansible/callback_plugins --diff"
 
   : > "${STUB_LOG}"
   run "${RUNNER}" --playbook site.yaml --no-diff
-  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --check"
+  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --senv ANSIBLE_CALLBACK_PLUGINS=${FAKE_REPO}/automation/ansible/callback_plugins --check"
 
   : > "${STUB_LOG}"
   run "${RUNNER}" --no-check --no-diff --playbook site.yaml
-  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY}"
+  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --senv ANSIBLE_CALLBACK_PLUGINS=${FAKE_REPO}/automation/ansible/callback_plugins"
 }
 
 @test "--limit and --inventory are passed on" {
   make_navigator
   run "${RUNNER}" --playbook site.yaml --inventory /other/inventory --limit "web:&docker"
   assert_success
-  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory /other/inventory --check --diff --limit web:\\&docker"
+  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory /other/inventory --senv ANSIBLE_CALLBACK_PLUGINS=${FAKE_REPO}/automation/ansible/callback_plugins --check --diff --limit web:\\&docker"
 }
 
 @test "--extra-args are collected in order and split into words" {
   make_navigator
   run "${RUNNER}" --playbook site.yaml --extra-args "--become" --extra-args "-e system_upgrade=true" --extra-args "-e kube_version=1.34.3"
   assert_success
-  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --become -e system_upgrade=true -e kube_version=1.34.3 --check --diff"
+  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --senv ANSIBLE_CALLBACK_PLUGINS=${FAKE_REPO}/automation/ansible/callback_plugins --become -e system_upgrade=true -e kube_version=1.34.3 --check --diff"
 }
 
 @test "--extra-args words are not expanded as file name patterns" {
@@ -111,14 +111,14 @@ function make_navigator() {
   make_navigator
   run "${RUNNER}" --playbook site.yaml --extra-args "-e tags=*"
   assert_success
-  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} -e tags=\\* --check --diff"
+  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --senv ANSIBLE_CALLBACK_PLUGINS=${FAKE_REPO}/automation/ansible/callback_plugins -e tags=\\* --check --diff"
 }
 
 @test "a playbook path with spaces stays one argument" {
   make_navigator
   run "${RUNNER}" --playbook "my plays/site.yaml"
   assert_success
-  assert_stub_called "ansible-navigator run my\\ plays/site.yaml -m stdout --inventory ${INVENTORY} --check --diff"
+  assert_stub_called "ansible-navigator run my\\ plays/site.yaml -m stdout --inventory ${INVENTORY} --senv ANSIBLE_CALLBACK_PLUGINS=${FAKE_REPO}/automation/ansible/callback_plugins --check --diff"
 }
 
 # --- configuration handed to Ansible ---
@@ -166,7 +166,7 @@ function make_navigator() {
   make_navigator
   run "${RUNNER}" --playbook site.yaml --quiet
   assert_success
-  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --check --diff --senv ANSIBLE_CALLBACKS_ENABLED=ansible.builtin.default --senv ANSIBLE_DISPLAY_OK_HOSTS=false --senv ANSIBLE_DISPLAY_SKIPPED_HOSTS=false"
+  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --senv ANSIBLE_CALLBACK_PLUGINS=${FAKE_REPO}/automation/ansible/callback_plugins --check --diff --senv ANSIBLE_CALLBACKS_ENABLED=ansible.builtin.default --senv ANSIBLE_DISPLAY_OK_HOSTS=false --senv ANSIBLE_DISPLAY_SKIPPED_HOSTS=false"
 }
 
 @test "--quiet exports the quiet Ansible settings for ansible-playbook" {
@@ -183,7 +183,9 @@ function make_navigator() {
 @test "without --quiet no quiet settings are passed" {
   make_navigator
   run "${RUNNER}" --playbook site.yaml
-  refute_output --partial "--senv"
+  refute_output --partial "ANSIBLE_CALLBACKS_ENABLED"
+  refute_output --partial "ANSIBLE_DISPLAY_OK_HOSTS"
+  refute_output --partial "ANSIBLE_DISPLAY_SKIPPED_HOSTS"
 }
 
 @test "--quiet drops ansible-runner's event data, colours, carriage returns and blank lines, and keeps stderr and the exit code" {

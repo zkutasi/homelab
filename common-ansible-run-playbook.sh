@@ -105,7 +105,8 @@ if command -v ansible-navigator >/dev/null 2>&1; then
   echo "Using ansible-navigator..."
   export ANSIBLE_NAVIGATOR_CONFIG
   echo "ANSIBLE_NAVIGATOR_CONFIG=${ANSIBLE_NAVIGATOR_CONFIG}"
-  CMD=(ansible-navigator run "${PLAYBOOK}" -m stdout --inventory "${INVENTORY}" "${EXTRA_ARGS[@]}")
+  # ansible-runner overrides ansible.cfg's callback_plugins, but appends to this variable
+  CMD=(ansible-navigator run "${PLAYBOOK}" -m stdout --inventory "${INVENTORY}" --senv "ANSIBLE_CALLBACK_PLUGINS=${REPO_ROOT}/automation/ansible/callback_plugins" "${EXTRA_ARGS[@]}")
 elif command -v ansible >/dev/null 2>&1; then
   echo "Using ansible-playbook..."
   CMD=(ansible-playbook --inventory "${INVENTORY}" "${PLAYBOOK}" "${EXTRA_ARGS[@]}")

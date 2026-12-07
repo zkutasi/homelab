@@ -235,7 +235,7 @@ How this repository is organised and the conventions every App follows. Follow t
 
 #### Where commands run
 
-- Ansible playbooks are executed from the repository root through the `common-ansible-run-playbook.sh` wrapper, passing the playbook path relative to the root. It runs in check and diff mode by default, so nothing changes until `--no-check` is added. It refuses to run from any other folder, unless that folder has its own `ansible.cfg`, since the execution environment would otherwise not see the repository's `ansible.cfg`.
+- Ansible playbooks are executed from the repository root through the `common-ansible-run-playbook.sh` wrapper, passing the playbook path relative to the root. It runs in check and diff mode by default, so nothing changes until `--no-check` is added; secrets in the diffs are masked (see Templates, private files and secrets). It refuses to run from any other folder, unless that folder has its own `ansible.cfg`, since the execution environment would otherwise not see the repository's `ansible.cfg`.
 - `--quiet` on the wrapper shows only what changed or failed, with diffs and the play recap: timing callbacks, ok and skipped hosts, colours, ansible-runner's escape sequences and blank lines are dropped, and stderr is merged into the output. The exit code stays the playbook's.
 - Kubernetes deployment scripts (`deploy-k8s.sh` and `undeploy-k8s.sh`) are executed from the folder containing the script, as they pick up the files lying next to them.
 - `--quiet` on the `deploy-k8s.sh` script of a Helm-based App, passed on to `common-deploy-helm.sh` (also through `common-deploy-cnpg.sh`), leaves out the chart's notes, by far the longest part of Helm's output. The other Kubernetes helpers print a line per object and have no `--quiet`.
@@ -287,7 +287,10 @@ How this repository is organised and the conventions every App follows. Follow t
 - Loops in templates that produce files are sorted (`{% for host in groups['x'] | sort %}`, and `| sort` after `difference`, `union`, `intersect` and `symmetric_difference`), so the generated files stay stable between runs.
 - A `ca.key` may only be committed as a symlink to the SOPS-managed key.
 - `sops.sh` encrypts in binary mode with a single age key, passed on the command line; a `.sops.yaml` only comes with a second recipient, such as a backup key. `--redecrypt-all` deliberately recreates every plaintext from its `_encrypted` copy, overwriting local changes.
-- Secrets may show up in Ansible output and logs (no `no_log`), as long as those logs are ephemeral or kept out of git, like the ansible-navigator debug log under `/tmp`. A secret must never land in git or another shared place.
+- Secrets never show in output, logs or diffs, and never land in git or another shared place.
+  - The stdout callback `masked_default` (`automation/ansible/callback_plugins/`) replaces the values of inventory variables whose names contain `password`, `passwd`, `token`, `secret`, `api_key`/`apikey`, `authkey`, `passphrase`, `authentication` or a `pat` word, or end in `_key` or `_pass` (also keys at any depth inside a variable), and their base64 form, with `********` in task results and diffs. So secret variables are named that way; values under 6 characters are left alone.
+  - Secrets that tasks return, such as API tokens, JWTs, session ids and cookies, are learned from the task results: values of 16 characters or more under keys named like the variables above, or containing `jwt`, `sid`, `cookie`, `session` or `authorization`, are masked from that result on. They are still never printed with `debug`.
+  - `_tests/run.sh --render` runs with diffs on and fails when a value of a secret-named test inventory variable shows unmasked in the output.
 
 #### Docker Apps
 

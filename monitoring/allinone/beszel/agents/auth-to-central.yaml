@@ -6,9 +6,6 @@
         name: rest-api
       vars:
         rest_api_fact_name: "beszel_auth"
-    - name: Debug URLs
-      ansible.builtin.debug:
-        msg: "{{ beszel_auth.json }}"
     - name: Set fact for auth token
       ansible.builtin.set_fact:
         beszel_auth_token: "{{ beszel_auth.json.token }}"
@@ -29,9 +26,6 @@
         name: rest-api
       vars:
         rest_api_fact_name: "beszel_universal_token"
-    - name: Debug URLs
-      ansible.builtin.debug:
-        msg: "{{ beszel_universal_token.json }}"
     - name: Set fact for universal token
       ansible.builtin.set_fact:
         beszel_universal_token: "{{ beszel_universal_token.json.token }}"
@@ -49,9 +43,6 @@
         name: rest-api
       vars:
         rest_api_fact_name: "beszel_ssh_key"
-    - name: Debug URLs
-      ansible.builtin.debug:
-        msg: "{{ beszel_ssh_key.json }}"
     - name: Set fact for SSH key
       ansible.builtin.set_fact:
         beszel_ssh_key: "{{ beszel_ssh_key.json.key }}"

@@ -214,6 +214,8 @@ for DIR in "${!PLAYBOOKS_OF[@]}"; do
 done
 
 EE_IMAGE=$(yq '.ansible-navigator.execution-environment.image' "${REPO_ROOT}/.ansible-navigator.yaml")
+# The same variable-name pattern the masking callback uses
+SECRET_NAME=$(sed -n 's/^SECRET_NAME = re.compile(r"\(.*\)", re.IGNORECASE)$/\1/p' "${REPO_ROOT}/automation/ansible/callback_plugins/masked_default.py")
 # Everything runs locally in the EE container; the extra vars beat the inventory's connection settings
 echo '{"ansible_connection": "local", "ansible_python_interpreter": "{{ ansible_playbook_python }}", "ansible_become": false,
   "ansible_remote_tmp": "/tmp/.ansible/tmp"}' \
@@ -229,7 +231,7 @@ function run_all() {
   "${DOCKER_RUN[@]}" --entrypoint sh "${EE_IMAGE}" -c '
     ls /work/runs | xargs -r -P "$(nproc)" -I {} sh -c "R=/work/runs/{}; cd \$R \
       && INVENTORIES=\"-i /work/facts.json -i /code/_tests/render/base-inventory.yaml -i \$R/runtime.json -i \$(cat \$R/inventory)\" \
-      && ansible-playbook \$INVENTORIES \$R/render.yaml --tags render-test -e @/work/extra-vars.json -e @\$R/out-vars.json \
+      && ansible-playbook \$INVENTORIES \$R/render.yaml --tags render-test --diff -e @/work/extra-vars.json -e @\$R/out-vars.json \
         > \$R/ansible.log 2>&1; echo \$? > \$R/rc; ansible-inventory \$INVENTORIES --list > \$R/hostvars.json 2>> \$R/ansible.log"'
 }
 [ -n "$(ls "${WORK_DIR}/runs")" ] && run_all
@@ -244,6 +246,17 @@ for RUN in "${WORK_DIR}"/runs/*/; do
   elif awk '/^PLAY \[/ { plays++ } /^skipping: no hosts matched/ { unmatched++ }
             END { exit plays != unmatched }' "${RUN}/ansible.log"; then
     echo "FAIL ${LABEL}: no play of the App targets a host of the test inventory, nothing rendered"
+    FAILED_RUNS=1
+  fi
+  # The masking stdout callback (automation/ansible/callback_plugins/masked_default.py) hides the values of
+  # secret-named variables in the run's output and diffs; a value it missed names its variable, never the value
+  jq -r --arg pattern "${SECRET_NAME}" '._meta.hostvars[] | .. | objects | to_entries[] | select(.key | test($pattern; "i"))
+    | .key as $name | .value | .. | strings | select(length >= 6 and (contains("{{") | not)) | [$name, .] | @tsv' \
+    "${RUN}/hostvars.json" 2>/dev/null | sort -u | while IFS=$'\t' read -r NAME VALUE; do
+      grep -q -F -e "${VALUE}" "${RUN}/ansible.log" && echo "FAIL ${LABEL}: the value of ${NAME} shows unmasked in the Ansible output"
+    done > "${RUN}/unmasked"
+  if [ -s "${RUN}/unmasked" ]; then
+    cat "${RUN}/unmasked"
     FAILED_RUNS=1
   fi
 done

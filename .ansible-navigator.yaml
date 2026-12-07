@@ -1,7 +1,7 @@
 ansible-navigator:
   execution-environment:
     container-options:
-      - "--env=ANSIBLE_STDOUT_CALLBACK=ansible.builtin.default"
+      - "--env=ANSIBLE_STDOUT_CALLBACK=masked_default"
     enabled: true
     image: ansible-execution-environment:latest
     pull:
@@ -15,7 +15,7 @@ ansible-navigator:
       - src: ${HOME}/.kube
         dest: /runner/.kube
   logging:
-    append: true
+    append: false
     file: /tmp/ansible-navigator.log
     level: debug
   playbook-artifact:

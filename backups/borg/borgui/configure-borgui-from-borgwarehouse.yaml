@@ -23,9 +23,6 @@
         name: rest-api
       vars:
         rest_api_fact_name: "borgui_auth"
-    - name: Debug URLs
-      ansible.builtin.debug:
-        msg: "{{ borgui_auth.json }}"
     - name: Set fact for auth token
       ansible.builtin.set_fact:
         borgui_auth_token: "{{ borgui_auth.json.access_token }}"
