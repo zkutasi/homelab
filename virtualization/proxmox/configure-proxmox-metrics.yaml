@@ -51,7 +51,7 @@
           else (influxdb_authorizations.json.authorizations | selectattr('description', 'equalto', influxdb_token_description) | first | default({})).token | default('') }}
       no_log: true
 - name: Setup InfluxDB metrics server
-  hosts: proxmox
+  hosts: proxmoxclusters
   vars:
     influxdb_id: influxdb
   tasks:
