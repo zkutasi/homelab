@@ -24,7 +24,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |netalertx_api_token|all|M|API token for interacting with the service from other Apps|
+    |netalertx_api_token|all|M|API token for the API and its metrics, set into NetAlertX on every start. Any random letters and digits, e.g. from `openssl rand -hex 20`|
     |netalertx_interface|all|M|The interface to scan for devices from.|
     |port_netalertx|all|M|The host port of the NetAlertX web UI|
     |port_netalertx_graphql|all|M|The host port of the NetAlertX GraphQL API, also serving its metrics|
@@ -45,8 +45,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. Go to the UI, and in `Settings -> Core`, note your API token, and place it into `netalertx_api_token`.
-2. Go to the UI and mark all known Devices as "not New"
+1. Go to the UI and mark all known Devices as "not New"
 
 ## Metrics, Alerts, Notifications
 

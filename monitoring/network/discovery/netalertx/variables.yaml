@@ -1,7 +1,7 @@
 netalertx_api_token:
   required: true
   type: string
-  description: API token for interacting with the service from other Apps
+  description: API token for the API and its metrics, set into NetAlertX on every start. Any random letters and digits, e.g. from `openssl rand -hex 20`
 netalertx_interface:
   required: true
   type: string
