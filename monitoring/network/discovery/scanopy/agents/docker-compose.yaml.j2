@@ -3,11 +3,9 @@ services:
     container_name: scanopy-daemon
     environment:
       SCANOPY_ALLOW_SELF_SIGNED_CERTS: true
-      SCANOPY_DAEMON_API_KEY: {{ scanopy_api_key }}
-      SCANOPY_NAME: {{ id }}
-      SCANOPY_NETWORK_ID: {{ scanopy_network_id }}
+      SCANOPY_DAEMON_API_KEY: {{ scanopy_daemon_api_key }}
+      SCANOPY_DAEMON_PORT: {{ port_scanopy_daemon }}
       SCANOPY_SERVER_URL: {{ scanopy_server_host }}
-      SCANOPY_PORT: {{ port_scanopy_daemon }}
       TZ: {{ timezone }}
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:{{ port_scanopy_daemon }}/api/health || exit 1"]
@@ -20,6 +18,6 @@ services:
     privileged: true
     restart: unless-stopped
     volumes:
-      - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/daemon/config:/root/.config/daemon
+      - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/daemon/config:/root/.config/scanopy/daemon
       # Comment out the line below to disable docker discovery
       - {{ docker_socket_path }}:/var/run/docker.sock:ro

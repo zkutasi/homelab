@@ -24,8 +24,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |scanopy_network_id|all|M|The Network ID the agents will report against|
-    |scanopy_api_key|all|M|An API key for daemons to communicate with Scanopy Server|
+    |scanopy_admin_email|all|M|The email address the Scanopy admin logs in with; the agents deploy registers this admin on a fresh server|
+    |scanopy_admin_password|all|M|The Scanopy admin's password, at least 10 characters with an uppercase letter, a lowercase letter and a digit, e.g. from `echo "Aa1$(openssl rand -hex 16)"`|
     |scanopy_server_host|all|M|The URL of the Scanopy server, with its port|
     |scanopy_database_password|all|M|The Postgres database password|
     |port_scanopy_daemon|all|M|The host port of the Scanopy daemons|
@@ -44,13 +44,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ./deploy-k8s.sh
     ```
 
-### Post deployment of the central server
-
-1. Go to the UI:
-    1. Register and log in
-    2. Go to `Networks` where you shall see one called `My Network`, note its ID and add it to the Ansible inventory as `scanopy_network_id`.
-    3. Generate a new API key for the daemons and add it to the Ansible inventory as `scanopy_api_key`.
-
 ### Deploy the agents
 
 1. Install with the provided script
@@ -66,3 +59,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- The agents deploy sets up the server through its API, logging in as `scanopy_admin_email`:
+  - on a fresh server it registers that admin, with the organization `Homelab` and the site `Home`;
+  - each daemon gets an API key of its own, which Scanopy generates and shows only once: the deploy provisions the daemon under the host's `id`, with the server's default Docker socket credential, and passes the key in the compose file;
+  - a later deploy reuses the key the daemon stored in its `config.json`, rotates the key of a daemon the server knows but whose stored key is gone, and provisions again a daemon the server doesn't know, such as after a server reinstall.
+- The Scanopy API limits unauthenticated requests per IP address, which a daemon with a wrong key on the same host also uses up, so the deploy retries its login calls when the server answers 429.

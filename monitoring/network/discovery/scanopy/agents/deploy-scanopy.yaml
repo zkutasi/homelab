@@ -1,3 +1,170 @@
+- name: Log in to the Scanopy server, registering its admin on a fresh install
+  hosts: localhost
+  gather_facts: false
+  vars:
+    scanopy_organization_name: Homelab
+    scanopy_site_name: Home
+  tasks:
+    - name: Check whether the admin is registered
+      ansible.builtin.uri:
+        url: "{{ scanopy_server_host }}/api/auth/check-email"
+        method: POST
+        body_format: json
+        body:
+          email: "{{ scanopy_admin_email }}"
+        validate_certs: false
+      register: scanopy_admin_check
+      retries: 6
+      delay: 10
+      until: scanopy_admin_check.status | default(0) != 429
+      check_mode: false
+    - name: Register the admin, with the organization and site
+      when:
+        - scanopy_admin_check.json.data.available
+        - not ansible_check_mode
+      block:
+        - name: Store the organization and site for the registration
+          ansible.builtin.uri:
+            url: "{{ scanopy_server_host }}/api/auth/setup"
+            method: POST
+            body_format: json
+            body:
+              organization_name: "{{ scanopy_organization_name }}"
+              site:
+                name: "{{ scanopy_site_name }}"
+            validate_certs: false
+          register: scanopy_setup
+          retries: 6
+          delay: 10
+          until: scanopy_setup.status | default(0) != 429
+          no_log: true
+        - name: Register the admin
+          ansible.builtin.uri:
+            url: "{{ scanopy_server_host }}/api/auth/register"
+            method: POST
+            headers:
+              Cookie: "{{ scanopy_setup.cookies_string }}"
+            body_format: json
+            body:
+              email: "{{ scanopy_admin_email }}"
+              password: "{{ scanopy_admin_password }}"
+              terms_accepted: true
+            validate_certs: false
+          register: scanopy_register
+          retries: 6
+          delay: 10
+          until: scanopy_register.status | default(0) != 429
+          changed_when: true
+          no_log: true
+    - name: Log in
+      ansible.builtin.uri:
+        url: "{{ scanopy_server_host }}/api/auth/login"
+        method: POST
+        body_format: json
+        body:
+          email: "{{ scanopy_admin_email }}"
+          password: "{{ scanopy_admin_password }}"
+        validate_certs: false
+      register: scanopy_login
+      retries: 6
+      delay: 10
+      until: scanopy_login.status | default(0) != 429
+      check_mode: false
+      no_log: true
+      # In check mode a fresh server has no admin yet to log in with
+      when: not (ansible_check_mode and scanopy_admin_check.json.data.available)
+    - name: Read the sites, credentials and daemons
+      ansible.builtin.uri:
+        url: "{{ scanopy_server_host }}/api/v1/{{ item }}"
+        headers:
+          Cookie: "{{ scanopy_login.cookies_string }}"
+        validate_certs: false
+      loop:
+        - sites
+        - credentials
+        - daemons
+      register: scanopy_lists
+      check_mode: false
+      no_log: true
+      when: scanopy_login is not skipped
+    - name: Keep the site, the Docker socket credential and the daemons
+      ansible.builtin.set_fact:
+        scanopy_session_cookie: "{{ scanopy_login.cookies_string }}"
+        scanopy_site_id: >-
+          {{ (scanopy_lists.results[0].json.data | selectattr('name', '==', scanopy_site_name) | first
+          | default(scanopy_lists.results[0].json.data | first)).id }}
+        scanopy_docker_credential_id: >-
+          {{ (scanopy_lists.results[1].json.data | selectattr('is_default')
+          | selectattr('credential_type.type', '==', 'DockerSocket') | first).id }}
+        scanopy_daemons: "{{ scanopy_lists.results[2].json.data }}"
+      when: scanopy_login is not skipped
+      no_log: true
+
+- name: Reuse or create the API key of each Scanopy daemon
+  hosts: docker:!external
+  gather_facts: false
+  vars:
+    scanopy_server: "{{ hostvars['localhost'] }}"
+  tasks:
+    - name: Read the key the daemon stored
+      ansible.builtin.slurp:
+        src: "{{ docker_compose_rootdir }}/scanopy/daemon/config/config.json"
+      register: scanopy_daemon_config
+      failed_when: false
+      check_mode: false
+      no_log: true
+    - name: Keep the stored key and the server's record of the daemon
+      ansible.builtin.set_fact:
+        scanopy_stored_key: >-
+          {{ (scanopy_daemon_config.content | b64decode | from_json).daemon_api_key | default('', true)
+          if scanopy_daemon_config.content is defined else '' }}
+        scanopy_daemon: "{{ scanopy_server.scanopy_daemons | default([]) | selectattr('name', '==', id) | first | default({}) }}"
+      no_log: true
+    - name: Rotate the key of a known daemon that lost its stored copy
+      ansible.builtin.uri:
+        url: "{{ scanopy_server_host }}/api/v1/daemon-api-keys/{{ scanopy_daemon.api_key_id }}/rotate"
+        method: POST
+        headers:
+          Cookie: "{{ scanopy_server.scanopy_session_cookie }}"
+        validate_certs: false
+      register: scanopy_rotated
+      delegate_to: localhost
+      when:
+        - scanopy_daemon
+        - not scanopy_stored_key
+      changed_when: true
+      no_log: true
+    - name: Provision a daemon the server doesn't know, with the local Docker socket
+      ansible.builtin.uri:
+        url: "{{ scanopy_server_host }}/api/v1/daemons/provision"
+        method: POST
+        headers:
+          Cookie: "{{ scanopy_server.scanopy_session_cookie }}"
+        body_format: json
+        body:
+          name: "{{ id }}"
+          site_id: "{{ scanopy_server.scanopy_site_id }}"
+          mode: daemon_poll
+          os: linux
+          seed_credential_refs:
+            - scope: DaemonHost
+              credential_id: "{{ scanopy_server.scanopy_docker_credential_id }}"
+        validate_certs: false
+      register: scanopy_provisioned
+      delegate_to: localhost
+      when:
+        - scanopy_server.scanopy_daemons is defined
+        - not scanopy_daemon
+      changed_when: true
+      no_log: true
+    - name: Set the daemon's key
+      ansible.builtin.set_fact:
+        scanopy_daemon_api_key: >-
+          {{ scanopy_provisioned.json.data.daemon_api_key if scanopy_provisioned.json is defined
+          else scanopy_rotated.json.data if scanopy_rotated.json is defined
+          else scanopy_stored_key }}
+      no_log: true
+
 - name: Deploy Scanopy agent as docker
   hosts: docker:!external
   roles:
@@ -5,6 +172,6 @@
   vars:
     docker_compose_projectname: scanopy
     requested_image_version:
-      scanopy: "ghcr.io/scanopy/scanopy/daemon:v0.12.9"
+      scanopy: "ghcr.io/scanopy/scanopy/daemon:v0.20.3"
     docker_compose_create_dirs:
       - name: daemon/config

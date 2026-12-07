@@ -1,0 +1,4 @@
+# Run-time stand-ins for the render tests (_tests/render): values that another task of the playbook fetches or
+# registers at deploy time, which a render run skips. A test inventory may override them per case.
+# The daemon's API key, reused from its stored configuration or created through the Scanopy API before the deploy
+scanopy_daemon_api_key: scp_d_ScanopyDaemonApiKeyStandIn0000

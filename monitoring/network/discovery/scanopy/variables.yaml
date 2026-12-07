@@ -1,11 +1,13 @@
-scanopy_network_id:
+scanopy_admin_email:
   required: true
   type: string
-  description: The Network ID the agents will report against
-scanopy_api_key:
+  format: email
+  example: admin@example.com
+  description: The email address the Scanopy admin logs in with; the agents deploy registers this admin on a fresh server
+scanopy_admin_password:
   required: true
   type: string
-  description: An API key for daemons to communicate with Scanopy Server
+  description: The Scanopy admin's password, at least 10 characters with an uppercase letter, a lowercase letter and a digit, e.g. from `echo "Aa1$(openssl rand -hex 16)"`
 scanopy_server_host:
   required: true
   type: string
