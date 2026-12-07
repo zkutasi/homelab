@@ -1,6 +1,8 @@
-# The usual setup: the database password, the Django secret and the URL the browser uses
+# The usual setup: the first admin, the database password, the Django secret and the URL the browser uses
 all:
   vars:
+    wygiwyh_admin_email: admin@example.com
+    wygiwyh_admin_password: test-admin-password
     wygiwyh_database_password: test-database-password
     wygiwyh_secret_key: test-secret-key
     wygiwyh_url: wygiwyh.kubernetes.example.com

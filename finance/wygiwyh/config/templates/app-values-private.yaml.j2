@@ -7,6 +7,8 @@ workload:
       containers:
         main:
           env:
+            ADMIN_EMAIL: {{ wygiwyh_admin_email }}
+            ADMIN_PASSWORD: {{ wygiwyh_admin_password }}
             DJANGO_ALLOWED_HOSTS: {{ wygiwyh_url }}
             SECRET_KEY: {{ wygiwyh_secret_key }}
             URL: https://{{ wygiwyh_url }}

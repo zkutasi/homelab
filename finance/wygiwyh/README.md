@@ -22,6 +22,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
+    |wygiwyh_admin_email|all|M|The email of the first WYGIWYH admin, which is also its login, created on the first start|
+    |wygiwyh_admin_password|all|M|The password of that admin|
     |wygiwyh_database_password|all|M|The Postgres database password|
     |wygiwyh_secret_key|all|M|A randomly generated secret|
     |wygiwyh_url|all|M|The full used URL in the browser, for CSRF protection, hostname part only|
@@ -42,13 +44,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. Create the superuser account:
-
-    ```bash
-    kubectl -n wygiwyh exec -ti deployment/wygiwyh -c wygiwyh -- python manage.py createsuperuser
-    ```
-
-2. On the UI, create some things before any Import could happen:
+1. On the UI, create some things before any Import could happen:
 
     1. Categories to put transactions into
     2. Currencies for the Accounts
@@ -62,6 +58,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Notable comments
 
+- WYGIWYH creates its first admin on start from `ADMIN_EMAIL` and `ADMIN_PASSWORD`, set from the inventory's `wygiwyh_admin_email` and `wygiwyh_admin_password`. An admin with that email that already exists is left alone, so a changed password in the inventory doesn't reach it, and a changed email adds a second admin.
 - This is my import profile:
 
     ```yaml

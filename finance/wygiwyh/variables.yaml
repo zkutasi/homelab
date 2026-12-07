@@ -1,3 +1,11 @@
+wygiwyh_admin_email:
+  required: true
+  type: string
+  description: The email of the first WYGIWYH admin, which is also its login, created on the first start
+wygiwyh_admin_password:
+  required: true
+  type: string
+  description: The password of that admin
 wygiwyh_database_password:
   required: true
   type: string
