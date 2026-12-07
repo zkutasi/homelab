@@ -47,12 +47,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. On the GUI create an Organization and in it the required buckets.
-    1. For Organization, for example use `home`
-    2. For Bucket, create one for `proxmox`
-
 ## Metrics, Alerts, Notifications
 
 ## Commands
 
 ## Notable comments
+
+- The chart keeps an existing `influxdb2-auth` Secret: a changed `influxdb_admin_token` or `influxdb_password` in the inventory doesn't reach it. The Secret only feeds the first-start setup; to bring it in line, delete it and redeploy.
+- The first start creates the organization named after `network_domain` with its `proxmox` bucket, which keeps 7 days, for the Proxmox metric server (chart's `adminUser`). InfluxDB runs this setup only once: an instance already set up keeps its organizations and buckets as they are.

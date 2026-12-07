@@ -34,7 +34,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |influxdb_admin_token|all|O|A randomly generated API token for the admin user|
+    |influxdb_admin_token|all|M|A randomly generated API token for the admin user|
     |influxdb_hostname|all|O|The hostname InfluxDB is reachable on|
     |port_influxdb|all|M|The port InfluxDB is reached on (e.g. 443 behind the reverse proxy)|
     |port_proxmox|all|O|The port of the Proxmox VE web UI (8006 by default)|
@@ -57,7 +57,7 @@ Run any of them with:
 
 ## Metrics, Alerts, Notifications
 
-1. Set up the external InfluxDB streaming
+1. Set up the external InfluxDB streaming. The playbook creates an InfluxDB token allowed only to write into the `proxmox` bucket, or reuses the one it created before
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook virtualization/proxmox/configure-proxmox-metrics.yaml --no-check

@@ -1,3 +1,55 @@
+- name: Create or reuse the Proxmox token in InfluxDB
+  hosts: localhost
+  vars:
+    influxdb_token_description: proxmox metric server
+    influxdb_url: https://{{ influxdb_hostname }}:{{ port_influxdb }}
+  tasks:
+    - name: List the InfluxDB tokens
+      ansible.builtin.uri:
+        url: "{{ influxdb_url }}/api/v2/authorizations?org={{ network_domain }}"
+        headers:
+          Authorization: Token {{ influxdb_admin_token }}
+        validate_certs: false
+      register: influxdb_authorizations
+      check_mode: false
+      no_log: true
+    - name: Read the proxmox bucket
+      ansible.builtin.uri:
+        url: "{{ influxdb_url }}/api/v2/buckets?org={{ network_domain }}&name=proxmox"
+        headers:
+          Authorization: Token {{ influxdb_admin_token }}
+        validate_certs: false
+      register: influxdb_bucket
+      check_mode: false
+      when: influxdb_authorizations.json.authorizations | selectattr('description', 'equalto', influxdb_token_description) | list | length == 0
+    - name: Create the Proxmox token, allowed only to write into the proxmox bucket
+      ansible.builtin.uri:
+        url: "{{ influxdb_url }}/api/v2/authorizations"
+        method: POST
+        headers:
+          Authorization: Token {{ influxdb_admin_token }}
+        body_format: json
+        body:
+          orgID: "{{ influxdb_bucket.json.buckets[0].orgID }}"
+          description: "{{ influxdb_token_description }}"
+          permissions:
+            - action: write
+              resource:
+                type: buckets
+                id: "{{ influxdb_bucket.json.buckets[0].id }}"
+                orgID: "{{ influxdb_bucket.json.buckets[0].orgID }}"
+        status_code: 201
+        validate_certs: false
+      register: influxdb_created_authorization
+      when: influxdb_bucket is not skipped
+      changed_when: true
+      no_log: true
+    - name: Set the Proxmox token
+      ansible.builtin.set_fact:
+        influxdb_proxmox_token: >-
+          {{ influxdb_created_authorization.json.token if influxdb_created_authorization.json is defined
+          else (influxdb_authorizations.json.authorizations | selectattr('description', 'equalto', influxdb_token_description) | first | default({})).token | default('') }}
+      no_log: true
 - name: Setup InfluxDB metrics server
   hosts: proxmox
   vars:
@@ -23,8 +75,26 @@
           --port {{ port_influxdb }} \
           --organization {{ network_domain }} \
           --bucket proxmox \
-          --token {{ influxdb_admin_token }} \
+          --token {{ hostvars['localhost'].influxdb_proxmox_token }} \
           --influxdbproto https \
           --verify-certificate 0
       when: metrics_servers_json | selectattr('id', 'equalto', influxdb_id) | list | length == 0
       changed_when: true
+      no_log: true
+    - name: Read the InfluxDB metrics server's current token
+      ansible.builtin.slurp:
+        src: /etc/pve/priv/metricserver/{{ influxdb_id }}.pw
+      register: metrics_server_token
+      when: metrics_servers_json | selectattr('id', 'equalto', influxdb_id) | list | length > 0
+      no_log: true
+    - name: Set the InfluxDB metrics server's token
+      ansible.builtin.command: >
+        pvesh set /cluster/metrics/server/{{ influxdb_id }}
+          --server {{ influxdb_hostname }}
+          --port {{ port_influxdb }}
+          --token {{ hostvars['localhost'].influxdb_proxmox_token }}
+      when:
+        - metrics_server_token is not skipped
+        - (metrics_server_token.content | b64decode | trim) != hostvars['localhost'].influxdb_proxmox_token
+      changed_when: true
+      no_log: true

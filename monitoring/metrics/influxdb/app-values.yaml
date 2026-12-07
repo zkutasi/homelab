@@ -1,3 +1,6 @@
+adminUser:
+  bucket: proxmox
+  retention_policy: 168h
 pdb:
   create: false
 persistence:

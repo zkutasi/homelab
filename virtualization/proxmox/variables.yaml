@@ -1,6 +1,6 @@
 influxdb_admin_token:
   from: monitoring/metrics/influxdb
-  required: false
+  required: true
 influxdb_hostname:
   from: monitoring/metrics/influxdb
   required: false
