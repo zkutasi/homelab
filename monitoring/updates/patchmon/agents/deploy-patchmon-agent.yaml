@@ -1,0 +1,100 @@
+- name: Find the hosts without the PatchMon agent
+  hosts: linux-selfmanaged:!external
+  gather_facts: false
+  tasks:
+    - name: Look for the agent's credentials
+      ansible.builtin.stat:
+        path: /etc/patchmon/credentials.yml
+      register: patchmon_agent_credentials_file
+      become: true
+    - name: Note whether the agent is installed
+      ansible.builtin.set_fact:
+        patchmon_agent_installed: "{{ patchmon_agent_credentials_file.stat.exists }}"
+- name: Create the missing hosts in PatchMon, or give the ones it already lists new credentials
+  hosts: localhost
+  gather_facts: false
+  vars:
+    patchmon_url: "https://patchmon.{{ kubernetes_internal_domain }}"
+    patchmon_missing_hosts: >-
+      {{ groups['linux-selfmanaged'] | difference(groups['external'] | default([])) | sort
+      | map('extract', hostvars) | selectattr('patchmon_agent_installed', 'defined') | rejectattr('patchmon_agent_installed')
+      | map(attribute='inventory_hostname') | list }}
+  tasks:
+    - name: Create or re-key {{ patchmon_missing_hosts | join(', ') }}
+      when: patchmon_missing_hosts | length > 0
+      block:
+        - name: Log in as PatchMon's admin
+          ansible.builtin.uri:
+            url: "{{ patchmon_url }}/api/v1/auth/login"
+            method: POST
+            body_format: json
+            body:
+              username: "{{ patchmon_admin_username }}"
+              password: "{{ patchmon_admin_password }}"
+            validate_certs: false
+          register: patchmon_login
+          check_mode: false
+          no_log: true
+        - name: List the hosts PatchMon knows
+          ansible.builtin.uri:
+            url: "{{ patchmon_url }}/api/v1/hosts/admin/list?all=true"
+            headers:
+              Authorization: Bearer {{ patchmon_login.json.token }}
+            validate_certs: false
+          register: patchmon_hosts
+          check_mode: false
+          no_log: true
+        - name: Create each host, or regenerate its credentials if PatchMon already lists it
+          ansible.builtin.uri:
+            url: >-
+              {{ patchmon_url }}/api/v1/hosts/{{ (patchmon_known.id ~ '/regenerate-credentials') if patchmon_known else 'create' }}
+            method: POST
+            headers:
+              Authorization: Bearer {{ patchmon_login.json.token }}
+            body_format: json
+            body:
+              friendly_name: "{{ hostvars[item].id | default(item) }}"
+            status_code: [200, 201]
+            validate_certs: false
+          vars:
+            patchmon_known: >-
+              {{ patchmon_hosts.json.data | selectattr('friendly_name', 'equalto', hostvars[item].id | default(item)) | first | default({}) }}
+          loop: "{{ patchmon_missing_hosts }}"
+          register: patchmon_enrolled
+          changed_when: true
+          no_log: true
+        - name: Keep each host's API credentials for its installer
+          ansible.builtin.set_fact:
+            patchmon_agent_api_keys: >-
+              {{ dict(patchmon_enrolled.results | map(attribute='item')
+              | zip(patchmon_enrolled.results | map(attribute='json'))) }}
+          when: patchmon_enrolled is not skipped
+          no_log: true
+- name: Install the PatchMon agent where it is missing
+  hosts: linux-selfmanaged:!external
+  gather_facts: false
+  vars:
+    patchmon_url: "https://patchmon.{{ kubernetes_internal_domain }}"
+  tasks:
+    - name: Install the agent with this host's credentials
+      when:
+        - not patchmon_agent_installed
+        - hostvars['localhost'].patchmon_agent_api_keys[inventory_hostname] is defined
+      block:
+        - name: Download this host's installer
+          ansible.builtin.uri:
+            url: "{{ patchmon_url }}/api/v1/hosts/install"
+            headers:
+              X-API-ID: "{{ hostvars['localhost'].patchmon_agent_api_keys[inventory_hostname].apiId }}"
+              X-API-KEY: "{{ hostvars['localhost'].patchmon_agent_api_keys[inventory_hostname].apiKey }}"
+            return_content: true
+            validate_certs: false
+          register: patchmon_installer
+          no_log: true
+        - name: Run the installer, which writes /etc/patchmon and starts the agent's service
+          ansible.builtin.command:
+            cmd: sh -s
+            stdin: "{{ patchmon_installer.content }}"
+            creates: /etc/patchmon/credentials.yml
+          become: true
+          no_log: true

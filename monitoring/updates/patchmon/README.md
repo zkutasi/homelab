@@ -25,6 +25,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |patchmon_redis_password|all|M|A randomly generated password for the bundled Redis instance, of letters and digits only, e.g. from `openssl rand -hex 32`|
     |patchmon_database_password|all|M|The Postgres database password|
     |patchmon_jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 64`|
+    |patchmon_admin_username|all|O|PatchMon's admin user (made on its first-run page), with which the agents playbook creates the hosts that lack the agent and gets their credentials|
+    |patchmon_admin_password|all|O|The password of PatchMon's admin user|
 
 ### Deploy the app
 
@@ -42,10 +44,17 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. Add the agents from the UI, it is just one copy-paste command per host.
+1. Install the agent on every `linux-selfmanaged` host except the `external` ones that lack it: the playbook creates each of them in PatchMon (or gives a host PatchMon already lists new credentials), then runs that host's installer
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook monitoring/updates/patchmon/agents/deploy-patchmon-agent.yaml --no-check
+    ```
 
 ## Metrics, Alerts, Notifications
 
 ## Commands
 
 ## Notable comments
+
+- A host counts as having the agent when it has `/etc/patchmon/credentials.yml`; to enrol it again, remove the agent first (PatchMon's `remove` script), then rerun the agents playbook.
+- A host's name in PatchMon is its `id`.

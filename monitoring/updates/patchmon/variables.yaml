@@ -10,3 +10,11 @@ patchmon_jwt_secret:
   required: true
   type: string
   description: A randomly generated secret, e.g. from `openssl rand -hex 64`
+patchmon_admin_username:
+  required: false
+  type: string
+  description: PatchMon's admin user (made on its first-run page), with which the agents playbook creates the hosts that lack the agent and gets their credentials
+patchmon_admin_password:
+  required: false
+  type: string
+  description: The password of PatchMon's admin user
