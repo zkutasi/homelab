@@ -22,7 +22,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |peanut_api_password|all|M|A password to protect the PeaNUT API with|
     |port_peanut|all|M|The host port of the PeaNUT web UI|
 
 ### Deploy the app
@@ -35,8 +34,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. Go to the Web UI and complete the Setup with the Wizard.
-
 ## Metrics, Alerts, Notifications
 
 ## Commands
@@ -44,4 +41,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - I have chosen `network_mode=host`, because otherwise I would need to give a very specific IP address to the Synology NUT Server as allowed remote hosts.
+- The NUT connection (host, port, monitoring user) is written into `config/settings.yml` from the inventory at deploy, and `AUTH_DISABLED` turns off PeaNUT's login, so no setup wizard is shown
 - `peanut` has no healthcheck in its compose file, as its image defines one

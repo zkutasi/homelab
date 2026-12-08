@@ -1,7 +1,6 @@
 # The usual setup: on the NUT server, connecting to it with the monitoring user
 all:
   vars:
-    peanut_api_password: test-api-password
     port_peanut: 8089
     port_nutserver: 3493
 nutserver:

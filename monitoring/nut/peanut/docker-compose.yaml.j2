@@ -2,7 +2,6 @@ services:
   peanut:
     container_name: peanut
     environment:
-      API_PASSWORD: {{ peanut_api_password }}
       AUTH_DISABLED: true
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
