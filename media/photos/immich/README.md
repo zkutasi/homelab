@@ -58,3 +58,4 @@ Then Navigate to the User Settings, and generate an API key and set it as well.
 ## Notable comments
 
 - `immich-server`, `immich-machine-learning` and `database` have no healthcheck in their compose file, as their images define one
+- `immich_api_key` stays a manual step: Immich's API generates a key and returns it only once, so a playbook couldn't create it idempotently without keeping it outside the inventory.

@@ -146,6 +146,7 @@ docker exec -ti borgmatic borgmatic compact --progress
   - The default port 22 for the SSH cannot work as it would require privilege. This is handled by the playbooks.
   - On Synology, there is a weird issue: SSHd will log this `Fatal glibc error: cannot get entropy for arc4random`. Which means that the built in SSHd wants to use a kernel feature not present on this particular host. The solution was to rebuild the docker image using the Bullseye version of Debian instead of the Bookworm. This rolls back the `glibc` version to one that still has the old ways of generating random numbers.
   - If IPv6 is required, one needs to set the `HOSTNAME=::` environment variable, this will bind to the IPv6 address on the NextJS UI app. This is handled by the playbooks.
+  - `borgwarehouse_api_key` stays a manual step: BorgWarehouse's API generates a token and returns it only once, so a playbook couldn't create it idempotently without keeping it outside the inventory.
 - Borgmatic
   - It is mandatory to have at least 1GB of RAM on the hosts, otherwise even the repo init will be potentially OOMKilled
   - It is required for each client to have its own public key in the backupserver's `authorized_keys` and also the backupserver's host key in its own `known_hosts` file. This is handled by the playbooks
