@@ -5,7 +5,7 @@
   vars:
     docker_compose_projectname: nutify
     requested_image_version:
-      nutify: "dartsteven/nutify:amd64-0.1.7"
+      nutify: "dartsteven/nutify:0.3.0-amd64"
     docker_compose_create_dirs:
       - name: logs
         owner: 1000  # nutify

@@ -1,0 +1,68 @@
+- name: Connect a new Nutify to its NUT server, in place of the setup wizard
+  hosts: nutserver
+  vars:
+    nutify_url: "http://127.0.0.1:{{ port_nutify_web | default(5050) }}"
+    nutify_ups_name: "{{ ups.name | default('ups') }}"
+  tasks:
+    - name: Check whether its setup is done, waiting for Nutify to answer
+      ansible.builtin.uri:
+        url: "{{ nutify_url }}/"
+        follow_redirects: none
+        status_code: [200, 302]
+      register: nutify_root
+      retries: 12
+      delay: 5
+      until: nutify_root.status | default(0) in [200, 302]
+      check_mode: false
+    - name: Save the NUT connection from the inventory
+      ansible.builtin.uri:
+        url: "{{ nutify_url }}/nut_config/api/setup/save-config"
+        method: POST
+        body_format: json
+        body:
+          nut_mode: netclient
+          connection_scenario: remote_nut
+          monitoring_profile: single
+          server_name: "{{ id }}"
+          timezone: "{{ timezone }}"
+          timezone_explicit: true
+          currency: EUR
+          polling_interval: 1
+          location_enabled: false
+          target_display_name: "{{ nutify_ups_name }}"
+          name: "{{ nutify_ups_name }}"
+          remote_ups_name: "{{ nutify_ups_name }}"
+          ups_name: "{{ nutify_ups_name }}"
+          remote_host: "{{ ansible_host }}"
+          ups_host: "{{ ansible_host }}"
+          remote_port: "{{ port_nutserver | string }}"
+          remote_user: "{{ nut_server_monitoring_username }}"
+          remote_password: "{{ nut_server_monitoring_password }}"
+          upsc_command: upsc
+          upscmd_command: upscmd
+          upscmd_user: "{{ nut_server_monitoring_username }}"
+          upscmd_password: "{{ nut_server_monitoring_password }}"
+      register: nutify_saved
+      failed_when: nutify_saved.status != 200 or nutify_saved.json.status | default('') != 'success'
+      changed_when: true
+      when: (nutify_root.location | default('')) is search('/nut_config/')
+      no_log: true
+      notify:
+        - Restart Nutify, which reads its NUT configuration at startup
+        - Check that Nutify left its setup wizard
+  handlers:
+    - name: Restart Nutify, which reads its NUT configuration at startup
+      become: "{{ docker_with_sudo }}"
+      community.docker.docker_compose_v2:
+        project_src: "{{ docker_compose_rootdir }}/nutify"
+        docker_cli: "{{ docker_cli_path }}"
+        state: restarted
+    - name: Check that Nutify left its setup wizard
+      ansible.builtin.uri:
+        url: "{{ nutify_url }}/"
+        follow_redirects: none
+        status_code: [200, 302]
+      register: nutify_after
+      retries: 12
+      delay: 5
+      until: nutify_after.status | default(0) in [200, 302] and not ((nutify_after.location | default('')) is search('/nut_config/'))
