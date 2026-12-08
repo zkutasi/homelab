@@ -102,7 +102,6 @@
 
 - name: Reuse or create the API key of each Scanopy daemon
   hosts: docker:!external
-  gather_facts: false
   vars:
     scanopy_server: "{{ hostvars['localhost'] }}"
   tasks:
@@ -113,11 +112,21 @@
       failed_when: false
       check_mode: false
       no_log: true
+    - name: Read the key in the deployed compose file, so the diff masks it
+      ansible.builtin.slurp:
+        src: "{{ docker_compose_rootdir }}/scanopy/docker-compose.yaml"
+      register: scanopy_deployed_compose
+      failed_when: false
+      check_mode: false
+      no_log: true
     - name: Keep the stored key and the server's record of the daemon
       ansible.builtin.set_fact:
         scanopy_stored_key: >-
           {{ (scanopy_daemon_config.content | b64decode | from_json).daemon_api_key | default('', true)
           if scanopy_daemon_config.content is defined else '' }}
+        scanopy_deployed_key: >-
+          {{ (scanopy_deployed_compose.content | b64decode | from_yaml).services['scanopy-daemon'].environment.SCANOPY_DAEMON_API_KEY
+          | default('', true) if scanopy_deployed_compose.content is defined else '' }}
         scanopy_daemon: "{{ scanopy_server.scanopy_daemons | default([]) | selectattr('name', '==', id) | first | default({}) }}"
       no_log: true
     - name: Rotate the key of a known daemon that lost its stored copy
