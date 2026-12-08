@@ -494,7 +494,7 @@ How this repository is organised and the conventions every App follows. Follow t
 
 #### Repository-wide helper
 
-- Some configurations depend on the list of all Apps: the reverse proxy, the local DNS entries, the dashboard and the uptime monitoring. Whenever an App is added or removed, run `update-homelab-config.sh` from the repository root, which regenerates and redeploys all of these in one go. It passes its options on to `common-ansible-run-playbook.sh`, and `--quiet` to the Gatus deployment too.
+- Some configurations depend on the list of all Apps: the reverse proxy, the local DNS entries, the dashboard and the uptime monitoring. Whenever an App is added or removed, run `update-homelab-config.sh` from the repository root, which regenerates and redeploys all of these in one go. It runs each of their playbooks through `common-ansible-run-playbook.sh`, passing its options on to every run, and `--quiet` to the Gatus deployment too; if any playbook fails, the others still run, but Gatus isn't redeployed.
 
 #### Linting
 

@@ -3,8 +3,9 @@
 function usage() {
     echo "Usage: $0 [<common-ansible-run-playbook.sh options>]"
     echo ""
-    echo "Applies the homelab config playbook for real, then redeploys Gatus."
-    echo "All options but --help are passed on to common-ansible-run-playbook.sh, for example --quiet or --limit."
+    echo "Runs the playbooks of the configurations that depend on the list of all Apps for real (the reverse proxy,"
+    echo "the local DNS entries, the dashboard and the Gatus configuration), then redeploys Gatus if all of them succeeded."
+    echo "All options but --help are passed on to each common-ansible-run-playbook.sh run, for example --quiet or --limit."
 }
 
 EXTRA_PARAMS=()
@@ -22,17 +23,29 @@ while [ $# -ge 1 ]; do
   shift
 done
 
-"$(git rev-parse --show-toplevel)"/common-ansible-run-playbook.sh \
-    --playbook "$(git rev-parse --show-toplevel)"/update-homelab-config.yaml \
-    --no-check \
-    "${EXTRA_PARAMS[@]}"
-RC=$?
-if [ "${RC}" -ne 0 ]; then
-  echo "ERROR: the config playbook failed, Gatus is not redeployed"
-  exit "${RC}"
+REPO_ROOT=$(git rev-parse --show-toplevel)
+PLAYBOOKS=(
+  networking/reverse-proxy/caddy/deploy-caddy.yaml
+  networking/reverse-proxy/caddy/configure-caddy-pihole.yaml
+  networking/adblocking/pihole/configure-pihole.yaml
+  dashboard/app/homepage/configure-homepage.yaml
+  monitoring/uptime/gatus/central/generate-configuration.yaml
+)
+FIRST_RC=0
+for PLAYBOOK in "${PLAYBOOKS[@]}"; do
+  "${REPO_ROOT}"/common-ansible-run-playbook.sh --playbook "${REPO_ROOT}/${PLAYBOOK}" --no-check "${EXTRA_PARAMS[@]}"
+  RC=$?
+  if [ "${RC}" -ne 0 ]; then
+    echo "ERROR: ${PLAYBOOK} failed"
+    [ "${FIRST_RC}" -eq 0 ] && FIRST_RC=${RC}
+  fi
+done
+if [ "${FIRST_RC}" -ne 0 ]; then
+  echo "ERROR: a config playbook failed, Gatus is not redeployed"
+  exit "${FIRST_RC}"
 fi
 
-pushd "$(git rev-parse --show-toplevel)"/monitoring/uptime/gatus/central || exit 1
+pushd "${REPO_ROOT}"/monitoring/uptime/gatus/central || exit 1
 # Of the passed options only --quiet applies to the Gatus deployment too
 GATUS_PARAMS=()
 for PARAM in "${EXTRA_PARAMS[@]}"; do
