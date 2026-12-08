@@ -47,6 +47,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
+1. For Homepage's widget, create an API token on the UI under `Settings -> API Tokens`, and add it to the inventory as `speedtest_tracker_api_key`
+
 ## Metrics, Alerts, Notifications
 
 1. On the GUI, enable the Prometheus endpoint under `Settings -> Data Integrations`
@@ -64,3 +66,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- The Prometheus endpoint and the API token stay manual steps: both live only in Speedtest Tracker's database, and neither has an environment variable, an API or a command-line command to set it.
