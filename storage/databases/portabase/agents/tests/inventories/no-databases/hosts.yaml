@@ -1,7 +1,6 @@
 # No database password set: an empty database list
 all:
-  vars:
-    portabase_edge_key: test-edge-key
+  vars: {}
 books:
   hosts: {}
 documents:

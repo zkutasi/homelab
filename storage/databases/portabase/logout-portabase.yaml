@@ -1,0 +1,45 @@
+- name: Remove the temporary API keys and sign out of Portabase
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Remove the temporary API keys, also any a failed run left behind
+      when: portabase_signin.cookies_string is defined
+      block:
+        - name: List the admin's API keys
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/auth/api-key/list"
+            validate_certs: false
+            headers:
+              Origin: "{{ portabase_url }}"
+              Cookie: "{{ portabase_signin.cookies_string }}"
+          register: portabase_api_keys
+          check_mode: false
+          no_log: true
+        - name: Delete the temporary ones
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/auth/api-key/delete"
+            validate_certs: false
+            method: POST
+            headers:
+              Origin: "{{ portabase_url }}"
+              Cookie: "{{ portabase_signin.cookies_string }}"
+            body_format: json
+            body:
+              keyId: "{{ item }}"
+              configId: standard
+          loop: "{{ portabase_api_keys.json.apiKeys | selectattr('name', 'equalto', 'homelab-ansible') | map(attribute='id') | list }}"
+          check_mode: false
+          changed_when: false
+          no_log: true
+        - name: Sign out
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/auth/sign-out"
+            validate_certs: false
+            method: POST
+            headers:
+              Origin: "{{ portabase_url }}"
+              Cookie: "{{ portabase_signin.cookies_string }}"
+            body_format: json
+            body: {}
+          check_mode: false
+          no_log: true

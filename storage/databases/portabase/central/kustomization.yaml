@@ -1,0 +1,10 @@
+resources:
+  - all.yaml
+patches:
+  - patch: |-
+      - op: add
+        path: /data/API_ENABLED
+        value: "true"
+    target:
+      kind: ConfigMap
+      name: portabase

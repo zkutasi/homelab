@@ -1,7 +1,6 @@
 # Only Grimmory's database: the first entry is also the last, so it gets no trailing comma
 all:
   vars:
-    portabase_edge_key: test-edge-key
     grimmory_db_user_password: test-grimmory-password
 books:
   hosts:

@@ -1,7 +1,6 @@
 # The usual setup: all three databases backed up, Grimmory's and Paperless's on their group's first host
 all:
   vars:
-    portabase_edge_key: test-edge-key
     grimmory_db_user_password: test-grimmory-password
     paperless_ngx_db_password: test-paperless-password
     wygiwyh_database_password: test-wygiwyh-password

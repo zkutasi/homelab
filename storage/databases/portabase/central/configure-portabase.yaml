@@ -1,0 +1,256 @@
+- name: Sign in to Portabase
+  ansible.builtin.import_playbook: ../login-portabase.yaml
+- name: Set up Portabase's organization, storage channels, project and policies
+  hosts: localhost
+  gather_facts: false
+  vars:
+    portabase_agent_wanted: "{{ portabase_agent_name | default('Agent') }}"
+    portabase_organization_wanted: "{{ portabase_organization_name | default('Default Organization') }}"
+    portabase_project_wanted: "{{ portabase_project_name | default('Homelab') }}"
+    portabase_storage_channels_wanted: "{{ portabase_storage_channels | default([]) }}"
+    portabase_backup_cron_wanted: "{{ portabase_backup_cron | default('00 02 * * *') }}"
+    portabase_retention_wanted: >-
+      {{ portabase_retention | default({'type': 'days', 'count': 7, 'days': 30,
+      'gfs': {'hourly': 0, 'daily': 7, 'weekly': 4, 'monthly': 12, 'yearly': 3}}) }}
+    portabase_api_headers:
+      x-api-key: "{{ portabase_api_key.json.key }}"
+  tasks:
+    - name: List the organizations
+      ansible.builtin.uri:
+        url: "{{ portabase_url }}/api/v1/organizations"
+        validate_certs: false
+        headers: "{{ portabase_api_headers }}"
+      register: portabase_organizations
+      check_mode: false
+      no_log: true
+    - name: Create the organization if it is missing
+      ansible.builtin.uri:
+        url: "{{ portabase_url }}/api/v1/organizations"
+        validate_certs: false
+        method: POST
+        headers: "{{ portabase_api_headers }}"
+        body_format: json
+        body:
+          name: "{{ portabase_organization_wanted }}"
+        status_code: 201
+      register: portabase_organization_created
+      when: portabase_organization_wanted not in portabase_organizations.json.data | map(attribute='name')
+      changed_when: true
+      no_log: true
+    - name: Note the organization
+      ansible.builtin.set_fact:
+        portabase_organization: >-
+          {{ portabase_organization_created.json.data if portabase_organization_created.json is defined
+          else portabase_organizations.json.data | selectattr('name', 'equalto', portabase_organization_wanted) | first | default({}) }}
+    - name: Attach the agent to the organization
+      when: portabase_organization.id is defined
+      block:
+        - name: List all agents
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/v1/agents"
+            validate_certs: false
+            headers: "{{ portabase_api_headers }}"
+          register: portabase_agents
+          check_mode: false
+          no_log: true
+        - name: List the organization's agents
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/v1/organizations/{{ portabase_organization.id }}/agents"
+            validate_certs: false
+            headers: "{{ portabase_api_headers }}"
+          register: portabase_organization_agents
+          check_mode: false
+          no_log: true
+        - name: Attach the agent {{ portabase_agent_wanted }}
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/v1/organizations/{{ portabase_organization.id }}/agents"
+            validate_certs: false
+            method: POST
+            headers: "{{ portabase_api_headers }}"
+            body_format: json
+            body:
+              agentId: "{{ portabase_agent.id }}"
+            status_code: 201
+          vars:
+            portabase_agent: "{{ portabase_agents.json.data | selectattr('name', 'equalto', portabase_agent_wanted) | first }}"
+          when: portabase_agent_wanted not in portabase_organization_agents.json.data | map(attribute='name')
+          changed_when: true
+          no_log: true
+    - name: List the storage channels
+      ansible.builtin.uri:
+        url: "{{ portabase_url }}/api/v1/storage-channels"
+        validate_certs: false
+        headers: "{{ portabase_api_headers }}"
+      register: portabase_storage_channels_before
+      check_mode: false
+      no_log: true
+    - name: Create the missing storage channels
+      ansible.builtin.uri:
+        url: "{{ portabase_url }}/api/v1/storage-channels"
+        validate_certs: false
+        method: POST
+        headers: "{{ portabase_api_headers }}"
+        body_format: json
+        body:
+          name: "{{ item.name }}"
+          provider: "{{ item.provider }}"
+          config: "{{ item.config }}"
+        status_code: 201
+      loop: "{{ portabase_storage_channels_wanted }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: item.name not in portabase_storage_channels_before.json.data | map(attribute='name')
+      changed_when: true
+      no_log: true
+    - name: List the storage channels again, with any new ones
+      ansible.builtin.uri:
+        url: "{{ portabase_url }}/api/v1/storage-channels"
+        validate_certs: false
+        headers: "{{ portabase_api_headers }}"
+      register: portabase_storage_channels_after
+      check_mode: false
+      no_log: true
+    - name: Note the storage channels of the inventory
+      ansible.builtin.set_fact:
+        portabase_storage_channels_found: >-
+          {{ portabase_storage_channels_after.json.data
+          | selectattr('name', 'in', portabase_storage_channels_wanted | map(attribute='name') | list) | list }}
+    - name: Share the storage channels with the organization
+      ansible.builtin.uri:
+        url: "{{ portabase_url }}/api/v1/storage-channels/{{ item.id }}/organizations"
+        validate_certs: false
+        method: PUT
+        headers: "{{ portabase_api_headers }}"
+        body_format: json
+        body:
+          organizationIds: "{{ item.organizationIds | default([]) + [portabase_organization.id] }}"
+      loop: "{{ portabase_storage_channels_found }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when:
+        - portabase_organization.id is defined
+        - portabase_organization.id not in item.organizationIds | default([])
+      changed_when: true
+      no_log: true
+    - name: Set up the project
+      when: portabase_organization.id is defined
+      block:
+        - name: List the organization's projects
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/v1/organizations/{{ portabase_organization.id }}/projects"
+            validate_certs: false
+            headers: "{{ portabase_api_headers }}"
+          register: portabase_projects
+          check_mode: false
+          no_log: true
+        - name: Create the project if it is missing
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/v1/organizations/{{ portabase_organization.id }}/projects"
+            validate_certs: false
+            method: POST
+            headers: "{{ portabase_api_headers }}"
+            body_format: json
+            body:
+              name: "{{ portabase_project_wanted }}"
+            status_code: 201
+          register: portabase_project_created
+          when: portabase_project_wanted not in portabase_projects.json.data | map(attribute='name')
+          changed_when: true
+          no_log: true
+        - name: Read the project's policies
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/v1/projects/{{ portabase_project_id }}"
+            validate_certs: false
+            headers: "{{ portabase_api_headers }}"
+          vars:
+            portabase_project_id: >-
+              {{ portabase_project_created.json.data.id if portabase_project_created.json is defined
+              else (portabase_projects.json.data | selectattr('name', 'equalto', portabase_project_wanted) | first).id }}
+          register: portabase_project
+          check_mode: false
+          when: portabase_project_created is skipped or portabase_project_created.json is defined
+          no_log: true
+    - name: Set the project's schedule, retention and storage, and add the databases to it
+      when: portabase_project.json is defined
+      block:
+        - name: Set the project's backup schedule
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/v1/projects/{{ portabase_project.json.data.id }}/backup-policy"
+            validate_certs: false
+            method: PUT
+            headers: "{{ portabase_api_headers }}"
+            body_format: json
+            body:
+              backupPolicy: "{{ portabase_backup_cron_wanted }}"
+          when: portabase_project.json.data.backupPolicy != portabase_backup_cron_wanted
+          changed_when: true
+          no_log: true
+        - name: Set the project's retention
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/v1/projects/{{ portabase_project.json.data.id }}/retention-policy"
+            validate_certs: false
+            method: PUT
+            headers: "{{ portabase_api_headers }}"
+            body_format: json
+            body: "{{ portabase_retention_wanted }}"
+          vars:
+            portabase_retention_live: "{{ portabase_project.json.data.retentionPolicy | default({}, true) }}"
+          when: >-
+            portabase_retention_live == {} or
+            [portabase_retention_live.type, portabase_retention_live.count, portabase_retention_live.days,
+            portabase_retention_live.gfsHourly, portabase_retention_live.gfsDaily, portabase_retention_live.gfsWeekly,
+            portabase_retention_live.gfsMonthly, portabase_retention_live.gfsYearly]
+            != [portabase_retention_wanted.type, portabase_retention_wanted.count, portabase_retention_wanted.days,
+            portabase_retention_wanted.gfs.hourly, portabase_retention_wanted.gfs.daily, portabase_retention_wanted.gfs.weekly,
+            portabase_retention_wanted.gfs.monthly, portabase_retention_wanted.gfs.yearly]
+          changed_when: true
+          no_log: true
+        - name: Read the project's storage policy
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/v1/projects/{{ portabase_project.json.data.id }}/storage-policy"
+            validate_certs: false
+            headers: "{{ portabase_api_headers }}"
+          register: portabase_project_storage
+          check_mode: false
+          no_log: true
+        - name: Store the project's backups on the storage channels
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/v1/projects/{{ portabase_project.json.data.id }}/storage-policy"
+            validate_certs: false
+            method: PUT
+            headers: "{{ portabase_api_headers }}"
+            body_format: json
+            body:
+              policies: >-
+                {{ portabase_storage_channels_found | map(attribute='id') | map('community.general.dict_kv', 'storageChannelId')
+                | map('combine', {'enabled': true}) | list }}
+          when: >-
+            portabase_project_storage.json.data | selectattr('enabled') | map(attribute='storageChannelId') | sort
+            != portabase_storage_channels_found | map(attribute='id') | sort
+            or portabase_project_storage.json.data | rejectattr('enabled') | list | length > 0
+          changed_when: true
+          no_log: true
+        - name: List the databases
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/v1/databases"
+            validate_certs: false
+            headers: "{{ portabase_api_headers }}"
+          register: portabase_databases
+          check_mode: false
+          no_log: true
+        - name: Add the databases without a project to the project
+          ansible.builtin.uri:
+            url: "{{ portabase_url }}/api/v1/databases/{{ item.id }}"
+            validate_certs: false
+            method: PATCH
+            headers: "{{ portabase_api_headers }}"
+            body_format: json
+            body:
+              projectId: "{{ portabase_project.json.data.id }}"
+          loop: "{{ portabase_databases.json.data | selectattr('projectId', 'none') | list }}"
+          loop_control:
+            label: "{{ item.name }}"
+          changed_when: true
+          no_log: true
+- name: Sign out of Portabase
+  ansible.builtin.import_playbook: ../logout-portabase.yaml

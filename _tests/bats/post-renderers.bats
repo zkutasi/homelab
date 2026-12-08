@@ -2,12 +2,14 @@
 # The Helm post-renderers: each reads the rendered manifests on stdin and writes the changed ones to stdout
 # covers: kubernetes/infrastructure/external-access/contour/kustomize.sh
 # covers: monitoring/network/discovery/librenms/kustomize.sh
+# covers: storage/databases/portabase/central/kustomize.sh
 # covers: storage/s3/seaweedfs/all-in-one-replacements.sh
 
 load helpers
 
 CONTOUR=kubernetes/infrastructure/external-access/contour
 LIBRENMS=monitoring/network/discovery/librenms
+PORTABASE=storage/databases/portabase/central
 SEAWEEDFS=storage/s3/seaweedfs
 
 setup() {
@@ -69,6 +71,22 @@ MANIFESTS
   assert_success
   run yq -r '.apiVersion + " " + .spec.jobTemplate.spec.template.spec.containers[0].env[0].valueFrom.secretKeyRef.name' <<< "${output}"
   assert_output "batch/v1 librenms-mysql"
+}
+
+@test "Portabase's turns on the API in the app's ConfigMap and keeps its other settings" {
+  copy_into_repo "${PORTABASE}/kustomize.sh" "${PORTABASE}/kustomization.yaml"
+  cd "${FAKE_REPO}/${PORTABASE}" || exit 1
+  run ./kustomize.sh <<'MANIFESTS'
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: portabase
+data:
+  TZ: Europe/Budapest
+MANIFESTS
+  assert_success
+  run yq -r '.data.TZ + " " + .data.API_ENABLED' <<< "${output}"
+  assert_output "Europe/Budapest true"
 }
 
 @test "SeaweedFS's points the filer's and the master's job labels to the all-in-one job, and leaves others alone" {

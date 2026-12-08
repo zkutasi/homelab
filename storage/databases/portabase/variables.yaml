@@ -8,10 +8,94 @@ portabase_secret:
   required: true
   type: string
   description: A randomly generated secret, e.g. from `openssl rand -hex 32`
-portabase_edge_key:
+portabase_admin_email:
   required: true
   type: string
-  description: The central server's key for the agents
+  format: email
+  description: The e-mail address of Portabase's admin user (the first account made on its UI), with which the playbooks create or reuse the agent, the organization, the storage channels and the project
+portabase_admin_password:
+  required: true
+  type: string
+  description: The password of Portabase's admin user
+portabase_agent_name:
+  required: false
+  type: string
+  description: The name of the agent next to the central UI, created if missing. Default is Agent
+portabase_organization_name:
+  required: false
+  type: string
+  description: The organization the agent, the storage channels and the project belong to, created if missing. Default is Default Organization, which every install has
+portabase_project_name:
+  required: false
+  type: string
+  description: The project the agent's databases are added to, created if missing. Default is Homelab
+portabase_backup_cron:
+  required: false
+  type: string
+  example: 00 02 * * *
+  description: The project's backup schedule, a cron expression. Default is `00 02 * * *`, daily at 2:00
+portabase_retention:
+  required: false
+  type: map
+  fields:
+    type:
+      required: true
+      type: string
+      choices: [count, days, gfs]
+      description: Which rule applies
+    count:
+      required: true
+      type: int
+      description: The number of backups kept, for `count` (1-100)
+    days:
+      required: true
+      type: int
+      description: The number of days the backups are kept, for `days` (1-3650)
+    gfs:
+      required: true
+      type: map
+      fields:
+        hourly:
+          required: true
+          type: int
+          description: Hourly backups kept, for `gfs`
+        daily:
+          required: true
+          type: int
+          description: Daily backups kept, for `gfs` (at least 1)
+        weekly:
+          required: true
+          type: int
+          description: Weekly backups kept, for `gfs`
+        monthly:
+          required: true
+          type: int
+          description: Monthly backups kept, for `gfs`
+        yearly:
+          required: true
+          type: int
+          description: Yearly backups kept, for `gfs`
+      description: The grandfather-father-son counts
+  description: 'The project''s backup retention. Default is `days`, 30 days, with the counts 7 and GFS 0/7/4/12/3 kept for a later switch of `type`'
+portabase_storage_channels:
+  required: false
+  type: list
+  fields:
+    name:
+      required: true
+      type: string
+      description: The channel's name on Portabase (5-40 characters), by which the playbook finds it
+    provider:
+      required: true
+      type: string
+      example: s3
+      description: 'The channel''s type, as Portabase names it (e.g. `s3`, `local`, `google-drive`, `blob`)'
+    config:
+      required: true
+      type: map
+      example: '{endPointUrl: s3.example.com, port: 443, ssl: true, bucketName: portabase, accessKey: ..., secretKey: ...}'
+      description: 'The provider''s settings, as Portabase''s API takes them (for `s3`: `endPointUrl` without the scheme, `port`, `ssl`, `bucketName`, `accessKey`, `secretKey`, optional `region`). Used only when the channel is created'
+  description: The storage channels, created if missing, shared with the organization and all used by the project's storage policy. If not set, the project gets no storage channel
 grimmory_db_user_password:
   from: media/books/grimmory
   required: false

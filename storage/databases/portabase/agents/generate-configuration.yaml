@@ -1,3 +1,59 @@
+- name: Sign in to Portabase
+  ansible.builtin.import_playbook: ../login-portabase.yaml
+- name: Create or reuse the Portabase agent, and fetch its edge key
+  hosts: localhost
+  gather_facts: false
+  vars:
+    portabase_agent_wanted: "{{ portabase_agent_name | default('Agent') }}"
+    portabase_api_headers:
+      x-api-key: "{{ portabase_api_key.json.key }}"
+  tasks:
+    - name: List the agents
+      ansible.builtin.uri:
+        url: "{{ portabase_url }}/api/v1/agents"
+        validate_certs: false
+        headers: "{{ portabase_api_headers }}"
+      register: portabase_agents_before
+      check_mode: false
+      no_log: true
+    - name: Create the agent if it is missing
+      ansible.builtin.uri:
+        url: "{{ portabase_url }}/api/v1/agents"
+        validate_certs: false
+        method: POST
+        headers: "{{ portabase_api_headers }}"
+        body_format: json
+        body:
+          name: "{{ portabase_agent_wanted }}"
+        status_code: 201
+      when: portabase_agent_wanted not in portabase_agents_before.json.data | map(attribute='name')
+      changed_when: true
+      no_log: true
+    - name: List the agents again, with a new one
+      ansible.builtin.uri:
+        url: "{{ portabase_url }}/api/v1/agents"
+        validate_certs: false
+        headers: "{{ portabase_api_headers }}"
+      register: portabase_agents_after
+      check_mode: false
+      no_log: true
+    - name: Fetch the agent's edge key
+      ansible.builtin.uri:
+        url: "{{ portabase_url }}/api/v1/agents/{{ portabase_agent.id }}/key"
+        validate_certs: false
+        headers: "{{ portabase_api_headers }}"
+      vars:
+        portabase_agent: >-
+          {{ portabase_agents_after.json.data | selectattr('name', 'equalto', portabase_agent_wanted) | first }}
+      register: portabase_agent_key
+      check_mode: false
+      no_log: true
+    - name: Keep the edge key for the configuration
+      ansible.builtin.set_fact:
+        portabase_edge_key: "{{ portabase_agent_key.json.data }}"
+      no_log: true
+- name: Sign out of Portabase
+  ansible.builtin.import_playbook: ../logout-portabase.yaml
 - name: Generate dynamic configuration for Portabase
   hosts: localhost
   gather_facts: false

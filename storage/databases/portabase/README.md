@@ -28,7 +28,26 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |portabase_url|all|M|The URL to access Portabase on|
     |portabase_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
-    |portabase_edge_key|all|M|The central server's key for the agents|
+    |portabase_admin_email|all|M|The e-mail address of Portabase's admin user (the first account made on its UI), with which the playbooks create or reuse the agent, the organization, the storage channels and the project|
+    |portabase_admin_password|all|M|The password of Portabase's admin user|
+    |portabase_agent_name|all|O|The name of the agent next to the central UI, created if missing. Default is Agent|
+    |portabase_organization_name|all|O|The organization the agent, the storage channels and the project belong to, created if missing. Default is Default Organization, which every install has|
+    |portabase_project_name|all|O|The project the agent's databases are added to, created if missing. Default is Homelab|
+    |portabase_backup_cron|all|O|The project's backup schedule, a cron expression. Default is `00 02 * * *`, daily at 2:00|
+    |portabase_retention|all|O|The project's backup retention. Default is `days`, 30 days, with the counts 7 and GFS 0/7/4/12/3 kept for a later switch of `type`|
+    |portabase_retention.type||M|Which rule applies|
+    |portabase_retention.count||M|The number of backups kept, for `count` (1-100)|
+    |portabase_retention.days||M|The number of days the backups are kept, for `days` (1-3650)|
+    |portabase_retention.gfs||M|The grandfather-father-son counts|
+    |portabase_retention.gfs.hourly||M|Hourly backups kept, for `gfs`|
+    |portabase_retention.gfs.daily||M|Daily backups kept, for `gfs` (at least 1)|
+    |portabase_retention.gfs.weekly||M|Weekly backups kept, for `gfs`|
+    |portabase_retention.gfs.monthly||M|Monthly backups kept, for `gfs`|
+    |portabase_retention.gfs.yearly||M|Yearly backups kept, for `gfs`|
+    |portabase_storage_channels|all|O|The storage channels, created if missing, shared with the organization and all used by the project's storage policy. If not set, the project gets no storage channel|
+    |portabase_storage_channels.name||M|The channel's name on Portabase (5-40 characters), by which the playbook finds it|
+    |portabase_storage_channels.provider||M|The channel's type, as Portabase names it (e.g. `s3`, `local`, `google-drive`, `blob`)|
+    |portabase_storage_channels.config||M|The provider's settings, as Portabase's API takes them (for `s3`: `endPointUrl` without the scheme, `port`, `ssl`, `bucketName`, `accessKey`, `secretKey`, optional `region`). Used only when the channel is created|
     |grimmory_db_user_password|all|O|The DB user password. If not set, that database is not configured in Portabase|
     |paperless_ngx_db_password|all|O|The Postgres database password. If not set, that database is not configured in Portabase|
     |wygiwyh_database_password|all|O|The Postgres database password. If not set, that database is not configured in Portabase|
@@ -49,11 +68,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment of the central UI
 
-1. Create a new Agent on the UI, and note the edge key of it
+1. Create the admin account on the UI, the first one made, and add its e-mail address and password to the inventory (`portabase_admin_email`, `portabase_admin_password`)
 
 ### Deploy the agent next to the central UI
 
-1. Generate configuration from the Ansible inventory
+1. Generate configuration from the Ansible inventory. It creates the agent on Portabase if it is missing, and fetches its edge key
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook storage/databases/portabase/agents/generate-configuration.yaml --no-check
@@ -67,15 +86,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-- Create an Organization
-- Connect the Created Agent into your Organization
-- Create a Storage Channel (for example S3)
-- Connect the Storage Channel into your Organization
-- Create a Project and select the databases from the Agents to connect to
-- In the Project settings, drill down into the databases one by one, and set the following settings (little icons at the top)
-  - Retention policy
-  - Backup method (cron schedule)
-  - Storage Policy (connect to your Storage Channel)
+1. Once the agent has reported its databases, set up the organization, the storage channels, the project and its policies
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook storage/databases/portabase/central/configure-portabase.yaml
+    ```
 
 ## Metrics, Alerts, Notifications
 
@@ -84,4 +99,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - Does not handle turning off certificate verification at any point: S3 endpoint must either be HTTP or with a known CA certificate, and also the Agent cannot connect to a self-signed certificate UI.
+- Portabase's API is off by default, and its chart has no value to turn it on. A Kustomize post-renderer (`central/kustomize.sh`) therefore adds `API_ENABLED` to the chart's ConfigMap.
+- The playbooks sign in as the admin and create a temporary API key named `homelab-ansible`, which they delete at the end. A run that fails halfway leaves its key behind, and the next run deletes it.
+- The API never returns a storage channel's settings, so the configure playbook only creates a channel when it is missing, and finds it by name. Changed settings, such as a new key, have to be updated on the channel on the UI.
+- The project's backup schedule, retention and storage apply to each of its databases that has none of its own. Settings made on a database on the UI take precedence.
 - The main page answers a plain HTTP request with a 500 status, and only a browser follows on to the working page. The HTTPProxy therefore points the uptime checks to `/api/health` in its `homelab/health-endpoint` annotation, as suggested by the author.

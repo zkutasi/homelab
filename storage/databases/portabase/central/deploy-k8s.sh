@@ -11,7 +11,7 @@ NS=portabase
 RELEASE_NAME=portabase
 VERSION=1.37.1
 
-EXTRA_PARAMS=()
+EXTRA_PARAMS=(--post-renderer "${PWD}/kustomize.sh")
 
 while [ $# -ge 1 ]; do
   case "$1" in

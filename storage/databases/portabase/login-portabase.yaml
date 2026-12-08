@@ -1,0 +1,34 @@
+- name: Sign in to Portabase and create a temporary API key for this run
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Sign in as Portabase's admin
+      ansible.builtin.uri:
+        url: "{{ portabase_url }}/api/auth/sign-in/email"
+        validate_certs: false
+        method: POST
+        headers:
+          Origin: "{{ portabase_url }}"
+        body_format: json
+        body:
+          email: "{{ portabase_admin_email }}"
+          password: "{{ portabase_admin_password }}"
+      register: portabase_signin
+      check_mode: false
+      no_log: true
+    - name: Create a temporary API key for this run
+      ansible.builtin.uri:
+        url: "{{ portabase_url }}/api/auth/api-key/create"
+        validate_certs: false
+        method: POST
+        headers:
+          Origin: "{{ portabase_url }}"
+          Cookie: "{{ portabase_signin.cookies_string }}"
+        body_format: json
+        body:
+          name: homelab-ansible
+          configId: standard
+      register: portabase_api_key
+      check_mode: false
+      changed_when: false
+      no_log: true
