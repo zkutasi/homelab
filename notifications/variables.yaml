@@ -7,11 +7,6 @@ apprise_target_key:
   required: true
   type: string
   description: The apprise endpoint that identifies the configuration to use for the whole notification pipeline
-gotify_token:
-  required: false
-  level: host
-  type: string
-  description: The app token for Gotify to identify the host in the notifications
 pushover_token:
   required: false
   level: host

@@ -1,29 +1,35 @@
-# The usual setup: hosts with Gotify and Pushover tokens, one without, and the Proxmox and Kubernetes hosts notified
-# under a shared tag from their group's first host
+# The usual setup: hosts with and without Pushover tokens, all with a Gotify application, but the Windows and external
+# ones, and the Proxmox and Kubernetes hosts notified under a shared tag from their group's first host
 all:
   vars:
     apprise_api_hostname: apprise.kubernetes.example.com
     apprise_target_key: homelab
     pushover_user: test-pushover-user
+    gotify_default_user_pass: test-gotify-password
   hosts:
     host01:
       id: host01
-      gotify_token: test-gotify-token-01
       pushover_token: test-pushover-token-01
     host02:
       id: host02
-      gotify_token: test-gotify-token-02
     host03:
       id: host03
 proxmox:
   hosts:
     host04:
       id: host04
-      gotify_token: test-gotify-token-proxmox
       pushover_token: test-pushover-token-proxmox
 kubernetes:
   hosts:
     host05:
       id: host05
-      gotify_token: test-gotify-token-kubernetes
       pushover_token: test-pushover-token-kubernetes
+windows:
+  hosts:
+    host06:
+      id: host06
+external:
+  hosts:
+    host07:
+      id: host07
+      pushover_token: test-pushover-token-07

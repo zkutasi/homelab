@@ -1,1 +1,4 @@
-{}
+gotify_default_user_pass:
+  from: notifications/gotify
+  required: true
+  note: With it, the configuration generator creates or reuses a Gotify application per host (named by its `id`, except the `windows` and `external` groups' hosts) and Proxmox's and Kubernetes' shared ones, and takes their tokens

@@ -1,8 +1,10 @@
-# No host has a token and there are no Proxmox or Kubernetes hosts: only the ntfy target, with every host's tag
+# No Pushover token and no Proxmox or Kubernetes hosts: the ntfy target, with every host's tag, and each host's Gotify
+# application only
 all:
   vars:
     apprise_api_hostname: apprise.kubernetes.example.com
     apprise_target_key: homelab
+    gotify_default_user_pass: test-gotify-password
   hosts:
     host01:
       id: host01

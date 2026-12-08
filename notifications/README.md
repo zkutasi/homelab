@@ -26,5 +26,4 @@ Variables that are shared more widely than this group of Apps are not listed her
     |----|-----|------------------|-------|
     |apprise_api_hostname|all|M|The Apprise API hostname to configure the notification architecture with|
     |apprise_target_key|all|M|The apprise endpoint that identifies the configuration to use for the whole notification pipeline|
-    |gotify_token|host|O|The app token for Gotify to identify the host in the notifications|
     |pushover_token|host|O|The app token for Pushover to identify the host in the notifications|

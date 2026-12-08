@@ -8,9 +8,10 @@ urls:
 {% endfor %}
         - proxmox
         - kubernetes
-{% for host in groups['all'] | difference(groups['proxmox']) | difference(groups['kubernetes']) | sort %}
-{% if hostvars[host].gotify_token is defined %}
-  - gotify://gotify.gotify.svc.cluster.local:8080/{{ hostvars[host].gotify_token }}?verify=no:
+{% for host in groups['all'] | difference(groups['proxmox']) | difference(groups['kubernetes']) | difference(groups['windows'] | default([]))
+   | difference(groups['external'] | default([])) | sort %}
+{% if hostvars[host].id is defined %}
+  - gotify://gotify.gotify.svc.cluster.local:8080/{{ gotify_tokens[hostvars[host].id] }}?verify=no:
       tag: {{ hostvars[host].id }}
 {% endif %}
 {% endfor %}
@@ -22,7 +23,7 @@ urls:
 {% endfor %}
 {% for host in groups['proxmox'] | sort %}
 {% if loop.first %}
-  - gotify://gotify.gotify.svc.cluster.local:8080/{{ hostvars[host].gotify_token }}?verify=no:
+  - gotify://gotify.gotify.svc.cluster.local:8080/{{ gotify_tokens['Proxmox'] }}?verify=no:
       tag: proxmox
   - pover://{{ pushover_user }}@{{ hostvars[host].pushover_token }}:
       tag: proxmox
@@ -30,7 +31,7 @@ urls:
 {% endfor %}
 {% for host in groups['kubernetes'] | sort %}
 {% if loop.first %}
-  - gotify://gotify.gotify.svc.cluster.local:8080/{{ hostvars[host].gotify_token }}?verify=no:
+  - gotify://gotify.gotify.svc.cluster.local:8080/{{ gotify_tokens['Kubernetes'] }}?verify=no:
       tag: kubernetes
   - pover://{{ pushover_user }}@{{ hostvars[host].pushover_token }}:
       tag: kubernetes

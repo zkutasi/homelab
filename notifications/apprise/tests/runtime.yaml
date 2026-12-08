@@ -1,0 +1,9 @@
+# Run-time stand-ins for the render tests (_tests/render): values that another task of the playbook fetches or
+# registers at deploy time, which a render run skips. A test inventory may override them per case.
+# The Gotify applications' tokens, created or reused through Gotify's API with its admin password
+gotify_tokens:
+  host01: GotifyTokenStandIn01
+  host02: GotifyTokenStandIn02
+  host03: GotifyTokenStandIn03
+  Proxmox: GotifyTokenStandInProxmox
+  Kubernetes: GotifyTokenStandInKubernetes

@@ -1,3 +1,53 @@
+- name: Create or reuse a Gotify application per notifying host, and Proxmox's and Kubernetes' shared ones
+  hosts: localhost
+  gather_facts: false
+  vars:
+    gotify_url: "https://gotify.{{ kubernetes_internal_domain }}"
+    gotify_app_names: >-
+      {{ groups['all'] | difference(groups['proxmox'] | default([])) | difference(groups['kubernetes'] | default([]))
+      | difference(groups['windows'] | default([])) | difference(groups['external'] | default([])) | sort
+      | map('extract', hostvars) | selectattr('id', 'defined') | map(attribute='id') | list
+      + (['Proxmox'] if groups['proxmox'] | default([]) else []) + (['Kubernetes'] if groups['kubernetes'] | default([]) else []) }}
+  tasks:
+    - name: List Gotify's applications
+      ansible.builtin.uri:
+        url: "{{ gotify_url }}/application"
+        url_username: admin
+        url_password: "{{ gotify_default_user_pass }}"
+        force_basic_auth: true
+        validate_certs: false
+      register: gotify_apps_before
+      check_mode: false
+      no_log: true
+    - name: Create the missing applications
+      ansible.builtin.uri:
+        url: "{{ gotify_url }}/application"
+        method: POST
+        url_username: admin
+        url_password: "{{ gotify_default_user_pass }}"
+        force_basic_auth: true
+        validate_certs: false
+        body_format: json
+        body:
+          name: "{{ item }}"
+          description: Notifications of {{ item }}, through Apprise
+      loop: "{{ gotify_app_names | difference(gotify_apps_before.json | map(attribute='name')) }}"
+      changed_when: true
+      no_log: true
+    - name: List Gotify's applications again, with any new ones
+      ansible.builtin.uri:
+        url: "{{ gotify_url }}/application"
+        url_username: admin
+        url_password: "{{ gotify_default_user_pass }}"
+        force_basic_auth: true
+        validate_certs: false
+      register: gotify_apps_after
+      check_mode: false
+      no_log: true
+    - name: Pick each application's token
+      ansible.builtin.set_fact:
+        gotify_tokens: "{{ gotify_apps_after.json | selectattr('name', 'in', gotify_app_names) | items2dict(key_name='name', value_name='token') }}"
+      no_log: true
 - name: Generate dynamic configuration for Apprise
   hosts: localhost
   gather_facts: false

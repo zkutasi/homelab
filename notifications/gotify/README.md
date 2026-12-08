@@ -40,10 +40,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. On the App UI, generate Apps for each host, and put the tokens into the inventory for those hosts, as `gotify_token`
-
 ## Metrics, Alerts, Notifications
 
 ## Commands
 
 ## Notable comments
+
+- Apprise's configuration generator creates or reuses a Gotify application per host, named by its `id` (except the `windows` and `external` groups' hosts), plus the shared `Proxmox` and `Kubernetes` ones, through Gotify's API with the `admin` user's `gotify_default_user_pass`, and takes their tokens from there.
