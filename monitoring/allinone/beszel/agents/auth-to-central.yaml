@@ -25,10 +25,18 @@
       ansible.builtin.include_role:
         name: rest-api
       vars:
-        rest_api_fact_name: "beszel_universal_token"
+        rest_api_fact_name: "beszel_universal_token_state"
+    - name: Make the universal token permanent if it is not yet, keeping its value
+      ansible.builtin.uri:
+        url: "{{ rest_api_url }}{{ rest_api_endpoint }}?enable=1&permanent=1&token={{ beszel_universal_token_state.json.token | urlencode }}"
+        headers: "{{ rest_api_headers }}"
+        validate_certs: false
+      when: not beszel_universal_token_state.json.permanent
+      changed_when: true
+      no_log: true
     - name: Set fact for universal token
       ansible.builtin.set_fact:
-        beszel_universal_token: "{{ beszel_universal_token.json.token }}"
+        beszel_universal_token: "{{ beszel_universal_token_state.json.token }}"
   vars:
     rest_api_url: "{{ beszel_hub_url }}"
     rest_api_endpoint: "/api/beszel/universal-token"

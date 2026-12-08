@@ -41,10 +41,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ./deploy-k8s.sh
     ```
 
-### Post deployment of the central hub
-
-1. On the GUI, enable a permanent universal token in `Settings->Tokens & Fingerprints`; the agent deploys fetch it, with the hub's SSH key, from the hub
-
 ### Deploy the agents on the Docker hosts
 
 1. Install with the provided script
@@ -85,6 +81,7 @@ When the regular Agents are deployed, the required Env variables are fetched fro
 
 ## Notable comments
 
+- The agent deploys fetch the universal token and the hub's SSH key from the hub. If the token is not yet permanent, they make it permanent (as the switch in `Settings->Tokens & Fingerprints` does), keeping its value.
 - The Docker agent runs as root, which the convention allows here:
   - the image has no non-root user and ignores `PUID`/`PGID` (still in 0.21.2);
   - SMART needs the added `SYS_RAWIO` and `SYS_ADMIN` capabilities, which only take effect for root;
