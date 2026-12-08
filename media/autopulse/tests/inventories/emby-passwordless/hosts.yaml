@@ -1,0 +1,10 @@
+# Emby's admin without a password (allowed from the local network): its target alone
+all:
+  vars:
+    port_autopulse: 2875
+    autopulse_username: admin
+    autopulse_password: test-autopulse-password
+    emby_admin_username: test-user
+openmediavault:
+  hosts:
+    host01:

@@ -11,9 +11,11 @@ all:
             fqdn: gatus.kubernetes.example.com
     grimmory_username: test-user
     grimmory_password: test-password
-    homepage_emby_apikey: test-emby-key
+    emby_admin_username: test-user
+    emby_admin_password: test-emby-password
     immich_api_key: test-immich-key
-    homepage_jellyfin_apikey: test-jellyfin-key
+    jellyfin_admin_username: test-user
+    jellyfin_admin_password: test-jellyfin-password
     kopia_server_username: test-user
     kopia_server_password: test-password
     netalertx_api_token: test-netalertx-token

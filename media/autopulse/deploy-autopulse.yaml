@@ -1,5 +1,24 @@
+- name: Create or reuse Autopulse's Jellyfin API key
+  ansible.builtin.import_playbook: ../allinone/jellyfin/api-key-jellyfin.yaml
+  vars:
+    jellyfin_api_key_names: [Autopulse]
+- name: Create or reuse Autopulse's Emby API key
+  ansible.builtin.import_playbook: ../allinone/emby/api-key-emby.yaml
+  vars:
+    emby_api_key_names: [Autopulse]
 - name: Deploy Autopulse as docker
   hosts: openmediavault
+  pre_tasks:
+    - name: Take the Jellyfin API key
+      ansible.builtin.set_fact:
+        autopulse_jellyfin_apikey: "{{ hostvars['localhost'].jellyfin_api_keys.Autopulse | default('') }}"
+      when: jellyfin_admin_password is defined
+      no_log: true
+    - name: Take the Emby API key
+      ansible.builtin.set_fact:
+        autopulse_emby_apikey: "{{ hostvars['localhost'].emby_api_keys.Autopulse | default('') }}"
+      when: emby_admin_username is defined
+      no_log: true
   roles:
     - docker-compose
   vars:

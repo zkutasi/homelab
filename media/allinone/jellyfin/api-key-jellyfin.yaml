@@ -1,0 +1,58 @@
+- name: Create or reuse the API keys of Jellyfin's consumers
+  hosts: localhost
+  gather_facts: false
+  vars:
+    jellyfin_url: "http://{{ hostvars[groups['mediaserver'] | sort | first].ansible_host }}:{{ port_jellyfin_http }}"
+    jellyfin_client: 'MediaBrowser Client="homelab", Device="ansible", DeviceId="homelab-ansible", Version="1.0"'
+  tasks:
+    - name: Create or reuse the keys named {{ jellyfin_api_key_names | join(', ') }}
+      when: jellyfin_admin_password is defined
+      block:
+        - name: Log in as Jellyfin's admin
+          ansible.builtin.uri:
+            url: "{{ jellyfin_url }}/Users/AuthenticateByName"
+            method: POST
+            headers:
+              Authorization: "{{ jellyfin_client }}"
+            body_format: json
+            body:
+              Username: "{{ jellyfin_admin_username }}"
+              Pw: "{{ jellyfin_admin_password }}"
+          register: jellyfin_login
+          check_mode: false
+          no_log: true
+        - name: List the API keys
+          ansible.builtin.uri:
+            url: "{{ jellyfin_url }}/Auth/Keys"
+            headers:
+              Authorization: '{{ jellyfin_client }}, Token="{{ jellyfin_login.json.AccessToken }}"'
+          register: jellyfin_keys_before
+          check_mode: false
+          no_log: true
+        - name: Create the missing keys (names compared case-insensitively)
+          ansible.builtin.uri:
+            url: "{{ jellyfin_url }}/Auth/Keys?app={{ item }}"
+            method: POST
+            headers:
+              Authorization: '{{ jellyfin_client }}, Token="{{ jellyfin_login.json.AccessToken }}"'
+            status_code: 204
+          loop: "{{ jellyfin_api_key_names }}"
+          when: item | lower not in jellyfin_keys_before.json.Items | map(attribute='AppName') | map('lower') | list
+          changed_when: true
+          no_log: true
+        - name: List the API keys again, with any new ones
+          ansible.builtin.uri:
+            url: "{{ jellyfin_url }}/Auth/Keys"
+            headers:
+              Authorization: '{{ jellyfin_client }}, Token="{{ jellyfin_login.json.AccessToken }}"'
+          register: jellyfin_keys_after
+          check_mode: false
+          no_log: true
+        - name: Pick each consumer's key
+          ansible.builtin.set_fact:
+            jellyfin_api_keys: "{{ jellyfin_api_keys | default({}) | combine({item: jellyfin_key_items | selectattr('AppName', 'match', '(?i)' ~ (item | regex_escape) ~ '$')
+              | map(attribute='AccessToken') | first | default('')}) }}"
+          vars:
+            jellyfin_key_items: "{{ jellyfin_keys_after.json.Items }}"
+          loop: "{{ jellyfin_api_key_names }}"
+          no_log: true

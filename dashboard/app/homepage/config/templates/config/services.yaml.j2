@@ -24,7 +24,7 @@
         url: {{ domain }}
         username: {{ grimmory_username }}
         password: {{ grimmory_password }}
-{% elif service.name == "emby" and homepage_emby_apikey is defined %}
+{% elif service.name == "emby" and emby_admin_username is defined %}
       widget:
         type: emby
         url: {{ domain }}
@@ -45,7 +45,7 @@
         url: {{ domain }}
         key: {{ immich_api_key }}
         version: 2
-{% elif service.name == "jellyfin" and homepage_jellyfin_apikey is defined %}
+{% elif service.name == "jellyfin" and jellyfin_admin_password is defined %}
       widget:
         type: jellyfin
         url: {{ domain }}

@@ -18,3 +18,11 @@ jellyfin_ignores:
       type: string
       description: The content of the `.ignore` file (the patterns to ignore)
   description: A list of `.ignore` files to place on the host holding the media files
+jellyfin_admin_username:
+  required: false
+  type: string
+  description: Jellyfin's admin user (made on its first-run wizard). With it and its password, the deploys of Jellyfin's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Jellyfin's API
+jellyfin_admin_password:
+  required: false
+  type: string
+  description: The password of Jellyfin's admin user. If not set, the consumers leave Jellyfin out

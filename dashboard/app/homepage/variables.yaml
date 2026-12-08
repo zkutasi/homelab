@@ -1,7 +1,3 @@
-homepage_emby_apikey:
-  required: false
-  type: string
-  description: An Emby API key for the dashboard widget, generated on Emby. If not set, the widget is not shown
 homepage_allowed_hosts:
   required: true
   type: string
@@ -14,10 +10,6 @@ grimmory_username:
   required: false
   type: string
   description: A Grimmory web UI username for the dashboard widget. If not set, the widget is not shown
-homepage_jellyfin_apikey:
-  required: false
-  type: string
-  description: A Jellyfin API key for the dashboard widget, generated on Jellyfin. If not set, the widget is not shown
 immich_api_key:
   from: media/photos/immich
   required: false
@@ -83,3 +75,19 @@ ups:
   from: monitoring/nut
   required: false
   note: Its `name` is the UPS the PeaNUT widget shows (`ups` if not set, as on a Synology DSM NUT server)
+emby_admin_username:
+  from: media/allinone/emby
+  required: false
+  note: If not set, the Emby widget is not shown; with it, the configure playbook creates or reuses Emby's `Homepage` API key for the widget
+emby_admin_password:
+  from: media/allinone/emby
+  required: false
+  note: Not set for a passwordless admin
+jellyfin_admin_username:
+  from: media/allinone/jellyfin
+  required: false
+  note: With it, the configure playbook creates or reuses Jellyfin's `Homepage` API key for the widget
+jellyfin_admin_password:
+  from: media/allinone/jellyfin
+  required: false
+  note: If not set, the Jellyfin widget is not shown

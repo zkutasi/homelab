@@ -6,14 +6,22 @@ autopulse_username:
   required: true
   type: string
   description: The username of the Autopulse login
-autopulse_emby_apikey:
+emby_admin_username:
+  from: media/allinone/emby
   required: false
-  type: string
-  description: An Emby API key for Autopulse, generated on Emby. If not set, Emby is not updated
-autopulse_jellyfin_apikey:
+  note: If not set, Emby is not updated; with it, the deploy creates or reuses Emby's `Autopulse` API key
+emby_admin_password:
+  from: media/allinone/emby
   required: false
-  type: string
-  description: A Jellyfin API key for Autopulse, generated on Jellyfin. If not set, Jellyfin is not updated
+  note: Not set for a passwordless admin
+jellyfin_admin_username:
+  from: media/allinone/jellyfin
+  required: false
+  note: With it, the deploy creates or reuses Jellyfin's `Autopulse` API key
+jellyfin_admin_password:
+  from: media/allinone/jellyfin
+  required: false
+  note: If not set, Jellyfin is not updated
 plex_token:
   from: media/allinone/plex
   required: false

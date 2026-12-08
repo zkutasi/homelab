@@ -1,0 +1,57 @@
+- name: Create or reuse the API keys of Emby's consumers
+  hosts: localhost
+  gather_facts: false
+  vars:
+    emby_url: "http://{{ hostvars[groups['mediaserver'] | sort | first].ansible_host }}:{{ port_emby_http }}/emby"
+  tasks:
+    - name: Create or reuse the keys named {{ emby_api_key_names | join(', ') }}
+      when: emby_admin_username is defined
+      block:
+        - name: Log in as Emby's admin
+          ansible.builtin.uri:
+            url: "{{ emby_url }}/Users/AuthenticateByName"
+            method: POST
+            headers:
+              X-Emby-Authorization: 'MediaBrowser Client="homelab", Device="ansible", DeviceId="homelab-ansible", Version="1.0"'
+            body_format: json
+            body:
+              Username: "{{ emby_admin_username }}"
+              Pw: "{{ emby_admin_password | default('') }}"
+          register: emby_login
+          check_mode: false
+          no_log: true
+        - name: List the API keys
+          ansible.builtin.uri:
+            url: "{{ emby_url }}/Auth/Keys"
+            headers:
+              X-Emby-Token: "{{ emby_login.json.AccessToken }}"
+          register: emby_keys_before
+          check_mode: false
+          no_log: true
+        - name: Create the missing keys (names compared case-insensitively)
+          ansible.builtin.uri:
+            url: "{{ emby_url }}/Auth/Keys?App={{ item }}"
+            method: POST
+            headers:
+              X-Emby-Token: "{{ emby_login.json.AccessToken }}"
+            status_code: [200, 204]
+          loop: "{{ emby_api_key_names }}"
+          when: item | lower not in emby_keys_before.json.Items | map(attribute='AppName') | map('lower') | list
+          changed_when: true
+          no_log: true
+        - name: List the API keys again, with any new ones
+          ansible.builtin.uri:
+            url: "{{ emby_url }}/Auth/Keys"
+            headers:
+              X-Emby-Token: "{{ emby_login.json.AccessToken }}"
+          register: emby_keys_after
+          check_mode: false
+          no_log: true
+        - name: Pick each consumer's key
+          ansible.builtin.set_fact:
+            emby_api_keys: "{{ emby_api_keys | default({}) | combine({item: emby_key_items | selectattr('AppName', 'match', '(?i)' ~ (item | regex_escape) ~ '$')
+              | map(attribute='AccessToken') | first | default('')}) }}"
+          vars:
+            emby_key_items: "{{ emby_keys_after.json.Items }}"
+          loop: "{{ emby_api_key_names }}"
+          no_log: true

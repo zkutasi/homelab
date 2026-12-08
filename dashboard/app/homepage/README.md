@@ -22,11 +22,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |homepage_emby_apikey|all|O|An Emby API key for the dashboard widget, generated on Emby. If not set, the widget is not shown|
     |homepage_allowed_hosts|all|M|Comma-separated list of the host[:port] values Homepage is opened on in the browser (e.g. `192.168.1.10:3000,dashboard.example.home`)|
     |grimmory_password|all|O|The password of that Grimmory user. If not set, the widget is not shown|
     |grimmory_username|all|O|A Grimmory web UI username for the dashboard widget. If not set, the widget is not shown|
-    |homepage_jellyfin_apikey|all|O|A Jellyfin API key for the dashboard widget, generated on Jellyfin. If not set, the widget is not shown|
     |immich_api_key|all|O|API key for external apps to access Immich. If not set, the widget is not shown|
     |kopia_server_password|all|O|The above user's password. If not set, the widget is not shown|
     |kopia_server_username|all|O|The Kopia central server username, also acts as the control-server username. If not set, the widget is not shown|
@@ -48,6 +46,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |ups.vendorid||M|The UPS Vendor ID. Use nut-scanner to discover the value required.|
     |ups.productid||M|The UPS Product ID. Use nut-scanner to discover the value required.|
     |ups.desc||M|The UPS description|
+    |emby_admin_username|all|O|Emby's admin user (made on its first-run wizard). With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API. If not set, the Emby widget is not shown; with it, the configure playbook creates or reuses Emby's `Homepage` API key for the widget|
+    |emby_admin_password|all|O|The password of Emby's admin user. Not set for a passwordless admin, which Emby lets log in from the local network. Not set for a passwordless admin|
+    |jellyfin_admin_username|all|O|Jellyfin's admin user (made on its first-run wizard). With it and its password, the deploys of Jellyfin's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Jellyfin's API. With it, the configure playbook creates or reuses Jellyfin's `Homepage` API key for the widget|
+    |jellyfin_admin_password|all|O|The password of Jellyfin's admin user. If not set, the consumers leave Jellyfin out. If not set, the Jellyfin widget is not shown|
 
 ### Deploy the app
 

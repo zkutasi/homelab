@@ -1,3 +1,11 @@
+- name: Create or reuse Homepage's Jellyfin API key
+  ansible.builtin.import_playbook: ../../../media/allinone/jellyfin/api-key-jellyfin.yaml
+  vars:
+    jellyfin_api_key_names: [Homepage]
+- name: Create or reuse Homepage's Emby API key
+  ansible.builtin.import_playbook: ../../../media/allinone/emby/api-key-emby.yaml
+  vars:
+    emby_api_key_names: [Homepage]
 - name: Generate dynamic configuration for Homepage for K8s services
   hosts: dashboard
   gather_facts: false
@@ -20,6 +28,16 @@
 - name: Generate dynamic configuration for Homepage
   hosts: dashboard
   tasks:
+    - name: Take the Jellyfin API key
+      ansible.builtin.set_fact:
+        homepage_jellyfin_apikey: "{{ hostvars['localhost'].jellyfin_api_keys.Homepage | default('') }}"
+      when: jellyfin_admin_password is defined
+      no_log: true
+    - name: Take the Emby API key
+      ansible.builtin.set_fact:
+        homepage_emby_apikey: "{{ hostvars['localhost'].emby_api_keys.Homepage | default('') }}"
+      when: emby_admin_username is defined
+      no_log: true
     - name: Generate service configuration file from template
       ansible.builtin.template:
         src: config/templates/config/services.yaml.j2

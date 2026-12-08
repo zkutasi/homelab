@@ -5,8 +5,10 @@ all:
     autopulse_username: admin
     autopulse_password: test-autopulse-password
     plex_token: test-plex-token
-    autopulse_emby_apikey: test-emby-apikey
-    autopulse_jellyfin_apikey: test-jellyfin-apikey
+    emby_admin_username: test-user
+    emby_admin_password: test-emby-password
+    jellyfin_admin_username: test-user
+    jellyfin_admin_password: test-jellyfin-password
 openmediavault:
   hosts:
     host01:
