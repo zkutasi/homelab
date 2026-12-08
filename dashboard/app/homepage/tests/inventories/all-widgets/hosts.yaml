@@ -1,4 +1,4 @@
-# Every widget branch: a service of each widget's name, with every credential set
+# Every widget branch: a service of each widget's name (PeaNUT's per host, with its own UPS), with every credential set
 all:
   vars:
     homepage_allowed_hosts: 192.0.2.10:3000
@@ -28,6 +28,12 @@ all:
 dashboard:
   hosts:
     host01:
+      ups:
+        name: test-ups
+        driver: usbhid-ups
+        vendorid: "0001"
+        productid: "0002"
+        desc: Test UPS
       qbittorrent_username: test-user
       qbittorrent_password: test-password
       exposed_services:
@@ -81,11 +87,12 @@ dashboard:
             http:
               - 8000
           proxy_url_prefix: plex
-        - name: peanut
+        - name: peanut-host01
           backend_port:
             http:
               - 8000
-          proxy_url_prefix: peanut
+          icon: peanut
+          proxy_url_prefix: peanut-host01
         - name: qbittorrent
           backend_port:
             http:

@@ -42,6 +42,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |port_pihole_webui_https|all|O|The host port of the Pi-hole web UI over HTTPS. Needed together with `pihole_apikey`|
     |qbittorrent_password|all|O|The qBittorrent WebUI password. If not set, the widget is not shown|
     |qbittorrent_username|all|O|The qBittorrent WebUI username. If not set, the widget is not shown|
+    |ups|host|O|If the host has a UPS attached, create this mapping. Its `name` is the UPS the PeaNUT widget shows (`ups` if not set, as on a Synology DSM NUT server)|
+    |ups.name||M|The name of the UPS to identify|
+    |ups.driver||M|The USB driver to use. Use nut-scanner to discover the value required.|
+    |ups.vendorid||M|The UPS Vendor ID. Use nut-scanner to discover the value required.|
+    |ups.productid||M|The UPS Product ID. Use nut-scanner to discover the value required.|
+    |ups.desc||M|The UPS description|
 
 ### Deploy the app
 

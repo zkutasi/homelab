@@ -1,6 +1,7 @@
-# The usual setup: on synology216, the one host it runs on
+# The usual setup: on a NUT server host
 all:
   vars:
     nutify_secret_key: test-secret-key
+nutserver:
   hosts:
-    synology216:
+    host01:

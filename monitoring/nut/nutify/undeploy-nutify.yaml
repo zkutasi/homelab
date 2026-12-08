@@ -1,5 +1,5 @@
 - name: Delete nutify
-  hosts: synology216
+  hosts: nutserver
   roles:
     - docker-compose-remove
   vars:

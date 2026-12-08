@@ -79,3 +79,7 @@ qbittorrent_username:
   from: torrenting/qbittorrent
   required: false
   note: If not set, the widget is not shown
+ups:
+  from: monitoring/nut
+  required: false
+  note: Its `name` is the UPS the PeaNUT widget shows (`ups` if not set, as on a Synology DSM NUT server)

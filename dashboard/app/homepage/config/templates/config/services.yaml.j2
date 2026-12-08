@@ -92,11 +92,11 @@
         type: plex
         url: {{ domain }}
         key: {{ plex_token }}
-{% elif service.name == "peanut" %}
+{% elif service.name.startswith("peanut") %}
       widget:
         type: peanut
         url: {{ domain }}
-        key: ups
+        key: {{ hostvars[host].ups.name | default('ups') }}
 {% elif service.name.startswith("qbittorrent") and qbittorrent_username is defined and qbittorrent_password is defined %}
       widget:
         type: qbittorrent
