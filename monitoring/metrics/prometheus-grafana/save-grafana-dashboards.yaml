@@ -9,7 +9,7 @@
         rest_api_endpoint: "/api/dashboards/uid/{{ item.uid }}"
         rest_api_method: "GET"
         rest_api_headers:
-          Authorization: "Bearer {{ grafana_api_token_readonly }}"
+          Authorization: "Basic {{ (grafana_admin_user ~ ':' ~ grafana_admin_password) | b64encode }}"
         rest_api_fact_name: "grafana_dashboard_{{ idx }}"
       loop: "{{ grafana_dashboards | default([]) }}"
       loop_control:

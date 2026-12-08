@@ -43,8 +43,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |grafana_admin_user|all|M|The Grafana admin username|
     |grafana_admin_password|all|M|The Grafana admin password|
-    |grafana_api_token_editor|all|O|The token of the Editor service account, created in the post deployment step, used to load dashboards|
-    |grafana_api_token_readonly|all|O|The token of the Viewer service account, created in the post deployment step, used to save dashboards|
     |grafana_hostname|all|O|The full URL Grafana is reached on (e.g. `https://grafana.example.home`)|
     |grafana_dashboards|all|O|A list of the Grafana dashboards to save into the repo and load back into Grafana. If not set, no dashboards are saved or loaded|
     |grafana_dashboards.uid||M|The UID of the dashboard, see the dashboard URL|
@@ -65,10 +63,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ```
 
 ### Post deployment
-
-1. Create the API tokens for automation at Home -> Administration -> Users and access -> Service accounts
-    - Create a Service Account with `Viewer` rights, and a new Token for it, to save dashboards
-    - Create a Service Account with `Editor` rights, and a new Token for it, to load dashboards
 
 ## Metrics, Alerts, Notifications
 

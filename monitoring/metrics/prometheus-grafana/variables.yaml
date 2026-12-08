@@ -6,14 +6,6 @@ grafana_admin_password:
   required: true
   type: string
   description: The Grafana admin password
-grafana_api_token_editor:
-  required: false
-  type: string
-  description: The token of the Editor service account, created in the post deployment step, used to load dashboards
-grafana_api_token_readonly:
-  required: false
-  type: string
-  description: The token of the Viewer service account, created in the post deployment step, used to save dashboards
 grafana_hostname:
   required: false
   type: string

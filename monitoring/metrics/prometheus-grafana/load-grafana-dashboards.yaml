@@ -12,7 +12,7 @@
         rest_api_endpoint: "/api/dashboards/uid/{{ item.uid }}"
         rest_api_method: "GET"
         rest_api_headers:
-          Authorization: "Bearer {{ grafana_api_token_editor }}"
+          Authorization: "Basic {{ (grafana_admin_user ~ ':' ~ grafana_admin_password) | b64encode }}"
         rest_api_status_codes: [200, 404]
         rest_api_fact_name: "grafana_dashboard_{{ idx }}"
       loop: "{{ grafana_dashboards | default([]) }}"
@@ -27,7 +27,7 @@
         rest_api_endpoint: "/api/dashboards/db"
         rest_api_method: "POST"
         rest_api_headers:
-          Authorization: "Bearer {{ grafana_api_token_editor }}"
+          Authorization: "Basic {{ (grafana_admin_user ~ ':' ~ grafana_admin_password) | b64encode }}"
         rest_api_body_format: json
         rest_api_data:
           dashboard: "{{ grafana_disk_dashboard | combine({'id': None}) }}"
