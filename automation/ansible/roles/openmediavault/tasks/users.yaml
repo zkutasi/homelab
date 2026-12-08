@@ -1,0 +1,46 @@
+# The Ansible user, set up as the UI's Users page would: a group of its own name with the user
+# as its only member, and the groups _ssh, docker, sudo and users. The user's other settings
+# (password, email, SSH keys, shell) are kept.
+- name: Read the groups
+  ansible.builtin.command: >-
+    omv-rpc UserMgmt getGroupList '{"start": 0, "limit": -1}'
+  register: omv_groups
+  changed_when: false
+  check_mode: false
+- name: Create the Ansible user's own group, or make the user its only member
+  vars:
+    omv_group_current: >-
+      {{ (omv_groups.stdout | from_json).data | selectattr('name', 'equalto', ansible_user) | first | default({}) }}
+    omv_write_label: "group {{ ansible_user }}"
+    omv_write_command: omv-rpc UserMgmt setGroup
+    omv_write_current: >-
+      {{ {'name': omv_group_current.name, 'comment': omv_group_current.comment | default(''),
+      'members': omv_group_current.members} if omv_group_current else {} }}
+    omv_write_new:
+      name: "{{ ansible_user }}"
+      comment: "{{ omv_group_current.comment | default('') }}"
+      members: ["{{ ansible_user }}"]
+  ansible.builtin.include_tasks: write-entry.yaml
+  when: omv_group_current.members | default([]) != [ansible_user]
+- name: Read the Ansible user
+  ansible.builtin.command: >-
+    omv-rpc UserMgmt getUser '{{ {"name": ansible_user} | to_json }}'
+  register: omv_user
+  changed_when: false
+  check_mode: false
+- name: Put the Ansible user into its groups
+  vars:
+    omv_user_current: "{{ omv_user.stdout | from_json }}"
+    omv_user_groups: "{{ ['_ssh', 'docker', 'sudo', 'users', ansible_user] | sort }}"
+    omv_user_kept_keys: [name, comment, shell, email, disallowusermod, sshpubkeys]
+    omv_write_label: "user {{ ansible_user }}"
+    omv_write_command: omv-rpc UserMgmt setUser
+    omv_write_current: >-
+      {{ dict(omv_user_kept_keys | zip(omv_user_kept_keys | map('extract', omv_user_current)))
+      | combine({'groups': omv_user_current.groups | sort}) }}
+    # An empty password leaves the user's password as it is
+    omv_write_new: "{{ omv_write_current | combine({'groups': omv_user_groups, 'password': ''}) }}"
+  ansible.builtin.include_tasks: write-entry.yaml
+  when: omv_user_current.groups | sort != omv_user_groups
+- name: Apply the changes of this area
+  ansible.builtin.import_tasks: apply.yaml

@@ -66,18 +66,7 @@ Install the OMV as the OS.
 
 ### Post deployment
 
-Configure it on the UI. Can be a bit slow if you have a lot of things you want to do.
-
-On the UI, you shall add a user. Use the following groups to be part of:
-
-- _ssh
-- docker
-- sudo
-- users
-
-Also create a group for this user, make it so that the group name is the same as the user name. Make sure this user has access to all of the required Shared folders, otherwise the containers running under this user will not work properly. This can be set under the User settings, next to the Edit button (Shared Folder Permissions)
-
-Alternatively, use the Ansible playbook to deploy my setup. First run it in check mode (the wrapper's default), which is the plan: every write it would do in OMV's database is shown as a diff, and nothing is changed:
+Use the Ansible playbook to deploy my setup. First run it in check mode (the wrapper's default), which is the plan: every write it would do in OMV's database is shown as a diff, and nothing is changed:
 
 ```bash
 ./common-ansible-run-playbook.sh --playbook nas/openmediavault/configure-omv.yaml
@@ -89,13 +78,13 @@ If the plan looks right, do the real run with `--no-check`:
 ./common-ansible-run-playbook.sh --playbook nas/openmediavault/configure-omv.yaml --no-check
 ```
 
-Each area (system, mounts, symlinks, sharedfolders, snapraid, mergerfs, nfs, samba) has its own tag, so a single area can be planned or applied alone, for example the NFS shares:
+Each area (system, users, mounts, symlinks, sharedfolders, snapraid, mergerfs, nfs, samba) has its own tag, so a single area can be planned or applied alone, for example the NFS shares:
 
 ```bash
 ./common-ansible-run-playbook.sh --playbook nas/openmediavault/configure-omv.yaml --no-check --extra-args "--tags nfs"
 ```
 
-On a fresh OMV, the areas build on each other's entries (the plugins come with the system area, the shared folders sit on the mounts, the shares on the shared folders), so a full check run fails there. Go area by area instead, in the order system, mounts, symlinks, sharedfolders, snapraid, mergerfs, nfs, samba: a check run with `--extra-args "--tags <area>"` plans the next area, and the same command with `--no-check` applies it.
+On a fresh OMV, the areas build on each other's entries (the plugins come with the system area, the shared folders sit on the mounts, the shares on the shared folders), so a full check run fails there. Go area by area instead, in the order system, users, mounts, symlinks, sharedfolders, snapraid, mergerfs, nfs, samba: a check run with `--extra-args "--tags <area>"` plans the next area, and the same command with `--no-check` applies it.
 
 Also, if anything goes south, on the UI you can delete, investigate and modify as well. It is just so cumbersome to change 50 shares to modify a single value.
 

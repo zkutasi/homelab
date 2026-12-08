@@ -6,6 +6,9 @@
 - name: OMV system settings (notifications, OMV-Extras, Docker)
   ansible.builtin.import_tasks: system.yaml
   tags: system
+- name: The Ansible user and its groups
+  ansible.builtin.import_tasks: users.yaml
+  tags: users
 - name: Build the list of available disks
   ansible.builtin.import_tasks: disks.yaml
   tags: always
