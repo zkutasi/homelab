@@ -2,10 +2,10 @@
   hosts: localhost
   gather_facts: false
   vars:
-    emby_url: "http://{{ hostvars[groups['mediaserver'] | sort | first].ansible_host }}:{{ port_emby_http }}/emby"
+    emby_url: "http://{{ hostvars[groups['mediaserver'] | sort | first].ansible_host }}:{{ emby.port_http }}/emby"
   tasks:
     - name: Create or reuse the keys named {{ emby_api_key_names | join(', ') }}
-      when: emby_admin_username is defined
+      when: emby.admin_username is defined
       block:
         - name: Log in as Emby's admin
           ansible.builtin.uri:
@@ -15,8 +15,8 @@
               X-Emby-Authorization: 'MediaBrowser Client="homelab", Device="ansible", DeviceId="homelab-ansible", Version="1.0"'
             body_format: json
             body:
-              Username: "{{ emby_admin_username }}"
-              Pw: "{{ emby_admin_password | default('') }}"
+              Username: "{{ emby.admin_username }}"
+              Pw: "{{ emby.admin_password | default('') }}"
           register: emby_login
           check_mode: false
           no_log: true

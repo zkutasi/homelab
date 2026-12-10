@@ -2,7 +2,7 @@ services:
   nexterm:
     container_name: nexterm
     environment:
-      ENCRYPTION_KEY: {{ nexterm_encryption_key }}
+      ENCRYPTION_KEY: {{ nexterm.encryption_key }}
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}

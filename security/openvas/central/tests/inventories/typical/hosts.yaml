@@ -1,8 +1,9 @@
 # The usual setup: on the network monitoring host
 all:
   vars:
-    port_openvas_http: 9392
-    port_openvas_https: 9443
+    openvas:
+      port_http: 9392
+      port_https: 9443
 networkmonitoring:
   hosts:
     host01:

@@ -22,10 +22,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |kopia_client_password|all|M|The password on the client side|
-    |port_kopia|all|M|The Kopia Server port any Server will listen on|
-    |port_kopia_exporter|all|M|The host port of the Kopia exporter metrics endpoint|
-    |backupserver_hostname|host|M|The hostname or IP address of the backupserver from the point of client. This can be different if the backupserver is on your LAN or external, from the point of the corresponding client|
+    |kopia.client_password|all|M|The password on the client side|
+    |kopia.port|all|M|The Kopia Server port any Server will listen on|
+    |kopia_exporter.port|all|M|The host port of the Kopia exporter metrics endpoint|
+    |backup.backupserver_hostname|host|M|The hostname or IP address of the backupserver from the point of client. This can be different if the backupserver is on your LAN or external, from the point of the corresponding client|
 
 ### Deploy the app
 

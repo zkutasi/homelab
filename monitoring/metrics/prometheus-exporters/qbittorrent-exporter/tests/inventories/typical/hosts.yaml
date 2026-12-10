@@ -1,9 +1,11 @@
 # The usual setup: the exporter next to qBittorrent on the torrent host
 all:
   vars:
-    qbittorrent_username: admin
-    qbittorrent_password: test-qbittorrent-password
-    port_qbittorrent_exporter: 8090
+    qbittorrent:
+      username: admin
+      password: test-qbittorrent-password
+    qbittorrent_exporter:
+      port: 8090
 torrent:
   hosts:
     host01:

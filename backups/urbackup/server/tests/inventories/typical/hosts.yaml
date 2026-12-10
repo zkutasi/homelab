@@ -1,10 +1,12 @@
 # The usual setup: one backup server, IPv6 off (the docker-compose role's default)
 all:
   vars:
-    backups_folder: /mnt/backups
-    port_urbackup_server_fastcgi: 55413
-    port_urbackup_server_http: 55414
-    port_urbackup_server_internet_clients: 55415
+    backup:
+      backupserver_backups_folder: /mnt/backups
+    urbackup:
+      port_server_fastcgi: 55413
+      port_server_http: 55414
+      port_server_internet_clients: 55415
 backupserver:
   hosts:
     host01:

@@ -1,7 +1,8 @@
 # The usual setup: on a NUT server host
 all:
   vars:
-    nutify_secret_key: test-secret-key
+    nutify:
+      secret_key: test-secret-key
 nutserver:
   hosts:
     host01:

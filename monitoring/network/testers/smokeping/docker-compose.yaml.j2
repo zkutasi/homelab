@@ -14,7 +14,7 @@ services:
     hostname: {{ id }}-smokeping
     image: {{ requested_image_version['smokeping'] }}
     ports:
-      - {{ port_smokeping }}:80
+      - {{ smokeping.port }}:80
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config:/config

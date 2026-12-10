@@ -1,24 +1,24 @@
-scanopy_admin_email:
+scanopy.admin_email:
   required: true
   type: string
   format: email
   example: admin@example.com
   description: The email address the Scanopy admin logs in with; the agents deploy registers this admin on a fresh server
-scanopy_admin_password:
+scanopy.admin_password:
   required: true
   type: string
   description: The Scanopy admin's password, at least 10 characters with an uppercase letter, a lowercase letter and a digit, e.g. from `echo "Aa1$(openssl rand -hex 16)"`
-scanopy_server_host:
+scanopy.server_host:
   required: true
   type: string
   format: url
   example: https://scanopy.kubernetes.example.com:443
   description: The URL of the Scanopy server, with its port
-scanopy_database_password:
+scanopy.database_password:
   required: true
   type: string
   description: The Postgres database password
-port_scanopy_daemon:
+scanopy.port_daemon:
   required: true
   type: int
   format: port

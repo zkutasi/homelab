@@ -2,11 +2,11 @@ source_directories:
     - /sources
 
 repositories:
-    - path: ssh://borgwarehouse@{{ backupserver_hostname }}:{{ port_borgwarehouse_ssh }}/./{{ borgwarehouse_repo_id }}
+    - path: ssh://borgwarehouse@{{ backup.backupserver_hostname }}:{{ borgwarehouse.port_ssh }}/./{{ borgwarehouse_repo_id }}
 relocated_repo_access_is_ok: true
 
 archive_name_format: '{{ id }}-{now}'
-encryption_passphrase: "{{ borgmatic_encryption_passphrase }}"
+encryption_passphrase: "{{ borgmatic.encryption_passphrase }}"
 
 borg_exit_codes:
     - code: 107
@@ -25,12 +25,12 @@ commands:
     - after: action
       run:
         - echo "Refreshing borgwarehouse"
-        - "curl -fsS --max-time 10 --retry 2 -X POST -H @/etc/borgmatic.d/borgwarehouse-auth.header {{ backupserver_hostname }}:{{ port_borgwarehouse }}/api/v1/cron/status || echo 'WARNING: Could not refresh the BorgWarehouse status'"
-        - "curl -fsS --max-time 10 --retry 2 -X POST -H @/etc/borgmatic.d/borgwarehouse-auth.header {{ backupserver_hostname }}:{{ port_borgwarehouse }}/api/v1/cron/storage || echo 'WARNING: Could not refresh the BorgWarehouse storage'"
+        - "curl -fsS --max-time 10 --retry 2 -X POST -H @/etc/borgmatic.d/borgwarehouse-auth.header {{ backup.backupserver_hostname }}:{{ borgwarehouse.port }}/api/v1/cron/status || echo 'WARNING: Could not refresh the BorgWarehouse status'"
+        - "curl -fsS --max-time 10 --retry 2 -X POST -H @/etc/borgmatic.d/borgwarehouse-auth.header {{ backup.backupserver_hostname }}:{{ borgwarehouse.port }}/api/v1/cron/storage || echo 'WARNING: Could not refresh the BorgWarehouse storage'"
 
-{% if backup_exclude_patterns | default(['*.log']) | length > 0 %}
+{% if backup.exclude_patterns | default(['*.log']) | length > 0 %}
 exclude_patterns:
-{% for pattern in backup_exclude_patterns | default(['*.log']) %}
+{% for pattern in backup.exclude_patterns | default(['*.log']) %}
     - {{ pattern | quote }}
 {% endfor %}
 {% endif %}

@@ -17,9 +17,9 @@
           v{{ requested_binary_version }}/{{ bin_filename }}_linux_amd64.tar.gz"
     version_flag: "version"
     environment_vars:
-      HUB_URL: "{{ beszel_hub_url }}"
+      HUB_URL: "{{ beszel.hub_url }}"
       KEY: "{{ beszel_ssh_key }}"
-      LISTEN: "{{ port_beszel }}"
+      LISTEN: "{{ beszel.port }}"
       TOKEN: "{{ beszel_universal_token }}"
     beszel_universal_token: "{{ hostvars['localhost']['beszel_universal_token'] | default(undef(hint=beszel_login_hint)) }}"
     beszel_ssh_key: "{{ hostvars['localhost']['beszel_ssh_key'] | default(undef(hint=beszel_login_hint)) }}"

@@ -1,4 +1,5 @@
 # The usual setup: the JWT secret
 all:
   vars:
-    convertx_jwt_secret: test-jwt-secret
+    convertx:
+      jwt_secret: test-jwt-secret

@@ -5,13 +5,13 @@ services:
       PUID: {{ ansible_user_uid }}
       PGID: {{ ansible_user_gid }}
       TZ: {{ timezone }}
-      APP_KEY: {{ speedtest_tracker_app_key }}
-      APP_URL: {{ speedtest_tracker_app_url }}
-      ASSET_URL: {{ speedtest_tracker_app_url }}
+      APP_KEY: {{ speedtest_tracker.app_key }}
+      APP_URL: {{ speedtest_tracker.app_url }}
+      ASSET_URL: {{ speedtest_tracker.app_url }}
       DB_CONNECTION: sqlite
       DISPLAY_TIMEZONE: {{ timezone }}
       PRUNE_RESULTS_OLDER_THAN: 7
-      SPEEDTEST_SCHEDULE: "{{ speedtest_tracker_schedule }}"
+      SPEEDTEST_SCHEDULE: "{{ speedtest_tracker.schedule }}"
     healthcheck:
       test: curl -fSs http://localhost/api/healthcheck | jq -r .message || exit 1
       interval: 10s
@@ -21,8 +21,8 @@ services:
     hostname: {{ id }}-speedtest-tracker
     image: {{ requested_image_version['speedtest-tracker'] }}
     ports:
-      - {{ port_speedtest_tracker_http }}:80
-      - {{ port_speedtest_tracker_https }}:443
+      - {{ speedtest_tracker.port_http }}:80
+      - {{ speedtest_tracker.port_https }}:443
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config:/config

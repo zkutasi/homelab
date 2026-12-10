@@ -27,6 +27,6 @@ spec:
         - Content-Length
         - Content-Range
       maxAge: "10m"  # preflight requests can be cached for 10 minutes.
-    fqdn: karakeep.{{ kubernetes_internal_domain }}
+    fqdn: karakeep.{{ kubernetes.internal_domain }}
     tls:
       secretName: karakeep-cert-secret

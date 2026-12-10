@@ -2,22 +2,22 @@
   hosts: localhost
   vars:
     influxdb_token_description: proxmox metric server
-    influxdb_url: https://{{ influxdb_hostname }}:{{ port_influxdb }}
+    influxdb_url: https://{{ influxdb.hostname }}:{{ influxdb.port }}
   tasks:
     - name: List the InfluxDB tokens
       ansible.builtin.uri:
-        url: "{{ influxdb_url }}/api/v2/authorizations?org={{ network_domain }}"
+        url: "{{ influxdb_url }}/api/v2/authorizations?org={{ network.domain }}"
         headers:
-          Authorization: Token {{ influxdb_admin_token }}
+          Authorization: Token {{ influxdb.admin_token }}
         validate_certs: false
       register: influxdb_authorizations
       check_mode: false
       no_log: true
     - name: Read the proxmox bucket
       ansible.builtin.uri:
-        url: "{{ influxdb_url }}/api/v2/buckets?org={{ network_domain }}&name=proxmox"
+        url: "{{ influxdb_url }}/api/v2/buckets?org={{ network.domain }}&name=proxmox"
         headers:
-          Authorization: Token {{ influxdb_admin_token }}
+          Authorization: Token {{ influxdb.admin_token }}
         validate_certs: false
       register: influxdb_bucket
       check_mode: false
@@ -27,7 +27,7 @@
         url: "{{ influxdb_url }}/api/v2/authorizations"
         method: POST
         headers:
-          Authorization: Token {{ influxdb_admin_token }}
+          Authorization: Token {{ influxdb.admin_token }}
         body_format: json
         body:
           orgID: "{{ influxdb_bucket.json.buckets[0].orgID }}"
@@ -71,9 +71,9 @@
         pvesh create /cluster/metrics/server/{{ influxdb_id }}
           --type influxdb \
           --disable 0 \
-          --server {{ influxdb_hostname }} \
-          --port {{ port_influxdb }} \
-          --organization {{ network_domain }} \
+          --server {{ influxdb.hostname }} \
+          --port {{ influxdb.port }} \
+          --organization {{ network.domain }} \
           --bucket proxmox \
           --token {{ hostvars['localhost'].influxdb_proxmox_token }} \
           --influxdbproto https \
@@ -90,8 +90,8 @@
     - name: Set the InfluxDB metrics server's token
       ansible.builtin.command: >
         pvesh set /cluster/metrics/server/{{ influxdb_id }}
-          --server {{ influxdb_hostname }}
-          --port {{ port_influxdb }}
+          --server {{ influxdb.hostname }}
+          --port {{ influxdb.port }}
           --token {{ hostvars['localhost'].influxdb_proxmox_token }}
       when:
         - metrics_server_token is not skipped

@@ -4,7 +4,7 @@ workload:
       containers:
         main:
           env:
-            HOST_NAME: {{ pdfding_hostname }}
-            SECRET_KEY: {{ pdfding_secret_key }}
+            HOST_NAME: {{ pdfding.hostname }}
+            SECRET_KEY: {{ pdfding.secret_key }}
 
 TZ: "{{ timezone }}"

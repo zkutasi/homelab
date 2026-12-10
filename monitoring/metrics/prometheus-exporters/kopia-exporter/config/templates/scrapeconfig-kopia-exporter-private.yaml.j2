@@ -8,7 +8,7 @@ spec:
   jobName: kopia-exporter
   staticConfigs:
 {% for host in groups['backupserver'] | default([]) | sort %}
-    - targets: ["{{ hostvars[host].ansible_host }}:{{ port_kopia_exporter }}"]
+    - targets: ["{{ hostvars[host].ansible_host }}:{{ kopia_exporter.port }}"]
       labels:
         host: "{{ hostvars[host].id }}"
 {% else %}

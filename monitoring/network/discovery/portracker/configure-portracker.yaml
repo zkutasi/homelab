@@ -10,7 +10,7 @@
       ansible.builtin.debug:
         msg: "{{ portracker_servers.json | community.general.json_query('[*].id') }}"
   vars:
-    rest_api_url: "{{ portracker_hostname }}"
+    rest_api_url: "{{ portracker.hostname }}"
     rest_api_endpoint: "/api/servers"
     rest_api_method: "GET"
 - name: Register in new servers
@@ -27,12 +27,12 @@
         rest_api_data:
           id: "{{ hostvars[item].id }}"
           label: "{{ hostvars[item].id }}"
-          url: "http://{{ hostvars[item].ansible_host }}:{{ hostvars[item].port_portracker }}"
+          url: "http://{{ hostvars[item].ansible_host }}:{{ hostvars[item].portracker.port }}"
           type: "peer"
           unreachable: 1
           platform_type: "unknown"
   vars:
-    rest_api_url: "{{ portracker_hostname }}"
+    rest_api_url: "{{ portracker.hostname }}"
     rest_api_endpoint: "/api/servers"
     rest_api_method: "POST"
     rest_api_body_format: "json"
@@ -48,6 +48,6 @@
       ansible.builtin.debug:
         msg: "{{ portracker_servers.json | community.general.json_query('[*].id') }}"
   vars:
-    rest_api_url: "{{ portracker_hostname }}"
+    rest_api_url: "{{ portracker.hostname }}"
     rest_api_endpoint: "/api/servers"
     rest_api_method: "GET"

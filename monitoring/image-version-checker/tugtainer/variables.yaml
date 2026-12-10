@@ -1,9 +1,9 @@
-port_tugtainer_agent:
+tugtainer.port_agent:
   required: true
   type: int
   format: port
   description: The host port of the Tugtainer agents
-tugtainer_agent_secret:
+tugtainer.agent_secret:
   required: true
   type: string
   description: A randomly generated secret shared between the central component and the agents, e.g. from `openssl rand -hex 32`

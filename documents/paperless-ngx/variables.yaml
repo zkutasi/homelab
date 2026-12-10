@@ -1,23 +1,23 @@
-paperless_ngx_db_password:
+paperless_ngx.db_password:
   required: true
   type: string
   description: The Postgres database password
-paperless_ngx_secret_key:
+paperless_ngx.secret_key:
   required: true
   type: string
   description: A randomly generated secret, e.g. from `openssl rand -hex 32`
-paperless_ngx_url:
+paperless_ngx.url:
   required: true
   type: string
   format: url
   example: https://paperless.internal.example.com
   description: The full URL the app is reached on (e.g. `https://paperless.example.home`)
-port_paperless_ngx:
+paperless_ngx.port:
   required: true
   type: int
   format: port
   description: The host port of the Paperless-ngx web UI
-port_paperless_ngx_postgres:
+paperless_ngx.port_postgres:
   required: true
   type: int
   format: port

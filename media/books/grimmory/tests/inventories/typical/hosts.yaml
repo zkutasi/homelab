@@ -1,15 +1,17 @@
 # The usual setup: on the books host, with two book folders mounted
 all:
   vars:
-    grimmory_db_root_password: test-root-password
-    grimmory_db_user_password: test-user-password
-    port_grimmory: 6061
-    port_grimmory_mariadb: 33306
+    grimmory:
+      db_root_password: test-root-password
+      db_user_password: test-user-password
+      port: 6061
+      port_mariadb: 33306
 books:
   hosts:
     host01:
-      books_mounts:
-        - from: /mnt/media/books
-          to: library
-        - from: /mnt/media/comics
-          to: comics
+      mounts:
+        books:
+          - from: /mnt/media/books
+            to: library
+          - from: /mnt/media/comics
+            to: comics

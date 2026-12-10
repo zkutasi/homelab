@@ -1,4 +1,4 @@
-convertx_jwt_secret:
+convertx.jwt_secret:
   required: true
   type: string
   description: A randomly generated secret, e.g. from `openssl rand -hex 32`

@@ -18,7 +18,7 @@ services:
       - LOG_WERKZEUG=false
       - NUT_SERVICE_USER=nut
       - NUTIFY_WEB_USER=nut
-      - SECRET_KEY={{ nutify_secret_key }}
+      - SECRET_KEY={{ nutify.secret_key }}
       - SKIP_PERMCHECK=true
       - TZ={{ timezone }}
     healthcheck:

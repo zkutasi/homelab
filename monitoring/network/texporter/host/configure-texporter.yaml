@@ -3,7 +3,7 @@
   become: true
   tasks:
     - name: Configure Texporter
-      when: texporter_interface | default("") | length > 0
+      when: texporter.interface | default("") | length > 0
       block:
         - name: Make sure /etc/texporter directory exists
           ansible.builtin.file:

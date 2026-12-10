@@ -2,7 +2,7 @@
   hosts: linux
   roles:
     - role: binary-remove
-      when: texporter_interface | default("") | length > 0
+      when: texporter.interface | default("") | length > 0
   vars:
     bin_filename: texporter
     service_name: texporter
@@ -11,7 +11,7 @@
   become: true
   tasks:
     - name: Remove /etc/texporter
-      when: texporter_interface | default("") | length > 0
+      when: texporter.interface | default("") | length > 0
       ansible.builtin.file:
         path: /etc/texporter
         state: absent

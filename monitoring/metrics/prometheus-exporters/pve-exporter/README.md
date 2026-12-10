@@ -28,7 +28,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_pve_exporter|all|M|The host port of the Proxmox VE exporter metrics endpoint|
+    |pve_exporter.port|all|M|The host port of the Proxmox VE exporter metrics endpoint|
 
 ### Deploy the app
 

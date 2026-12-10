@@ -1,30 +1,30 @@
-{% if ddns_ipv6 | default(true) %}
+{% if ddns.ipv6 | default(true) %}
 allow-ipv6          = true
 {% endif %}
-iface               = {{ ddns_interface }}
+iface               = {{ ddns.interface }}
 period              = 300
 verify-address      = false
 
-{% if ddns_aliases | length > 0 %}
-{% for alias in ddns_aliases %}
-{% if ddns_ipv4 | default(true) %}
+{% if ddns.aliases | length > 0 %}
+{% for alias in ddns.aliases %}
+{% if ddns.ipv4 | default(true) %}
 custom dynu-{{ alias }}-ipv4 {
-    checkip-command = "ip -4 addr show {{ ddns_interface }} | grep inet | awk -F '[ \t]+|/' '{print $3}'"
+    checkip-command = "ip -4 addr show {{ ddns.interface }} | grep inet | awk -F '[ \t]+|/' '{print $3}'"
     ddns-server     = api.dynu.com
     ddns-path       = "/nic/update?hostname=%h&alias={{alias}}&myip=%i"
-    hostname        = {{ ddns_hostname }}
-    password        = {{ ddns_password }}
-    username        = {{ ddns_username }}
+    hostname        = {{ ddns.hostname }}
+    password        = {{ ddns.password }}
+    username        = {{ ddns.username }}
 }
 {% endif %}
-{% if ddns_ipv6 | default(true) %}
+{% if ddns.ipv6 | default(true) %}
 custom dynu-{{ alias }}-ipv6 {
-    checkip-command = "ip -6 addr show {{ ddns_interface }} | grep inet6 | grep -E -v 'temporary|secondary|deprecated' | awk -F '[ \t]+|/' '{print $3}' | grep -v ^::1 | grep -v ^fe80"
+    checkip-command = "ip -6 addr show {{ ddns.interface }} | grep inet6 | grep -E -v 'temporary|secondary|deprecated' | awk -F '[ \t]+|/' '{print $3}' | grep -v ^::1 | grep -v ^fe80"
     ddns-server     = api.dynu.com
     ddns-path       = "/nic/update?hostname=%h&alias={{alias}}&myipv6=%i"
-    hostname        = {{ ddns_hostname }}
-    password        = {{ ddns_password }}
-    username        = {{ ddns_username }}
+    hostname        = {{ ddns.hostname }}
+    password        = {{ ddns.password }}
+    username        = {{ ddns.username }}
 }
 {% endif %}
 {% endfor %}

@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_olivetin|all|M|The host port of the OliveTin web UI|
+    |olivetin.port|all|M|The host port of the OliveTin web UI|
 
 ### Deploy the app
 

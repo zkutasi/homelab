@@ -22,14 +22,14 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |multiscrobbler_baseurl|all|M|The Callback URL used by interactive login sites|
-    |multiscrobbler_lastfm_api_key|all|M|The LastFM API KEY for MultiScrobbler, from an account with Last.fm Pro (see Notable comments)|
-    |multiscrobbler_lastfm_secret|all|M|The LastFM API secret for MultiScrobbler|
-    |koito_endpoint_url|all|O|The Koito endpoint URL, needed together with `koito_apikey`|
-    |koito_apikey|all|O|A Koito API key, generated on the Koito UI. If not set, scrobbling to Koito is disabled|
-    |port_multi_scrobbler|all|M|The host port of the Multi-Scrobbler web UI|
-    |listenbrainz_token|all|M|The user's ListenBrainz token|
-    |listenbrainz_username|all|M|The user's ListenBrainz username|
+    |multiscrobbler.baseurl|all|M|The Callback URL used by interactive login sites|
+    |multiscrobbler.lastfm_api_key|all|M|The LastFM API KEY for MultiScrobbler, from an account with Last.fm Pro (see Notable comments)|
+    |multiscrobbler.lastfm_secret|all|M|The LastFM API secret for MultiScrobbler|
+    |koito.endpoint_url|all|O|The Koito endpoint URL, needed together with `koito.apikey`|
+    |koito.apikey|all|O|A Koito API key, generated on the Koito UI. If not set, scrobbling to Koito is disabled|
+    |multiscrobbler.port|all|M|The host port of the Multi-Scrobbler web UI|
+    |listenbrainz.token|all|M|The user's ListenBrainz token|
+    |listenbrainz.username|all|M|The user's ListenBrainz username|
 
 ### Deploy the app
 

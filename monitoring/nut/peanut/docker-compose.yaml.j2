@@ -6,7 +6,7 @@ services:
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
-      WEB_PORT: {{ port_peanut }}
+      WEB_PORT: {{ peanut.port }}
     hostname: {{ id }}-peanut
     image: {{ requested_image_version['peanut'] }}
     network_mode: host

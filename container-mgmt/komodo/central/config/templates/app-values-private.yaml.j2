@@ -1,14 +1,14 @@
 mongodb:
-  password: {{ komodo_database_password }}
-  rootPassword: {{ komodo_database_root_password }}
+  password: {{ komodo.database_password }}
+  rootPassword: {{ komodo.database_root_password }}
 workload:
   main:
     podSpec:
       containers:
         main:
           env:
-            KOMODO_HOST: {{ komodo_hostname }}
-            KOMODO_INIT_ADMIN_USERNAME: {{ komodo_admin_username }}
-            KOMODO_INIT_ADMIN_PASSWORD: {{ komodo_admin_password }}
+            KOMODO_HOST: {{ komodo.hostname }}
+            KOMODO_INIT_ADMIN_USERNAME: {{ komodo.admin_username }}
+            KOMODO_INIT_ADMIN_PASSWORD: {{ komodo.admin_password }}
 
 TZ: "{{ timezone }}"

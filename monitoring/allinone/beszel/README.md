@@ -22,10 +22,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |beszel_hub_url|all|M|The Beszel Hub URL for the agents|
-    |beszel_username|all|M|Beszel username (email)|
-    |beszel_password|all|M|Beszel password|
-    |port_beszel|all|M|The port the Beszel agents listen on|
+    |beszel.hub_url|all|M|The Beszel Hub URL for the agents|
+    |beszel.username|all|M|Beszel username (email)|
+    |beszel.password|all|M|Beszel password|
+    |beszel.port|all|M|The port the Beszel agents listen on|
 
 ### Deploy the central hub
 

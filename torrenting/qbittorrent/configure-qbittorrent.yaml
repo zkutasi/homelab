@@ -5,16 +5,16 @@
   roles:
     - rest-api
   vars:
-    rest_api_url: "http://{{ ansible_host }}:{{ port_qbittorrent }}"
+    rest_api_url: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
     rest_api_endpoint: "/api/v2/auth/login"
     rest_api_method: "POST"
     rest_api_run_in_check_mode: true
     rest_api_fact_name: qbittorrent_login
     rest_api_headers:
-      Referer: "http://{{ ansible_host }}:{{ port_qbittorrent }}"
+      Referer: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
     rest_api_data:
-      username: "{{ qbittorrent_username }}"
-      password: "{{ qbittorrent_password }}"
+      username: "{{ qbittorrent.username }}"
+      password: "{{ qbittorrent.password }}"
 - name: Let the container's own healthcheck call the API without logging in
   hosts:
     - openmediavault
@@ -22,12 +22,12 @@
   roles:
     - rest-api
   vars:
-    rest_api_url: "http://{{ ansible_host }}:{{ port_qbittorrent }}"
+    rest_api_url: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
     rest_api_endpoint: "/api/v2/app/setPreferences"
     rest_api_method: "POST"
     rest_api_headers:
       Cookie: "{{ qbittorrent_login.cookies_string }}"
-      Referer: "http://{{ ansible_host }}:{{ port_qbittorrent }}"
+      Referer: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
     rest_api_data: 'json={"bypass_local_auth": true}'
 - name: Set completion script for torrent completion
   hosts:
@@ -36,10 +36,10 @@
   roles:
     - rest-api
   vars:
-    rest_api_url: "http://{{ ansible_host }}:{{ port_qbittorrent }}"
+    rest_api_url: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
     rest_api_endpoint: "/api/v2/app/setPreferences"
     rest_api_method: "POST"
     rest_api_headers:
       Cookie: "{{ qbittorrent_login.cookies_string }}"
-      Referer: "http://{{ ansible_host }}:{{ port_qbittorrent }}"
+      Referer: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
     rest_api_data: 'json={"autorun_enabled": true, "autorun_program": "/bin/bash {{ ansible_user_dir }}/torrent_completed.sh \"%N\" \"%L\" \"%G\" \"%F\" \"%R\" \"%D\" \"%C\" \"%Z\" \"%T\" \"%I\" \"%J\" \"%K\""}'

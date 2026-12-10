@@ -13,9 +13,9 @@ services:
 {% endfor %}
 {% endif %}
     environment:
-      HUB_URL: {{ beszel_hub_url }}
+      HUB_URL: {{ beszel.hub_url }}
       KEY: "{{ beszel_ssh_key }}"
-      LISTEN: {{ port_beszel }}
+      LISTEN: {{ beszel.port }}
 {% if disk_devices is defined and disk_devices | length > 0 %}
 {%- set smartctl_args = [] -%}
 {% for device in disk_devices %}

@@ -7,21 +7,21 @@
       block:
         - name: List the admin's API keys
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/auth/api-key/list"
+            url: "{{ portabase.url }}/api/auth/api-key/list"
             validate_certs: false
             headers:
-              Origin: "{{ portabase_url }}"
+              Origin: "{{ portabase.url }}"
               Cookie: "{{ portabase_signin.cookies_string }}"
           register: portabase_api_keys
           check_mode: false
           no_log: true
         - name: Delete the temporary ones
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/auth/api-key/delete"
+            url: "{{ portabase.url }}/api/auth/api-key/delete"
             validate_certs: false
             method: POST
             headers:
-              Origin: "{{ portabase_url }}"
+              Origin: "{{ portabase.url }}"
               Cookie: "{{ portabase_signin.cookies_string }}"
             body_format: json
             body:
@@ -33,11 +33,11 @@
           no_log: true
         - name: Sign out
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/auth/sign-out"
+            url: "{{ portabase.url }}/api/auth/sign-out"
             validate_certs: false
             method: POST
             headers:
-              Origin: "{{ portabase_url }}"
+              Origin: "{{ portabase.url }}"
               Cookie: "{{ portabase_signin.cookies_string }}"
             body_format: json
             body: {}

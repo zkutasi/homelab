@@ -1,12 +1,14 @@
 # The usual setup: on the books host, with two book folders mounted
 all:
   vars:
-    port_shelfmark: 8084
+    shelfmark:
+      port: 8084
 books:
   hosts:
     host01:
-      books_mounts:
-        - from: /mnt/media/books
-          to: library
-        - from: /mnt/media/comics
-          to: comics
+      mounts:
+        books:
+          - from: /mnt/media/books
+            to: library
+          - from: /mnt/media/comics
+            to: comics

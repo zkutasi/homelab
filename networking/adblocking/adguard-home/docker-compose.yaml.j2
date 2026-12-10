@@ -18,13 +18,13 @@ services:
     image: {{ requested_image_version['adguard-home'] }}
     networks:
       adguardhome_dns_network:
-        ipv4_address: {{ adguardhome_docker_network_3digit }}.2
+        ipv4_address: {{ adguardhome.docker_network_3digit }}.2
     ports:
       - 53:53/tcp
       - 53:53/udp
-      - {{ port_adguardhome_webui_http }}:80
-      - {{ port_adguardhome_webui_https }}:443
-      - {{ port_adguardhome_init_webui_http }}:3000
+      - {{ adguardhome.port_webui_http }}:80
+      - {{ adguardhome.port_webui_https }}:443
+      - {{ adguardhome.port_init_webui_http }}:3000
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/adguard/config:/opt/adguardhome/conf
@@ -45,10 +45,10 @@ services:
     image: {{ requested_image_version['unbound'] }}
     networks:
       adguardhome_dns_network:
-        ipv4_address: {{ adguardhome_docker_network_3digit }}.3
+        ipv4_address: {{ adguardhome.docker_network_3digit }}.3
     ports:
-      - "{{ port_adguardhome_unbound }}:5335/tcp"
-      - "{{ port_adguardhome_unbound }}:5335/udp"
+      - "{{ adguardhome.port_unbound }}:5335/tcp"
+      - "{{ adguardhome.port_unbound }}:5335/udp"
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/unbound/unbound.conf:/usr/local/unbound/unbound.conf
@@ -62,6 +62,6 @@ networks:
     ipam:
       driver: default
       config:
-        - subnet: {{ adguardhome_docker_network_3digit }}.0/24
-          gateway: {{ adguardhome_docker_network_3digit }}.1
-          ip_range: {{ adguardhome_docker_network_3digit }}.0/24
+        - subnet: {{ adguardhome.docker_network_3digit }}.0/24
+          gateway: {{ adguardhome.docker_network_3digit }}.1
+          ip_range: {{ adguardhome.docker_network_3digit }}.0/24

@@ -49,7 +49,7 @@
         loop_var: idx
     - name: Filter disks by allowed labels
       vars:
-        allowed_labels: "{{ omv_input_disks.keys() | list }}"
+        allowed_labels: "{{ omv.input_disks.keys() | list }}"
       ansible.builtin.set_fact:
         disks_filtered: >-
           {{
@@ -60,7 +60,7 @@
     - name: Check that each disk of the inventory is attached once
       vars:
         omv_found_labels: "{{ disks_filtered | map(attribute='label') | list }}"
-        omv_missing_labels: "{{ omv_input_disks.keys() | reject('in', omv_found_labels) | list }}"
+        omv_missing_labels: "{{ omv.input_disks.keys() | reject('in', omv_found_labels) | list }}"
         omv_doubled_labels: "{{ omv_found_labels | community.general.counter | dict2items | selectattr('value', '>', 1) | map(attribute='key') | list }}"
       ansible.builtin.assert:
         that: (omv_missing_labels + omv_doubled_labels) | length == 0
@@ -71,7 +71,7 @@
         disks: >-
           {{
             disks | default([]) + [
-              item | combine({'shared_folders': []}, omv_input_disks[item.label])
+              item | combine({'shared_folders': []}, omv.input_disks[item.label])
             ]
           }}
       loop: "{{ disks_filtered }}"

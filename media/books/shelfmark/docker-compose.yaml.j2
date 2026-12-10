@@ -14,7 +14,7 @@ services:
     hostname: {{ id }}-shelfmark
     image: {{ requested_image_version['shelfmark'] }}
     ports:
-      - {{ port_shelfmark }}:8084
+      - {{ shelfmark.port }}:8084
     restart: unless-stopped
     volumes:
 {% for volume in docker_compose_extra_volumes %}

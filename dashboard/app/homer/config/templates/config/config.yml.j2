@@ -20,7 +20,7 @@ services:
     items:
 {% for service in hostvars[host].exposed_services %}
 {% if service.backend_port.http is defined %}
-{% set domain = 'https://' + service.proxy_url_prefix + '.' + reverseproxy_internal_domain %}
+{% set domain = 'https://' + service.proxy_url_prefix + '.' + reverseproxy.internal_domain %}
 {% if service.icon is defined %}
 {% if service.icon.startswith('http') %}
 {% set service_icon_url = service.icon %}
@@ -34,10 +34,10 @@ services:
         logo: "{{ service_icon_url }}"
         url: "{{ domain }}"
         target: "_blank"
-{% if service.name == "pihole" and pihole_apikey is defined %}
+{% if service.name == "pihole" and pihole.apikey is defined %}
         type: "PiHole"
         apiVersion: 6
-        apikey: "{{ pihole_apikey }}"
+        apikey: "{{ pihole.apikey }}"
 {% elif service.name.startswith("gatus") %}
         type: "Gatus"
 {% else%}

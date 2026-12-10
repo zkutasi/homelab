@@ -28,10 +28,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |alloy_beyla_enabled|all|O|Whether to enable Beyla's eBPF collector. Default is False|
-    |alloy_beyla_geoip_enabled|all|O|Whether to enable Beyla's GeoIP features. Default is False|
-    |port_alloy|all|M|The host port of the Alloy web UI and API|
-    |alloy_monitor_containers|host|O|Whether to monitor docker containers or not. Default is True|
+    |alloy.beyla_enabled|all|O|Whether to enable Beyla's eBPF collector. Default is False|
+    |alloy.beyla_geoip_enabled|all|O|Whether to enable Beyla's GeoIP features. Default is False|
+    |alloy.port|all|M|The host port of the Alloy web UI and API|
+    |alloy.monitor_containers|host|O|Whether to monitor docker containers or not. Default is True|
 
 ### Deploy the kubernetes deployment
 
@@ -63,7 +63,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ./common-ansible-run-playbook.sh --playbook monitoring/allinone/alloy/host/deploy-alloy.yaml --no-check
     ```
 
-2. Configure Alloy and (re)start its service. It also makes Alloy listen on all addresses on `port_alloy`, so Prometheus can scrape it. Re-run it whenever the Alloy configuration changes.
+2. Configure Alloy and (re)start its service. It also makes Alloy listen on all addresses on `alloy.port`, so Prometheus can scrape it. Re-run it whenever the Alloy configuration changes.
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook monitoring/allinone/alloy/host/configure-alloy.yaml --no-check
@@ -87,4 +87,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 - On Kubernetes, each Alloy Pod only tails the Pods of its own node (the `spec.nodeName` selector in `discovery.kubernetes "pod"`, where `HOSTNAME` is the node name), so every log line is sent once; without it, every Alloy Pod sends every line, and Loki rejects the late copies as too old
 - On Kubernetes, Alloy keeps its data (the log read positions) in `/var/lib/alloy` on the node (a hostPath), so a restarted Pod continues where it stopped instead of re-sending all container logs and the whole syslog
 - Alloy collects no host metrics (`node_*`): they come from the separate node-exporter only, so they aren't collected twice. Moving the host metrics into Alloy means removing node-exporter in the same change.
-- With `alloy_beyla_geoip_enabled`, Alloy doesn't wait for `geoipupdate`: a MaxMind outage must not keep the agent down. Beyla has no geo data until the download lands; it mounts the database folder, so a missing file breaks nothing.
+- With `alloy.beyla_geoip_enabled`, Alloy doesn't wait for `geoipupdate`: a MaxMind outage must not keep the agent down. Beyla has no geo data until the download lands; it mounts the database folder, so a missing file breaks nothing.

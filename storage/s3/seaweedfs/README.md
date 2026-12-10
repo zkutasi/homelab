@@ -22,10 +22,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |seaweedfs_admin_access_key|all|M|The S3 access key of the admin user|
-    |seaweedfs_admin_secret_key|all|M|The S3 secret key of the admin user|
-    |seaweedfs_read_access_key|all|M|The S3 access key of the read-only user|
-    |seaweedfs_read_secret_key|all|M|The S3 secret key of the read-only user|
+    |seaweedfs.admin_access_key|all|M|The S3 access key of the admin user|
+    |seaweedfs.admin_secret_key|all|M|The S3 secret key of the admin user|
+    |seaweedfs.read_access_key|all|M|The S3 access key of the read-only user|
+    |seaweedfs.read_secret_key|all|M|The S3 secret key of the read-only user|
 
 ### Deploy the app
 

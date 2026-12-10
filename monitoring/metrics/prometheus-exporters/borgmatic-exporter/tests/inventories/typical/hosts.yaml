@@ -1,9 +1,12 @@
 # The usual setup: the exporter on the backup server reads the Borg repositories; the scrape config targets the server
 all:
   vars:
-    backups_folder: /mnt/backups
-    borgmatic_encryption_passphrase: test-passphrase
-    port_borgmatic_exporter: 9996
+    backup:
+      backupserver_backups_folder: /mnt/backups
+    borgmatic:
+      encryption_passphrase: test-passphrase
+    borgmatic_exporter:
+      port: 9996
 backupserver:
   hosts:
     host01:

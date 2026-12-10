@@ -10,7 +10,7 @@
       vars:
         rest_api_fact_name: "komodo_core_info"
   vars:
-    rest_api_url: "{{ komodo_hostname }}"
+    rest_api_url: "{{ komodo.hostname }}"
     rest_api_endpoint: "/read"
     rest_api_method: "POST"
     rest_api_run_in_check_mode: true

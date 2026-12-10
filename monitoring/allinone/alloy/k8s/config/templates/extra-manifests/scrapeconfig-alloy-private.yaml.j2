@@ -8,7 +8,7 @@ spec:
   jobName: alloy
   staticConfigs:
 {% for host in (groups['docker'] | difference(groups['external']) + groups['proxmox']) | unique | sort %}
-    - targets: ["{{ hostvars[host].ansible_host }}:{{ port_alloy }}"]
+    - targets: ["{{ hostvars[host].ansible_host }}:{{ alloy.port }}"]
       labels:
         host: "{{ hostvars[host].id }}"
 {% else %}

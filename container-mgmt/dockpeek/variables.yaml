@@ -1,17 +1,17 @@
-dockpeek_secret_key:
+dockpeek.secret_key:
   required: true
   type: string
   description: A randomly generated secret, e.g. from `openssl rand -hex 32`
-dockpeek_username:
+dockpeek.username:
   required: true
   type: string
   description: The login username
-dockpeek_password:
+dockpeek.password:
   required: true
   type: string
   description: The login password
-port_dockpeek:
+dockpeek.port:
   required: true
   type: int
   format: port
-  description: The port of the Docker socket proxy on each host that Dockpeek connects to, the same as `port_docker_socket_proxy`
+  description: The port of the Docker socket proxy on each host that Dockpeek connects to, the same as `docker.port_socket_proxy`

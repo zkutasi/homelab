@@ -36,7 +36,7 @@
       ansible.builtin.lineinfile:
         path: /etc/nut/upsmon.conf
         regexp: '^MONITOR'
-        line: "MONITOR {{ ups.name }}@localhost 1 {{ nut_server_monitoring_username }} {{ nut_server_monitoring_password }} secondary"
+        line: "MONITOR {{ ups.name }}@localhost 1 {{ nutserver.monitoring_username }} {{ nutserver.monitoring_password }} secondary"
       notify:
         - Restart nut-server
         - Restart nut-monitor

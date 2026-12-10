@@ -38,7 +38,7 @@
     # Up to two home DNS servers, then the router as the last fallback
     proxmox_dns_servers: "{{ (groups['dnsserver'] | default([]) | map('extract', hostvars, ['ansible_host']) | list)[:2]
       + [ansible_facts['default_ipv4']['gateway']] }}"
-    proxmox_dns: "{{ {'search': network_domain} | combine(dict(['dns1', 'dns2', 'dns3'] | zip(proxmox_dns_servers))) }}"
+    proxmox_dns: "{{ {'search': network.domain} | combine(dict(['dns1', 'dns2', 'dns3'] | zip(proxmox_dns_servers))) }}"
   tasks:
     - name: Read the node DNS settings
       ansible.builtin.command: pvesh get /nodes/{{ ansible_facts['hostname'] }}/dns --output-format json

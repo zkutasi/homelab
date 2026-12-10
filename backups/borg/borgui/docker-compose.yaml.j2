@@ -8,9 +8,9 @@ services:
     hostname: {{ id }}-borgui
     image: {{ requested_image_version['borgui'] }}
     ports:
-      - {{ port_borgui }}:8081
+      - {{ borgui.port }}:8081
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/borg_data:/data
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/borg_cache:/home/borg/.cache/borg
-      - {{ backups_folder }}/borg:/repos
+      - {{ backup.backupserver_backups_folder }}/borg:/repos

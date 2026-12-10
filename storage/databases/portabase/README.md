@@ -26,31 +26,31 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |portabase_url|all|M|The URL to access Portabase on|
-    |portabase_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
-    |portabase_admin_email|all|M|The e-mail address of Portabase's admin user (the first account made on its UI), with which the playbooks create or reuse the agent, the organization, the storage channels and the project|
-    |portabase_admin_password|all|M|The password of Portabase's admin user|
-    |portabase_agent_name|all|O|The name of the agent next to the central UI, created if missing. Default is Agent|
-    |portabase_organization_name|all|O|The organization the agent, the storage channels and the project belong to, created if missing. Default is Default Organization, which every install has|
-    |portabase_project_name|all|O|The project the agent's databases are added to, created if missing. Default is Homelab|
-    |portabase_backup_cron|all|O|The project's backup schedule, a cron expression. Default is `00 02 * * *`, daily at 2:00|
-    |portabase_retention|all|O|The project's backup retention. Default is `days`, 30 days, with the counts 7 and GFS 0/7/4/12/3 kept for a later switch of `type`|
-    |portabase_retention.type||M|Which rule applies|
-    |portabase_retention.count||M|The number of backups kept, for `count` (1-100)|
-    |portabase_retention.days||M|The number of days the backups are kept, for `days` (1-3650)|
-    |portabase_retention.gfs||M|The grandfather-father-son counts|
-    |portabase_retention.gfs.hourly||M|Hourly backups kept, for `gfs`|
-    |portabase_retention.gfs.daily||M|Daily backups kept, for `gfs` (at least 1)|
-    |portabase_retention.gfs.weekly||M|Weekly backups kept, for `gfs`|
-    |portabase_retention.gfs.monthly||M|Monthly backups kept, for `gfs`|
-    |portabase_retention.gfs.yearly||M|Yearly backups kept, for `gfs`|
-    |portabase_storage_channels|all|O|The storage channels, created if missing, shared with the organization and all used by the project's storage policy. If not set, the project gets no storage channel|
-    |portabase_storage_channels.name||M|The channel's name on Portabase (5-40 characters), by which the playbook finds it|
-    |portabase_storage_channels.provider||M|The channel's type, as Portabase names it (e.g. `s3`, `local`, `google-drive`, `blob`)|
-    |portabase_storage_channels.config||M|The provider's settings, as Portabase's API takes them (for `s3`: `endPointUrl` without the scheme, `port`, `ssl`, `bucketName`, `accessKey`, `secretKey`, optional `region`). Used only when the channel is created|
-    |grimmory_db_user_password|all|O|The DB user password. If not set, that database is not configured in Portabase|
-    |paperless_ngx_db_password|all|O|The Postgres database password. If not set, that database is not configured in Portabase|
-    |wygiwyh_database_password|all|O|The Postgres database password. If not set, that database is not configured in Portabase|
+    |portabase.url|all|M|The URL to access Portabase on|
+    |portabase.secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
+    |portabase.admin_email|all|M|The e-mail address of Portabase's admin user (the first account made on its UI), with which the playbooks create or reuse the agent, the organization, the storage channels and the project|
+    |portabase.admin_password|all|M|The password of Portabase's admin user|
+    |portabase.agent_name|all|O|The name of the agent next to the central UI, created if missing. Default is Agent|
+    |portabase.organization_name|all|O|The organization the agent, the storage channels and the project belong to, created if missing. Default is Default Organization, which every install has|
+    |portabase.project_name|all|O|The project the agent's databases are added to, created if missing. Default is Homelab|
+    |portabase.backup_cron|all|O|The project's backup schedule, a cron expression. Default is `00 02 * * *`, daily at 2:00|
+    |portabase.retention|all|O|The project's backup retention. Default is `days`, 30 days, with the counts 7 and GFS 0/7/4/12/3 kept for a later switch of `type`|
+    |portabase.retention.type||M|Which rule applies|
+    |portabase.retention.count||M|The number of backups kept, for `count` (1-100)|
+    |portabase.retention.days||M|The number of days the backups are kept, for `days` (1-3650)|
+    |portabase.retention.gfs||M|The grandfather-father-son counts|
+    |portabase.retention.gfs.hourly||M|Hourly backups kept, for `gfs`|
+    |portabase.retention.gfs.daily||M|Daily backups kept, for `gfs` (at least 1)|
+    |portabase.retention.gfs.weekly||M|Weekly backups kept, for `gfs`|
+    |portabase.retention.gfs.monthly||M|Monthly backups kept, for `gfs`|
+    |portabase.retention.gfs.yearly||M|Yearly backups kept, for `gfs`|
+    |portabase.storage_channels|all|O|The storage channels, created if missing, shared with the organization and all used by the project's storage policy. If not set, the project gets no storage channel|
+    |portabase.storage_channels.name||M|The channel's name on Portabase (5-40 characters), by which the playbook finds it|
+    |portabase.storage_channels.provider||M|The channel's type, as Portabase names it (e.g. `s3`, `local`, `google-drive`, `blob`)|
+    |portabase.storage_channels.config||M|The provider's settings, as Portabase's API takes them (for `s3`: `endPointUrl` without the scheme, `port`, `ssl`, `bucketName`, `accessKey`, `secretKey`, optional `region`). Used only when the channel is created|
+    |grimmory.db_user_password|all|O|The DB user password. If not set, that database is not configured in Portabase|
+    |paperless_ngx.db_password|all|O|The Postgres database password. If not set, that database is not configured in Portabase|
+    |wygiwyh.database_password|all|O|The Postgres database password. If not set, that database is not configured in Portabase|
 
 ### Deploy the central UI
 
@@ -68,7 +68,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment of the central UI
 
-1. Create the admin account on the UI, the first one made, and add its e-mail address and password to the inventory (`portabase_admin_email`, `portabase_admin_password`)
+1. Create the admin account on the UI, the first one made, and add its e-mail address and password to the inventory (`portabase.admin_email`, `portabase.admin_password`)
 
 ### Deploy the agent next to the central UI
 

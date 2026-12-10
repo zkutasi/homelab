@@ -24,10 +24,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |dockhand_agent_token|all|M|The token to securely communicate with the Agent, e.g. from `openssl rand -hex 32`|
-    |dockhand_database_password|all|M|The Database password to use|
-    |dockhand_url|all|M|The URL of the central Dockhand, used to register the agents as environments|
-    |port_dockhand|all|M|The host port of the Dockhand agents|
+    |dockhand.agent_token|all|M|The token to securely communicate with the Agent, e.g. from `openssl rand -hex 32`|
+    |dockhand.database_password|all|M|The Database password to use|
+    |dockhand.url|all|M|The URL of the central Dockhand, used to register the agents as environments|
+    |dockhand.port|all|M|The host port of the Dockhand agents|
 
 ### Deploy the central component
 
@@ -69,6 +69,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 - Undeploying the agents leaves their environments in Dockhand; the configure playbook deletes them once their hosts have left the `docker` group.
   - Deleting an environment also deletes what Dockhand keeps for it: its stacks, schedules and settings.
-- The Hawser agent runs as the App user with the host's `docker` group (`docker_docker_group_id`), not as root. Docker API access is still root-equivalent, but the process isn't uid 0.
+- The Hawser agent runs as the App user with the host's `docker` group (`docker.docker_group_id`), not as root. Docker API access is still root-equivalent, but the process isn't uid 0.
   - Stacks deployed through the agent would fail: the image creates its `STACKS_DIR` (`/data/stacks`) as root. Before using them, mount a host folder owned by the App user there.
 - `dockhand-hawser` has no healthcheck in its compose file, as its image defines one

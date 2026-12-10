@@ -1,5 +1,6 @@
 # The usual setup: the admin user to create
 all:
   vars:
-    semaphoreui_username: admin
-    semaphoreui_password: test-semaphore-password
+    semaphoreui:
+      username: admin
+      password: test-semaphore-password

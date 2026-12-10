@@ -268,8 +268,10 @@ How this repository is organised and the conventions every App follows. Follow t
 
 - Modules by fully qualified name (`ansible.builtin.copy`, `community.docker.docker_compose_v2`, …), and file modes as quoted strings (`mode: "0644"`).
 - `ansible.cfg` sets `jinja2_native = True`: whenever a whole `{{ … }}` value could look like a number (versions, tags, IDs), the filter chain ends with `| string`, otherwise it is silently turned into an int or float.
+- Inventory variables are nested per App: one dictionary named after the App (`app.port`, `app.admin_password`), or after a topic for settings Apps share (`email.server`). `ansible.cfg` sets `hash_behaviour = merge`, so an App's keys can come from `group_vars/all`, a group and a host at once, and a host overrides single keys, never the whole dictionary (lists are still replaced whole). Ansible's own variables (`ansible_*`) and a few single-concept ones keep flat names.
+  - A value that refers to another key of its own dictionary, or to a fact (`ansible_user_dir`), keeps a flat name (`email_full`, `docker_compose_rootdir`): ansible-core 2.17, as pinned in the execution environment, templates a whole dictionary whenever one of its keys is read, so such a value would recurse or need facts wherever the dictionary is used.
 - Privileged tasks inside roles set their own `become: true`, handlers included.
-- Anything that talks to Docker uses the host's settings, like the shared role does: `become: "{{ docker_with_sudo }}"` and `docker_cli: "{{ docker_cli_path }}"`, with App folders under `{{ docker_compose_rootdir }}`, never a hardcoded path.
+- Anything that talks to Docker uses the host's settings, like the shared role does: `become: "{{ docker.with_sudo }}"` and `docker_cli: "{{ docker.cli_path }}"`, with App folders under `{{ docker_compose_rootdir }}`, never a hardcoded path.
 - Plays target inventory groups named after a role, never single host names; host-specific template and script folders are named after the host.
   - Combinations use host patterns, not Jinja set filters: `docker:!external`, `smart:&docker`, `dnsserver[0]`.
 - Playbooks work in check mode: read-only lookups run with `check_mode: false`, and later tasks tolerate what a skipped write would have created.
@@ -289,7 +291,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - A `ca.key` may only be committed as a symlink to the SOPS-managed key.
 - `sops.sh` encrypts in binary mode with a single age key, passed on the command line; a `.sops.yaml` only comes with a second recipient, such as a backup key. `--redecrypt-all` deliberately recreates every plaintext from its `_encrypted` copy, overwriting local changes.
 - Secrets never show in output, logs or diffs, and never land in git or another shared place.
-  - The stdout callback `masked_default` (`automation/ansible/callback_plugins/`) replaces the values of inventory variables whose names contain `password`, `passwd`, `token`, `secret`, `api_key`/`apikey`, `authkey`, `passphrase`, `authentication` or a `pat` word, or end in `_key` or `_pass` (also keys at any depth inside a variable), and their base64 form, with `********` in task results and diffs. So secret variables are named that way; values under 6 characters are left alone.
+  - The stdout callback `masked_default` (`automation/ansible/callback_plugins/`) replaces the values of inventory variables whose names contain `password`, `passwd`, `token`, `secret`, `api_key`/`apikey`, `authkey`, `passphrase`, `authentication` or a `pat` word, or end in `_key` or `_pass` (also keys at any depth inside a variable, after templating), and their base64 form, with `********` in task results and diffs. So secret variables are named that way; values under 6 characters are left alone.
   - Secrets that tasks return, such as API tokens, JWTs, session ids and cookies, are learned from the task results: values of 16 characters or more under keys named like the variables above, or containing `jwt`, `sid`, `cookie`, `session` or `authorization`, are masked from that result on. They are still never printed with `debug`.
   - `_tests/run.sh --render` runs with diffs on and fails when a value of a secret-named test inventory variable shows unmasked in the output.
   - `ansible.cfg` sets `no_target_syslog`, so modules don't log their arguments to the targets' journals. Tasks that pass a secret on a command line also set `no_log: true`; the command still shows in `ps` while it runs.
@@ -319,7 +321,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - Run `deploy-k8s.sh` and `undeploy-k8s.sh` from the App's own folder, as they read their files relative to the current folder. They refuse to run anywhere else.
 - Helm values are split into three files: `app-values.yaml` for the general settings, `app-values-dimensioning.yaml` for the resource requests, limits and storage sizes, and `app-values-private.yaml` for anything secret.
 - Each App's pods run as a non-root user (`runAsNonRoot: true`), unless they need root; such an exception is explained in the App README under Notable comments.
-- Any additional raw manifest (ingress, certificates, scrape configs, alert rules, etc...) goes into the `extra-manifests` folder and is applied together with the App. The HTTPProxy and Certificate manifests are templates under `config/templates/extra-manifests/` using `{{ kubernetes_internal_domain }}`, never static files with a hardcoded domain.
+- Any additional raw manifest (ingress, certificates, scrape configs, alert rules, etc...) goes into the `extra-manifests` folder and is applied together with the App. The HTTPProxy and Certificate manifests are templates under `config/templates/extra-manifests/` using `{{ kubernetes.internal_domain }}`, never static files with a hardcoded domain.
 - The uptime monitors and dashboards check each App by its HTTPProxy's root URL. Only an App whose main page can't be checked that way names another path in the `homelab/health-endpoint` HTTPProxy annotation; a dashboard that can't fall back to the root URL adds a status check only for those.
 - Manifests never set `metadata.namespace`; the deploy helper supplies it with `-n $NS`. The only exception is where the API needs it inside the object, like a ClusterRoleBinding's ServiceAccount subject.
 - Undeploying an App deletes its namespace, and with it every volume (PVC) and its data. Cluster-wide objects created by a Kustomize App are deleted explicitly before that. Apps sharing a namespace with others keep the namespace, and their StatefulSet volumes usually survive.
@@ -369,7 +371,7 @@ How this repository is organised and the conventions every App follows. Follow t
 
 - A README's inventory variables are declared in a `variables.yaml` next to it; the templates and `kickstart-app-project.sh` start every new App with one (`{}` when it has no variables of its own).
 - A README without an "Ansible inventory setup" chapter, or whose chapter has no variable table, has no inventory variables, and no `variables.yaml` either.
-- A README with one has a single `|Name|Level|Mandatory/Optional|Details|` table in its "Ansible inventory setup" chapter, under one step saying where the Level column's values usually go. A dotted field row leaves the Level empty, as it goes with its parent.
+- A README with one has a single `|Name|Level|Mandatory/Optional|Details|` table in its "Ansible inventory setup" chapter, under one step saying where the Level column's values usually go. A field's row, below its parent's, leaves the Level empty, as it goes with its parent.
 - `_templates/variables-tables.sh` writes that table from the file. The table is never edited by hand; a commit hook checks that it's current.
 - Each top-level key is a variable, in the order of its table, declared with:
   - `required`: `true` or `false`, and `required_when`: a condition, shown as `M (<condition>)`;
@@ -380,6 +382,7 @@ How this repository is organised and the conventions every App follows. Follow t
   - `items`: the declaration of a list's items or a map's values;
   - `fields`: the fields of a list's maps or of a map, declared the same way, up to three levels deep, and `key_name`: the placeholder of a dictionary's keys;
   - `description`: the Details column, on one line and without a `|`.
+- A key of an App's dictionary is declared as a dotted top-level key (`app.port`): in every other respect it is a variable of its own, with its own owner, `level` and references.
 - A variable is declared in full only once, in its owner's file: the App it belongs to, usually the one its name starts with. Every other App that uses it refers to it instead, so its row still shows in that App's README:
   - `from`: the owner's folder, from the repository root;
   - `required` and `required_when`: this App's own;

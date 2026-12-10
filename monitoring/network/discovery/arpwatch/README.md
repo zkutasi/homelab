@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |arpwatch_interface|host|M|The network interface to listen on (e.g. `eth0`)|
+    |arpwatch.interface|host|M|The network interface to listen on (e.g. `eth0`)|
 
 ### Deploy the app
 

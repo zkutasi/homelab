@@ -22,11 +22,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |urbackup_username|all|M|A UrBackup Server web UI username|
-    |urbackup_password|all|M|The password of that UrBackup Server user|
-    |port_urbackup_exporter|all|M|The host port of the UrBackup exporter metrics endpoint|
-    |port_urbackup_server_http|all|M|The host port of the UrBackup server web UI and API|
-    |backupserver_hostname|host|M|The hostname or IP address of the backupserver from the point of client. This can be different if the backupserver is on your LAN or external, from the point of the corresponding client|
+    |urbackup.username|all|M|A UrBackup Server web UI username|
+    |urbackup.password|all|M|The password of that UrBackup Server user|
+    |urbackup_exporter.port|all|M|The host port of the UrBackup exporter metrics endpoint|
+    |urbackup.port_server_http|all|M|The host port of the UrBackup server web UI and API|
+    |backup.backupserver_hostname|host|M|The hostname or IP address of the backupserver from the point of client. This can be different if the backupserver is on your LAN or external, from the point of the corresponding client|
 
 ### Deploy the app
 

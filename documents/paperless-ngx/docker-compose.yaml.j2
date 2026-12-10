@@ -20,7 +20,7 @@ services:
     container_name: paperless-ngx-postgres
     environment:
       POSTGRES_DB: paperless
-      POSTGRES_PASSWORD: {{ paperless_ngx_db_password }}
+      POSTGRES_PASSWORD: {{ paperless_ngx.db_password }}
       POSTGRES_USER: paperless
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
@@ -34,7 +34,7 @@ services:
     hostname: {{ id }}-paperless-ngx-postgres
     image: {{ requested_image_version['postgres'] }}
     ports:
-      - {{ port_paperless_ngx_postgres }}:5432
+      - {{ paperless_ngx.port_postgres }}:5432
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/pgdata:/var/lib/postgresql
@@ -52,9 +52,9 @@ services:
       PAPERLESS_OCR_LANGUAGE: hun
       PAPERLESS_OCR_LANGUAGES: eng hun
       PAPERLESS_REDIS: redis://broker:6379
-      PAPERLESS_SECRET_KEY: {{ paperless_ngx_secret_key }}
+      PAPERLESS_SECRET_KEY: {{ paperless_ngx.secret_key }}
       PAPERLESS_TIME_ZONE: {{ timezone }}
-      PAPERLESS_URL: {{ paperless_ngx_url }}
+      PAPERLESS_URL: {{ paperless_ngx.url }}
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
@@ -63,7 +63,7 @@ services:
     hostname: {{ id }}-paperless-ngx
     image: {{ requested_image_version['paperless-ngx'] }}
     ports:
-      - {{ port_paperless_ngx }}:8000
+      - {{ paperless_ngx.port }}:8000
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/data:/usr/src/paperless/data

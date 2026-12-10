@@ -1,73 +1,73 @@
-homepage_allowed_hosts:
+homepage.allowed_hosts:
   required: true
   type: string
   description: Comma-separated list of the host[:port] values Homepage is opened on in the browser (e.g. `192.168.1.10:3000,dashboard.example.home`)
-grimmory_password:
+grimmory.password:
   required: false
   type: string
   description: The password of that Grimmory user. If not set, the widget is not shown
-grimmory_username:
+grimmory.username:
   required: false
   type: string
   description: A Grimmory web UI username for the dashboard widget. If not set, the widget is not shown
-immich_api_key:
+immich.api_key:
   from: media/photos/immich
   required: false
   note: If not set, the widget is not shown
-kopia_server_password:
+kopia.server_password:
   from: backups/kopia
   required: false
   note: If not set, the widget is not shown
-kopia_server_username:
+kopia.server_username:
   from: backups/kopia
   required: false
   note: If not set, the widget is not shown
-netalertx_api_token:
+netalertx.api_token:
   from: monitoring/network/discovery/netalertx
   required: false
   note: If not set, the widget is not shown
-omv_password:
+omv.password:
   from: nas/openmediavault
   required: false
   note: If not set, the widget is not shown
-omv_username:
+omv.username:
   from: nas/openmediavault
   required: false
   note: If not set, the widget is not shown
-pihole_apikey:
+pihole.apikey:
   from: networking/adblocking/pihole
   required: false
   note: If not set, the widget is not shown
-plex_token:
+plex.token:
   from: media/allinone/plex
   required: false
   note: If not set, the widget is not shown
-speedtest_tracker_api_key:
+speedtest_tracker.api_key:
   from: monitoring/network/testers/speedtest/speedtest-tracker
   required: false
   note: If not set, the widget is not shown
-urbackup_password:
+urbackup.password:
   from: backups/urbackup
   required: false
   note: If not set, the widget is not shown
-urbackup_username:
+urbackup.username:
   from: backups/urbackup
   required: false
   note: If not set, the widget is not shown
-port_homepage:
+homepage.port:
   required: true
   type: int
   format: port
   description: The host port of the Homepage web UI
-port_pihole_webui_https:
+pihole.port_webui_https:
   from: networking/adblocking/pihole
   required: false
-  note: Needed together with `pihole_apikey`
-qbittorrent_password:
+  note: Needed together with `pihole.apikey`
+qbittorrent.password:
   from: torrenting/qbittorrent
   required: false
   note: If not set, the widget is not shown
-qbittorrent_username:
+qbittorrent.username:
   from: torrenting/qbittorrent
   required: false
   note: If not set, the widget is not shown
@@ -75,19 +75,19 @@ ups:
   from: monitoring/nut
   required: false
   note: Its `name` is the UPS the PeaNUT widget shows (`ups` if not set, as on a Synology DSM NUT server)
-emby_admin_username:
+emby.admin_username:
   from: media/allinone/emby
   required: false
   note: If not set, the Emby widget is not shown; with it, the configure playbook creates or reuses Emby's `Homepage` API key for the widget
-emby_admin_password:
+emby.admin_password:
   from: media/allinone/emby
   required: false
   note: Not set for a passwordless admin
-jellyfin_admin_username:
+jellyfin.admin_username:
   from: media/allinone/jellyfin
   required: false
   note: With it, the configure playbook creates or reuses Jellyfin's `Homepage` API key for the widget
-jellyfin_admin_password:
+jellyfin.admin_password:
   from: media/allinone/jellyfin
   required: false
   note: If not set, the Jellyfin widget is not shown

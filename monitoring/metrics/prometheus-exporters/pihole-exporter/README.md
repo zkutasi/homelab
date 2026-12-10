@@ -22,12 +22,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |pihole_apikey|all|M|The API key (app password) of the Primary Pi-hole instance, generated on its web UI|
-    |pihole_secondary_apikey|all|O|The API key (app password) of the Secondary Pi-hole instance, if there is one|
-    |port_pihole_exporter|all|M|The host port of the Pi-hole exporter metrics endpoint|
-    |port_pihole_webui_https|all|M|The host port of the Pi-hole web UI over HTTPS|
-    |pihole_hostname|host|M|The hostname of the Primary Pi-hole instance|
-    |pihole_secondary_hostname|host|O|The hostname of the Secondary Pi-hole instance|
+    |pihole.apikey|all|M|The API key (app password) of the Primary Pi-hole instance, generated on its web UI|
+    |pihole.secondary_apikey|all|O|The API key (app password) of the Secondary Pi-hole instance, if there is one|
+    |pihole_exporter.port|all|M|The host port of the Pi-hole exporter metrics endpoint|
+    |pihole.port_webui_https|all|M|The host port of the Pi-hole web UI over HTTPS|
+    |pihole.hostname|host|M|The hostname of the Primary Pi-hole instance|
+    |pihole.secondary_hostname|host|O|The hostname of the Secondary Pi-hole instance|
 
 ### Deploy the app
 

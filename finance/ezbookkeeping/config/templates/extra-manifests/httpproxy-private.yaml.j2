@@ -27,6 +27,6 @@ spec:
         - Content-Length
         - Content-Range
       maxAge: "10m"  # preflight requests can be cached for 10 minutes.
-    fqdn: ezbookkeeping.{{ kubernetes_internal_domain }}
+    fqdn: ezbookkeeping.{{ kubernetes.internal_domain }}
     tls:
       secretName: ezbookkeeping-cert-secret

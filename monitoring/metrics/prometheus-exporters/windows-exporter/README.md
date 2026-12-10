@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_windows_exporter|all|M|The port of the Windows exporter metrics endpoint on the Windows hosts|
+    |windows_exporter.port|all|M|The port of the Windows exporter metrics endpoint on the Windows hosts|
 
 ### Deploy the app
 

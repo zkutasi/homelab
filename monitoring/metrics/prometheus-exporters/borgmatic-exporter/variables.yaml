@@ -1,11 +1,11 @@
-borgmatic_encryption_passphrase:
+borgmatic.encryption_passphrase:
   from: backups/borg
   required: true
-port_borgmatic_exporter:
+borgmatic_exporter.port:
   required: true
   type: int
   format: port
   description: The host port of the Borgmatic exporter metrics endpoint
-backups_folder:
+backup.backupserver_backups_folder:
   from: backups
   required: true

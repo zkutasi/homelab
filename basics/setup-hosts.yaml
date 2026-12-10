@@ -6,8 +6,8 @@
   vars:
     hosts_dns_server: "@{{ hostvars[groups['dnsserver'][0]].ansible_host }}"
     hosts_entries:
-      - "omv.{{ network_domain }}"
-      - "synology216.{{ network_domain }}"
+      - "omv.{{ network.domain }}"
+      - "synology216.{{ network.domain }}"
 - name: Set up /etc/hosts for monitoring
   hosts:
     - standalone
@@ -19,13 +19,13 @@
   vars:
     hosts_dns_server: "@{{ hostvars[groups['dnsserver'][0]].ansible_host }}"
     hosts_entries:
-      - "loki.{{ kubernetes_internal_domain }}"
-      - "prometheus.{{ kubernetes_internal_domain }}"
-      - "influxdb.{{ kubernetes_internal_domain }}"
-      - "pulse.{{ kubernetes_internal_domain }}"
-      - "beszel.{{ kubernetes_internal_domain }}"
-      - "grafana.{{ kubernetes_internal_domain }}"
-      - "patchmon.{{ kubernetes_internal_domain }}"
+      - "loki.{{ kubernetes.internal_domain }}"
+      - "prometheus.{{ kubernetes.internal_domain }}"
+      - "influxdb.{{ kubernetes.internal_domain }}"
+      - "pulse.{{ kubernetes.internal_domain }}"
+      - "beszel.{{ kubernetes.internal_domain }}"
+      - "grafana.{{ kubernetes.internal_domain }}"
+      - "patchmon.{{ kubernetes.internal_domain }}"
 - name: Set up /etc/hosts for ansible
   hosts: controlserver
   become: true
@@ -34,7 +34,7 @@
   vars:
     hosts_dns_server: "@{{ hostvars[groups['dnsserver'][0]].ansible_host }}"
     hosts_entries:
-      - "komodo.{{ kubernetes_internal_domain }}"
-      - "portainer.{{ kubernetes_internal_domain }}"
-      - "portracker.{{ kubernetes_internal_domain }}"
-      - "beszel.{{ kubernetes_internal_domain }}"
+      - "komodo.{{ kubernetes.internal_domain }}"
+      - "portainer.{{ kubernetes.internal_domain }}"
+      - "portracker.{{ kubernetes.internal_domain }}"
+      - "beszel.{{ kubernetes.internal_domain }}"

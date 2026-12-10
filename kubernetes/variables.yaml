@@ -1,11 +1,11 @@
-kubernetes_ingress_ips:
+kubernetes.ingress_ips:
   required: true
   type: list
   items:
     type: string
     format: ip
   description: The list of IP addresses handed out to the services exposed from the Kubernetes cluster
-kubernetes_internal_domain:
+kubernetes.internal_domain:
   required: true
   type: string
   format: domain

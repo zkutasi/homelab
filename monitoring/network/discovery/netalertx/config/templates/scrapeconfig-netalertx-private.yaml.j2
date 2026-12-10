@@ -8,7 +8,7 @@ spec:
   jobName: netalertx
   staticConfigs:
 {% for host in groups['networkmonitoring'] | default([]) | sort %}
-    - targets: ["{{ hostvars[host].ansible_host }}:{{ port_netalertx_graphql }}"]
+    - targets: ["{{ hostvars[host].ansible_host }}:{{ netalertx.port_graphql }}"]
       labels:
         host: "{{ hostvars[host].id }}"
 {% else %}

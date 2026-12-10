@@ -1,5 +1,6 @@
 # The usual setup: the first superuser; the manifests only use the cluster's internal domain, from the base inventory
 all:
   vars:
-    linkding_superuser_name: test-superuser
-    linkding_superuser_password: test-superuser-password
+    linkding:
+      superuser_name: test-superuser
+      superuser_password: test-superuser-password

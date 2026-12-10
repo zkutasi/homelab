@@ -31,12 +31,12 @@
     - name: Take the Jellyfin API key
       ansible.builtin.set_fact:
         homepage_jellyfin_apikey: "{{ hostvars['localhost'].jellyfin_api_keys.Homepage | default('') }}"
-      when: jellyfin_admin_password is defined
+      when: jellyfin.admin_password is defined
       no_log: true
     - name: Take the Emby API key
       ansible.builtin.set_fact:
         homepage_emby_apikey: "{{ hostvars['localhost'].emby_api_keys.Homepage | default('') }}"
-      when: emby_admin_username is defined
+      when: emby.admin_username is defined
       no_log: true
     - name: Generate service configuration file from template
       ansible.builtin.template:

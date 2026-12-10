@@ -1,12 +1,15 @@
 # IPv6 on, with the App's own subnet: the network gets an ipam config and the subnet's ::1 as gateway
 all:
   vars:
-    backups_folder: /mnt/backups
-    port_urbackup_server_fastcgi: 55413
-    port_urbackup_server_http: 55414
-    port_urbackup_server_internet_clients: 55415
-    docker_compose_ipv6: true
-    docker_ipv6_ipam_subnet_urbackup_server: fd00:db8:13::/64
+    backup:
+      backupserver_backups_folder: /mnt/backups
+    urbackup:
+      port_server_fastcgi: 55413
+      port_server_http: 55414
+      port_server_internet_clients: 55415
+      docker_ipv6_ipam_subnet_server: fd00:db8:13::/64
+    docker:
+      compose_ipv6: true
 backupserver:
   hosts:
     host01:

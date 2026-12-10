@@ -26,6 +26,6 @@ spec:
         - Content-Length
         - Content-Range
       maxAge: "10m"  # preflight requests can be cached for 10 minutes.
-    fqdn: ceph.{{ kubernetes_internal_domain }}
+    fqdn: ceph.{{ kubernetes.internal_domain }}
     tls:
       secretName: ceph-dashboard-cert-secret

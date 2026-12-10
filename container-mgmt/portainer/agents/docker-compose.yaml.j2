@@ -6,8 +6,8 @@ services:
     hostname: {{ id }}-portainer-agent
     image: {{ requested_image_version['portainer-agent'] }}
     ports:
-      - {{ port_portainer_agent }}:9001
+      - {{ portainer.port_agent }}:9001
     restart: unless-stopped
     volumes:
       - {{ docker_socket_path }}:/var/run/docker.sock
-      - {{ docker_data_root }}/volumes:/var/lib/docker/volumes
+      - {{ docker.data_root }}/volumes:/var/lib/docker/volumes

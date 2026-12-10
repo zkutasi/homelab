@@ -15,7 +15,7 @@ services:
       PGID: {{ ansible_user_gid }}
       TZ: {{ timezone }}
       APP_CONF_OVERRIDE: {{ app_conf_override | to_json(separators=[",", ":"]) | quote }}
-      PORT: {{ port_netalertx }}
+      PORT: {{ netalertx.port }}
     hostname: {{ id }}-netalertx
     image: {{ requested_image_version['netalertx'] }}
     network_mode: host

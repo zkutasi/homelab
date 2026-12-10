@@ -1,25 +1,25 @@
-port_docker_daemon_metrics:
+docker.port_daemon_metrics:
   required: true
   type: int
   format: port
   description: The host port of the Docker daemon metrics endpoint
-docker_cli_path:
+docker.cli_path:
   required: true
   level: host
   type: string
   format: path
   description: The path of the docker CLI on the host (e.g. `/usr/bin/docker`; elsewhere on Synology devices, where it is not on the PATH)
-docker_compose_files_group:
+docker.compose_files_group:
   required: false
   level: host
   type: string
   description: The group (name or GID) of the folders and files created for Docker apps on the host. Default is the Ansible user's primary group, the one the containers run with
-docker_compose_files_owner:
+docker.compose_files_owner:
   required: false
   level: host
   type: int
   description: The owner (user name or UID) of the folders and files created for Docker apps on the host. Default is the Ansible user
-docker_compose_ipv6:
+docker.compose_ipv6:
   required: false
   level: host
   type: bool
@@ -30,13 +30,13 @@ docker_compose_rootdir:
   type: string
   format: path
   description: The folder on the host under which each Docker App gets its own folder (e.g. `"{{ ansible_user_dir }}/docker-compose"`)
-docker_data_root:
+docker.data_root:
   required: false
   level: host
   type: string
   format: path
   description: The folder where docker stores its data. Default is /var/lib/docker (`/volume1/@docker` on Synology devices)
-docker_docker_group_id:
+docker.docker_group_id:
   required: true
   level: host
   type: int
@@ -47,12 +47,12 @@ docker_ipv6_ula_subnet:
   type: string
   example: fd00:db8::/48
   description: The IPv6 ULA subnet for the default docker bridge network (e.g. `fd00:dead:beef::/48`)
-docker_is_slave_mount_allowed:
+docker.is_slave_mount_allowed:
   required: false
   level: host
   type: bool
   description: Whether the host allows mounting `/` into containers with slave propagation (`rslave`). Default is true; set it to false on hosts that do not support it (e.g. Synology devices)
-docker_with_sudo:
+docker.with_sudo:
   required: true
   level: host
   type: bool

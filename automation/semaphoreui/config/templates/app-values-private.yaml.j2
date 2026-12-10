@@ -1,7 +1,7 @@
 admin:
   create: true
-  username: {{ semaphoreui_username }}
-  password: {{ semaphoreui_password }}
+  username: {{ semaphoreui.username }}
+  password: {{ semaphoreui.password }}
 
 extraEnvVariables:
   SEMAPHORE_SCHEDULE_TIMEZONE: "{{ timezone }}"

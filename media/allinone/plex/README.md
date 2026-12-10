@@ -30,12 +30,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |plex_token|all|O|The Plex authentication token (X-Plex-Token) of the server|
-    |port_plex_http|all|O|The port of the Plex web UI (32400 by default)|
-    |port_tautulli|all|M|The host port of the Tautulli web UI|
-    |plex_plexignores|host|O|A list of `.plexignore` files to place on the host holding the media files|
-    |plex_plexignores.destination||M|The media folder to put the `.plexignore` file into|
-    |plex_plexignores.content||M|The content of the `.plexignore` file (the patterns to ignore)|
+    |plex.token|all|O|The Plex authentication token (X-Plex-Token) of the server|
+    |plex.port_http|all|O|The port of the Plex web UI (32400 by default)|
+    |tautulli.port|all|M|The host port of the Tautulli web UI|
+    |plex.plexignores|host|O|A list of `.plexignore` files to place on the host holding the media files|
+    |plex.plexignores.destination||M|The media folder to put the `.plexignore` file into|
+    |plex.plexignores.content||M|The content of the `.plexignore` file (the patterns to ignore)|
 
 ### Deploy the app
 

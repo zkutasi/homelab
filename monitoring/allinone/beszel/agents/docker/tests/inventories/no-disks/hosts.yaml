@@ -1,8 +1,9 @@
 # No disks listed: the agent watches no disk devices
 all:
   vars:
-    beszel_hub_url: https://beszel.kubernetes.example.com
-    port_beszel: 45876
+    beszel:
+      hub_url: https://beszel.kubernetes.example.com
+      port: 45876
 docker:
   hosts:
     host01:

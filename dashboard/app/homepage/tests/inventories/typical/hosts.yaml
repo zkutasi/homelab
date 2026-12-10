@@ -2,8 +2,6 @@
 # (skipped), the two widgets that need no credentials (gatus, peanut), and Kubernetes proxies with their widgets
 all:
   vars:
-    homepage_allowed_hosts: 192.0.2.10:3000,dashboard.internal.example.com
-    port_homepage: 3000
     contour_endpoints:
       - metadata:
           annotations:
@@ -21,6 +19,9 @@ all:
         spec:
           virtualhost:
             fqdn: linkding.kubernetes.example.com
+    homepage:
+      allowed_hosts: 192.0.2.10:3000,dashboard.internal.example.com
+      port: 3000
   hosts:
     host02:
       id: host02

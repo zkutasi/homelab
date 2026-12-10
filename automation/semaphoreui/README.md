@@ -29,15 +29,15 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |semaphoreui_username|all|M|The username of the admin user to create|
-    |semaphoreui_password|all|M|The password of the admin user|
-    |semaphoreui_url|all|M|The URL to access Semaphore UI on|
-    |semaphoreui_ssh_keys|all|M|The SSH keys Semaphore clones the repositories with, each with `name`, `private_key` and an optional `login` and `passphrase`. Generate one with `ssh-keygen -t ed25519 -N '' -f semaphore-key`, e.g. as a read-only deploy key|
-    |semaphoreui_repositories|all|M|The git repositories Semaphore clones, each with `name`, `git_url`, `ssh_key` (the name of an entry of `semaphoreui_ssh_keys`) and an optional `git_branch`, default `master`. The first one is the default repository of the task templates|
-    |semaphoreui_inventories|all|M|The Ansible inventories, each with `name`, `repository` (the name of an entry of `semaphoreui_repositories`), `path` inside it, `ssh_key` (the key Ansible connects to the hosts with) and an optional `type`, default `file`. The first one is the default inventory of the task templates|
-    |semaphoreui_environments|all|O|The environments, each with `name` and optional `extra_vars` and `env` dictionaries. Default is one empty environment named `Empty`. The first one is the default environment of the task templates|
-    |semaphoreui_project_name|all|O|The project that holds the task templates. Default is `homelab`|
-    |semaphoreui_templates|all|O|The task templates to keep in sync, each with `name`, `playbook`, and optionally `limit` (one inventory group), `cron` (a schedule), `arguments` (a list), `app` (default `ansible`), and `repository`, `inventory` and `environment` by name (default: the first of each list). Default is none|
+    |semaphoreui.username|all|M|The username of the admin user to create|
+    |semaphoreui.password|all|M|The password of the admin user|
+    |semaphoreui.url|all|M|The URL to access Semaphore UI on|
+    |semaphoreui.ssh_keys|all|M|The SSH keys Semaphore clones the repositories with, each with `name`, `private_key` and an optional `login` and `passphrase`. Generate one with `ssh-keygen -t ed25519 -N '' -f semaphore-key`, e.g. as a read-only deploy key|
+    |semaphoreui.repositories|all|M|The git repositories Semaphore clones, each with `name`, `git_url`, `ssh_key` (the name of an entry of `semaphoreui.ssh_keys`) and an optional `git_branch`, default `master`. The first one is the default repository of the task templates|
+    |semaphoreui.inventories|all|M|The Ansible inventories, each with `name`, `repository` (the name of an entry of `semaphoreui.repositories`), `path` inside it, `ssh_key` (the key Ansible connects to the hosts with) and an optional `type`, default `file`. The first one is the default inventory of the task templates|
+    |semaphoreui.environments|all|O|The environments, each with `name` and optional `extra_vars` and `env` dictionaries. Default is one empty environment named `Empty`. The first one is the default environment of the task templates|
+    |semaphoreui.project_name|all|O|The project that holds the task templates. Default is `homelab`|
+    |semaphoreui.templates|all|O|The task templates to keep in sync, each with `name`, `playbook`, and optionally `limit` (one inventory group), `cron` (a schedule), `arguments` (a list), `app` (default `ansible`), and `repository`, `inventory` and `environment` by name (default: the first of each list). Default is none|
 
 ### Deploy the app
 
@@ -70,6 +70,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 - In the world of automation, SemaphoreUI seems a bit limiting: cannot execute commands in their own custom docker container, and I could not solve the secret handling with SOPS only as I could not chain together a pipeline with one Script Task and one Ansible Task. Not to mention the SOPS binary is nowhere to be found in Semaphore's environment.
 - Certain things are only for certain kinds of Tasks: Vaults can only be passed to Ansible type of tasks for example
 - Ansible Vault is highly recommended, as Semaphore UI closely integrates into Vault and is able to use the decryption facilities. No extra commands or dependencies required. Otherwise it is pretty hard to provide the inventory from the git repo itself.
-- The configure playbook marks the task templates it manages with a description. It deletes a marked template that has left `semaphoreui_templates`, and leaves templates made on the UI alone.
+- The configure playbook marks the task templates it manages with a description. It deletes a marked template that has left `semaphoreui.templates`, and leaves templates made on the UI alone.
 - The configure playbook creates or updates repositories and inventories, and creates missing keys and environments, but never deletes any of them: Semaphore has no field to mark them as managed, so ones made on the UI can't be told apart.
 - The API never returns an SSH key's private part, so the configure playbook only creates a key when it is missing, and finds it by name. A changed key has to be updated on the UI.

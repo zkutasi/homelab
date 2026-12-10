@@ -23,8 +23,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |keel_username|all|M|The dashboard login (basic auth) username|
-    |keel_password|all|M|The dashboard login (basic auth) password|
+    |keel.username|all|M|The dashboard login (basic auth) username|
+    |keel.password|all|M|The dashboard login (basic auth) password|
 
 ### Deploy the app
 

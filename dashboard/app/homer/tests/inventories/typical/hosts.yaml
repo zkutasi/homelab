@@ -3,8 +3,6 @@
 # health endpoint
 all:
   vars:
-    port_homer: 8080
-    pihole_apikey: test-pihole-apikey
     contour_endpoints:
       - metadata:
           annotations:
@@ -17,6 +15,10 @@ all:
         spec:
           virtualhost:
             fqdn: linkding.kubernetes.example.com
+    homer:
+      port: 8080
+    pihole:
+      apikey: test-pihole-apikey
   hosts:
     host02:
       id: host02

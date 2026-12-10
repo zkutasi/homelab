@@ -2,11 +2,11 @@
 # other tasks can rely on its shape. Each rule lists the entries that break it.
 - name: "Check the input: {{ item.rule }}"
   vars:
-    omv_disk_folders: "{{ omv_input_disks.values() | map(attribute='shared_folders', default=[]) | flatten }}"
-    omv_pool_folders: "{{ omv_mergerfs_pools.values() | map(attribute='shared_folders', default=[]) | flatten }}"
+    omv_disk_folders: "{{ omv.input_disks.values() | map(attribute='shared_folders', default=[]) | flatten }}"
+    omv_pool_folders: "{{ omv.mergerfs_pools.values() | map(attribute='shared_folders', default=[]) | flatten }}"
     omv_all_folders: "{{ omv_disk_folders + omv_pool_folders }}"
-    omv_roles: "{{ omv_input_disks | dict2items | map(attribute='value.snapraid_role', default='') | list }}"
-    omv_needed: [omv_nfs_allowed_clients, omv_snapraid_array_name]
+    omv_roles: "{{ omv.input_disks | dict2items | map(attribute='value.snapraid_role', default='') | list }}"
+    omv_needed: [nfs_allowed_clients, snapraid_array_name]
   ansible.builtin.assert:
     that: item.wrong | length == 0
     fail_msg: "{{ item.rule }}; these don't: {{ item.wrong }}"
@@ -15,7 +15,7 @@
     label: "{{ item.rule }}"
   loop:
     - rule: each disk has snapraid_role data or parity
-      wrong: "{{ omv_input_disks.keys() | zip(omv_roles) | rejectattr(1, 'in', ['data', 'parity']) | map(attribute=0) | list }}"
+      wrong: "{{ omv.input_disks.keys() | zip(omv_roles) | rejectattr(1, 'in', ['data', 'parity']) | map(attribute=0) | list }}"
     - rule: each shared folder has a name and a path
       wrong: "{{ omv_all_folders | rejectattr('name', 'defined') | list + omv_all_folders | rejectattr('path', 'defined') | list }}"
     - rule: shared folder names are unique
@@ -24,5 +24,5 @@
       wrong: "{{ omv_all_folders | map(attribute='privileges', default=[]) | flatten | reject('match', '^(user|group):[^:]+:(ro|rw)$') | list }}"
     - rule: pool folders don't set share_as_nfs, as pools are always exported over NFS
       wrong: "{{ omv_pool_folders | selectattr('share_as_nfs', 'defined') | map(attribute='name') | list }}"
-    - rule: omv_nfs_allowed_clients and omv_snapraid_array_name are set
-      wrong: "{{ omv_needed | zip(q('ansible.builtin.vars', *omv_needed, default='')) | rejectattr(1) | map(attribute=0) | list }}"
+    - rule: omv.nfs_allowed_clients and omv.snapraid_array_name are set
+      wrong: "{{ omv_needed | reject('in', omv | dict2items | selectattr('value') | map(attribute='key')) | map('regex_replace', '^', 'omv.') | list }}"

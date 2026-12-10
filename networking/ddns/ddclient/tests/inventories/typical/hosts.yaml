@@ -1,19 +1,22 @@
 # The usual setup: an external host and the backup server, each updating its own aliases over IPv4 and IPv6
 all:
   vars:
-    ddns_hostname: home.example.com
-    ddns_username: test-ddns-user
-    ddns_password: test-ddns-password
+    ddns:
+      hostname: home.example.com
+      username: test-ddns-user
+      password: test-ddns-password
 external:
   hosts:
     host01:
-      ddns_interface: eth0
-      ddns_aliases:
-        - vps.example.com
+      ddns:
+        interface: eth0
+        aliases:
+          - vps.example.com
 backupserver:
   hosts:
     host02:
-      ddns_interface: enp1s0
-      ddns_aliases:
-        - backup.example.com
-        - files.example.com
+      ddns:
+        interface: enp1s0
+        aliases:
+          - backup.example.com
+          - files.example.com

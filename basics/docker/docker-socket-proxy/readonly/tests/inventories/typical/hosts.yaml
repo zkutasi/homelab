@@ -1,7 +1,8 @@
 # The usual setup: the read-only proxy on a Docker host
 all:
   vars:
-    port_docker_socket_proxy: 2375
+    docker:
+      port_socket_proxy: 2375
 docker:
   hosts:
     host01:

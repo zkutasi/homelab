@@ -13,7 +13,7 @@ services:
     image: {{ requested_image_version['yadnsb'] }}
     mem_limit: 256m
     ports:
-      - {{ port_yadnsb }}:3000
+      - {{ yadnsb.port }}:3000
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true

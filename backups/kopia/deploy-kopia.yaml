@@ -23,7 +23,7 @@
       - name: cache
       - name: logs
       - name: ssl-certs
-    docker_ipv6_ipam_subnet: "{{ docker_ipv6_ipam_subnet_kopia }}"
+    docker_ipv6_ipam_subnet: "{{ kopia.docker_ipv6_ipam_subnet }}"
     kopia_generate_certs: true
 - name: Wait until the SSL certs are present before continuing
   hosts:
@@ -42,14 +42,14 @@
     docker_compose_projectname: kopia
     requested_image_version:
       kopia: "kopia/kopia:0.22.3"
-    docker_ipv6_ipam_subnet: "{{ docker_ipv6_ipam_subnet_kopia }}"
+    docker_ipv6_ipam_subnet: "{{ kopia.docker_ipv6_ipam_subnet }}"
     kopia_generate_certs: false
   post_tasks:
     - name: Wait until the repository server is healthy
       when: not ansible_check_mode
-      become: "{{ docker_with_sudo }}"
+      become: "{{ docker.with_sudo }}"
       ansible.builtin.command:
-        cmd: "{{ docker_cli_path }} inspect --format '{% raw %}{{.State.Health.Status}}{% endraw %}' kopia"
+        cmd: "{{ docker.cli_path }} inspect --format '{% raw %}{{.State.Health.Status}}{% endraw %}' kopia"
       register: kopia_health
       until: kopia_health.stdout == 'healthy'
       retries: 30
@@ -64,5 +64,5 @@
     docker_compose_projectname: kopia
     requested_image_version:
       kopia: "kopia/kopia:0.22.3"
-    docker_ipv6_ipam_subnet: "{{ docker_ipv6_ipam_subnet_kopia }}"
+    docker_ipv6_ipam_subnet: "{{ kopia.docker_ipv6_ipam_subnet }}"
     kopia_generate_certs: false

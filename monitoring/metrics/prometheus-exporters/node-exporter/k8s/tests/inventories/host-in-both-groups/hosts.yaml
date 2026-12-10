@@ -1,7 +1,8 @@
 # A host in both groups (Docker running on the Proxmox host itself): it is scraped once
 all:
   vars:
-    port_node_exporter: 9100
+    node_exporter:
+      port: 9100
 proxmox:
   hosts:
     host01:

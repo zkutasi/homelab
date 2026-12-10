@@ -8,7 +8,7 @@
         mode: "0644"
         owner: "{{ ansible_user }}"
         group: "{{ ansible_user }}"
-      loop: "{{ jellyfin_ignores }}"
+      loop: "{{ jellyfin.ignores }}"
       loop_control:
         label: "{{ item.destination }}"
-      when: jellyfin_ignores is defined
+      when: jellyfin.ignores is defined

@@ -9,7 +9,7 @@ spec:
   metricsPath: /ups_metrics
   staticConfigs:
 {% for host in groups['nutserver'] | sort %}
-    - targets: ["{{ hostvars[host].ansible_host }}:{{ port_nut_exporter }}"]
+    - targets: ["{{ hostvars[host].ansible_host }}:{{ nut_exporter.port }}"]
       labels:
         host: "{{ hostvars[host].id }}"
         ups: "{{ hostvars[host].ups.desc | default('UPS') }}"

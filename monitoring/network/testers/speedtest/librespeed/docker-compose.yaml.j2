@@ -13,5 +13,5 @@ services:
     hostname: {{ id }}-librespeed
     image: {{ requested_image_version['librespeed'] }}
     ports:
-      - {{ port_librespeed }}:80
+      - {{ librespeed.port }}:80
     restart: unless-stopped

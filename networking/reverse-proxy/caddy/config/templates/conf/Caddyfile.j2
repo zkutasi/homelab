@@ -42,9 +42,9 @@
 {% if hostvars[host].exposed_services is defined %}
 {% for service in hostvars[host].exposed_services %}
 {% if service.backend_port.http is defined %}
-{% set domains = [ service.proxy_url_prefix + '.' + reverseproxy_internal_domain ] %}
+{% set domains = [ service.proxy_url_prefix + '.' + reverseproxy.internal_domain ] %}
 {% if service.insecure_also is defined and service.insecure_also == true %}
-{% set domains = domains + [ 'http://' + service.proxy_url_prefix + '.' + reverseproxy_internal_domain ] %}
+{% set domains = domains + [ 'http://' + service.proxy_url_prefix + '.' + reverseproxy.internal_domain ] %}
 {% endif %}
 
 {% for domain in domains %}
@@ -53,13 +53,13 @@
   redir / {{ service.redirection_path }}{uri}
 {% endif %}
 {% if service.https_skip_verify is defined and service.https_skip_verify == true %}
-  reverse_proxy {{ service.backend_port.http | map('string') | map('regex_replace', '^', 'https://' ~ hostvars[host].id ~ '.' ~ network_domain ~ ':') | join(' ') }} {
+  reverse_proxy {{ service.backend_port.http | map('string') | map('regex_replace', '^', 'https://' ~ hostvars[host].id ~ '.' ~ network.domain ~ ':') | join(' ') }} {
     transport http {
       tls_insecure_skip_verify
     }
   }
 {% else %}
-  reverse_proxy {{ service.backend_port.http | map('string') | map('regex_replace', '^', 'http://' ~ hostvars[host].id ~ '.' ~ network_domain ~ ':') | join(' ') }}
+  reverse_proxy {{ service.backend_port.http | map('string') | map('regex_replace', '^', 'http://' ~ hostvars[host].id ~ '.' ~ network.domain ~ ':') | join(' ') }}
 {% endif %}
   tls {
     issuer internal {

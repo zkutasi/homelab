@@ -22,11 +22,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |patchmon_redis_password|all|M|A randomly generated password for the bundled Redis instance, of letters and digits only, e.g. from `openssl rand -hex 32`|
-    |patchmon_database_password|all|M|The Postgres database password|
-    |patchmon_jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 64`|
-    |patchmon_admin_username|all|O|PatchMon's admin user (made on its first-run page), with which the agents playbook creates the hosts that lack the agent and gets their credentials|
-    |patchmon_admin_password|all|O|The password of PatchMon's admin user|
+    |patchmon.redis_password|all|M|A randomly generated password for the bundled Redis instance, of letters and digits only, e.g. from `openssl rand -hex 32`|
+    |patchmon.database_password|all|M|The Postgres database password|
+    |patchmon.jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 64`|
+    |patchmon.admin_username|all|O|PatchMon's admin user (made on its first-run page), with which the agents playbook creates the hosts that lack the agent and gets their credentials|
+    |patchmon.admin_password|all|O|The password of PatchMon's admin user|
 
 ### Deploy the app
 

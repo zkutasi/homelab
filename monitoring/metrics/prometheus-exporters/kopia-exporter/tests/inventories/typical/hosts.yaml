@@ -2,10 +2,13 @@
 # run-time stand-in, set here too for the Kubernetes side)
 all:
   vars:
-    backupserver_hostname: backup.home.example.com
-    kopia_client_password: test-client-password
-    port_kopia: 51515
-    port_kopia_exporter: 9997
+    backup:
+      backupserver_hostname: backup.home.example.com
+    kopia:
+      client_password: test-client-password
+      port: 51515
+    kopia_exporter:
+      port: 9997
 backupserver:
   hosts:
     host01:

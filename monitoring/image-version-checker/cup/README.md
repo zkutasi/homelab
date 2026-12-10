@@ -24,11 +24,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |cup_control_server|all|O|The name of the cup instance that shall be the controller of the system, if any. In my case, this will be not set as the control-server will be running inside K8s|
-    |cup_registries|all|O|A map of registries and their access tokens if a rate-limit is reached and the app starts behaving erratic due to the Unauthorized issues.|
-    |cup_registries.\<registry\>.authentication||M|The access token Cup logs in to the registry with|
-    |cup_servers|all|O|A map of server names to URLs the control-server shall handle as remotes. Since the control-server runs in Kubernetes, this is not needed here.|
-    |port_cup|all|M|The host port of the Cup agents|
+    |cup.control_server|all|O|The name of the cup instance that shall be the controller of the system, if any. In my case, this will be not set as the control-server will be running inside K8s|
+    |cup.registries|all|O|A map of registries and their access tokens if a rate-limit is reached and the app starts behaving erratic due to the Unauthorized issues.|
+    |cup.registries.\<registry\>.authentication||M|The access token Cup logs in to the registry with|
+    |cup.servers|all|O|A map of server names to URLs the control-server shall handle as remotes. Since the control-server runs in Kubernetes, this is not needed here.|
+    |cup.port|all|M|The host port of the Cup agents|
 
 ### Deploy the agents
 

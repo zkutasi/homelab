@@ -17,7 +17,7 @@ services:
     image: {{ requested_image_version['tracearr'] }}
     mem_limit: 3g
     ports:
-      - {{ port_tracearr }}:3000
+      - {{ tracearr.port }}:3000
     restart: unless-stopped
     shm_size: 512mb
     ulimits:

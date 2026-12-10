@@ -1,19 +1,19 @@
 exporter:
-  port: {{ port_kopia_exporter }}
+  port: {{ kopia_exporter.port }}
   metrics:
     prefix: "kopia_go_exporter"
   interval: 300
 
 kopia:
   apiserver:
-    repositoryURL: "https://{{ backupserver_hostname }}:{{ port_kopia }}"
+    repositoryURL: "https://{{ backup.backupserver_hostname }}:{{ kopia.port }}"
     fingerprint: "{{ kopia_server_fingerprint }}"
   clients:
 {% for host in groups['backupclient'] | sort %}
     {{ hostvars[host].inventory_hostname }}:
       hostname: "{{ hostvars[host].inventory_hostname }}"
       username: "{{ ansible_user }}"
-      password: "{{ kopia_client_password }}"
+      password: "{{ kopia.client_password }}"
 {% endfor %}
 
 logger:

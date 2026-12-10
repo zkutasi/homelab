@@ -11,11 +11,11 @@
       ansible.builtin.set_fact:
         komodo_jwt: "{{ komodo_login.json.data.jwt }}"
   vars:
-    rest_api_url: "{{ komodo_hostname }}"
+    rest_api_url: "{{ komodo.hostname }}"
     rest_api_endpoint: "/auth/login/LoginLocalUser"
     rest_api_method: "POST"
     rest_api_run_in_check_mode: true
     rest_api_data:
-      username: "{{ komodo_admin_username }}"
-      password: "{{ komodo_admin_password }}"
+      username: "{{ komodo.admin_username }}"
+      password: "{{ komodo.admin_password }}"
     rest_api_body_format: "json"

@@ -24,12 +24,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |gatus_database_password|all|M|The Postgres database password|
-    |port_gatus|all|M|The host port of the Gatus agents' web UI|
-    |ddns_hostname|all|M (a host has `ddns_aliases`)|The Dynamic DNS hostname to be updated with the correct IP|
-    |ddns_aliases|host|O|The list of aliases to set the IP on. If empty, the DDNS client is not deployed on that host. Gatus pings each alias over IPv4 and IPv6|
-    |ddns_ipv4|host|O|Specify whether IPv4 IPs are needed. Defaults to true.|
-    |ddns_ipv6|host|O|Specify whether IPv6 IPs are needed. Defaults to true.|
+    |gatus.database_password|all|M|The Postgres database password|
+    |gatus.port|all|M|The host port of the Gatus agents' web UI|
+    |ddns.hostname|all|M (a host has `ddns.aliases`)|The Dynamic DNS hostname to be updated with the correct IP|
+    |ddns.aliases|host|O|The list of aliases to set the IP on. If empty, the DDNS client is not deployed on that host. Gatus pings each alias over IPv4 and IPv6|
+    |ddns.ipv4|host|O|Specify whether IPv4 IPs are needed. Defaults to true.|
+    |ddns.ipv6|host|O|Specify whether IPv6 IPs are needed. Defaults to true.|
 
 ### Deploy the central component
 

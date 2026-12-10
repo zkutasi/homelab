@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_node_exporter|all|M|The host port of the Node exporter metrics endpoint|
+    |node_exporter.port|all|M|The host port of the Node exporter metrics endpoint|
 
 ### Deploy on the Kubernetes cluster
 

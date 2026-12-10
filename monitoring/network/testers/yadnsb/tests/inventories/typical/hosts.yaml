@@ -1,7 +1,8 @@
 # The usual setup: on the network monitoring host
 all:
   vars:
-    port_yadnsb: 8087
+    yadnsb:
+      port: 8087
 networkmonitoring:
   hosts:
     host01:

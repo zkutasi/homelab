@@ -1,11 +1,14 @@
 # The IPv6-enabled network with its subnet, and no extra folders: only the user's home is mounted
 all:
   vars:
-    qbittorrent_username: admin
-    qbittorrent_password: test-qbittorrent-password
-    port_qbittorrent: 48080
+    qbittorrent:
+      username: admin
+      password: test-qbittorrent-password
+      port: 48080
 torrent:
   hosts:
     host01:
-      docker_compose_ipv6: true
-      docker_ipv6_ipam_subnet_qbittorrent_nox: fd00:db8:13::/64
+      docker:
+        compose_ipv6: true
+      qbittorrent:
+        docker_ipv6_ipam_subnet: fd00:db8:13::/64

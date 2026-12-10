@@ -4,10 +4,10 @@
   register: docker_compose_file
 - name: Docker compose down
   when: docker_compose_file.stat.exists
-  become: "{{ docker_with_sudo }}"
+  become: "{{ docker.with_sudo }}"
   community.docker.docker_compose_v2:
     project_src: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}"
-    docker_cli: "{{ docker_cli_path }}"
+    docker_cli: "{{ docker.cli_path }}"
     state: absent
     remove_images: all
     remove_volumes: true

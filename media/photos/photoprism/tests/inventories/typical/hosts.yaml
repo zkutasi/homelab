@@ -1,15 +1,17 @@
 # The usual setup: on the photos host, with two photo folders mounted
 all:
   vars:
-    photoprism_db_password: test-db-password
-    photoprism_db_root_password: test-root-password
-    photoprism_admin_password: test-admin-password
-    port_photoprism: 2342
+    photoprism:
+      db_password: test-db-password
+      db_root_password: test-root-password
+      admin_password: test-admin-password
+      port: 2342
 photos:
   hosts:
     host01:
-      photos_mounts:
-        - from: /mnt/media/photos
-          to: /photos/library
-        - from: /mnt/media/camera
-          to: /photos/camera
+      mounts:
+        photos:
+          - from: /mnt/media/photos
+            to: /photos/library
+          - from: /mnt/media/camera
+            to: /photos/camera

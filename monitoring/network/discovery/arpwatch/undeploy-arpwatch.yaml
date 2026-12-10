@@ -10,7 +10,7 @@
     - name: Disable and stop arpwatch service
       when: arpwatch_unit.stat.exists
       ansible.builtin.systemd_service:
-        name: "arpwatch@{{ arpwatch_interface }}.service"
+        name: "arpwatch@{{ arpwatch.interface }}.service"
         state: stopped
         enabled: false
 - name: Delete arpwatch

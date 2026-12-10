@@ -1,21 +1,21 @@
-backups_folder:
+backup.backupserver_backups_folder:
   required: true
   level: backupserver
   type: string
   format: path
   description: The volume created on the backup server to store backups in
-backups_gid:
+backup.backupserver_backups_gid:
   required: true
   level: backupserver
   type: int
   description: The Group ID Synology created for the backup group
-backupserver_hostname:
+backup.backupserver_hostname:
   required: true
   level: host
   type: string
   format: hostname
   description: The hostname or IP address of the backupserver from the point of client. This can be different if the backupserver is on your LAN or external, from the point of the corresponding client
-backupfolders:
+backup.backupfolders:
   required: true
   level: host
   type: list
@@ -23,13 +23,13 @@ backupfolders:
     type: string
     format: path
   description: A list containing the folders to back up on the client. Each will be mounted under a single root folder that will be backed up
-backup_cron:
+backup.cron:
   required: false
   level: host
   type: string
   example: 0 3 * * *
   description: The cron pattern when to execute the backups (Borgmatic and Kopia). If not set, neither backs up on a schedule
-backup_exclude_patterns:
+backup.exclude_patterns:
   required: false
   level: host
   type: list

@@ -11,14 +11,14 @@ services:
       PGID: {{ ansible_user_gid }}
       TZ: {{ timezone }}
       PHOTOPRISM_ADMIN_USER: admin
-      PHOTOPRISM_ADMIN_PASSWORD: {{ photoprism_admin_password }}
+      PHOTOPRISM_ADMIN_PASSWORD: {{ photoprism.admin_password }}
       PHOTOPRISM_READONLY: true
       PHOTOPRISM_SITE_URL: "http://localhost:2342/"
       PHOTOPRISM_DATABASE_DRIVER: "mysql"
       PHOTOPRISM_DATABASE_SERVER: "photoprism-mariadb:3306"
       PHOTOPRISM_DATABASE_NAME: "photoprism"
       PHOTOPRISM_DATABASE_USER: "photoprism"
-      PHOTOPRISM_DATABASE_PASSWORD: {{ photoprism_db_password }}
+      PHOTOPRISM_DATABASE_PASSWORD: {{ photoprism.db_password }}
       PHOTOPRISM_DEFAULT_TLS: "true"
       PHOTOPRISM_DISABLE_TLS: "false"
       PHOTOPRISM_HTTP_COMPRESSION: "gzip"
@@ -33,7 +33,7 @@ services:
     hostname: {{ id }}-photoprism
     image: {{ requested_image_version['photoprism'] }}
     ports:
-      - {{ port_photoprism }}:2342
+      - {{ photoprism.port }}:2342
     restart: unless-stopped
     user: "{{ ansible_user_uid }}:{{ ansible_user_gid }}"
     volumes:
@@ -51,8 +51,8 @@ services:
       MARIADB_INITDB_SKIP_TZINFO: "1"
       MARIADB_DATABASE: "photoprism"
       MARIADB_USER: "photoprism"
-      MARIADB_PASSWORD: {{ photoprism_db_password }}
-      MARIADB_ROOT_PASSWORD: {{ photoprism_db_root_password }}
+      MARIADB_PASSWORD: {{ photoprism.db_password }}
+      MARIADB_ROOT_PASSWORD: {{ photoprism.db_root_password }}
       TZ: {{ timezone }}
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]

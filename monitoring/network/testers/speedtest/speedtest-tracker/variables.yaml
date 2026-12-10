@@ -1,27 +1,27 @@
-speedtest_tracker_api_key:
+speedtest_tracker.api_key:
   required: false
   type: string
   description: An API token generated on the Speedtest Tracker UI
-speedtest_tracker_schedule:
+speedtest_tracker.schedule:
   required: true
   type: string
   description: A cron-expression to specify how many times a test should be scheduled
-speedtest_tracker_app_key:
+speedtest_tracker.app_key:
   required: true
   type: string
   description: A Laravel App-key, `base64:` and 32 random bytes in base64, from `echo "base64:$(openssl rand -base64 32)"`
-speedtest_tracker_app_url:
+speedtest_tracker.app_url:
   required: true
   type: string
   format: url
   example: https://speedtest.internal.example.com
   description: The App URL used in notifications and emails
-port_speedtest_tracker_http:
+speedtest_tracker.port_http:
   required: true
   type: int
   format: port
   description: The host port of the Speedtest Tracker web UI over HTTP, also serving its metrics
-port_speedtest_tracker_https:
+speedtest_tracker.port_https:
   required: true
   type: int
   format: port

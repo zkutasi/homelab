@@ -2,8 +2,8 @@ services:
   geoipupdate:
     container_name: geoipupdate
     environment:
-      - GEOIPUPDATE_ACCOUNT_ID={{ geoip_account_id }}
-      - GEOIPUPDATE_LICENSE_KEY={{ geoip_license_key }}
+      - GEOIPUPDATE_ACCOUNT_ID={{ geoip.account_id }}
+      - GEOIPUPDATE_LICENSE_KEY={{ geoip.license_key }}
       - GEOIPUPDATE_EDITION_IDS=GeoLite2-City
       - TZ={{ timezone }}
     hostname: {{ id }}-geoipupdate
@@ -47,7 +47,7 @@ services:
     hostname: {{ id }}-f2b-geoexporter
     image: {{ requested_image_version['f2b-geoexporter'] }}
     ports:
-      - {{ port_fail2ban_geoexporter }}:8007
+      - {{ fail2ban.port_geoexporter }}:8007
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/geoipupdate/data/GeoLite2-City.mmdb:/f2b-exporter/db/GeoLite2-City.mmdb:ro
@@ -65,7 +65,7 @@ services:
     hostname: {{ id }}-f2b-exporter
     image: {{ requested_image_version['f2b-exporter'] }}
     ports:
-      - {{ port_fail2ban_exporter }}:9191
+      - {{ fail2ban.port_exporter }}:9191
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/fail2ban/socket:/var/run/fail2ban:ro

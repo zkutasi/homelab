@@ -8,7 +8,7 @@
         mode: "0644"
         owner: "{{ ansible_user }}"
         group: "{{ ansible_user }}"
-      loop: "{{ plex_plexignores }}"
+      loop: "{{ plex.plexignores }}"
       loop_control:
         label: "{{ item.destination }}"
-      when: plex_plexignores is defined
+      when: plex.plexignores is defined

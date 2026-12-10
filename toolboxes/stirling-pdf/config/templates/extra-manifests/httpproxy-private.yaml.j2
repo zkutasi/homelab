@@ -27,6 +27,6 @@ spec:
         - Content-Length
         - Content-Range
       maxAge: "10m"  # preflight requests can be cached for 10 minutes.
-    fqdn: stirling-pdf.{{ kubernetes_internal_domain }}
+    fqdn: stirling-pdf.{{ kubernetes.internal_domain }}
     tls:
       secretName: stirling-pdf-cert-secret

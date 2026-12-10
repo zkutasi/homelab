@@ -1,16 +1,16 @@
-homelable_auth_username:
+homelable.auth_username:
   required: true
   type: string
   description: The login username
-homelable_auth_password:
+homelable.auth_password:
   required: true
   type: string
   description: The login password
-homelable_secret_key:
+homelable.secret_key:
   required: true
   type: string
   description: A randomly generated secret, e.g. from `openssl rand -hex 32`
-homelable_url:
+homelable.url:
   required: true
   type: string
   format: url

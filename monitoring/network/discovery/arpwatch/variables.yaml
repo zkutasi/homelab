@@ -1,4 +1,4 @@
-arpwatch_interface:
+arpwatch.interface:
   required: true
   level: host
   type: string

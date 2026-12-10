@@ -179,16 +179,16 @@ Variables that are shared more widely than this group of Apps are not listed her
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |backups_folder|backupserver|M|The volume created on the backup server to store backups in|
-    |backups_gid|backupserver|M|The Group ID Synology created for the backup group|
-    |backupserver_hostname|host|M|The hostname or IP address of the backupserver from the point of client. This can be different if the backupserver is on your LAN or external, from the point of the corresponding client|
-    |backupfolders|host|M|A list containing the folders to back up on the client. Each will be mounted under a single root folder that will be backed up|
-    |backup_cron|host|O|The cron pattern when to execute the backups (Borgmatic and Kopia). If not set, neither backs up on a schedule|
-    |backup_exclude_patterns|host|O|A list of things to exclude from the backup. Default is *.log.|
+    |backup.backupserver_backups_folder|backupserver|M|The volume created on the backup server to store backups in|
+    |backup.backupserver_backups_gid|backupserver|M|The Group ID Synology created for the backup group|
+    |backup.backupserver_hostname|host|M|The hostname or IP address of the backupserver from the point of client. This can be different if the backupserver is on your LAN or external, from the point of the corresponding client|
+    |backup.backupfolders|host|M|A list containing the folders to back up on the client. Each will be mounted under a single root folder that will be backed up|
+    |backup.cron|host|O|The cron pattern when to execute the backups (Borgmatic and Kopia). If not set, neither backs up on a schedule|
+    |backup.exclude_patterns|host|O|A list of things to exclude from the backup. Default is *.log.|
 
 ## Update the backed up folders
 
-When `backupfolders` changes on a host, the clients have to be redeployed to mount the new folders. This convenience playbook redeploys the Borgmatic, Kopia and UrBackup clients in one go:
+When `backup.backupfolders` changes on a host, the clients have to be redeployed to mount the new folders. This convenience playbook redeploys the Borgmatic, Kopia and UrBackup clients in one go:
 
 ```bash
 ./common-ansible-run-playbook.sh --playbook backups/update-backup-folders.yaml --no-check

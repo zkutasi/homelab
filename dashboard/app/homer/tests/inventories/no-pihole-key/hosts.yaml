@@ -1,8 +1,9 @@
 # A Pi-hole web service but no API key: it falls back to a plain Ping item instead of the Pi-hole widget
 all:
   vars:
-    port_homer: 8080
     contour_endpoints: []
+    homer:
+      port: 8080
   hosts:
     host02:
       id: host02

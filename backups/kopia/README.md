@@ -34,12 +34,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |kopia_client_password|all|M|The password on the client side|
-    |kopia_repo_password|all|M|The Repository password|
-    |kopia_server_username|all|M|The Kopia central server username, also acts as the control-server username|
-    |kopia_server_password|all|M|The above user's password|
-    |port_kopia|all|M|The Kopia Server port any Server will listen on|
-    |docker_ipv6_ipam_subnet_kopia|host|O|An IPv6 subnet ending in `::` for the Kopia docker network (e.g. `fd00:11::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
+    |kopia.client_password|all|M|The password on the client side|
+    |kopia.repo_password|all|M|The Repository password|
+    |kopia.server_username|all|M|The Kopia central server username, also acts as the control-server username|
+    |kopia.server_password|all|M|The above user's password|
+    |kopia.port|all|M|The Kopia Server port any Server will listen on|
+    |kopia.docker_ipv6_ipam_subnet|host|O|An IPv6 subnet ending in `::` for the Kopia docker network (e.g. `fd00:11::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
 
 ### Deploy Kopia Server and clients
 

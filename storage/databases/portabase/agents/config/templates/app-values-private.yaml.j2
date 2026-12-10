@@ -5,9 +5,9 @@ configmap:
       config.json: |
         {
           "databases": [
-{% set portabase_dbs = (['grimmory'] if grimmory_db_user_password is defined else [])
-                     + (['paperless'] if paperless_ngx_db_password is defined else [])
-                     + (['wygiwyh'] if wygiwyh_database_password is defined else []) %}
+{% set portabase_dbs = (['grimmory'] if grimmory.db_user_password is defined else [])
+                     + (['paperless'] if paperless_ngx.db_password is defined else [])
+                     + (['wygiwyh'] if wygiwyh.database_password is defined else []) %}
 {% if 'grimmory' in portabase_dbs %}
             {
               "name": "grimmory",
@@ -16,7 +16,7 @@ configmap:
               "host": "{{ hostvars[groups['books'][0]].ansible_host }}",
               "port": 33306,
               "username": "booklore",
-              "password": "{{ grimmory_db_user_password }}",
+              "password": "{{ grimmory.db_user_password }}",
               "generated_id": "019e91f5-bc09-74df-8e9c-b71507e5452f"
             }{{ ',' if portabase_dbs[-1] != 'grimmory' else '' }}
 {% endif %}
@@ -28,7 +28,7 @@ configmap:
               "host": "{{ hostvars[groups['documents'][0]].ansible_host }}",
               "port": 55432,
               "username": "paperless",
-              "password": "{{ paperless_ngx_db_password }}",
+              "password": "{{ paperless_ngx.db_password }}",
               "generated_id": "019e91f5-d4ba-7856-a12d-57b53e244c77"
             }{{ ',' if portabase_dbs[-1] != 'paperless' else '' }}
 {% endif %}
@@ -40,7 +40,7 @@ configmap:
               "host": "wygiwyh-cnpg-main-r.wygiwyh.svc.cluster.local",
               "port": 5432,
               "username": "wygiwyh",
-              "password": "{{ wygiwyh_database_password }}",
+              "password": "{{ wygiwyh.database_password }}",
               "generated_id": "019e9357-0423-763b-882a-721d82dcf884"
             }
 {% endif %}

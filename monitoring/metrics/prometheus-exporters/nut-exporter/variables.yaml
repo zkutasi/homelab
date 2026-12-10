@@ -1,12 +1,12 @@
-port_nut_exporter:
+nut_exporter.port:
   required: true
   type: int
   format: port
   description: The host port of the NUT exporter metrics endpoint
-nut_server_monitoring_username:
+nutserver.monitoring_username:
   from: monitoring/nut
   required: true
-nut_server_monitoring_password:
+nutserver.monitoring_password:
   from: monitoring/nut
   required: true
 ups:

@@ -1,12 +1,12 @@
-snmp_auth_pass:
+snmp.auth_pass:
   required: true
   type: string
   description: The SNMPv3 authentication passphrase of the read-only user
-snmp_priv_pass:
+snmp.priv_pass:
   required: true
   type: string
   description: The SNMPv3 privacy (encryption) passphrase of the read-only user
-librenms_appkey:
+librenms.appkey:
   required: true
   type: string
   description: A Laravel App-key, `base64:` and 32 random bytes in base64, from `echo "base64:$(openssl rand -base64 32)"`

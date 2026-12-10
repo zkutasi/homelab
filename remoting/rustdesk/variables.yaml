@@ -1,8 +1,8 @@
-rustdesk_server_address:
+rustdesk.server_address:
   required: true
   type: string
   description: To generate the config, this has to be set
-rustdesk_password:
+rustdesk.password:
   required: true
   level: host
   type: string

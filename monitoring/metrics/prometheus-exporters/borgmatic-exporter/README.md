@@ -24,9 +24,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |borgmatic_encryption_passphrase|all|M|The encryption passphrase of the Borg repositories|
-    |port_borgmatic_exporter|all|M|The host port of the Borgmatic exporter metrics endpoint|
-    |backups_folder|backupserver|M|The volume created on the backup server to store backups in|
+    |borgmatic.encryption_passphrase|all|M|The encryption passphrase of the Borg repositories|
+    |borgmatic_exporter.port|all|M|The host port of the Borgmatic exporter metrics endpoint|
+    |backup.backupserver_backups_folder|backupserver|M|The volume created on the backup server to store backups in|
 
 ### Deploy the app
 

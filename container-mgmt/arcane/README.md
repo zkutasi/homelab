@@ -22,8 +22,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |arcane_encryption_key|all|M|A randomly generated encryption key of at least 32 bytes, raw, hex or base64, e.g. from `openssl rand -hex 32`|
-    |arcane_jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
+    |arcane.encryption_key|all|M|A randomly generated encryption key of at least 32 bytes, raw, hex or base64, e.g. from `openssl rand -hex 32`|
+    |arcane.jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
 
 ### Deploy the app
 

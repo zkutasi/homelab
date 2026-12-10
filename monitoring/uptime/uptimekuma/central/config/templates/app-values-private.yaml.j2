@@ -20,7 +20,7 @@ workload:
       containers:
         autokuma:
           env:
-            AUTOKUMA__KUMA__USERNAME: {{ uptimekuma_username }}
-            AUTOKUMA__KUMA__PASSWORD: {{ uptimekuma_password }}
+            AUTOKUMA__KUMA__USERNAME: {{ uptimekuma.username }}
+            AUTOKUMA__KUMA__PASSWORD: {{ uptimekuma.password }}
 
 TZ: "{{ timezone }}"

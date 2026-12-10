@@ -2,11 +2,11 @@
   hosts: localhost
   gather_facts: false
   vars:
-    semaphoreui_project_wanted: "{{ semaphoreui_project_name | default('homelab') }}"
-    semaphoreui_environments_wanted: "{{ semaphoreui_environments | default([{'name': 'Empty'}]) }}"
-    semaphoreui_templates_wanted: "{{ semaphoreui_templates | default([]) }}"
+    semaphoreui_project_wanted: "{{ semaphoreui.project_name | default('homelab') }}"
+    semaphoreui_environments_wanted: "{{ semaphoreui.environments | default([{'name': 'Empty'}]) }}"
+    semaphoreui_templates_wanted: "{{ semaphoreui.templates | default([]) }}"
     semaphoreui_managed_marker: Managed by configure-semaphoreui.yaml
-    semaphoreui_api: "{{ semaphoreui_url }}/api"
+    semaphoreui_api: "{{ semaphoreui.url }}/api"
   tasks:
     - name: Sign in as Semaphore's admin
       ansible.builtin.uri:
@@ -15,8 +15,8 @@
         method: POST
         body_format: json
         body:
-          auth: "{{ semaphoreui_username }}"
-          password: "{{ semaphoreui_password }}"
+          auth: "{{ semaphoreui.username }}"
+          password: "{{ semaphoreui.password }}"
         status_code: 204
       register: semaphoreui_login
       check_mode: false
@@ -83,7 +83,7 @@
                 passphrase: "{{ item.passphrase | default('') }}"
                 private_key: "{{ item.private_key }}"
             status_code: 204
-          loop: "{{ semaphoreui_ssh_keys }}"
+          loop: "{{ semaphoreui.ssh_keys }}"
           loop_control:
             label: "{{ item.name }}"
           when: item.name not in semaphoreui_existing['keys'] | map(attribute='name')
@@ -136,7 +136,7 @@
               git_url: "{{ item.git_url }}"
               git_branch: "{{ item.git_branch | default('master') }}"
               ssh_key_id: "{{ semaphoreui_key_ids[item.ssh_key] | default(0) }}"
-          loop: "{{ semaphoreui_repositories }}"
+          loop: "{{ semaphoreui.repositories }}"
           loop_control:
             label: "{{ item.name }}"
           when: >-
@@ -173,7 +173,7 @@
               inventory: "{{ item.path }}"
               repository_id: "{{ semaphoreui_repository_ids[item.repository] | default(0) }}"
               ssh_key_id: "{{ semaphoreui_key_ids[item.ssh_key] | default(0) }}"
-          loop: "{{ semaphoreui_inventories }}"
+          loop: "{{ semaphoreui.inventories }}"
           loop_control:
             label: "{{ item.name }}"
           when: >-
@@ -204,8 +204,8 @@
           vars:
             semaphoreui_template_found: "{{ semaphoreui_existing['templates'] | selectattr('name', 'equalto', item.name) | first | default({}) }}"
             semaphoreui_template_ids:
-              inventory_id: "{{ semaphoreui_inventory_ids[item.inventory | default(semaphoreui_inventories[0].name)] | default(0) }}"
-              repository_id: "{{ semaphoreui_repository_ids[item.repository | default(semaphoreui_repositories[0].name)] | default(0) }}"
+              inventory_id: "{{ semaphoreui_inventory_ids[item.inventory | default(semaphoreui.inventories[0].name)] | default(0) }}"
+              repository_id: "{{ semaphoreui_repository_ids[item.repository | default(semaphoreui.repositories[0].name)] | default(0) }}"
               environment_id: "{{ semaphoreui_environment_ids[item.environment | default(semaphoreui_environments_wanted[0].name)] | default(0) }}"
             semaphoreui_template_limit: "{{ [item.limit] if item.limit is defined else [] }}"
             semaphoreui_template_body:

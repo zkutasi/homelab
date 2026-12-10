@@ -1,5 +1,6 @@
 # The usual setup: the secret key and the hostname Django allows
 all:
   vars:
-    pdfding_secret_key: test-secret-key
-    pdfding_hostname: pdfding.kubernetes.example.com
+    pdfding:
+      secret_key: test-secret-key
+      hostname: pdfding.kubernetes.example.com

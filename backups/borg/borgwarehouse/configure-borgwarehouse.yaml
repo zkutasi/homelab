@@ -13,11 +13,11 @@
       loop_control:
         label: "{{ item.alias }}"
   vars:
-    rest_api_url: "http://{{ backupserver_hostname }}:{{ port_borgwarehouse }}"
+    rest_api_url: "http://{{ backup.backupserver_hostname }}:{{ borgwarehouse.port }}"
     rest_api_endpoint: "/api/v1/repositories"
     rest_api_method: "GET"
     rest_api_headers:
-      Authorization: "Bearer {{ borgwarehouse_api_key }}"
+      Authorization: "Bearer {{ borgwarehouse.api_key }}"
 - name: Get SSH public-private key pairs
   hosts: linux
   roles:
@@ -33,15 +33,15 @@
       vars:
         rest_api_data:
           alias: "{{ hostvars[item].id }}"
-          alert: "{{ hostvars[item].borgwarehouse_alert | default(604800) }}"   # 7 days
+          alert: "{{ hostvars[item].borgwarehouse.alert | default(604800) }}"   # 7 days
           sshPublicKey: "{{ hostvars[item].ssh_public_key | trim }}"
-          storageSize: "{{ hostvars[item].borgwarehouse_storage_size | default(10) }}"   # 10 GB
+          storageSize: "{{ hostvars[item].borgwarehouse.storage_size | default(10) }}"   # 10 GB
   vars:
-    rest_api_url: "http://{{ backupserver_hostname }}:{{ port_borgwarehouse }}"
+    rest_api_url: "http://{{ backup.backupserver_hostname }}:{{ borgwarehouse.port }}"
     rest_api_endpoint: "/api/v1/repositories"
     rest_api_method: "POST"
     rest_api_headers:
-      Authorization: "Bearer {{ borgwarehouse_api_key }}"
+      Authorization: "Bearer {{ borgwarehouse.api_key }}"
     rest_api_body_format: json
 - name: List all repos on the REST API
   hosts: backupserver
@@ -58,22 +58,22 @@
       loop_control:
         label: "{{ item.alias }}"
   vars:
-    rest_api_url: "http://{{ backupserver_hostname }}:{{ port_borgwarehouse }}"
+    rest_api_url: "http://{{ backup.backupserver_hostname }}:{{ borgwarehouse.port }}"
     rest_api_endpoint: "/api/v1/repositories"
     rest_api_method: "GET"
     rest_api_headers:
-      Authorization: "Bearer {{ borgwarehouse_api_key }}"
+      Authorization: "Bearer {{ borgwarehouse.api_key }}"
 - name: Create Borg repository symlinks
   hosts: backupserver
   tasks:
     - name: Create symlinks
       ansible.builtin.file:
-        src: "{{ backups_folder }}/borg/{{ item.repositoryName }}"
-        dest: "{{ backups_folder }}/borg/{{ item.alias }}"
+        src: "{{ backup.backupserver_backups_folder }}/borg/{{ item.repositoryName }}"
+        dest: "{{ backup.backupserver_backups_folder }}/borg/{{ item.alias }}"
         state: link
         force: true
         owner: "{{ ansible_user_id }}"
-        group: "{{ backups_gid }}"
+        group: "{{ backup.backupserver_backups_gid }}"
         follow: false
       loop: "{{ borgwarehouse_repos.json.repoList }}"
       loop_control:

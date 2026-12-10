@@ -24,8 +24,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |wazuh_manager_hostname|all|M|The manager IP or hostname that the agents use to communicate with|
-    |wazuh_registration_password|all|M|This is the enrollment password that the Agents use to enroll|
+    |wazuh.manager_hostname|all|M|The manager IP or hostname that the agents use to communicate with|
+    |wazuh.registration_password|all|M|This is the enrollment password that the Agents use to enroll|
 
 ### Deploy the central component
 

@@ -1,7 +1,8 @@
 # The usual setup: on the media server
 all:
   vars:
-    port_tracearr: 3010
+    tracearr:
+      port: 3010
 mediaserver:
   hosts:
     host01:

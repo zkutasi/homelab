@@ -1,4 +1,4 @@
-port_windows_exporter:
+windows_exporter.port:
   required: true
   type: int
   format: port

@@ -12,7 +12,7 @@
       ansible.builtin.debug:
         msg: "{{ portainer_urls.json | community.general.json_query('[*].URL') }}"
   vars:
-    rest_api_url: "{{ portainer_hostname }}"
+    rest_api_url: "{{ portainer.hostname }}"
     rest_api_endpoint: "/api/endpoints"
     rest_api_method: "GET"
     rest_api_headers:
@@ -23,14 +23,14 @@
     - name: Call the REST API
       ansible.builtin.include_role:
         name: rest-api
-      when: not (portainer_urls.json | selectattr('URL', 'contains', 'tcp://' ~ hostvars[item].ansible_host ~ ':' ~ hostvars[item].port_portainer_agent))
+      when: not (portainer_urls.json | selectattr('URL', 'contains', 'tcp://' ~ hostvars[item].ansible_host ~ ':' ~ hostvars[item].portainer.port_agent))
       loop: "{{ groups['docker'] }}"
       loop_control:
         label: "{{ hostvars[item].id }}"
       vars:
-        rest_api_data: Name={{ hostvars[item].id }}&EndpointCreationType=2&ContainerEngine=docker&URL=tcp://{{ hostvars[item].ansible_host }}:{{ hostvars[item].port_portainer_agent }}&TLS=true&TLSSkipVerify=true&TLSSkipClientVerify=true
+        rest_api_data: Name={{ hostvars[item].id }}&EndpointCreationType=2&ContainerEngine=docker&URL=tcp://{{ hostvars[item].ansible_host }}:{{ hostvars[item].portainer.port_agent }}&TLS=true&TLSSkipVerify=true&TLSSkipClientVerify=true
   vars:
-    rest_api_url: "{{ portainer_hostname }}"
+    rest_api_url: "{{ portainer.hostname }}"
     rest_api_endpoint: "/api/endpoints"
     rest_api_method: "POST"
     rest_api_headers:
@@ -46,7 +46,7 @@
       vars:
         rest_api_data: Name=local&EndpointCreationType=5&URL=https://kubernetes.default.svc
   vars:
-    rest_api_url: "{{ portainer_hostname }}"
+    rest_api_url: "{{ portainer.hostname }}"
     rest_api_endpoint: "/api/endpoints"
     rest_api_method: "POST"
     rest_api_headers:

@@ -9,4 +9,4 @@
     docker_compose_create_dirs:
       - name: database
       - name: wwwfolder
-    docker_ipv6_ipam_subnet: "{{ docker_ipv6_ipam_subnet_urbackup_server }}"
+    docker_ipv6_ipam_subnet: "{{ urbackup.docker_ipv6_ipam_subnet_server }}"

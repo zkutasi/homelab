@@ -1,5 +1,6 @@
 # The usual setup: Loki stores into SeaweedFS with its admin user's S3 keys
 all:
   vars:
-    seaweedfs_admin_access_key: test-admin-access-key
-    seaweedfs_admin_secret_key: test-admin-secret-key
+    seaweedfs:
+      admin_access_key: test-admin-access-key
+      admin_secret_key: test-admin-secret-key

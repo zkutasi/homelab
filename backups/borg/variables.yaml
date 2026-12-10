@@ -1,42 +1,42 @@
-borgwarehouse_cronjob_key:
+borgwarehouse.cronjob_key:
   required: true
   type: string
   description: A Secret key generated via `openssl rand -base64 32` for example
-port_borgwarehouse_ssh:
+borgwarehouse.port_ssh:
   required: true
   type: int
   format: port
   description: The SSH port the borg server will listen on, on the backupserver host
-borgmatic_encryption_passphrase:
+borgmatic.encryption_passphrase:
   required: true
   type: string
   description: The encryption passphrase of the Borg repositories
-borgwarehouse_api_key:
+borgwarehouse.api_key:
   required: true
   type: string
   description: An API token generated on the BorgWarehouse UI, to access its REST API
-port_borgwarehouse:
+borgwarehouse.port:
   required: true
   type: int
   format: port
   description: The host port of the BorgWarehouse web UI and API
-borgwarehouse_alert:
+borgwarehouse.alert:
   required: false
   level: host
   type: int
   description: The amount of seconds borgwarehouse shall alert after the last backup. Default is 604800 (7 days).
-borgwarehouse_storage_size:
+borgwarehouse.storage_size:
   required: false
   level: host
   type: int
   description: The size of the storage quota. Default is 10 GB.
-docker_ipv6_ipam_subnet_borgmatic:
+borgmatic.docker_ipv6_ipam_subnet:
   required: false
   level: host
   type: string
   example: fd00:10::/64
   description: An IPv6 subnet ending in `::` for the Borgmatic docker network (e.g. `fd00:10::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only
-docker_ipv6_ipam_subnet_borgwarehouse:
+borgwarehouse.docker_ipv6_ipam_subnet:
   required: false
   level: host
   type: string

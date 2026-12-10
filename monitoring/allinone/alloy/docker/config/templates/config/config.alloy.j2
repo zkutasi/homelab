@@ -10,7 +10,7 @@ logging {
 loki.write "default" {
   endpoint {
     tenant_id = "Home"
-    url = "https://loki.{{ kubernetes_internal_domain }}:443/loki/api/v1/push"
+    url = "https://loki.{{ kubernetes.internal_domain }}:443/loki/api/v1/push"
     tls_config {
       insecure_skip_verify = true
     }
@@ -19,7 +19,7 @@ loki.write "default" {
 
 prometheus.remote_write "default" {
   endpoint {
-    url = "https://prometheus.{{ kubernetes_internal_domain }}:443/api/v1/write"
+    url = "https://prometheus.{{ kubernetes.internal_domain }}:443/api/v1/write"
     tls_config {
       insecure_skip_verify = true
     }
@@ -76,7 +76,7 @@ discovery.relabel "journal" {
   }
 }
 
-{% if alloy_monitor_containers | default(true) %}
+{% if alloy.monitor_containers | default(true) %}
 // *****************************
 // ** SECTION: DOCKER METRICS **
 // *****************************
@@ -138,7 +138,7 @@ loki.source.docker "default" {
 }
 {% endif %}
 
-{% if alloy_beyla_enabled | default(false) %}
+{% if alloy.beyla_enabled | default(false) %}
 // **************************
 // ** SECTION: BEYLA EBPF  **
 // **************************

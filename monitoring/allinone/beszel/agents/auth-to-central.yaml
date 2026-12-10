@@ -10,13 +10,13 @@
       ansible.builtin.set_fact:
         beszel_auth_token: "{{ beszel_auth.json.token }}"
   vars:
-    rest_api_url: "{{ beszel_hub_url }}"
+    rest_api_url: "{{ beszel.hub_url }}"
     rest_api_endpoint: "/api/collections/users/auth-with-password"
     rest_api_method: "POST"
     rest_api_run_in_check_mode: true
     rest_api_data:
-      identity: "{{ beszel_username }}"
-      password: "{{ beszel_password }}"
+      identity: "{{ beszel.username }}"
+      password: "{{ beszel.password }}"
     rest_api_body_format: form-urlencoded
 - name: Get universal token
   hosts: localhost
@@ -38,7 +38,7 @@
       ansible.builtin.set_fact:
         beszel_universal_token: "{{ beszel_universal_token_state.json.token }}"
   vars:
-    rest_api_url: "{{ beszel_hub_url }}"
+    rest_api_url: "{{ beszel.hub_url }}"
     rest_api_endpoint: "/api/beszel/universal-token"
     rest_api_method: "GET"
     rest_api_headers:
@@ -55,7 +55,7 @@
       ansible.builtin.set_fact:
         beszel_ssh_key: "{{ beszel_ssh_key.json.key }}"
   vars:
-    rest_api_url: "{{ beszel_hub_url }}"
+    rest_api_url: "{{ beszel.hub_url }}"
     rest_api_endpoint: "/api/beszel/getkey"
     rest_api_method: "GET"
     rest_api_headers:

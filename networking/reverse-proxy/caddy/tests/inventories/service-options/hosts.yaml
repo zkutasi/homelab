@@ -2,9 +2,11 @@
 # with its certificate not verified
 all:
   vars:
-    port_caddy_api: 2019
-    port_reverseproxy_http: 80
-    port_reverseproxy_https: 443
+    caddy:
+      port_api: 2019
+    reverseproxy:
+      port_http: 80
+      port_https: 443
   hosts:
     host02:
       id: host02

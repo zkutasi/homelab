@@ -1,12 +1,12 @@
-borgui_username:
+borgui.username:
   required: true
   type: string
   description: The Borg UI login username
-borgui_password:
+borgui.password:
   required: true
   type: string
   description: The Borg UI login password (the one set after changing the default)
-port_borgui:
+borgui.port:
   required: true
   type: int
   format: port

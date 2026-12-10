@@ -10,11 +10,11 @@
       ansible.builtin.debug:
         msg: "{{ borgwarehouse_repos.json | community.general.json_query('repoList[*].alias') }}"
   vars:
-    rest_api_url: "http://{{ backupserver_hostname }}:{{ port_borgwarehouse }}"
+    rest_api_url: "http://{{ backup.backupserver_hostname }}:{{ borgwarehouse.port }}"
     rest_api_endpoint: "/api/v1/repositories"
     rest_api_method: "GET"
     rest_api_headers:
-      Authorization: "Bearer {{ borgwarehouse_api_key }}"
+      Authorization: "Bearer {{ borgwarehouse.api_key }}"
 - name: Deploy borgmatic as docker
   hosts: backupclient
   roles:
@@ -33,4 +33,4 @@
       - name: etc-borgmatic/borgwarehouse-auth.header
         file_mode: "0600"
     borgwarehouse_repo_id: "{{ hostvars[groups['backupserver'][0]].borgwarehouse_repos.json.repoList | community.general.json_query('[?alias==`' + inventory_hostname + '`].repositoryName') | first }}"
-    docker_ipv6_ipam_subnet: "{{ docker_ipv6_ipam_subnet_borgmatic }}"
+    docker_ipv6_ipam_subnet: "{{ borgmatic.docker_ipv6_ipam_subnet }}"

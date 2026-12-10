@@ -1,9 +1,9 @@
-port_texporter:
+texporter.port:
   required: true
   type: int
   format: port
   description: The port of the texporter metrics endpoint
-texporter_interface:
+texporter.interface:
   required: false
   level: host
   type: string

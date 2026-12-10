@@ -4,6 +4,6 @@ workload:
       containers:
         main:
           env:
-            GOTIFY_DEFAULTUSER_PASS: {{ gotify_default_user_pass }}
+            GOTIFY_DEFAULTUSER_PASS: {{ gotify.default_user_pass }}
 
 TZ: "{{ timezone }}"

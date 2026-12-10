@@ -42,7 +42,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |github_pat_renovate|all|M|The Renovate Personal Access Token (PAT) to access the GitHub repo|
+    |github.pat_renovate|all|M|The Renovate Personal Access Token (PAT) to access the GitHub repo|
 
 ### Deploy the app
 

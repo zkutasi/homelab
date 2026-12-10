@@ -4,7 +4,8 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: Inventory variables of a README
 type: object
 propertyNames:
-  pattern: ^[a-z][a-z0-9_]*$
+  # A name, or an App's group and a name inside it (a nested inventory variable, e.g. app.port)
+  pattern: ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)?$
 additionalProperties:
   oneOf:
     - $ref: "#/$defs/variable"

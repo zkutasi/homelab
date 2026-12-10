@@ -2,10 +2,10 @@ plugins: deezer discogs edit fromfilename info spotify unimported web
 
 art_filename: folder
 
-directory: {{ music_mounts[0].to }}
+directory: {{ mounts.music[0].to }}
 
 discogs:
-  user_token: {{ discogs_user_token }}
+  user_token: {{ discogs.user_token }}
 
 edit:
   itemfields: tracknumber discnumber track title artist album

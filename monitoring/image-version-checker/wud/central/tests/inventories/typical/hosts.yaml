@@ -1,7 +1,8 @@
 # The usual setup: the central component lists two Docker hosts' agents or socket proxies
 all:
   vars:
-    port_wud: 2375
+    wud:
+      port: 2375
   hosts:
     host01:
       id: host01

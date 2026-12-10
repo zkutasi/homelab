@@ -1,7 +1,8 @@
 # The usual setup: the central component lists two Docker hosts' agents or socket proxies
 all:
   vars:
-    port_cup: 8000
+    cup:
+      port: 8000
   hosts:
     host01:
       id: host01

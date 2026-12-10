@@ -1,6 +1,6 @@
 {
     "bip": "172.17.0.1/16",
-    "data-root": "{{ docker_data_root | default('/var/lib/docker') }}",
+    "data-root": "{{ docker.data_root | default('/var/lib/docker') }}",
     "default-address-pools" : [
       {
         "base" : "172.30.0.0/16",
@@ -16,5 +16,5 @@
       "max-file": "5",
       "compress": "true"
     },
-    "metrics-addr": "0.0.0.0:{{ port_docker_daemon_metrics }}"
+    "metrics-addr": "0.0.0.0:{{ docker.port_daemon_metrics }}"
 }

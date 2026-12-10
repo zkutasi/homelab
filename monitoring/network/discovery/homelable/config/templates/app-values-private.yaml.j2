@@ -4,10 +4,10 @@ workload:
       containers:
         backend:
           env:
-            AUTH_USERNAME: {{ homelable_auth_username }}
-            AUTH_PASSWORD_HASH: '{{ homelable_auth_password | password_hash('bcrypt', salt=((homelable_auth_username ~ '@' ~ homelable_url) | hash('sha256'))[:21] ~ '.') }}'
-            CORS_ORIGINS: "[\"{{ homelable_url }}\"]"
-            SCANNER_RANGES: "[\"{{ network_subnet }}\"]"
-            SECRET_KEY: "{{ homelable_secret_key }}"
+            AUTH_USERNAME: {{ homelable.auth_username }}
+            AUTH_PASSWORD_HASH: '{{ homelable.auth_password | password_hash('bcrypt', salt=((homelable.auth_username ~ '@' ~ homelable.url) | hash('sha256'))[:21] ~ '.') }}'
+            CORS_ORIGINS: "[\"{{ homelable.url }}\"]"
+            SCANNER_RANGES: "[\"{{ network.subnet }}\"]"
+            SECRET_KEY: "{{ homelable.secret_key }}"
 
 TZ: "{{ timezone }}"

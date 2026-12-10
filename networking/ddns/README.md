@@ -24,10 +24,10 @@ Variables that are shared more widely than this group of Apps are not listed her
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |ddns_hostname|all|M|The Dynamic DNS hostname to be updated with the correct IP|
-    |ddns_password|all|M|The password to connect towards the DDNS service|
-    |ddns_username|all|M|The username to connect towards the DDNS service|
-    |ddns_aliases|host|O|The list of aliases to set the IP on. If empty, the DDNS client is not deployed on that host|
-    |ddns_interface|host|M|The network interface to check for the IP address on|
-    |ddns_ipv4|host|O|Specify whether IPv4 IPs are needed. Defaults to true.|
-    |ddns_ipv6|host|O|Specify whether IPv6 IPs are needed. Defaults to true.|
+    |ddns.hostname|all|M|The Dynamic DNS hostname to be updated with the correct IP|
+    |ddns.password|all|M|The password to connect towards the DDNS service|
+    |ddns.username|all|M|The username to connect towards the DDNS service|
+    |ddns.aliases|host|O|The list of aliases to set the IP on. If empty, the DDNS client is not deployed on that host|
+    |ddns.interface|host|M|The network interface to check for the IP address on|
+    |ddns.ipv4|host|O|Specify whether IPv4 IPs are needed. Defaults to true.|
+    |ddns.ipv6|host|O|Specify whether IPv6 IPs are needed. Defaults to true.|

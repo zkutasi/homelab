@@ -1,9 +1,10 @@
 # The same services without any credentials: only gatus and peanut, which need none, get a widget
 all:
   vars:
-    homepage_allowed_hosts: 192.0.2.10:3000
-    port_homepage: 3000
     contour_endpoints: []
+    homepage:
+      allowed_hosts: 192.0.2.10:3000
+      port: 3000
 dashboard:
   hosts:
     host01:

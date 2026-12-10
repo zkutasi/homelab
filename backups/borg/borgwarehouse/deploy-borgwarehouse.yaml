@@ -8,14 +8,14 @@
       borgwarehouse: "borgwarehouse/borgwarehouse:v3.6.0"
     docker_compose_create_dirs:
       - name: config
-        group: "{{ backups_gid }}"
+        group: "{{ backup.backupserver_backups_gid }}"
       - name: logs
       - name: ssh
         folder_mode: "0700"
-        group: "{{ backups_gid }}"
+        group: "{{ backup.backupserver_backups_gid }}"
       - name: ssh_host
       - name: tmp
-    docker_ipv6_ipam_subnet: "{{ docker_ipv6_ipam_subnet_borgwarehouse }}"
+    docker_ipv6_ipam_subnet: "{{ borgwarehouse.docker_ipv6_ipam_subnet }}"
 - name: Override the SSH port and restart the docker service
   hosts: backupserver
   tasks:
@@ -24,14 +24,14 @@
         path: "{{ docker_compose_rootdir }}/borgwarehouse/ssh_host/sshd_config"
         state: present
         regexp: '^Port '
-        line: 'Port {{ port_borgwarehouse_ssh }}'
+        line: 'Port {{ borgwarehouse.port_ssh }}'
       notify:
         - Restart borgwarehouse docker service
 
   handlers:
     - name: Restart borgwarehouse docker service
-      become: "{{ docker_with_sudo }}"
+      become: "{{ docker.with_sudo }}"
       community.docker.docker_compose_v2:
-        docker_cli: "{{ docker_cli_path }}"
+        docker_cli: "{{ docker.cli_path }}"
         project_src: "{{ docker_compose_rootdir }}/borgwarehouse"
         recreate: always

@@ -26,7 +26,7 @@
         omv_write_new: "{{ new_entry }}"
       ansible.builtin.include_tasks: write-entry.yaml
       when: current_entry != new_entry
-      loop: "{{ omv_mergerfs_pools.keys() | list }}"
+      loop: "{{ omv.mergerfs_pools.keys() | list }}"
     - name: Get current OMV mounts
       ansible.builtin.command: >
         omv-confdbadm read conf.system.filesystem.mountpoint
@@ -85,7 +85,7 @@
               current_entry.paths | default('')
                 | mergerfs_paths_to_sharedfolderrefs(disk_mounts, omv_sharedfolders.stdout | from_json)
             }},
-            "createpolicy": "{{ current_entry.createpolicy | default(omv_mergerfs_createpolicy) }}",
+            "createpolicy": "{{ current_entry.createpolicy | default(omv.mergerfs_createpolicy) }}",
             "minfreespace": {{ current_entry.minfreespace | default(4) }},
             "minfreespaceunit": "{{ current_entry.minfreespaceunit | default('G') }}",
             "options": "{{ current_entry.options | default('') }}",
@@ -98,6 +98,6 @@
         omv_write_new: "{{ new_entry }}"
       ansible.builtin.include_tasks: write-entry.yaml
       when: current_entry_omvrpc != new_entry
-      loop: "{{ omv_mergerfs_pools.keys() | list }}"
+      loop: "{{ omv.mergerfs_pools.keys() | list }}"
 - name: Apply the changes of this area
   ansible.builtin.import_tasks: apply.yaml

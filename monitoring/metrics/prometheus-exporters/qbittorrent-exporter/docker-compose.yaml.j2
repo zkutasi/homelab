@@ -5,8 +5,8 @@ services:
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
       QBITTORRENT_BASE_URL: http://qbittorrent-nox:48080
-      QBITTORRENT_PASSWORD: {{ qbittorrent_password }}
-      QBITTORRENT_USERNAME: {{ qbittorrent_username }}
+      QBITTORRENT_PASSWORD: {{ qbittorrent.password }}
+      QBITTORRENT_USERNAME: {{ qbittorrent.username }}
       TZ: {{ timezone }}
     healthcheck:
       test: ["CMD", "nc", "-z", "localhost", "8090"]
@@ -19,7 +19,7 @@ services:
     networks:
       - qbittorrent-nox_qbittorrent-nox-network
     ports:
-      - {{ port_qbittorrent_exporter }}:8090
+      - {{ qbittorrent_exporter.port }}:8090
     restart: unless-stopped
     user: "{{ ansible_user_uid }}:{{ ansible_user_gid }}"
 

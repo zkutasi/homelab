@@ -25,6 +25,6 @@ spec:
         - Content-Length
         - Content-Range
       maxAge: "10m"  # preflight requests can be cached for 10 minutes.
-    fqdn: alertmanager.{{ kubernetes_internal_domain }}
+    fqdn: alertmanager.{{ kubernetes.internal_domain }}
     tls:
       secretName: alertmanager-cert-secret

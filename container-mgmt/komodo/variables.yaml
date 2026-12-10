@@ -1,26 +1,26 @@
-komodo_hostname:
+komodo.hostname:
   required: true
   type: string
   format: url
   example: https://komodo.kubernetes.example.com
   description: The URL of the Komodo service, to access its REST API
-komodo_database_password:
+komodo.database_password:
   required: true
   type: string
   description: The database password
-komodo_database_root_password:
+komodo.database_root_password:
   required: true
   type: string
   description: The MongoDB root password
-komodo_admin_username:
+komodo.admin_username:
   required: true
   type: string
   description: The username of the first Komodo admin, created on the first start; the configure playbook logs in with it
-komodo_admin_password:
+komodo.admin_password:
   required: true
   type: string
   description: The password of that Komodo admin
-port_komodo_periphery:
+komodo.port_periphery:
   required: true
   type: int
   format: port

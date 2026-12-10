@@ -14,7 +14,7 @@ services:
     hostname: {{ id }}-beets
     image: {{ requested_image_version['beets'] }}
     ports:
-      - {{ port_beets }}:8337
+      - {{ beets.port }}:8337
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config:/config

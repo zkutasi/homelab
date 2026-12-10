@@ -1,14 +1,14 @@
-port_nutserver:
+nutserver.port:
   required: true
   type: int
   format: port
   description: The port of the NUT server
-nut_server_monitoring_password:
+nutserver.monitoring_password:
   required: true
   level: host
   type: string
   description: The password of the NUT monitoring user
-nut_server_monitoring_username:
+nutserver.monitoring_username:
   required: true
   level: host
   type: string

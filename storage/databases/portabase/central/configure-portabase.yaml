@@ -4,20 +4,20 @@
   hosts: localhost
   gather_facts: false
   vars:
-    portabase_agent_wanted: "{{ portabase_agent_name | default('Agent') }}"
-    portabase_organization_wanted: "{{ portabase_organization_name | default('Default Organization') }}"
-    portabase_project_wanted: "{{ portabase_project_name | default('Homelab') }}"
-    portabase_storage_channels_wanted: "{{ portabase_storage_channels | default([]) }}"
-    portabase_backup_cron_wanted: "{{ portabase_backup_cron | default('00 02 * * *') }}"
+    portabase_agent_wanted: "{{ portabase.agent_name | default('Agent') }}"
+    portabase_organization_wanted: "{{ portabase.organization_name | default('Default Organization') }}"
+    portabase_project_wanted: "{{ portabase.project_name | default('Homelab') }}"
+    portabase_storage_channels_wanted: "{{ portabase.storage_channels | default([]) }}"
+    portabase_backup_cron_wanted: "{{ portabase.backup_cron | default('00 02 * * *') }}"
     portabase_retention_wanted: >-
-      {{ portabase_retention | default({'type': 'days', 'count': 7, 'days': 30,
+      {{ portabase.retention | default({'type': 'days', 'count': 7, 'days': 30,
       'gfs': {'hourly': 0, 'daily': 7, 'weekly': 4, 'monthly': 12, 'yearly': 3}}) }}
     portabase_api_headers:
       x-api-key: "{{ portabase_api_key.json.key }}"
   tasks:
     - name: List the organizations
       ansible.builtin.uri:
-        url: "{{ portabase_url }}/api/v1/organizations"
+        url: "{{ portabase.url }}/api/v1/organizations"
         validate_certs: false
         headers: "{{ portabase_api_headers }}"
       register: portabase_organizations
@@ -25,7 +25,7 @@
       no_log: true
     - name: Create the organization if it is missing
       ansible.builtin.uri:
-        url: "{{ portabase_url }}/api/v1/organizations"
+        url: "{{ portabase.url }}/api/v1/organizations"
         validate_certs: false
         method: POST
         headers: "{{ portabase_api_headers }}"
@@ -47,7 +47,7 @@
       block:
         - name: List all agents
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/v1/agents"
+            url: "{{ portabase.url }}/api/v1/agents"
             validate_certs: false
             headers: "{{ portabase_api_headers }}"
           register: portabase_agents
@@ -55,7 +55,7 @@
           no_log: true
         - name: List the organization's agents
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/v1/organizations/{{ portabase_organization.id }}/agents"
+            url: "{{ portabase.url }}/api/v1/organizations/{{ portabase_organization.id }}/agents"
             validate_certs: false
             headers: "{{ portabase_api_headers }}"
           register: portabase_organization_agents
@@ -63,7 +63,7 @@
           no_log: true
         - name: Attach the agent {{ portabase_agent_wanted }}
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/v1/organizations/{{ portabase_organization.id }}/agents"
+            url: "{{ portabase.url }}/api/v1/organizations/{{ portabase_organization.id }}/agents"
             validate_certs: false
             method: POST
             headers: "{{ portabase_api_headers }}"
@@ -78,7 +78,7 @@
           no_log: true
     - name: List the storage channels
       ansible.builtin.uri:
-        url: "{{ portabase_url }}/api/v1/storage-channels"
+        url: "{{ portabase.url }}/api/v1/storage-channels"
         validate_certs: false
         headers: "{{ portabase_api_headers }}"
       register: portabase_storage_channels_before
@@ -86,7 +86,7 @@
       no_log: true
     - name: Create the missing storage channels
       ansible.builtin.uri:
-        url: "{{ portabase_url }}/api/v1/storage-channels"
+        url: "{{ portabase.url }}/api/v1/storage-channels"
         validate_certs: false
         method: POST
         headers: "{{ portabase_api_headers }}"
@@ -104,7 +104,7 @@
       no_log: true
     - name: List the storage channels again, with any new ones
       ansible.builtin.uri:
-        url: "{{ portabase_url }}/api/v1/storage-channels"
+        url: "{{ portabase.url }}/api/v1/storage-channels"
         validate_certs: false
         headers: "{{ portabase_api_headers }}"
       register: portabase_storage_channels_after
@@ -117,7 +117,7 @@
           | selectattr('name', 'in', portabase_storage_channels_wanted | map(attribute='name') | list) | list }}
     - name: Share the storage channels with the organization
       ansible.builtin.uri:
-        url: "{{ portabase_url }}/api/v1/storage-channels/{{ item.id }}/organizations"
+        url: "{{ portabase.url }}/api/v1/storage-channels/{{ item.id }}/organizations"
         validate_certs: false
         method: PUT
         headers: "{{ portabase_api_headers }}"
@@ -137,7 +137,7 @@
       block:
         - name: List the organization's projects
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/v1/organizations/{{ portabase_organization.id }}/projects"
+            url: "{{ portabase.url }}/api/v1/organizations/{{ portabase_organization.id }}/projects"
             validate_certs: false
             headers: "{{ portabase_api_headers }}"
           register: portabase_projects
@@ -145,7 +145,7 @@
           no_log: true
         - name: Create the project if it is missing
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/v1/organizations/{{ portabase_organization.id }}/projects"
+            url: "{{ portabase.url }}/api/v1/organizations/{{ portabase_organization.id }}/projects"
             validate_certs: false
             method: POST
             headers: "{{ portabase_api_headers }}"
@@ -159,7 +159,7 @@
           no_log: true
         - name: Read the project's policies
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/v1/projects/{{ portabase_project_id }}"
+            url: "{{ portabase.url }}/api/v1/projects/{{ portabase_project_id }}"
             validate_certs: false
             headers: "{{ portabase_api_headers }}"
           vars:
@@ -175,7 +175,7 @@
       block:
         - name: Set the project's backup schedule
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/v1/projects/{{ portabase_project.json.data.id }}/backup-policy"
+            url: "{{ portabase.url }}/api/v1/projects/{{ portabase_project.json.data.id }}/backup-policy"
             validate_certs: false
             method: PUT
             headers: "{{ portabase_api_headers }}"
@@ -187,7 +187,7 @@
           no_log: true
         - name: Set the project's retention
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/v1/projects/{{ portabase_project.json.data.id }}/retention-policy"
+            url: "{{ portabase.url }}/api/v1/projects/{{ portabase_project.json.data.id }}/retention-policy"
             validate_certs: false
             method: PUT
             headers: "{{ portabase_api_headers }}"
@@ -207,7 +207,7 @@
           no_log: true
         - name: Read the project's storage policy
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/v1/projects/{{ portabase_project.json.data.id }}/storage-policy"
+            url: "{{ portabase.url }}/api/v1/projects/{{ portabase_project.json.data.id }}/storage-policy"
             validate_certs: false
             headers: "{{ portabase_api_headers }}"
           register: portabase_project_storage
@@ -215,7 +215,7 @@
           no_log: true
         - name: Store the project's backups on the storage channels
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/v1/projects/{{ portabase_project.json.data.id }}/storage-policy"
+            url: "{{ portabase.url }}/api/v1/projects/{{ portabase_project.json.data.id }}/storage-policy"
             validate_certs: false
             method: PUT
             headers: "{{ portabase_api_headers }}"
@@ -232,7 +232,7 @@
           no_log: true
         - name: List the databases
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/v1/databases"
+            url: "{{ portabase.url }}/api/v1/databases"
             validate_certs: false
             headers: "{{ portabase_api_headers }}"
           register: portabase_databases
@@ -240,7 +240,7 @@
           no_log: true
         - name: Add the databases without a project to the project
           ansible.builtin.uri:
-            url: "{{ portabase_url }}/api/v1/databases/{{ item.id }}"
+            url: "{{ portabase.url }}/api/v1/databases/{{ item.id }}"
             validate_certs: false
             method: PATCH
             headers: "{{ portabase_api_headers }}"

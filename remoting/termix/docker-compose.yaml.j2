@@ -1,5 +1,5 @@
 services:
-{% if termix_rdp | default(false) %}
+{% if termix.rdp | default(false) %}
   guacd:
     container_name: termix-guacd
     environment:
@@ -17,12 +17,12 @@ services:
     networks:
       - termix-net
     ports:
-      - {{ port_termix_guacd }}:4822
+      - {{ termix.port_guacd }}:4822
     restart: unless-stopped
 {% endif %}
   termix:
     container_name: termix
-{% if termix_rdp | default(false) %}
+{% if termix.rdp | default(false) %}
     depends_on:
       guacd:
         condition: service_healthy
@@ -37,7 +37,7 @@ services:
     networks:
       - termix-net
     ports:
-      - {{ port_termix }}:8080
+      - {{ termix.port }}:8080
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/data:/app/data

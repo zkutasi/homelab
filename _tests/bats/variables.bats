@@ -62,6 +62,15 @@ EOF
   refute_output --partial "stale"
 }
 
+@test "a dotted name is a variable of its own, with its Level" {
+  yq -i '.["app.hostname"] = {"required": true, "level": "host", "type": "string", "description": "The hostname of the App"}' \
+    app/variables.yaml
+  run _templates/variables-tables.sh app/variables.yaml
+  assert_success
+  run cat app/README.md
+  assert_line --index 8 '    |app.hostname|host|M|The hostname of the App|'
+}
+
 @test "--check fails on a stale table and changes nothing" {
   cp app/README.md before.md
   run _templates/variables-tables.sh --check app/variables.yaml

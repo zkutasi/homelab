@@ -2,7 +2,8 @@
 # a scrape target each
 all:
   vars:
-    port_node_exporter: 9100
+    node_exporter:
+      port: 9100
 proxmox:
   hosts:
     host01:

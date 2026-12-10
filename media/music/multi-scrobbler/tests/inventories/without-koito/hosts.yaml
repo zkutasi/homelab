@@ -1,12 +1,14 @@
 # No Koito API key: the Koito client is left out, and the list still closes without a trailing comma
 all:
   vars:
-    multiscrobbler_baseurl: https://scrobble.internal.example.com
-    multiscrobbler_lastfm_api_key: test-lastfm-api-key
-    multiscrobbler_lastfm_secret: test-lastfm-secret
-    listenbrainz_token: test-listenbrainz-token
-    listenbrainz_username: listener
-    port_multi_scrobbler: 9078
+    multiscrobbler:
+      baseurl: https://scrobble.internal.example.com
+      lastfm_api_key: test-lastfm-api-key
+      lastfm_secret: test-lastfm-secret
+      port: 9078
+    listenbrainz:
+      token: test-listenbrainz-token
+      username: listener
 music:
   hosts:
     host01:

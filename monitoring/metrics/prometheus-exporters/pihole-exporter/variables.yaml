@@ -1,24 +1,24 @@
-pihole_apikey:
+pihole.apikey:
   from: networking/adblocking/pihole
   required: true
-pihole_secondary_apikey:
+pihole.secondary_apikey:
   required: false
   type: string
   description: The API key (app password) of the Secondary Pi-hole instance, if there is one
-port_pihole_exporter:
+pihole_exporter.port:
   required: true
   type: int
   format: port
   description: The host port of the Pi-hole exporter metrics endpoint
-port_pihole_webui_https:
+pihole.port_webui_https:
   from: networking/adblocking/pihole
   required: true
-pihole_hostname:
+pihole.hostname:
   required: true
   level: host
   type: string
   description: The hostname of the Primary Pi-hole instance
-pihole_secondary_hostname:
+pihole.secondary_hostname:
   required: false
   level: host
   type: string

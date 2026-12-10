@@ -1,4 +1,4 @@
-port_peanut:
+peanut.port:
   required: true
   type: int
   format: port

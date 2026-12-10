@@ -4,11 +4,11 @@ workload:
       containers:
         main:
           env:
-            SECRET_KEY: {{ dockpeek_secret_key }}
-            USERNAME: {{ dockpeek_username }}
-            PASSWORD: {{ dockpeek_password }}
+            SECRET_KEY: {{ dockpeek.secret_key }}
+            USERNAME: {{ dockpeek.username }}
+            PASSWORD: {{ dockpeek.password }}
 {% for host in groups['docker'] | sort %}
-            DOCKER_HOST_{{ loop.index }}_URL: tcp://{{ hostvars[host].ansible_host }}:{{ port_dockpeek }}
+            DOCKER_HOST_{{ loop.index }}_URL: tcp://{{ hostvars[host].ansible_host }}:{{ dockpeek.port }}
 {% endfor %}
 
 TZ: "{{ timezone }}"

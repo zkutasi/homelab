@@ -1,9 +1,11 @@
 # The usual setup: on the network monitoring host, watching its LAN interface and the base inventory's subnet
 all:
   vars:
-    ntopng_redis_password: test-redis-password
-    port_ntopng_redis: 6380
+    ntopng:
+      redis_password: test-redis-password
+      port_redis: 6380
 networkmonitoring:
   hosts:
     host01:
-      ntopng_interface: eth0
+      ntopng:
+        interface: eth0

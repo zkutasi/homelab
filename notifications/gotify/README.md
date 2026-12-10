@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |gotify_default_user_pass|all|M|The password of the default admin user|
+    |gotify.default_user_pass|all|M|The password of the default admin user|
 
 ### Deploy the app
 
@@ -46,4 +46,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Notable comments
 
-- Apprise's configuration generator creates or reuses a Gotify application per host, named by its `id` (except the `windows` and `external` groups' hosts), plus the shared `Proxmox` and `Kubernetes` ones, through Gotify's API with the `admin` user's `gotify_default_user_pass`, and takes their tokens from there.
+- Apprise's configuration generator creates or reuses a Gotify application per host, named by its `id` (except the `windows` and `external` groups' hosts), plus the shared `Proxmox` and `Kubernetes` ones, through Gotify's API with the `admin` user's `gotify.default_user_pass`, and takes their tokens from there.

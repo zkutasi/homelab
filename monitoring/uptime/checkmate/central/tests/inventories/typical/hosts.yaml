@@ -1,5 +1,6 @@
 # The usual setup: the JWT secret and the URL Checkmate is reached at
 all:
   vars:
-    checkmate_jwt_secret: test-jwt-secret
-    checkmate_url: https://checkmate.kubernetes.example.com
+    checkmate:
+      jwt_secret: test-jwt-secret
+      url: https://checkmate.kubernetes.example.com

@@ -1,7 +1,8 @@
 # The usual setup: on the network monitoring host
 all:
   vars:
-    port_librespeed: 8083
+    librespeed:
+      port: 8083
 networkmonitoring:
   hosts:
     host01:

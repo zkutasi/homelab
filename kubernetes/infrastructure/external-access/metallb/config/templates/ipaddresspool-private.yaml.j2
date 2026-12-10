@@ -4,6 +4,6 @@ metadata:
   name: mypool
 spec:
   addresses:
-{% for ip in kubernetes_ingress_ips %}
+{% for ip in kubernetes.ingress_ips %}
     - {{ ip }}/32
 {% endfor %}

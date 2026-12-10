@@ -1,7 +1,8 @@
 # The usual setup: on the control server
 all:
   vars:
-    port_olivetin: 1337
+    olivetin:
+      port: 1337
 controlserver:
   hosts:
     host01:

@@ -6,6 +6,7 @@ DOCUMENTATION = """
     short_description: The default callback, with secret inventory values and returned secrets masked
     description:
       - Collects the values of inventory variables whose names look like secrets, and their base64 form.
+      - Also collects secret-named keys nested in other inventory variables, after templating them.
       - Learns secrets that tasks return under secret-named keys (API tokens, JWTs, session ids, cookies).
       - Replaces them with C(********) in task results and diffs before anything is displayed.
       - Under ansible-runner (ansible-navigator), masks its event data too.
@@ -93,7 +94,10 @@ class CallbackModule(DefaultCallbackModule):
                     continue
             for name, value in raw_vars.items():
                 if name not in names:
-                    texts.extend(text for text in _nested_secrets(value) if "{{" not in text)
+                    try:
+                        texts.extend(_nested_secrets(host_vars[name]))
+                    except Exception:
+                        texts.extend(text for text in _nested_secrets(value) if "{{" not in text)
             for text in texts:
                 if len(text) >= MIN_LENGTH:
                     self._secrets.add(text)

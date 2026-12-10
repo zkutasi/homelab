@@ -1,7 +1,8 @@
 # The usual setup: every Windows host's exporter is scraped
 all:
   vars:
-    port_windows_exporter: 9182
+    windows_exporter:
+      port: 9182
 windows:
   hosts:
     host01:

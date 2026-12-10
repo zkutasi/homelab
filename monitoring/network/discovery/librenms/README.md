@@ -27,9 +27,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |snmp_auth_pass|all|M|The SNMPv3 authentication passphrase of the read-only user|
-    |snmp_priv_pass|all|M|The SNMPv3 privacy (encryption) passphrase of the read-only user|
-    |librenms_appkey|all|M|A Laravel App-key, `base64:` and 32 random bytes in base64, from `echo "base64:$(openssl rand -base64 32)"`|
+    |snmp.auth_pass|all|M|The SNMPv3 authentication passphrase of the read-only user|
+    |snmp.priv_pass|all|M|The SNMPv3 privacy (encryption) passphrase of the read-only user|
+    |librenms.appkey|all|M|A Laravel App-key, `base64:` and 32 random bytes in base64, from `echo "base64:$(openssl rand -base64 32)"`|
 
 ### Deploy the app
 

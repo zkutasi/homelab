@@ -1,11 +1,13 @@
 # Only Jellyfin's admin login: its target alone
 all:
   vars:
-    port_autopulse: 2875
-    autopulse_username: admin
-    autopulse_password: test-autopulse-password
-    jellyfin_admin_username: test-user
-    jellyfin_admin_password: test-jellyfin-password
+    autopulse:
+      port: 2875
+      username: admin
+      password: test-autopulse-password
+    jellyfin:
+      admin_username: test-user
+      admin_password: test-jellyfin-password
 openmediavault:
   hosts:
     host01:

@@ -6,17 +6,17 @@ services:
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
       PIHOLE_PROTOCOL: https
-      PIHOLE_PORT: {{ port_pihole_webui_https }}
-{% if pihole_secondary_hostname | default('') and pihole_secondary_apikey | default('') %}
-      PIHOLE_HOSTNAME: {{ pihole_hostname }},{{ pihole_secondary_hostname }}
-      PIHOLE_PASSWORD: {{ pihole_apikey }},{{ pihole_secondary_apikey }}
+      PIHOLE_PORT: {{ pihole.port_webui_https }}
+{% if pihole.secondary_hostname | default('') and pihole.secondary_apikey | default('') %}
+      PIHOLE_HOSTNAME: {{ pihole.hostname }},{{ pihole.secondary_hostname }}
+      PIHOLE_PASSWORD: {{ pihole.apikey }},{{ pihole.secondary_apikey }}
 {% else %}
-      PIHOLE_HOSTNAME: {{ pihole_hostname }}
-      PIHOLE_PASSWORD: {{ pihole_apikey }}
+      PIHOLE_HOSTNAME: {{ pihole.hostname }}
+      PIHOLE_PASSWORD: {{ pihole.apikey }}
 {% endif %}
       SKIP_TLS_VERIFICATION: true
     hostname: {{ id }}-pihole-exporter
     image: {{ requested_image_version['pihole-exporter'] }}
     ports:
-      - {{ port_pihole_exporter }}:9617
+      - {{ pihole_exporter.port }}:9617
     restart: unless-stopped

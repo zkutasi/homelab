@@ -5,7 +5,7 @@ services:
       mariadb:
         condition: service_healthy
     environment:
-      DATABASE_PASSWORD: {{ grimmory_db_user_password }}
+      DATABASE_PASSWORD: {{ grimmory.db_user_password }}
       DATABASE_URL: jdbc:mariadb://mariadb:3306/booklore
       DATABASE_USERNAME: booklore
       GROUP_ID: {{ ansible_user_gid }}
@@ -22,7 +22,7 @@ services:
     hostname: {{ id }}-grimmory
     image: {{ requested_image_version['grimmory'] }}
     ports:
-      - {{ port_grimmory }}:6060
+      - {{ grimmory.port }}:6060
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/data:/app/data
@@ -36,10 +36,10 @@ services:
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
-      MYSQL_ROOT_PASSWORD: {{ grimmory_db_root_password }}
+      MYSQL_ROOT_PASSWORD: {{ grimmory.db_root_password }}
       MYSQL_DATABASE: booklore
       MYSQL_USER: booklore
-      MYSQL_PASSWORD: {{ grimmory_db_user_password }}
+      MYSQL_PASSWORD: {{ grimmory.db_user_password }}
     healthcheck:
       interval: 5s
       retries: 10
@@ -48,7 +48,7 @@ services:
     hostname: {{ id }}-grimmory-mariadb
     image: {{ requested_image_version['mariadb'] }}
     ports:
-      - {{ port_grimmory_mariadb }}:3306
+      - {{ grimmory.port_mariadb }}:3306
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/mariadb/config:/config

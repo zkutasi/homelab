@@ -1,11 +1,12 @@
 # The usual setup: on the documents host, with its database reachable on a host port (for the backups)
 all:
   vars:
-    paperless_ngx_db_password: test-database-password
-    paperless_ngx_secret_key: test-secret-key
-    paperless_ngx_url: https://paperless.internal.example.com
-    port_paperless_ngx: 8000
-    port_paperless_ngx_postgres: 55432
+    paperless_ngx:
+      db_password: test-database-password
+      secret_key: test-secret-key
+      url: https://paperless.internal.example.com
+      port: 8000
+      port_postgres: 55432
 documents:
   hosts:
     host01:

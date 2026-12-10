@@ -2,8 +2,9 @@
 # left out
 all:
   vars:
-    port_scanopy_daemon: 60073
-    scanopy_server_host: https://scanopy.kubernetes.example.com:443
+    scanopy:
+      port_daemon: 60073
+      server_host: https://scanopy.kubernetes.example.com:443
 docker:
   hosts:
     host01:

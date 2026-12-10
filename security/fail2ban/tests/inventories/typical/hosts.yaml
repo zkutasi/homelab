@@ -2,10 +2,12 @@
 # all: vars reach the Kubernetes side's scrape configs too)
 all:
   vars:
-    geoip_account_id: "123456"
-    geoip_license_key: test-geoip-license-key
-    port_fail2ban_exporter: 9191
-    port_fail2ban_geoexporter: 8007
+    geoip:
+      account_id: "123456"
+      license_key: test-geoip-license-key
+    fail2ban:
+      port_exporter: 9191
+      port_geoexporter: 8007
 external:
   hosts:
     host01:

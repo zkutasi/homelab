@@ -12,7 +12,7 @@ Hard Disk Sentinel (HDSentinel) is a multi-OS SSD and HDD monitoring and analysi
 
 The Linux console version runs daily via cron on the hosts that handle disks and writes an HTML health report. These report files are shared via the network. Then the main HDSentinel UI app shall reach these shares and read those files.
 
-The deploy playbook downloads the pinned version of the Linux console build from the official site and installs the binary into `hdsentinel_dir` on each host.
+The deploy playbook downloads the pinned version of the Linux console build from the official site and installs the binary into `hdsentinel.dir` on each host.
 
 ## Prerequisites
 
@@ -26,7 +26,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |hdsentinel_dir|host|M|The folder holding the HDSentinel binary and its HTML report|
+    |hdsentinel.dir|host|M|The folder holding the HDSentinel binary and its HTML report|
 
 ### Deploy the app
 

@@ -1,8 +1,9 @@
 # The usual setup: on the media server
 all:
   vars:
-    port_emby_http: 8096
-    port_emby_https: 8920
+    emby:
+      port_http: 8096
+      port_https: 8920
 mediaserver:
   hosts:
     host01:

@@ -4,7 +4,7 @@
     - name: Ensure the HDSentinel folder exists
       when: "'synology' not in group_names"
       ansible.builtin.file:
-        path: "{{ hdsentinel_dir }}"
+        path: "{{ hdsentinel.dir }}"
         state: directory
         owner: root
         group: root
@@ -15,7 +15,7 @@
   vars:
     requested_binary_version: "0.20c"
     bin_filename: HDSentinel
-    bin_path: "{{ hdsentinel_dir }}"
+    bin_path: "{{ hdsentinel.dir }}"
     download_url: "https://www.hdsentinel.com/hdslin/hdsentinel-{{ requested_binary_version | replace('.', '') }}-x64.zip"
     # The role's defaults are tar options; the zip holds the binary at its top level
     decompression_options: []

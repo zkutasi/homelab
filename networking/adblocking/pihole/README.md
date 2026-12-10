@@ -39,12 +39,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |pihole_docker_network_3digit|all|M|The used docker network between Pi-hole and Unbound. Only give the first 3 digits, the last digit is not needed.|
+    |pihole.docker_network_3digit|all|M|The used docker network between Pi-hole and Unbound. Only give the first 3 digits, the last digit is not needed.|
     |pihole_secondary_address|all|O|The full URL to the Secondary Pi-hole instance in order to call its API|
-    |pihole_apikey|all|M|The API key (app password) of the Primary Pi-hole instance, generated on its web UI|
-    |port_pihole_unbound|all|M|The host port of the bundled Unbound DNS resolver (TCP and UDP)|
-    |port_pihole_webui_http|all|M|The host port of the Pi-hole web UI over HTTP|
-    |port_pihole_webui_https|all|M|The host port of the Pi-hole web UI over HTTPS|
+    |pihole.apikey|all|M|The API key (app password) of the Primary Pi-hole instance, generated on its web UI|
+    |pihole.port_unbound|all|M|The host port of the bundled Unbound DNS resolver (TCP and UDP)|
+    |pihole.port_webui_http|all|M|The host port of the Pi-hole web UI over HTTP|
+    |pihole.port_webui_https|all|M|The host port of the Pi-hole web UI over HTTPS|
 
 ### Deploy the app
 
@@ -78,6 +78,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
   - DNSSEC validation
   - IPv6
 - `pihole` has no healthcheck in its compose file, as its image defines one
-- `pihole_apikey` (the app password) stays a manual step. Pi-hole does take an app password's hash from `FTLCONF_webserver_api_app_pwhash`, but:
+- `pihole.apikey` (the app password) stays a manual step. Pi-hole does take an app password's hash from `FTLCONF_webserver_api_app_pwhash`, but:
   - only Pi-hole's own BALLOON hashing makes a hash that is safe to use, and it is salted, so setting it at deploy time needs extra logic to keep the deploy idempotent;
   - a legacy double-SHA256 hash, which a playbook could compute, makes the first app-password login overwrite the admin password's hash, so the admin password stops working.

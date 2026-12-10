@@ -26,7 +26,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |systemd_units_exporter_ignore|host|O|Services never reported as failed, for units that fail on this hardware by design (e.g. DSM units the model lacks the binary or kernel feature for). Default is none|
+    |systemd_units_exporter.ignore|host|O|Services never reported as failed, for units that fail on this hardware by design (e.g. DSM units the model lacks the binary or kernel feature for). Default is none|
 
 ### Deploy the app
 
@@ -54,5 +54,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 - Node-exporter's own systemd collector can't be used: in a container, Docker's and containerd's AppArmor profiles block its D-Bus connection to systemd, and lifting that would leave the container unconfined.
 - Only the failed state is written, not all five states of every unit as the collector does, which keeps the series count small.
 - The Synologies' systemd predates the restart count (`NRestarts`, systemd 235), so they report failed services only.
-- Services listed in `systemd_units_exporter_ignore` are never reported as failed. It is meant for vendor units that fail on that hardware at every boot and can't be fixed or disabled lastingly, such as DSM units on an older Synology whose model lacks the binary or the kernel feature they use.
+- Services listed in `systemd_units_exporter.ignore` are never reported as failed. It is meant for vendor units that fail on that hardware at every boot and can't be fixed or disabled lastingly, such as DSM units on an older Synology whose model lacks the binary or the kernel feature they use.
 - The output goes to a temporary file that is renamed when complete, so node-exporter never reads a half-written file.

@@ -8,7 +8,7 @@
         mode: "0644"
         owner: "{{ ansible_user }}"
         group: "{{ ansible_user }}"
-      loop: "{{ emby_embyignores }}"
+      loop: "{{ emby.embyignores }}"
       loop_control:
         label: "{{ item.destination }}"
-      when: emby_embyignores is defined
+      when: emby.embyignores is defined

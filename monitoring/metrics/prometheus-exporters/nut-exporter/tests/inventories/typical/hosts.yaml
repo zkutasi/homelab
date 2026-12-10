@@ -1,9 +1,11 @@
 # The usual setup: the exporter on the NUT server, labelled with its UPS's description
 all:
   vars:
-    port_nut_exporter: 9199
-    nut_server_monitoring_username: monuser
-    nut_server_monitoring_password: test-nut-password
+    nut_exporter:
+      port: 9199
+    nutserver:
+      monitoring_username: monuser
+      monitoring_password: test-nut-password
 nutserver:
   hosts:
     host01:

@@ -1,13 +1,13 @@
-influxdb_admin_token:
+influxdb.admin_token:
   from: monitoring/metrics/influxdb
   required: true
-influxdb_hostname:
+influxdb.hostname:
   from: monitoring/metrics/influxdb
   required: false
-port_influxdb:
+influxdb.port:
   from: monitoring/metrics/influxdb
   required: true
-port_proxmox:
+proxmox.port:
   required: false
   type: int
   format: port

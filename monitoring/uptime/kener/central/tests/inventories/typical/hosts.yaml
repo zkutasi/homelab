@@ -1,6 +1,7 @@
 # The usual setup: the Redis password, the secret key and the URL Kener is reached at
 all:
   vars:
-    kener_redis_password: test-redis-password
-    kener_secret_key: test-secret-key
-    kener_url: https://kener.kubernetes.example.com
+    kener:
+      redis_password: test-redis-password
+      secret_key: test-secret-key
+      url: https://kener.kubernetes.example.com

@@ -2,7 +2,8 @@
 # Kubernetes side's scrape config too)
 all:
   vars:
-    port_cadvisor: 8081
+    cadvisor:
+      port: 8081
 external:
   hosts:
     host01:

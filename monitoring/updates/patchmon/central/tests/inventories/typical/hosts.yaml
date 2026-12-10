@@ -1,6 +1,7 @@
 # The usual setup: the database and Redis passwords and the JWT secret
 all:
   vars:
-    patchmon_database_password: test-database-password
-    patchmon_redis_password: test-redis-password
-    patchmon_jwt_secret: test-jwt-secret
+    patchmon:
+      database_password: test-database-password
+      redis_password: test-redis-password
+      jwt_secret: test-jwt-secret

@@ -4,13 +4,13 @@
   hosts: localhost
   gather_facts: false
   vars:
-    portabase_agent_wanted: "{{ portabase_agent_name | default('Agent') }}"
+    portabase_agent_wanted: "{{ portabase.agent_name | default('Agent') }}"
     portabase_api_headers:
       x-api-key: "{{ portabase_api_key.json.key }}"
   tasks:
     - name: List the agents
       ansible.builtin.uri:
-        url: "{{ portabase_url }}/api/v1/agents"
+        url: "{{ portabase.url }}/api/v1/agents"
         validate_certs: false
         headers: "{{ portabase_api_headers }}"
       register: portabase_agents_before
@@ -18,7 +18,7 @@
       no_log: true
     - name: Create the agent if it is missing
       ansible.builtin.uri:
-        url: "{{ portabase_url }}/api/v1/agents"
+        url: "{{ portabase.url }}/api/v1/agents"
         validate_certs: false
         method: POST
         headers: "{{ portabase_api_headers }}"
@@ -31,7 +31,7 @@
       no_log: true
     - name: List the agents again, with a new one
       ansible.builtin.uri:
-        url: "{{ portabase_url }}/api/v1/agents"
+        url: "{{ portabase.url }}/api/v1/agents"
         validate_certs: false
         headers: "{{ portabase_api_headers }}"
       register: portabase_agents_after
@@ -39,7 +39,7 @@
       no_log: true
     - name: Fetch the agent's edge key
       ansible.builtin.uri:
-        url: "{{ portabase_url }}/api/v1/agents/{{ portabase_agent.id }}/key"
+        url: "{{ portabase.url }}/api/v1/agents/{{ portabase_agent.id }}/key"
         validate_certs: false
         headers: "{{ portabase_api_headers }}"
       vars:

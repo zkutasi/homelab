@@ -1,9 +1,10 @@
 # No host has a web service and the cluster has no proxies: no host sections and no Kubernetes section
 all:
   vars:
-    homepage_allowed_hosts: 192.0.2.10:3000
-    port_homepage: 3000
     contour_endpoints: []
+    homepage:
+      allowed_hosts: 192.0.2.10:3000
+      port: 3000
 dashboard:
   hosts:
     host01:

@@ -22,11 +22,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |paperless_ngx_db_password|all|M|The Postgres database password|
-    |paperless_ngx_secret_key|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
-    |paperless_ngx_url|all|M|The full URL the app is reached on (e.g. `https://paperless.example.home`)|
-    |port_paperless_ngx|all|M|The host port of the Paperless-ngx web UI|
-    |port_paperless_ngx_postgres|all|M|The host port of the Paperless-ngx PostgreSQL database|
+    |paperless_ngx.db_password|all|M|The Postgres database password|
+    |paperless_ngx.secret_key|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
+    |paperless_ngx.url|all|M|The full URL the app is reached on (e.g. `https://paperless.example.home`)|
+    |paperless_ngx.port|all|M|The host port of the Paperless-ngx web UI|
+    |paperless_ngx.port_postgres|all|M|The host port of the Paperless-ngx PostgreSQL database|
 
 ### Deploy the app
 

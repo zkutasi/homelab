@@ -8,7 +8,7 @@ spec:
   jobName: smartctl-exporter
   staticConfigs:
 {% for host in groups['smart'] | sort %}
-    - targets: ["{{ hostvars[host].ansible_host }}:{{ port_smartctl_exporter }}"]
+    - targets: ["{{ hostvars[host].ansible_host }}:{{ smartctl_exporter.port }}"]
       labels:
         host: "{{ hostvars[host].id }}"
 {% else %}

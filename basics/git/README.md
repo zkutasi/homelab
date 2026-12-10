@@ -52,8 +52,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |git_email|all|M|The email address to commit with|
-    |git_name|all|M|The name to commit with|
+    |git.email|all|M|The email address to commit with|
+    |git.name|all|M|The name to commit with|
 
 ### Deploy the app
 

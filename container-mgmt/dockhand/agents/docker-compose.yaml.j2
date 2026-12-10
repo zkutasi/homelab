@@ -6,12 +6,12 @@ services:
       - PGID={{ ansible_user_gid }}
       - TZ={{ timezone }}
       - AGENT_NAME={{ id }}
-      - TOKEN={{ dockhand_agent_token }}
+      - TOKEN={{ dockhand.agent_token }}
     hostname: {{ id }}-dockhand-hawser
     image: {{ requested_image_version['dockhand-hawser'] }}
     ports:
-      - {{ port_dockhand }}:2376
+      - {{ dockhand.port }}:2376
     restart: unless-stopped
-    user: {{ ansible_user_uid }}:{{ docker_docker_group_id }}
+    user: {{ ansible_user_uid }}:{{ docker.docker_group_id }}
     volumes:
       - {{ docker_socket_path }}:/var/run/docker.sock:ro

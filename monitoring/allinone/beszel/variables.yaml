@@ -1,19 +1,19 @@
-beszel_hub_url:
+beszel.hub_url:
   required: true
   type: string
   format: url
   example: https://beszel.kubernetes.example.com
   description: The Beszel Hub URL for the agents
-beszel_username:
+beszel.username:
   required: true
   type: string
   format: email
   description: Beszel username (email)
-beszel_password:
+beszel.password:
   required: true
   type: string
   description: Beszel password
-port_beszel:
+beszel.port:
   required: true
   type: int
   format: port

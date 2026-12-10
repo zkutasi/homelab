@@ -1,8 +1,8 @@
-cup_control_server:
+cup.control_server:
   required: false
   type: string
   description: The name of the cup instance that shall be the controller of the system, if any. In my case, this will be not set as the control-server will be running inside K8s
-cup_registries:
+cup.registries:
   required: false
   type: map
   key_name: registry
@@ -12,14 +12,14 @@ cup_registries:
       type: string
       description: The access token Cup logs in to the registry with
   description: A map of registries and their access tokens if a rate-limit is reached and the app starts behaving erratic due to the Unauthorized issues.
-cup_servers:
+cup.servers:
   required: false
   type: map
   items:
     type: string
     format: url
   description: A map of server names to URLs the control-server shall handle as remotes. Since the control-server runs in Kubernetes, this is not needed here.
-port_cup:
+cup.port:
   required: true
   type: int
   format: port

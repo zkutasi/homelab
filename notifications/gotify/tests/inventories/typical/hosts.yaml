@@ -1,4 +1,5 @@
 # The usual setup: the default admin user's password
 all:
   vars:
-    gotify_default_user_pass: test-gotify-password
+    gotify:
+      default_user_pass: test-gotify-password

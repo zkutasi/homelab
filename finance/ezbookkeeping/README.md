@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |ezbookkeeping_database_password|all|M|The Postgres database password|
+    |ezbookkeeping.database_password|all|M|The Postgres database password|
 
 ### Deploy the app
 

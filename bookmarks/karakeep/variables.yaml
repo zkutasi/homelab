@@ -1,4 +1,4 @@
-karakeep_nextauth_secret:
+karakeep.nextauth_secret:
   required: true
   type: string
   description: A randomly generated secret, e.g. from `openssl rand -hex 32`

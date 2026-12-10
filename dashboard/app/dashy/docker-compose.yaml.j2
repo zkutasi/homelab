@@ -16,7 +16,7 @@ services:
     hostname: {{ id }}-dashy
     image: {{ requested_image_version['dashy'] }}
     ports:
-      - {{ port_dashy }}:8080
+      - {{ dashy.port }}:8080
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config:/app/user-data

@@ -2,7 +2,8 @@
 # smart host without Docker is left out
 all:
   vars:
-    port_smartctl_exporter: 9633
+    smartctl_exporter:
+      port: 9633
 smart:
   hosts:
     host01:

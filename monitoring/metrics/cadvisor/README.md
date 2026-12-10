@@ -26,7 +26,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_cadvisor|all|M|The host port of the cAdvisor web UI and metrics endpoint|
+    |cadvisor.port|all|M|The host port of the cAdvisor web UI and metrics endpoint|
 
 ### Deploy the app
 

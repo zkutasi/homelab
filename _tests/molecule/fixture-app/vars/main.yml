@@ -1,7 +1,4 @@
 # The test App as a deploy playbook would set it up; the scenario files load this with vars_files
-docker_cli_path: /usr/bin/docker
-docker_with_sudo: false
-docker_compose_rootdir: /home/tester/docker-compose
 docker_compose_projectname: fixture-app
 docker_compose_source_basepath: "{{ playbook_dir }}/../../../../../../_tests/molecule/fixture-app"
 requested_image_version:
@@ -16,3 +13,7 @@ docker_compose_static_files_copy:
 docker_compose_template_files_copy:
   - name: conf/app.conf
 fixture_greeting: hello
+docker:
+  cli_path: /usr/bin/docker
+  with_sudo: false
+docker_compose_rootdir: /home/tester/docker-compose

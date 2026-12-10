@@ -1,7 +1,8 @@
 # The usual setup: the admin and the read-only users' S3 keys
 all:
   vars:
-    seaweedfs_admin_access_key: test-admin-access-key
-    seaweedfs_admin_secret_key: test-admin-secret-key
-    seaweedfs_read_access_key: test-read-access-key
-    seaweedfs_read_secret_key: test-read-secret-key
+    seaweedfs:
+      admin_access_key: test-admin-access-key
+      admin_secret_key: test-admin-secret-key
+      read_access_key: test-read-access-key
+      read_secret_key: test-read-secret-key

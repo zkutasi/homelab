@@ -1,22 +1,22 @@
-immich_db_password:
+immich.db_password:
   required: true
   type: string
   description: The postgres database password
-immich_api_key:
+immich.api_key:
   required: true
   type: string
   description: API key for external apps to access Immich
-port_immich:
+immich.port:
   required: true
   type: int
   format: port
   description: The host port of the Immich web UI
-port_immich_power_tools:
+immich.port_power_tools:
   required: true
   type: int
   format: port
   description: The host port of the Immich Power Tools web UI
-photos_mounts:
+mounts.photos:
   from: media/photos
   required: false
   note: 'Unlike the `to` row says, Immich mounts each folder at its `to` as is, an absolute path, usually the same as `from`: its external libraries'' import paths, stored in its database, point there, so these mount points must not change'

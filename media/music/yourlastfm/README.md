@@ -22,9 +22,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_yourlastfm|all|M|The host port of the YourLastFM web UI|
-    |yourlastfm_lastfm_api_key|all|M|A read-only last.fm API account key|
-    |lastfm_username|all|M|The user's Last.fm username|
+    |yourlastfm.port|all|M|The host port of the YourLastFM web UI|
+    |yourlastfm.lastfm_api_key|all|M|A read-only last.fm API account key|
+    |lastfm.username|all|M|The user's Last.fm username|
 
 ### Deploy the app
 

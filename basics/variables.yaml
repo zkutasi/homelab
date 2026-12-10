@@ -1,4 +1,4 @@
-port_mailrise:
+mailrise.port:
   from: notifications/mailrise
   required: true
 fstab_entries:

@@ -12,10 +12,10 @@ services:
     hostname: {{ id }}-caddy
     image: {{ requested_image_version['caddy'] }}
     ports:
-      - {{ port_reverseproxy_http }}:80
-      - {{ port_reverseproxy_https }}:443
-      - {{ port_reverseproxy_https }}:443/udp
-      - {{ port_caddy_api }}:2019
+      - {{ reverseproxy.port_http }}:80
+      - {{ reverseproxy.port_https }}:443
+      - {{ reverseproxy.port_https }}:443/udp
+      - {{ caddy.port_api }}:2019
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/conf:/etc/caddy

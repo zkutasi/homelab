@@ -48,8 +48,8 @@
           when: snmp_username not in snmp_users.stdout_lines
         - name: Create SNMPv3 user if not present
           ansible.builtin.command: net-snmp-create-v3-user -ro \
-            -A {{ snmp_auth_pass }} -a {{ snmp_auth_type }} \
-            -X {{ snmp_priv_pass }} -x {{ snmp_priv_type }} \
+            -A {{ snmp.auth_pass }} -a {{ snmp_auth_type }} \
+            -X {{ snmp.priv_pass }} -x {{ snmp_priv_type }} \
             {{ snmp_username }}
           when: snmp_username not in snmp_users.stdout_lines
           changed_when: true

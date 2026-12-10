@@ -1,4 +1,4 @@
-port_pve_exporter:
+pve_exporter.port:
   required: true
   type: int
   format: port

@@ -9,7 +9,7 @@
     - name: Remove the HTML report
       become: true
       ansible.builtin.file:
-        path: "{{ hdsentinel_dir }}/hdsreport.html"
+        path: "{{ hdsentinel.dir }}/hdsreport.html"
         state: absent
 - name: Delete HDSentinel as binary
   hosts: smart
@@ -17,7 +17,7 @@
     - binary-remove
   vars:
     bin_filename: HDSentinel
-    bin_path: "{{ hdsentinel_dir }}"
+    bin_path: "{{ hdsentinel.dir }}"
 - name: Remove the HDSentinel Samba share
   hosts: smart:!synology
   become: true
@@ -35,7 +35,7 @@
     # The deploy playbook created this folder; on Synology it is a DSM share and stays
     - name: Remove the HDSentinel folder
       ansible.builtin.file:
-        path: "{{ hdsentinel_dir }}"
+        path: "{{ hdsentinel.dir }}"
         state: absent
   handlers:
     - name: Restart Samba

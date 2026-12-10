@@ -1,4 +1,4 @@
-pihole_docker_network_3digit:
+pihole.docker_network_3digit:
   required: true
   type: string
   description: The used docker network between Pi-hole and Unbound. Only give the first 3 digits, the last digit is not needed.
@@ -8,21 +8,21 @@ pihole_secondary_address:
   format: url
   example: https://192.0.2.54
   description: The full URL to the Secondary Pi-hole instance in order to call its API
-pihole_apikey:
+pihole.apikey:
   required: true
   type: string
   description: The API key (app password) of the Primary Pi-hole instance, generated on its web UI
-port_pihole_unbound:
+pihole.port_unbound:
   required: true
   type: int
   format: port
   description: The host port of the bundled Unbound DNS resolver (TCP and UDP)
-port_pihole_webui_http:
+pihole.port_webui_http:
   required: true
   type: int
   format: port
   description: The host port of the Pi-hole web UI over HTTP
-port_pihole_webui_https:
+pihole.port_webui_https:
   required: true
   type: int
   format: port

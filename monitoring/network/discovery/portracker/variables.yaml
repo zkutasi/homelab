@@ -1,9 +1,9 @@
-port_portracker:
+portracker.port:
   required: true
   type: int
   format: port
   description: The host port of the Portracker agents
-portracker_hostname:
+portracker.hostname:
   required: true
   type: string
   format: url

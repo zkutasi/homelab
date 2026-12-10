@@ -2,7 +2,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    gotify_url: "https://gotify.{{ kubernetes_internal_domain }}"
+    gotify_url: "https://gotify.{{ kubernetes.internal_domain }}"
     gotify_app_names: >-
       {{ groups['all'] | difference(groups['proxmox'] | default([])) | difference(groups['kubernetes'] | default([]))
       | difference(groups['windows'] | default([])) | difference(groups['external'] | default([])) | sort
@@ -13,7 +13,7 @@
       ansible.builtin.uri:
         url: "{{ gotify_url }}/application"
         url_username: admin
-        url_password: "{{ gotify_default_user_pass }}"
+        url_password: "{{ gotify.default_user_pass }}"
         force_basic_auth: true
         validate_certs: false
       register: gotify_apps_before
@@ -24,7 +24,7 @@
         url: "{{ gotify_url }}/application"
         method: POST
         url_username: admin
-        url_password: "{{ gotify_default_user_pass }}"
+        url_password: "{{ gotify.default_user_pass }}"
         force_basic_auth: true
         validate_certs: false
         body_format: json
@@ -38,7 +38,7 @@
       ansible.builtin.uri:
         url: "{{ gotify_url }}/application"
         url_username: admin
-        url_password: "{{ gotify_default_user_pass }}"
+        url_password: "{{ gotify.default_user_pass }}"
         force_basic_auth: true
         validate_certs: false
       register: gotify_apps_after
@@ -80,8 +80,8 @@
       ansible.builtin.include_role:
         name: rest-api
   vars:
-    rest_api_url: "{{ apprise_api_hostname }}"
-    rest_api_endpoint: "/add/{{ apprise_target_key }}"
+    rest_api_url: "{{ apprise.api_hostname }}"
+    rest_api_endpoint: "/add/{{ apprise.target_key }}"
     rest_api_method: "POST"
     rest_api_data:
       format: "yaml"

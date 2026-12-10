@@ -8,7 +8,7 @@ if ! ${CURL} -fsS -k --max-time 10 --retry 2 \
   --data-urlencode "body=${MESSAGE}" \
   --data-urlencode "type=info" \
   --data-urlencode "tags={{ hostvars[inventory_hostname].id }}" \
-  {{ apprise_api_hostname }}/notify/{{ apprise_target_key }}; then
+  {{ apprise.api_hostname }}/notify/{{ apprise.target_key }}; then
   echo "ERROR: Could not send the notification to Apprise"
   exit 1
 fi

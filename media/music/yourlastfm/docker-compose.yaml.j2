@@ -5,8 +5,8 @@ services:
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
-      LASTFM_API_KEY: {{ yourlastfm_lastfm_api_key }}
-      LASTFM_USERNAME: {{ lastfm_username }}
+      LASTFM_API_KEY: {{ yourlastfm.lastfm_api_key }}
+      LASTFM_USERNAME: {{ lastfm.username }}
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:1533/', timeout=4)"]
       interval: 30s
@@ -16,7 +16,7 @@ services:
     hostname: {{ id }}-yourlastfm
     image: {{ requested_image_version['yourlastfm'] }}
     ports:
-      - {{ port_yourlastfm }}:1533
+      - {{ yourlastfm.port }}:1533
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/data:/app/data

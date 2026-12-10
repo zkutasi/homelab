@@ -3,26 +3,26 @@ services:
     container_name: urbackup-client
     environment:
       - TZ={{ timezone }}
-      - URBACKUP_SERVER_NAME={{ backupserver_hostname }}
+      - URBACKUP_SERVER_NAME={{ backup.backupserver_hostname }}
       - URBACKUP_CLIENT_NAME={{ id }}
-      - URBACKUP_CLIENT_AUTHKEY={{ urbackup_authkey }}
+      - URBACKUP_CLIENT_AUTHKEY={{ urbackup.authkey }}
     hostname: {{ id }}-urbackup-client
     image: {{ requested_image_version['urbackup-client'] }}
-{% if docker_compose_ipv6 %}
+{% if docker.compose_ipv6 %}
     networks:
       - urbackup-client-network
 {% endif %}
     ports:
-      - {{ port_urbackup_client_fileserver }}:35621/udp
-      - {{ port_urbackup_client_discovery }}:35622/udp
-      - {{ port_urbackup_client_commands }}:35623/udp
+      - {{ urbackup.port_client_fileserver }}:35621/udp
+      - {{ urbackup.port_client_discovery }}:35622/udp
+      - {{ urbackup.port_client_commands }}:35623/udp
     restart: unless-stopped
     volumes:
-{% for folder in backupfolders %}
+{% for folder in backup.backupfolders %}
       - {{ folder }}:/backup{{ folder }}:ro
 {% endfor %}
 
-{% if docker_compose_ipv6 %}
+{% if docker.compose_ipv6 %}
 networks:
   urbackup-client-network:
     enable_ipv6: true

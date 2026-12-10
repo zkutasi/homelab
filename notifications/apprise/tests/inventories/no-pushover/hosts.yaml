@@ -2,9 +2,11 @@
 # application only
 all:
   vars:
-    apprise_api_hostname: apprise.kubernetes.example.com
-    apprise_target_key: homelab
-    gotify_default_user_pass: test-gotify-password
+    apprise:
+      api_hostname: apprise.kubernetes.example.com
+      target_key: homelab
+    gotify:
+      default_user_pass: test-gotify-password
   hosts:
     host01:
       id: host01

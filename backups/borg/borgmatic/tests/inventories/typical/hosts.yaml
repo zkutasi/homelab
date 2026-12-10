@@ -1,15 +1,18 @@
 # The usual setup: a backup client sending its folders to the BorgWarehouse server, IPv6 off
 all:
   vars:
-    backupserver_hostname: backup.home.example.com
-    port_borgwarehouse: 3001
-    port_borgwarehouse_ssh: 2222
-    borgwarehouse_cronjob_key: test-cronjob-key
-    borgmatic_encryption_passphrase: test-passphrase
-    backup_cron: 0 2 * * *
-    backupfolders:
-      - /home
-      - /etc
+    backup:
+      backupserver_hostname: backup.home.example.com
+      cron: 0 2 * * *
+      backupfolders:
+        - /home
+        - /etc
+    borgwarehouse:
+      port: 3001
+      port_ssh: 2222
+      cronjob_key: test-cronjob-key
+    borgmatic:
+      encryption_passphrase: test-passphrase
 backupserver:
   hosts:
     host01:

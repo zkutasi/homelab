@@ -30,17 +30,17 @@ On Synology, Docker and Docker Compose come from DSM (Container Manager); only s
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_docker_daemon_metrics|all|M|The host port of the Docker daemon metrics endpoint|
-    |docker_cli_path|host|M|The path of the docker CLI on the host (e.g. `/usr/bin/docker`; elsewhere on Synology devices, where it is not on the PATH)|
-    |docker_compose_files_group|host|O|The group (name or GID) of the folders and files created for Docker apps on the host. Default is the Ansible user's primary group, the one the containers run with|
-    |docker_compose_files_owner|host|O|The owner (user name or UID) of the folders and files created for Docker apps on the host. Default is the Ansible user|
-    |docker_compose_ipv6|host|O|Whether Docker Apps that support it get their own IPv6-enabled network on the host. Each such App then also needs its own IPv6 subnet variable set. Default is false|
+    |docker.port_daemon_metrics|all|M|The host port of the Docker daemon metrics endpoint|
+    |docker.cli_path|host|M|The path of the docker CLI on the host (e.g. `/usr/bin/docker`; elsewhere on Synology devices, where it is not on the PATH)|
+    |docker.compose_files_group|host|O|The group (name or GID) of the folders and files created for Docker apps on the host. Default is the Ansible user's primary group, the one the containers run with|
+    |docker.compose_files_owner|host|O|The owner (user name or UID) of the folders and files created for Docker apps on the host. Default is the Ansible user|
+    |docker.compose_ipv6|host|O|Whether Docker Apps that support it get their own IPv6-enabled network on the host. Each such App then also needs its own IPv6 subnet variable set. Default is false|
     |docker_compose_rootdir|host|M|The folder on the host under which each Docker App gets its own folder (e.g. `"{{ ansible_user_dir }}/docker-compose"`)|
-    |docker_data_root|host|O|The folder where docker stores its data. Default is /var/lib/docker (`/volume1/@docker` on Synology devices)|
-    |docker_docker_group_id|host|M|The group ID (GID) of the `docker` group on the host, see `getent group docker`|
+    |docker.data_root|host|O|The folder where docker stores its data. Default is /var/lib/docker (`/volume1/@docker` on Synology devices)|
+    |docker.docker_group_id|host|M|The group ID (GID) of the `docker` group on the host, see `getent group docker`|
     |docker_ipv6_ula_subnet|host|M|The IPv6 ULA subnet for the default docker bridge network (e.g. `fd00:dead:beef::/48`)|
-    |docker_is_slave_mount_allowed|host|O|Whether the host allows mounting `/` into containers with slave propagation (`rslave`). Default is true; set it to false on hosts that do not support it (e.g. Synology devices)|
-    |docker_with_sudo|host|M|Whether docker requires sudo to be executed (`false` once sudoless docker is set up)|
+    |docker.is_slave_mount_allowed|host|O|Whether the host allows mounting `/` into containers with slave propagation (`rslave`). Default is true; set it to false on hosts that do not support it (e.g. Synology devices)|
+    |docker.with_sudo|host|M|Whether docker requires sudo to be executed (`false` once sudoless docker is set up)|
 
 ### Deploy the app
 

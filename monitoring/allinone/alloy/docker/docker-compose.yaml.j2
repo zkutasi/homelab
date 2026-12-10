@@ -1,10 +1,10 @@
 services:
-{% if alloy_beyla_geoip_enabled | default(false) %}
+{% if alloy.beyla_geoip_enabled | default(false) %}
   geoipupdate:
     container_name: alloy-geoipupdate
     environment:
-      GEOIPUPDATE_ACCOUNT_ID: {{ geoip_account_id }}
-      GEOIPUPDATE_LICENSE_KEY: {{ geoip_license_key }}
+      GEOIPUPDATE_ACCOUNT_ID: {{ geoip.account_id }}
+      GEOIPUPDATE_LICENSE_KEY: {{ geoip.license_key }}
       GEOIPUPDATE_EDITION_IDS: "GeoLite2-City GeoLite2-Country GeoLite2-ASN"
       TZ: {{ timezone }}
     hostname: {{ id }}-alloy-geoipupdate
@@ -22,7 +22,7 @@ services:
     container_name: alloy
     environment:
       TZ: {{ timezone }}
-{% if alloy_beyla_geoip_enabled | default(false) %}
+{% if alloy.beyla_geoip_enabled | default(false) %}
       BEYLA_LOG_LEVEL: DEBUG
       BEYLA_GEOIP_CACHE_LEN: 512
       BEYLA_GEOIP_CACHE_TTL: "1h"
@@ -37,26 +37,26 @@ services:
       start_period: 30s
     hostname: {{ id }}-alloy
     image: {{ requested_image_version['alloy'] }}
-{% if alloy_beyla_enabled | default(false) %}
+{% if alloy.beyla_enabled | default(false) %}
     pid: host
     network_mode: host
     privileged: true
 {% else %}
     ports:
-      - {{ port_alloy }}:12345
+      - {{ alloy.port }}:12345
 {% endif %}
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config/config.alloy:/etc/alloy/config.alloy
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/data:/var/lib/alloy/data
-{% if alloy_beyla_geoip_enabled | default(false) %}
+{% if alloy.beyla_geoip_enabled | default(false) %}
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/geoipupdate/data/:/geoip:ro
 {% endif %}
       - /:/rootfs:ro
       - /run:/run:ro
       - /var/log:/var/log:ro
       - /sys:/sys:ro
-{% if alloy_monitor_containers | default(true) %}
-      - {{ docker_data_root }}:/var/lib/docker/:ro
+{% if alloy.monitor_containers | default(true) %}
+      - {{ docker.data_root }}:/var/lib/docker/:ro
 {% endif %}
       - /run/udev/data:/run/udev/data:ro

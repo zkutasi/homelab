@@ -1,6 +1,8 @@
 # The usual setup: the app key and the SNMPv3 passphrases, discovering the base inventory's subnet
 all:
   vars:
-    librenms_appkey: base64:dGVzdC1sYXJhdmVsLWFwcC1rZXktMDAwMDAwMDAwMDA=
-    snmp_auth_pass: test-snmp-auth-pass
-    snmp_priv_pass: test-snmp-priv-pass
+    librenms:
+      appkey: base64:dGVzdC1sYXJhdmVsLWFwcC1rZXktMDAwMDAwMDAwMDA=
+    snmp:
+      auth_pass: test-snmp-auth-pass
+      priv_pass: test-snmp-priv-pass

@@ -24,8 +24,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_portracker|all|M|The host port of the Portracker agents|
-    |portracker_hostname|all|M|The URL of the central Portracker, which the peers communicate with|
+    |portracker.port|all|M|The host port of the Portracker agents|
+    |portracker.hostname|all|M|The URL of the central Portracker, which the peers communicate with|
 
 ### Deploy the central UI
 

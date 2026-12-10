@@ -47,6 +47,6 @@ Variables that are shared more widely than this group of Apps are not listed her
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |music_mounts|host|O|The folders to mount into the container for music|
-    |music_mounts.from||M|The folder on the host|
-    |music_mounts.to||M|Where the folder appears inside the container, under its music folder (e.g. `library`)|
+    |mounts.music|host|O|The folders to mount into the container for music|
+    |mounts.music.from||M|The folder on the host|
+    |mounts.music.to||M|Where the folder appears inside the container, under its music folder (e.g. `library`)|

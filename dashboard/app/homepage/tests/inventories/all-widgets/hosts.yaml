@@ -1,32 +1,44 @@
 # Every widget branch: a service of each widget's name (PeaNUT's per host, with its own UPS), with every credential set
 all:
   vars:
-    homepage_allowed_hosts: 192.0.2.10:3000
-    port_homepage: 3000
     contour_endpoints:
       - metadata:
           annotations: {}
         spec:
           virtualhost:
             fqdn: gatus.kubernetes.example.com
-    grimmory_username: test-user
-    grimmory_password: test-password
-    emby_admin_username: test-user
-    emby_admin_password: test-emby-password
-    immich_api_key: test-immich-key
-    jellyfin_admin_username: test-user
-    jellyfin_admin_password: test-jellyfin-password
-    kopia_server_username: test-user
-    kopia_server_password: test-password
-    netalertx_api_token: test-netalertx-token
-    omv_username: test-user
-    omv_password: test-password
-    pihole_apikey: test-pihole-key
-    port_pihole_webui_https: 8443
-    plex_token: test-plex-token
-    speedtest_tracker_api_key: test-speedtest-key
-    urbackup_username: test-user
-    urbackup_password: test-password
+    homepage:
+      allowed_hosts: 192.0.2.10:3000
+      port: 3000
+    grimmory:
+      username: test-user
+      password: test-password
+    emby:
+      admin_username: test-user
+      admin_password: test-emby-password
+    immich:
+      api_key: test-immich-key
+    jellyfin:
+      admin_username: test-user
+      admin_password: test-jellyfin-password
+    kopia:
+      server_username: test-user
+      server_password: test-password
+    netalertx:
+      api_token: test-netalertx-token
+    omv:
+      username: test-user
+      password: test-password
+    pihole:
+      apikey: test-pihole-key
+      port_webui_https: 8443
+    plex:
+      token: test-plex-token
+    speedtest_tracker:
+      api_key: test-speedtest-key
+    urbackup:
+      username: test-user
+      password: test-password
 dashboard:
   hosts:
     host01:
@@ -36,8 +48,6 @@ dashboard:
         vendorid: "0001"
         productid: "0002"
         desc: Test UPS
-      qbittorrent_username: test-user
-      qbittorrent_password: test-password
       exposed_services:
         - name: grimmory
           backend_port:
@@ -110,3 +120,6 @@ dashboard:
             http:
               - 8000
           proxy_url_prefix: urbackup
+      qbittorrent:
+        username: test-user
+        password: test-password

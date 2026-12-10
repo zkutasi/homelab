@@ -1,17 +1,17 @@
-qbittorrent_username:
+qbittorrent.username:
   required: true
   type: string
   description: The qBittorrent WebUI username
-qbittorrent_password:
+qbittorrent.password:
   required: true
   type: string
   description: The qBittorrent WebUI password
-port_qbittorrent:
+qbittorrent.port:
   required: true
   type: int
   format: port
   description: The host port of the qBittorrent web UI and API
-qbittorrent_extra_mounts:
+qbittorrent.extra_mounts:
   required: false
   level: host
   type: list
@@ -26,7 +26,7 @@ qbittorrent_extra_mounts:
       type: string
       description: Where the folder appears inside the container
   description: A list of extra folders to mount into the container, to transfer data from/to
-docker_ipv6_ipam_subnet_qbittorrent_nox:
+qbittorrent.docker_ipv6_ipam_subnet:
   required: false
   level: host
   type: string

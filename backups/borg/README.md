@@ -42,15 +42,15 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |borgwarehouse_cronjob_key|all|M|A Secret key generated via `openssl rand -base64 32` for example|
-    |port_borgwarehouse_ssh|all|M|The SSH port the borg server will listen on, on the backupserver host|
-    |borgmatic_encryption_passphrase|all|M|The encryption passphrase of the Borg repositories|
-    |borgwarehouse_api_key|all|M|An API token generated on the BorgWarehouse UI, to access its REST API|
-    |port_borgwarehouse|all|M|The host port of the BorgWarehouse web UI and API|
-    |borgwarehouse_alert|host|O|The amount of seconds borgwarehouse shall alert after the last backup. Default is 604800 (7 days).|
-    |borgwarehouse_storage_size|host|O|The size of the storage quota. Default is 10 GB.|
-    |docker_ipv6_ipam_subnet_borgmatic|host|O|An IPv6 subnet ending in `::` for the Borgmatic docker network (e.g. `fd00:10::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
-    |docker_ipv6_ipam_subnet_borgwarehouse|host|O|The same, for the Borgwarehouse docker network|
+    |borgwarehouse.cronjob_key|all|M|A Secret key generated via `openssl rand -base64 32` for example|
+    |borgwarehouse.port_ssh|all|M|The SSH port the borg server will listen on, on the backupserver host|
+    |borgmatic.encryption_passphrase|all|M|The encryption passphrase of the Borg repositories|
+    |borgwarehouse.api_key|all|M|An API token generated on the BorgWarehouse UI, to access its REST API|
+    |borgwarehouse.port|all|M|The host port of the BorgWarehouse web UI and API|
+    |borgwarehouse.alert|host|O|The amount of seconds borgwarehouse shall alert after the last backup. Default is 604800 (7 days).|
+    |borgwarehouse.storage_size|host|O|The size of the storage quota. Default is 10 GB.|
+    |borgmatic.docker_ipv6_ipam_subnet|host|O|An IPv6 subnet ending in `::` for the Borgmatic docker network (e.g. `fd00:10::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
+    |borgwarehouse.docker_ipv6_ipam_subnet|host|O|The same, for the Borgwarehouse docker network|
 
 ### Deploy Borgwarehouse (GUI)
 
@@ -70,7 +70,7 @@ When finished go to the Borgwarehouse UI and
 
 1. Log in with admin/admin
 2. Go to the Admin page (top right corner) -> Account -> Integrations -> Generate token. Be sure to set the proper rights to the token
-3. Place the generated token into your inventory as `borgwarehouse_api_key` into the `all` group_vars file
+3. Place the generated token into your inventory as `borgwarehouse.api_key` into the `all` group_vars file
 
 ### Configure Borgwarehouse
 
@@ -146,7 +146,7 @@ docker exec -ti borgmatic borgmatic compact --progress
   - The default port 22 for the SSH cannot work as it would require privilege. This is handled by the playbooks.
   - On Synology, there is a weird issue: SSHd will log this `Fatal glibc error: cannot get entropy for arc4random`. Which means that the built in SSHd wants to use a kernel feature not present on this particular host. The solution was to rebuild the docker image using the Bullseye version of Debian instead of the Bookworm. This rolls back the `glibc` version to one that still has the old ways of generating random numbers.
   - If IPv6 is required, one needs to set the `HOSTNAME=::` environment variable, this will bind to the IPv6 address on the NextJS UI app. This is handled by the playbooks.
-  - `borgwarehouse_api_key` stays a manual step: BorgWarehouse's API generates a token and returns it only once, so a playbook couldn't create it idempotently without keeping it outside the inventory.
+  - `borgwarehouse.api_key` stays a manual step: BorgWarehouse's API generates a token and returns it only once, so a playbook couldn't create it idempotently without keeping it outside the inventory.
 - Borgmatic
   - It is mandatory to have at least 1GB of RAM on the hosts, otherwise even the repo init will be potentially OOMKilled
   - It is required for each client to have its own public key in the backupserver's `authorized_keys` and also the backupserver's host key in its own `known_hosts` file. This is handled by the playbooks

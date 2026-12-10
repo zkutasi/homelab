@@ -2,17 +2,21 @@
 # the host turns one off; a host without aliases gets no endpoint
 all:
   vars:
-    port_gatus: 8080
-    ddns_hostname: home.example.com
+    gatus:
+      port: 8080
+    ddns:
+      hostname: home.example.com
   hosts:
     host03:
-      ddns_aliases:
-        - vps
+      ddns:
+        aliases:
+          - vps
     host04:
-      ddns_ipv6: false
-      ddns_aliases:
-        - backup
-        - files
+      ddns:
+        ipv6: false
+        aliases:
+          - backup
+          - files
 networkmonitoring:
   hosts:
     host01:

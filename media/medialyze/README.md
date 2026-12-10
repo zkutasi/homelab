@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_medialyze|all|M|The host port of the Medialyze web UI|
+    |medialyze.port|all|M|The host port of the Medialyze web UI|
     |fstab_entries|host|O|A list of network shares to mount on the host. Medialyze sees each network share read-only under `/media`|
     |fstab_entries.src||M|The source of the share (e.g. `nas.home:/export/media`)|
     |fstab_entries.path||M|The local mount point|

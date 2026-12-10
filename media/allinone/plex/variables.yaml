@@ -1,18 +1,18 @@
-plex_token:
+plex.token:
   required: false
   type: string
   description: The Plex authentication token (X-Plex-Token) of the server
-port_plex_http:
+plex.port_http:
   required: false
   type: int
   format: port
   description: The port of the Plex web UI (32400 by default)
-port_tautulli:
+tautulli.port:
   required: true
   type: int
   format: port
   description: The host port of the Tautulli web UI
-plex_plexignores:
+plex.plexignores:
   required: false
   level: host
   type: list

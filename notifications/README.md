@@ -24,6 +24,6 @@ Variables that are shared more widely than this group of Apps are not listed her
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |apprise_api_hostname|all|M|The Apprise API hostname to configure the notification architecture with|
-    |apprise_target_key|all|M|The apprise endpoint that identifies the configuration to use for the whole notification pipeline|
-    |pushover_token|host|O|The app token for Pushover to identify the host in the notifications|
+    |apprise.api_hostname|all|M|The Apprise API hostname to configure the notification architecture with|
+    |apprise.target_key|all|M|The apprise endpoint that identifies the configuration to use for the whole notification pipeline|
+    |pushover.token|host|O|The app token for Pushover to identify the host in the notifications|

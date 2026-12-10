@@ -18,9 +18,9 @@ services:
     hostname: {{ id }}-borgitory
     image: {{ requested_image_version['borgitory'] }}
     ports:
-      - {{ port_borgitory }}:8000
+      - {{ borgitory.port }}:8000
     restart: unless-stopped
     user: "{{ ansible_user_uid }}:{{ ansible_user_gid }}"
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/data:/app/data
-      - {{ backups_folder }}/borg:/repos
+      - {{ backup.backupserver_backups_folder }}/borg:/repos

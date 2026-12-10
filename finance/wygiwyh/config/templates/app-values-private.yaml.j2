@@ -1,16 +1,16 @@
 cnpg:
   main:
-    password: {{ wygiwyh_database_password }}
+    password: {{ wygiwyh.database_password }}
 workload:
   main:
     podSpec:
       containers:
         main:
           env:
-            ADMIN_EMAIL: {{ wygiwyh_admin_email }}
-            ADMIN_PASSWORD: {{ wygiwyh_admin_password }}
-            DJANGO_ALLOWED_HOSTS: {{ wygiwyh_url }}
-            SECRET_KEY: {{ wygiwyh_secret_key }}
-            URL: https://{{ wygiwyh_url }}
+            ADMIN_EMAIL: {{ wygiwyh.admin_email }}
+            ADMIN_PASSWORD: {{ wygiwyh.admin_password }}
+            DJANGO_ALLOWED_HOSTS: {{ wygiwyh.url }}
+            SECRET_KEY: {{ wygiwyh.secret_key }}
+            URL: https://{{ wygiwyh.url }}
 
 TZ: "{{ timezone }}"

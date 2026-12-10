@@ -1,4 +1,4 @@
-expenseowl_database_password:
+expenseowl.database_password:
   required: true
   type: string
   description: The Postgres database password

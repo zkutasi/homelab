@@ -1,6 +1,6 @@
-{% set registries = cup_registries | default({}) %}
-{% set control_server = cup_control_server | default('') %}
-{% set servers = cup_servers | default({}) %}
+{% set registries = cup.registries | default({}) %}
+{% set control_server = cup.control_server | default('') %}
+{% set servers = cup.servers | default({}) %}
 {
 {% if registries | length > 0 %}
   "registries": {

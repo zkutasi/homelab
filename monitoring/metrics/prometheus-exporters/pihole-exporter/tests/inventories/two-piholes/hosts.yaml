@@ -1,12 +1,14 @@
 # Both Pi-holes exported: the secondary's hostname and API key are listed after the primary's
 all:
   vars:
-    pihole_apikey: test-pihole-apikey
-    pihole_secondary_apikey: test-secondary-apikey
-    port_pihole_exporter: 9617
-    port_pihole_webui_https: 8453
-    pihole_hostname: 192.0.2.53
-    pihole_secondary_hostname: 192.0.2.54
+    pihole:
+      apikey: test-pihole-apikey
+      secondary_apikey: test-secondary-apikey
+      port_webui_https: 8453
+      hostname: 192.0.2.53
+      secondary_hostname: 192.0.2.54
+    pihole_exporter:
+      port: 9617
 dnsserver:
   hosts:
     host01:

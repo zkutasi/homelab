@@ -1,4 +1,4 @@
-port_medialyze:
+medialyze.port:
   required: true
   type: int
   format: port

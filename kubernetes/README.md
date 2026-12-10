@@ -57,8 +57,8 @@ Variables that are shared more widely than this group of Apps are not listed her
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |kubernetes_ingress_ips|all|M|The list of IP addresses handed out to the services exposed from the Kubernetes cluster|
-    |kubernetes_internal_domain|all|M|The domain suffix of the services exposed from the Kubernetes cluster (e.g. `kubernetes.home`)|
+    |kubernetes.ingress_ips|all|M|The list of IP addresses handed out to the services exposed from the Kubernetes cluster|
+    |kubernetes.internal_domain|all|M|The domain suffix of the services exposed from the Kubernetes cluster (e.g. `kubernetes.home`)|
 
 ## Extra settings
 

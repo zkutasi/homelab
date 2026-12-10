@@ -2,22 +2,22 @@ app:
   api_logging: true
 
 targets:
-{% if plex_token is defined %}
+{% if plex.token is defined %}
   my_plex:
     type: "plex"
-    url: "https://plex.{{ reverseproxy_internal_domain }}:443"
-    token: "{{ plex_token }}"
+    url: "https://plex.{{ reverseproxy.internal_domain }}:443"
+    token: "{{ plex.token }}"
     request:
       insecure: true
     rewrite:
       - from: "-hdd0[1-8]"
         to: ""
 {% endif %}
-{% if emby_admin_username is defined %}
+{% if emby.admin_username is defined %}
 
   my_emby:
     type: "emby"
-    url: "https://emby.{{ reverseproxy_internal_domain }}:443"
+    url: "https://emby.{{ reverseproxy.internal_domain }}:443"
     token: "{{ autopulse_emby_apikey }}"
     request:
       insecure: true
@@ -25,11 +25,11 @@ targets:
       - from: "-hdd0[1-8]"
         to: ""
 {% endif %}
-{% if jellyfin_admin_password is defined %}
+{% if jellyfin.admin_password is defined %}
 
   my_jellyfin:
     type: "jellyfin"
-    url: "https://jellyfin.{{ reverseproxy_internal_domain }}:443"
+    url: "https://jellyfin.{{ reverseproxy.internal_domain }}:443"
     token: "{{ autopulse_jellyfin_apikey }}"
     request:
       insecure: true

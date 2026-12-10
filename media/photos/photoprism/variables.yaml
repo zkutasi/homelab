@@ -1,16 +1,16 @@
-photoprism_db_password:
+photoprism.db_password:
   required: true
   type: string
   description: The password for the MariaDB
-photoprism_db_root_password:
+photoprism.db_root_password:
   required: true
   type: string
   description: The root password for the MariaDB
-photoprism_admin_password:
+photoprism.admin_password:
   required: true
   type: string
   description: The initial Admin password for the app
-port_photoprism:
+photoprism.port:
   required: true
   type: int
   format: port

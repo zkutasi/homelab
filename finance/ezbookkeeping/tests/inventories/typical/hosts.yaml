@@ -1,4 +1,5 @@
 # The usual setup: the database password
 all:
   vars:
-    ezbookkeeping_database_password: test-database-password
+    ezbookkeeping:
+      database_password: test-database-password

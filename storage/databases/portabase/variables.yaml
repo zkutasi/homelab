@@ -1,40 +1,40 @@
-portabase_url:
+portabase.url:
   required: true
   type: string
   format: url
   example: https://portabase.kubernetes.example.com
   description: The URL to access Portabase on
-portabase_secret:
+portabase.secret:
   required: true
   type: string
   description: A randomly generated secret, e.g. from `openssl rand -hex 32`
-portabase_admin_email:
+portabase.admin_email:
   required: true
   type: string
   format: email
   description: The e-mail address of Portabase's admin user (the first account made on its UI), with which the playbooks create or reuse the agent, the organization, the storage channels and the project
-portabase_admin_password:
+portabase.admin_password:
   required: true
   type: string
   description: The password of Portabase's admin user
-portabase_agent_name:
+portabase.agent_name:
   required: false
   type: string
   description: The name of the agent next to the central UI, created if missing. Default is Agent
-portabase_organization_name:
+portabase.organization_name:
   required: false
   type: string
   description: The organization the agent, the storage channels and the project belong to, created if missing. Default is Default Organization, which every install has
-portabase_project_name:
+portabase.project_name:
   required: false
   type: string
   description: The project the agent's databases are added to, created if missing. Default is Homelab
-portabase_backup_cron:
+portabase.backup_cron:
   required: false
   type: string
   example: 00 02 * * *
   description: The project's backup schedule, a cron expression. Default is `00 02 * * *`, daily at 2:00
-portabase_retention:
+portabase.retention:
   required: false
   type: map
   fields:
@@ -77,7 +77,7 @@ portabase_retention:
           description: Yearly backups kept, for `gfs`
       description: The grandfather-father-son counts
   description: 'The project''s backup retention. Default is `days`, 30 days, with the counts 7 and GFS 0/7/4/12/3 kept for a later switch of `type`'
-portabase_storage_channels:
+portabase.storage_channels:
   required: false
   type: list
   fields:
@@ -96,15 +96,15 @@ portabase_storage_channels:
       example: '{endPointUrl: s3.example.com, port: 443, ssl: true, bucketName: portabase, accessKey: ..., secretKey: ...}'
       description: 'The provider''s settings, as Portabase''s API takes them (for `s3`: `endPointUrl` without the scheme, `port`, `ssl`, `bucketName`, `accessKey`, `secretKey`, optional `region`). Used only when the channel is created'
   description: The storage channels, created if missing, shared with the organization and all used by the project's storage policy. If not set, the project gets no storage channel
-grimmory_db_user_password:
+grimmory.db_user_password:
   from: media/books/grimmory
   required: false
   note: If not set, that database is not configured in Portabase
-paperless_ngx_db_password:
+paperless_ngx.db_password:
   from: documents/paperless-ngx
   required: false
   note: If not set, that database is not configured in Portabase
-wygiwyh_database_password:
+wygiwyh.database_password:
   from: finance/wygiwyh
   required: false
   note: If not set, that database is not configured in Portabase

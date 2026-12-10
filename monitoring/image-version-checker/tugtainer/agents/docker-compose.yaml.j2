@@ -5,11 +5,11 @@ services:
       - PUID={{ ansible_user_uid }}
       - PGID={{ ansible_user_gid }}
       - TZ={{ timezone }}
-      - AGENT_SECRET={{ tugtainer_agent_secret }}
+      - AGENT_SECRET={{ tugtainer.agent_secret }}
     hostname: {{ id }}-tugtainer
     image: {{ requested_image_version['tugtainer'] }}
     ports:
-      - {{ port_tugtainer_agent }}:8001
+      - {{ tugtainer.port_agent }}:8001
     restart: unless-stopped
     volumes:
       - {{ docker_socket_path }}:/var/run/docker.sock:ro

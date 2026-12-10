@@ -3,7 +3,6 @@
 # as k8s; and a Kubernetes proxy with its health endpoint
 all:
   vars:
-    gatus_database_password: test-database-password
     contour_endpoints:
       - metadata:
           annotations:
@@ -11,6 +10,8 @@ all:
         spec:
           virtualhost:
             fqdn: linkding.kubernetes.example.com
+    gatus:
+      database_password: test-database-password
   hosts:
     host01:
       ansible_host: 192.0.2.11

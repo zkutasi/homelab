@@ -22,12 +22,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |bookorbit_app_url|all|M|The full URL the app is reached on (e.g. `https://bookorbit.example.home`)|
-    |bookorbit_bootstrap_token|all|M|A randomly generated token for the one-time setup wizard, e.g. from `openssl rand -hex 32`|
-    |bookorbit_jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
-    |bookorbit_postgres_password|all|M|The DB password|
-    |port_bookorbit|all|M|The host port of the BookOrbit web UI|
-    |port_bookorbit_postgres|all|M|The host port of the BookOrbit PostgreSQL database|
+    |bookorbit.app_url|all|M|The full URL the app is reached on (e.g. `https://bookorbit.example.home`)|
+    |bookorbit.bootstrap_token|all|M|A randomly generated token for the one-time setup wizard, e.g. from `openssl rand -hex 32`|
+    |bookorbit.jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
+    |bookorbit.postgres_password|all|M|The DB password|
+    |bookorbit.port|all|M|The host port of the BookOrbit web UI|
+    |bookorbit.port_postgres|all|M|The host port of the BookOrbit PostgreSQL database|
 
 ### Deploy the app
 

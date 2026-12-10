@@ -24,9 +24,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_nut_exporter|all|M|The host port of the NUT exporter metrics endpoint|
-    |nut_server_monitoring_username|host|M|The username of the NUT monitoring user (monuser)|
-    |nut_server_monitoring_password|host|M|The password of the NUT monitoring user|
+    |nut_exporter.port|all|M|The host port of the NUT exporter metrics endpoint|
+    |nutserver.monitoring_username|host|M|The username of the NUT monitoring user (monuser)|
+    |nutserver.monitoring_password|host|M|The password of the NUT monitoring user|
     |ups|host|O|If the host has a UPS attached, create this mapping. Its `desc` labels the UPS metrics (default UPS)|
     |ups.name||M|The name of the UPS to identify|
     |ups.driver||M|The USB driver to use. Use nut-scanner to discover the value required.|

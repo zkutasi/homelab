@@ -22,8 +22,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |checkmate_jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
-    |checkmate_url|all|M|The full URL the app is reached on (e.g. `https://checkmate.example.home`)|
+    |checkmate.jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
+    |checkmate.url|all|M|The full URL the app is reached on (e.g. `https://checkmate.example.home`)|
 
 ### Deploy the app
 

@@ -27,6 +27,6 @@ spec:
         - Content-Length
         - Content-Range
       maxAge: "10m"  # preflight requests can be cached for 10 minutes.
-    fqdn: linkding.{{ kubernetes_internal_domain }}
+    fqdn: linkding.{{ kubernetes.internal_domain }}
     tls:
       secretName: linkding-cert-secret

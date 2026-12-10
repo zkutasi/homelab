@@ -14,7 +14,7 @@ services:
     hostname: {{ id }}-medialyze
     image: {{ requested_image_version['medialyze'] }}
     ports:
-      - {{ port_medialyze }}:8080
+      - {{ medialyze.port }}:8080
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config:/config

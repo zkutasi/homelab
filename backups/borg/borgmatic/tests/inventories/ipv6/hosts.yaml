@@ -1,15 +1,19 @@
 # The client's own IPv6-enabled network, with its subnet
 all:
   vars:
-    backupserver_hostname: backup.home.example.com
-    port_borgwarehouse: 3001
-    port_borgwarehouse_ssh: 2222
-    borgwarehouse_cronjob_key: test-cronjob-key
-    borgmatic_encryption_passphrase: test-passphrase
-    backupfolders:
-      - /home
-    docker_compose_ipv6: true
-    docker_ipv6_ipam_subnet_borgmatic: fd00:db8:10::/64
+    backup:
+      backupserver_hostname: backup.home.example.com
+      backupfolders:
+        - /home
+    borgwarehouse:
+      port: 3001
+      port_ssh: 2222
+      cronjob_key: test-cronjob-key
+    borgmatic:
+      encryption_passphrase: test-passphrase
+      docker_ipv6_ipam_subnet: fd00:db8:10::/64
+    docker:
+      compose_ipv6: true
 backupserver:
   hosts:
     host01:

@@ -14,7 +14,7 @@
     rest_api_method: "POST"
     rest_api_run_in_check_mode: true
     rest_api_data:
-      password: "{{ pihole_password }}"
+      password: "{{ pihole.password }}"
     rest_api_body_format: "json"
 - name: Get the custom CNAME entries
   hosts: controlserver

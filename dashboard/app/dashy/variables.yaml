@@ -1,4 +1,4 @@
-port_dashy:
+dashy.port:
   required: true
   type: int
   format: port

@@ -1,17 +1,17 @@
-grimmory_db_root_password:
+grimmory.db_root_password:
   required: true
   type: string
   description: The DB root password
-grimmory_db_user_password:
+grimmory.db_user_password:
   required: true
   type: string
   description: The DB user password
-port_grimmory:
+grimmory.port:
   required: true
   type: int
   format: port
   description: The host port of the Grimmory web UI
-port_grimmory_mariadb:
+grimmory.port_mariadb:
   required: true
   type: int
   format: port

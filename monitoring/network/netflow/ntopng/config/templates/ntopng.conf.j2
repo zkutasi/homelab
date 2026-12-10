@@ -1,4 +1,4 @@
 --community=
---interface={{ ntopng_interface }}
---local-networks={{ network_subnet }}
---redis=127.0.0.1:{{ port_ntopng_redis }}:{{ ntopng_redis_password }}
+--interface={{ ntopng.interface }}
+--local-networks={{ network.subnet }}
+--redis=127.0.0.1:{{ ntopng.port_redis }}:{{ ntopng.redis_password }}

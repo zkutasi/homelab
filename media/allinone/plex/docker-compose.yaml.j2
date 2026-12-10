@@ -67,7 +67,7 @@ services:
     hostname: {{ id }}-tautulli
     image: {{ requested_image_version['tautulli'] }}
     ports:
-      - {{ port_tautulli }}:8181
+      - {{ tautulli.port }}:8181
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/tautulli/config:/config

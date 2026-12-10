@@ -24,8 +24,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_glance|all|M|The host port of the Glance web UI|
-    |github_access_token|all|M|A GitHub personal access token of the user. Glance shows the GitHub releases with it|
+    |glance.port|all|M|The host port of the Glance web UI|
+    |github.access_token|all|M|A GitHub personal access token of the user. Glance shows the GitHub releases with it|
 
 ### Deploy the app
 

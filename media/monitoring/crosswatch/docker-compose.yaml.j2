@@ -8,7 +8,7 @@ services:
     hostname: {{ id }}-crosswatch
     image: {{ requested_image_version['crosswatch'] }}
     ports:
-      - {{ port_crosswatch }}:8787
+      - {{ crosswatch.port }}:8787
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config:/config

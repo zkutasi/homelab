@@ -22,10 +22,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |homelable_auth_username|all|M|The login username|
-    |homelable_auth_password|all|M|The login password|
-    |homelable_secret_key|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
-    |homelable_url|all|M|The full URL the app is reached on (e.g. `https://homelable.example.home`)|
+    |homelable.auth_username|all|M|The login username|
+    |homelable.auth_password|all|M|The login password|
+    |homelable.secret_key|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
+    |homelable.url|all|M|The full URL the app is reached on (e.g. `https://homelable.example.home`)|
 
 ### Deploy the app
 
@@ -49,4 +49,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Notable comments
 
-- Homelable takes only a bcrypt hash of the login password (`AUTH_PASSWORD_HASH`), so generate-configuration computes it from `homelable_auth_password`. The hash's salt comes from the username and the URL, so the values, and with them the pod, only change when one of the three does.
+- Homelable takes only a bcrypt hash of the login password (`AUTH_PASSWORD_HASH`), so generate-configuration computes it from `homelable.auth_password`. The hash's salt comes from the username and the URL, so the values, and with them the pod, only change when one of the three does.

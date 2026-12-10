@@ -26,8 +26,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |nutify_secret_key|all|M|A string of at least 32 characters to encrypt the database with, e.g. from `openssl rand -hex 32`|
-    |port_nutify_web|all|O|The port of the Nutify web UI (5050 by default)|
+    |nutify.secret_key|all|M|A string of at least 32 characters to encrypt the database with, e.g. from `openssl rand -hex 32`|
+    |nutify.port_web|all|O|The port of the Nutify web UI (5050 by default)|
 
 ### Deploy the app
 
@@ -53,6 +53,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 - I was unable to use the dockerized NUT Server, as for some yet unknown reason the USB device was not fully visible and I got the infamous `Can't claim USB device [XXXX:XXXX]@0/0/0: Entity not found`, although I mapped in the devices, used the cgroups and the Wizard was able to find my UPS. But then the config check part failed 100%. So I just use Nutify to scrape info from the Synology NUT Server, which works.
 - I have chosen `network_mode=host`, because otherwise I would need to give a very specific IP address to the Synology NUT Server as allowed remote hosts.
-- Nutify runs as a NUT network client of its host's NUT server (`ansible_host`, `port_nutserver`, the monitoring user, and the UPS from `ups.name`, or `ups` if not set, as on a Synology DSM NUT server), so it needs no USB devices.
+- Nutify runs as a NUT network client of its host's NUT server (`ansible_host`, `nutserver.port`, the monitoring user, and the UPS from `ups.name`, or `ups` if not set, as on a Synology DSM NUT server), so it needs no USB devices.
 - The configure playbook posts the connection to the setup wizard's own endpoint, then restarts Nutify, which reads its NUT configuration only at startup.
 - Its login is turned off (`DISABLE_AUTH`), because in 0.3.0 creating the first administrator fails on a missing CSRF token, from its own setup page too, so a new install can't get a login.

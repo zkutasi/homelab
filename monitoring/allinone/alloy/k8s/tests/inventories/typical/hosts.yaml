@@ -1,7 +1,8 @@
 # The usual setup: the cluster's Alloy scrapes the non-external Docker hosts and the Proxmox hosts, each once
 all:
   vars:
-    port_alloy: 12345
+    alloy:
+      port: 12345
   hosts:
     host01:
       id: host01

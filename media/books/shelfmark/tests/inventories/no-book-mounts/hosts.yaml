@@ -1,7 +1,8 @@
 # No book folders: only its own config folder is mounted
 all:
   vars:
-    port_shelfmark: 8084
+    shelfmark:
+      port: 8084
 books:
   hosts:
     host01:

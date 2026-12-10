@@ -28,9 +28,9 @@ Variables that are shared more widely than this group of Apps are not listed her
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_nutserver|all|M|The port of the NUT server|
-    |nut_server_monitoring_password|host|M|The password of the NUT monitoring user|
-    |nut_server_monitoring_username|host|M|The username of the NUT monitoring user (monuser)|
+    |nutserver.port|all|M|The port of the NUT server|
+    |nutserver.monitoring_password|host|M|The password of the NUT monitoring user|
+    |nutserver.monitoring_username|host|M|The username of the NUT monitoring user (monuser)|
     |ups|host|O|If the host has a UPS attached, create this mapping|
     |ups.name||M|The name of the UPS to identify|
     |ups.driver||M|The USB driver to use. Use nut-scanner to discover the value required.|

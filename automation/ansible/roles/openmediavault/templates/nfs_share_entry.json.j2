@@ -4,7 +4,7 @@
 {% endif %}
   "sharedfolderref": "{{ nfs_sharedfolderref }}",
   "mntentref": "{{ nfs_mountref }}",
-  "client": "{{ omv_nfs_allowed_clients}}",
+  "client": "{{ omv.nfs_allowed_clients}}",
   "options": "{{ nfs_accessmode }}",
   "comment": "{{ comment }}",
   "extraoptions": "subtree_check,insecure"

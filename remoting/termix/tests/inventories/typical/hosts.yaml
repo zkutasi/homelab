@@ -3,8 +3,9 @@
 # with a password
 all:
   vars:
-    port_termix: 8090
-    port_termix_guacd: 4822
+    termix:
+      port: 8090
+      port_guacd: 4822
 controlserver:
   hosts:
     host01:

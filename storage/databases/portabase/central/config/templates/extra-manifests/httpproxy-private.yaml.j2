@@ -33,6 +33,6 @@ spec:
         - Content-Length
         - Content-Range
       maxAge: "10m"  # preflight requests can be cached for 10 minutes.
-    fqdn: portabase.{{ kubernetes_internal_domain }}
+    fqdn: portabase.{{ kubernetes.internal_domain }}
     tls:
       secretName: portabase-cert-secret

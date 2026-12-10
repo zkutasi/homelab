@@ -2,7 +2,7 @@
   hosts: backupclient
   tasks:
     - name: Get remote server ssh fingerprints
-      ansible.builtin.command: "ssh-keyscan -p {{ port_borgwarehouse_ssh }} {{ backupserver_hostname }}"
+      ansible.builtin.command: "ssh-keyscan -p {{ borgwarehouse.port_ssh }} {{ backup.backupserver_hostname }}"
       changed_when: false
       check_mode: false
       environment:
@@ -29,9 +29,9 @@
   hosts: backupclient
   tasks:
     - name: Docker exec borgmatic init
-      become: "{{ docker_with_sudo }}"
+      become: "{{ docker.with_sudo }}"
       community.docker.docker_compose_v2_exec:
-        docker_cli: "{{ docker_cli_path }}"
+        docker_cli: "{{ docker.cli_path }}"
         project_src: "{{ docker_compose_rootdir }}/borgmatic"
         service: borgmatic
         command: borgmatic init -e repokey-blake2

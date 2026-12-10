@@ -7,11 +7,11 @@
   tasks:
     - name: Check whether the admin is registered
       ansible.builtin.uri:
-        url: "{{ scanopy_server_host }}/api/auth/check-email"
+        url: "{{ scanopy.server_host }}/api/auth/check-email"
         method: POST
         body_format: json
         body:
-          email: "{{ scanopy_admin_email }}"
+          email: "{{ scanopy.admin_email }}"
         validate_certs: false
       register: scanopy_admin_check
       retries: 6
@@ -25,7 +25,7 @@
       block:
         - name: Store the organization and site for the registration
           ansible.builtin.uri:
-            url: "{{ scanopy_server_host }}/api/auth/setup"
+            url: "{{ scanopy.server_host }}/api/auth/setup"
             method: POST
             body_format: json
             body:
@@ -40,14 +40,14 @@
           no_log: true
         - name: Register the admin
           ansible.builtin.uri:
-            url: "{{ scanopy_server_host }}/api/auth/register"
+            url: "{{ scanopy.server_host }}/api/auth/register"
             method: POST
             headers:
               Cookie: "{{ scanopy_setup.cookies_string }}"
             body_format: json
             body:
-              email: "{{ scanopy_admin_email }}"
-              password: "{{ scanopy_admin_password }}"
+              email: "{{ scanopy.admin_email }}"
+              password: "{{ scanopy.admin_password }}"
               terms_accepted: true
             validate_certs: false
           register: scanopy_register
@@ -58,12 +58,12 @@
           no_log: true
     - name: Log in
       ansible.builtin.uri:
-        url: "{{ scanopy_server_host }}/api/auth/login"
+        url: "{{ scanopy.server_host }}/api/auth/login"
         method: POST
         body_format: json
         body:
-          email: "{{ scanopy_admin_email }}"
-          password: "{{ scanopy_admin_password }}"
+          email: "{{ scanopy.admin_email }}"
+          password: "{{ scanopy.admin_password }}"
         validate_certs: false
       register: scanopy_login
       retries: 6
@@ -75,7 +75,7 @@
       when: not (ansible_check_mode and scanopy_admin_check.json.data.available)
     - name: Read the sites, credentials and daemons
       ansible.builtin.uri:
-        url: "{{ scanopy_server_host }}/api/v1/{{ item }}"
+        url: "{{ scanopy.server_host }}/api/v1/{{ item }}"
         headers:
           Cookie: "{{ scanopy_login.cookies_string }}"
         validate_certs: false
@@ -131,7 +131,7 @@
       no_log: true
     - name: Rotate the key of a known daemon that lost its stored copy
       ansible.builtin.uri:
-        url: "{{ scanopy_server_host }}/api/v1/daemon-api-keys/{{ scanopy_daemon.api_key_id }}/rotate"
+        url: "{{ scanopy.server_host }}/api/v1/daemon-api-keys/{{ scanopy_daemon.api_key_id }}/rotate"
         method: POST
         headers:
           Cookie: "{{ scanopy_server.scanopy_session_cookie }}"
@@ -145,7 +145,7 @@
       no_log: true
     - name: Provision a daemon the server doesn't know, with the local Docker socket
       ansible.builtin.uri:
-        url: "{{ scanopy_server_host }}/api/v1/daemons/provision"
+        url: "{{ scanopy.server_host }}/api/v1/daemons/provision"
         method: POST
         headers:
           Cookie: "{{ scanopy_server.scanopy_session_cookie }}"

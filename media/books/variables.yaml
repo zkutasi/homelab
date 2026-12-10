@@ -1,4 +1,4 @@
-books_mounts:
+mounts.books:
   required: false
   level: host
   type: list

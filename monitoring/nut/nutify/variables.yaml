@@ -1,8 +1,8 @@
-nutify_secret_key:
+nutify.secret_key:
   required: true
   type: string
   description: A string of at least 32 characters to encrypt the database with, e.g. from `openssl rand -hex 32`
-port_nutify_web:
+nutify.port_web:
   required: false
   type: int
   format: port

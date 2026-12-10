@@ -1,4 +1,4 @@
-discogs_user_token:
+discogs.user_token:
   required: false
   type: string
   description: The API token of the user's Discogs account
@@ -7,58 +7,58 @@ email_full:
   type: string
   format: email
   description: The email address used to send (and receive) notification emails
-email_password:
+email.password:
   required: false
   type: string
   description: The password of the SMTP account
-email_port:
+email.port:
   required: false
   type: int
   format: port
   description: The port of the SMTP server. Default is 587
-email_server:
+email.server:
   required: false
   type: string
   format: hostname
   description: The SMTP server to send emails through. If not set, OMV's email notifications are left as they are
-email_tls:
+email.tls:
   required: false
   type: string
   choices: [none, ssl, starttls, auto]
   description: 'How the SMTP connection is encrypted: `none`, `ssl`, `starttls` or `auto`. Default is starttls'
-email_username:
+email.username:
   required: false
   type: string
   description: The username of the SMTP account
-geoip_account_id:
+geoip.account_id:
   required: false
   type: string
   description: The account ID of a (free) MaxMind GeoLite2 account, to download the GeoIP databases
-geoip_license_key:
+geoip.license_key:
   required: false
   type: string
   description: A license key of that MaxMind account
-github_access_token:
+github.access_token:
   required: false
   type: string
   description: A GitHub personal access token of the user
-github_homelab_repo:
+github.homelab_repo:
   required: false
   type: string
   description: The name of the user's homelab repository on GitHub
-lastfm_username:
+lastfm.username:
   required: false
   type: string
   description: The user's Last.fm username
-listenbrainz_token:
+listenbrainz.token:
   required: false
   type: string
   description: The user's ListenBrainz token
-listenbrainz_username:
+listenbrainz.username:
   required: false
   type: string
   description: The user's ListenBrainz username
-pushover_user:
+pushover.user:
   required: false
   type: string
   description: The Pushover user key of the account to send to
@@ -67,26 +67,26 @@ timezone:
   type: string
   example: Etc/UTC
   description: The timezone to be set in all containers and on the host as well
-localdns_extra_cname_entries:
+localdns.extra_cname_entries:
   required: false
   type: map
   items:
     type: string
     format: hostname
   description: 'A map of extra CNAME records, alias name to target name, both without the domain (e.g. `files: nas`)'
-localdns_extra_entries:
+localdns.extra_entries:
   required: false
   type: map
   items:
     type: string
     format: ip
   description: 'A map of extra DNS records, name to IP address, the name without the domain (e.g. `nas: 192.168.1.5`)'
-network_domain:
+network.domain:
   required: true
   type: string
   format: domain
   description: The local network domain all hosts and services are reachable under (e.g. `home`)
-network_subnet:
+network.subnet:
   required: true
   type: string
   format: cidr
@@ -96,11 +96,11 @@ pihole_address:
   type: string
   format: url
   description: The full URL to the Primary Pi-hole instance in order to call its API
-pihole_password:
+pihole.password:
   required: true
   type: string
   description: The password set up for Pi-hole, the same on both instances
-reverseproxy_internal_domain:
+reverseproxy.internal_domain:
   required: true
   type: string
   format: domain
@@ -174,7 +174,7 @@ exposed_services:
         example: 401
       description: A list of extra HTTP status codes that count as healthy (e.g. `[401]` for a login-protected service)
   description: A list of the services running on the host that are published on the network
-network_interface:
+network.interface:
   required: false
   level: host
   type: string

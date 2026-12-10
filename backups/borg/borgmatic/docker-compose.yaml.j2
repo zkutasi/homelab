@@ -2,18 +2,18 @@ services:
   borgmatic:
     container_name: borgmatic
     environment:
-      - BACKUP_CRON={{ backup_cron | default('false', true) }}
+      - BACKUP_CRON={{ backup.cron | default('false', true) }}
       - CRON_COMMAND=/usr/local/bin/borgmatic --stats -v 1 2>&1
       - TZ={{ timezone }}
     hostname: {{ id }}-borgmatic
     image: {{ requested_image_version['borgmatic'] }}
-{% if docker_compose_ipv6 %}
+{% if docker.compose_ipv6 %}
     networks:
       - borgmatic-network
 {% endif %}
     restart: unless-stopped
     volumes:
-{% for folder in backupfolders %}
+{% for folder in backup.backupfolders %}
       - {{ folder }}:/sources{{ folder }}:ro
 {% endfor %}
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/etc-borgmatic:/etc/borgmatic.d/
@@ -21,7 +21,7 @@ services:
       - {{ ansible_user_dir }}/.ssh:/root/.ssh
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/cache:/root/.cache/borg
 
-{% if docker_compose_ipv6 %}
+{% if docker.compose_ipv6 %}
 networks:
   borgmatic-network:
     enable_ipv6: true

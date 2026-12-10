@@ -1,14 +1,14 @@
-port_termix:
+termix.port:
   required: true
   type: int
   format: port
   description: The host port of the Termix web UI
-port_termix_guacd:
+termix.port_guacd:
   required: true
   type: int
   format: port
   description: The host port of the bundled Guacamole daemon (guacd)
-termix_rdp:
+termix.rdp:
   required: false
   type: bool
   description: Whether to run the bundled Guacamole daemon (guacd) too, which Termix needs for RDP. Default is false

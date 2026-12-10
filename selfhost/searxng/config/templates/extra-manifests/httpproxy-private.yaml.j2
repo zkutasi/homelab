@@ -31,6 +31,6 @@ spec:
         - Content-Length
         - Content-Range
       maxAge: "10m"  # preflight requests can be cached for 10 minutes.
-    fqdn: searxng.{{ kubernetes_internal_domain }}
+    fqdn: searxng.{{ kubernetes.internal_domain }}
     tls:
       secretName: searxng-cert-secret

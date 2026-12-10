@@ -1,7 +1,8 @@
 # Only Grimmory's database: the first entry is also the last, so it gets no trailing comma
 all:
   vars:
-    grimmory_db_user_password: test-grimmory-password
+    grimmory:
+      db_user_password: test-grimmory-password
 books:
   hosts:
     host01:

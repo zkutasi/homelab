@@ -1,16 +1,16 @@
-ampache_admin_password:
+ampache.admin_password:
   required: true
   type: string
   description: The password of Ampache's `admin` user, created on the first start
-ampache_db_password:
+ampache.db_password:
   required: true
   type: string
   description: The password of the `ampache` database user
-ampache_mysql_password:
+ampache.mysql_password:
   required: true
   type: string
   description: The password of the bundled MariaDB's `admin` user
-port_ampache:
+ampache.port:
   required: true
   type: int
   format: port

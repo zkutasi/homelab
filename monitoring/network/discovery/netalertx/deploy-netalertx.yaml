@@ -8,9 +8,9 @@
       netalertx: "ghcr.io/netalertx/netalertx:26.10.28"
     docker_compose_create_dirs:
       - name: data
-    netalertx_subnet: "{{ network_subnet }}"
+    netalertx_subnet: "{{ network.subnet }}"
     app_conf_override:
-      API_TOKEN: "{{ netalertx_api_token }}"
-      GRAPHQL_PORT: "{{ port_netalertx_graphql }}"
-      SCAN_SUBNETS: "['{{ netalertx_subnet }} --interface={{ netalertx_interface }}']"
+      API_TOKEN: "{{ netalertx.api_token }}"
+      GRAPHQL_PORT: "{{ netalertx.port_graphql }}"
+      SCAN_SUBNETS: "['{{ netalertx_subnet }} --interface={{ netalertx.interface }}']"
       TIMEZONE: "{{ timezone }}"

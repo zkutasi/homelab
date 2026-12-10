@@ -3,8 +3,6 @@
 # endpoint
 all:
   vars:
-    uptimekuma_username: test-user
-    uptimekuma_password: test-password
     contour_endpoints:
       - metadata:
           annotations:
@@ -12,6 +10,9 @@ all:
         spec:
           virtualhost:
             fqdn: linkding.kubernetes.example.com
+    uptimekuma:
+      username: test-user
+      password: test-password
   hosts:
     host01:
       ansible_host: 192.0.2.11

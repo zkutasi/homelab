@@ -5,11 +5,11 @@ services:
       - PUID={{ ansible_user_uid }}
       - PGID={{ ansible_user_gid }}
       - TZ={{ timezone }}
-      - QUI__ALLOWED_HOSTS=qui.{{ reverseproxy_internal_domain }}
+      - QUI__ALLOWED_HOSTS=qui.{{ reverseproxy.internal_domain }}
     hostname: {{ id }}-qui
     image: {{ requested_image_version['qui'] }}
     ports:
-      - {{ port_qui }}:7476
+      - {{ qui.port }}:7476
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config:/config

@@ -8,7 +8,7 @@ spec:
   jobName: node-exporter
   staticConfigs:
 {% for host in groups['proxmox'] | union(groups['docker']) | sort %}
-    - targets: ["{{ hostvars[host].ansible_host }}:{{ port_node_exporter }}"]
+    - targets: ["{{ hostvars[host].ansible_host }}:{{ node_exporter.port }}"]
       labels:
         host: "{{ hostvars[host].id }}"
 {% else %}

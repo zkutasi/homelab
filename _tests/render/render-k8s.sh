@@ -232,9 +232,9 @@ EXTRA_VARS='{"ansible_connection": "local", "ansible_python_interpreter": "{{ an
   "ansible_remote_tmp": "/tmp/.ansible/tmp"}'
 # The shared copy's internal domain, from the base inventory
 "${DOCKER_RUN[@]}" --entrypoint ansible-inventory "${EE_IMAGE}" -i /code/_tests/render/base-inventory.yaml --host localhost \
-  2> "${WORK_DIR}/ansible.log" | jq -r '.kubernetes_internal_domain // empty' > "${WORK_DIR}/internal-domain"
+  2> "${WORK_DIR}/ansible.log" | jq -r '.kubernetes.internal_domain // empty' > "${WORK_DIR}/internal-domain"
 if [ ! -s "${WORK_DIR}/internal-domain" ]; then
-  echo "ERROR: ansible-inventory found no kubernetes_internal_domain in the base inventory:"
+  echo "ERROR: ansible-inventory found no kubernetes.internal_domain in the base inventory:"
   tail -20 "${WORK_DIR}/ansible.log"
   exit 1
 fi
@@ -257,7 +257,7 @@ for LABEL in "${SCENARIOS[@]}"; do
     continue
   fi
   # The internal domain the run's inventories resolve, for the rule checks
-  jq -r '.kubernetes_internal_domain // empty' "${WORK_DIR}/scenarios/${LABEL}/localhost-vars.json" \
+  jq -r '.kubernetes.internal_domain // empty' "${WORK_DIR}/scenarios/${LABEL}/localhost-vars.json" \
     > "${WORK_DIR}/scenarios/${LABEL}/internal-domain"
   COUNT=$(find "${WORK_DIR}/scenarios/${LABEL}/repo" -type f -newer "${WORK_DIR}/generate-start" | wc -l)
   if [ "${COUNT}" -eq 0 ]; then

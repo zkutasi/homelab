@@ -1,18 +1,18 @@
-grafana_admin_user:
+grafana.admin_user:
   required: true
   type: string
   description: The Grafana admin username
-grafana_admin_password:
+grafana.admin_password:
   required: true
   type: string
   description: The Grafana admin password
-grafana_hostname:
+grafana.hostname:
   required: false
   type: string
   format: url
   example: https://grafana.kubernetes.example.com
   description: The full URL Grafana is reached on (e.g. `https://grafana.example.home`)
-grafana_dashboards:
+grafana.dashboards:
   required: false
   type: list
   fields:

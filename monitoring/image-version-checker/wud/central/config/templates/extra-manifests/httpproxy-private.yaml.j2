@@ -27,6 +27,6 @@ spec:
         - Content-Length
         - Content-Range
       maxAge: "10m"  # preflight requests can be cached for 10 minutes.
-    fqdn: wud.{{ kubernetes_internal_domain }}
+    fqdn: wud.{{ kubernetes.internal_domain }}
     tls:
       secretName: wud-cert-secret

@@ -22,9 +22,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_caddy_api|all|M|The host port of the Caddy admin API, also serving its metrics|
-    |port_reverseproxy_http|all|M|The host port of the reverse proxy over HTTP|
-    |port_reverseproxy_https|all|M|The host port of the reverse proxy over HTTPS (TCP and UDP)|
+    |caddy.port_api|all|M|The host port of the Caddy admin API, also serving its metrics|
+    |reverseproxy.port_http|all|M|The host port of the reverse proxy over HTTP|
+    |reverseproxy.port_https|all|M|The host port of the reverse proxy over HTTPS (TCP and UDP)|
 
 ### Deploy the app
 

@@ -3,7 +3,7 @@ services:
     command:
       - -loglevel=info
       - -listenip=0.0.0.0
-      - -allowfrom={{ network_subnet }}
+      - -allowfrom={{ network.subnet }}
       - -allowGET=.*
       - -watchdoginterval=3600
       - -proxyport=2375
@@ -13,7 +13,7 @@ services:
     container_name: docker-socket-proxy-readonly
     environment:
       - PUID={{ ansible_user_uid }}
-      - PGID={{ docker_docker_group_id }}
+      - PGID={{ docker.docker_group_id }}
       - TZ={{ timezone }}
     healthcheck:
       test: ["CMD", "./healthcheck"]
@@ -23,8 +23,8 @@ services:
     hostname: {{ id }}-docker-socket-proxy-readonly
     image: {{ requested_image_version['wollomatic-docker-socket-proxy'] }}
     ports:
-      - {{ port_docker_socket_proxy }}:2375
+      - {{ docker.port_socket_proxy }}:2375
     restart: unless-stopped
-    user: {{ ansible_user_uid }}:{{ docker_docker_group_id }}
+    user: {{ ansible_user_uid }}:{{ docker.docker_group_id }}
     volumes:
       - {{ docker_socket_path }}:/var/run/docker.sock

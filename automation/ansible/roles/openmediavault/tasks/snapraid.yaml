@@ -10,7 +10,7 @@
       vars:
         current_config_filter_enabled: true
         current_config_filter_key: 'name'
-        current_config_filter_value: "{{ omv_snapraid_array_name }}"
+        current_config_filter_value: "{{ omv.snapraid_array_name }}"
     - name: Read OMV configuration
       ansible.builtin.command: omv-confdbadm read conf.service.snapraid.array
       register: omv_snapraid_arrays
@@ -42,7 +42,7 @@
         snapraid_uuid: >-
           {{
             (omv_snapraid_arrays.stdout | from_json
-              | selectattr('name', 'equalto', omv_snapraid_array_name)
+              | selectattr('name', 'equalto', omv.snapraid_array_name)
               | first).uuid
           }}
         disk_mount_entry: >-

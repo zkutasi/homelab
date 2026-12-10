@@ -24,11 +24,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |pricebuddy_app_key|all|M|A unique app-key, generate it with for example `openssl rand -hex 16`|
-    |pricebuddy_database_password|all|M|The database password|
-    |pricebuddy_database_rootpassword|all|M|The database rootpassword|
-    |pricebuddy_user_email|all|M|The email address the app user logs in with|
-    |pricebuddy_user_password|all|M|The app password|
+    |pricebuddy.app_key|all|M|A unique app-key, generate it with for example `openssl rand -hex 16`|
+    |pricebuddy.database_password|all|M|The database password|
+    |pricebuddy.database_rootpassword|all|M|The database rootpassword|
+    |pricebuddy.user_email|all|M|The email address the app user logs in with|
+    |pricebuddy.user_password|all|M|The app password|
 
 ### Deploy the app
 

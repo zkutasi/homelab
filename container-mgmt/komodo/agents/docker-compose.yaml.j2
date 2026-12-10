@@ -22,7 +22,7 @@ services:
     logging:
       driver: local
     ports:
-      - {{ port_komodo_periphery }}:8120
+      - {{ komodo.port_periphery }}:8120
     restart: unless-stopped
     security_opt:
       - apparmor=unconfined

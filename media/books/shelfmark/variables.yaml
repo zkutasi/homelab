@@ -1,4 +1,4 @@
-port_shelfmark:
+shelfmark.port:
   required: true
   type: int
   format: port

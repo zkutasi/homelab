@@ -35,6 +35,6 @@ Variables that are shared more widely than this group of Apps are not listed her
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |books_mounts|host|O|A list of the book folders to mount into the container|
-    |books_mounts.from||M|The folder on the host|
-    |books_mounts.to||M|The sub-folder name under `/books` inside the container|
+    |mounts.books|host|O|A list of the book folders to mount into the container|
+    |mounts.books.from||M|The folder on the host|
+    |mounts.books.to||M|The sub-folder name under `/books` inside the container|

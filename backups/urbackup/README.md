@@ -34,17 +34,17 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_urbackup_client_commands|all|M|The host port of the UrBackup client commands channel (UDP)|
-    |port_urbackup_client_discovery|all|M|The host port of the UrBackup client discovery (UDP)|
-    |port_urbackup_client_fileserver|all|M|The host port of the UrBackup client file server (UDP)|
-    |port_urbackup_server_fastcgi|all|M|The host port of the UrBackup server FastCGI interface|
-    |port_urbackup_server_http|all|M|The host port of the UrBackup server web UI and API|
-    |port_urbackup_server_internet_clients|all|M|The host port of the UrBackup server for internet clients|
-    |urbackup_password|all|M|The password of that UrBackup Server user|
-    |urbackup_username|all|M|A UrBackup Server web UI username|
-    |urbackup_authkey|host|M|This is the client auth-key the server expects in case of manual internet-client setup. This is a unique key per client and can be acquired by trying to add a named client on the UI, then on the next page where the client download links are, copy the generated new key and set it in the inventory.|
-    |docker_ipv6_ipam_subnet_urbackup_client|host|O|An IPv6 subnet ending in `::` for the UrBackup client docker network (e.g. `fd00:12::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
-    |docker_ipv6_ipam_subnet_urbackup_server|host|O|The same, for the UrBackup server docker network|
+    |urbackup.port_client_commands|all|M|The host port of the UrBackup client commands channel (UDP)|
+    |urbackup.port_client_discovery|all|M|The host port of the UrBackup client discovery (UDP)|
+    |urbackup.port_client_fileserver|all|M|The host port of the UrBackup client file server (UDP)|
+    |urbackup.port_server_fastcgi|all|M|The host port of the UrBackup server FastCGI interface|
+    |urbackup.port_server_http|all|M|The host port of the UrBackup server web UI and API|
+    |urbackup.port_server_internet_clients|all|M|The host port of the UrBackup server for internet clients|
+    |urbackup.password|all|M|The password of that UrBackup Server user|
+    |urbackup.username|all|M|A UrBackup Server web UI username|
+    |urbackup.authkey|host|M|This is the client auth-key the server expects in case of manual internet-client setup. This is a unique key per client and can be acquired by trying to add a named client on the UI, then on the next page where the client download links are, copy the generated new key and set it in the inventory.|
+    |urbackup.docker_ipv6_ipam_subnet_client|host|O|An IPv6 subnet ending in `::` for the UrBackup client docker network (e.g. `fd00:12::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
+    |urbackup.docker_ipv6_ipam_subnet_server|host|O|The same, for the UrBackup server docker network|
 
 ### Deploy the server
 

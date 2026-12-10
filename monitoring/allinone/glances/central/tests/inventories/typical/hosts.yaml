@@ -1,7 +1,8 @@
 # The usual setup: the central Glances lists every Docker host's agent, numbered in name order
 all:
   vars:
-    port_glances: 61208
+    glances:
+      port: 61208
   hosts:
     host01:
       id: host01

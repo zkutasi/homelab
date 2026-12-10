@@ -1,5 +1,5 @@
-port_wud:
+wud.port:
   required: true
   type: int
   format: port
-  description: The port of the Docker socket proxy on each host that WUD connects to, the same as `port_docker_socket_proxy`
+  description: The port of the Docker socket proxy on each host that WUD connects to, the same as `docker.port_socket_proxy`

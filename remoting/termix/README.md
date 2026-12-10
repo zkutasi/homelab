@@ -22,9 +22,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_termix|all|M|The host port of the Termix web UI|
-    |port_termix_guacd|all|M|The host port of the bundled Guacamole daemon (guacd)|
-    |termix_rdp|all|O|Whether to run the bundled Guacamole daemon (guacd) too, which Termix needs for RDP. Default is false|
+    |termix.port|all|M|The host port of the Termix web UI|
+    |termix.port_guacd|all|M|The host port of the bundled Guacamole daemon (guacd)|
+    |termix.rdp|all|O|Whether to run the bundled Guacamole daemon (guacd) too, which Termix needs for RDP. Default is false|
 
 ### Deploy the app
 

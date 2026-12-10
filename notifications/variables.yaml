@@ -1,13 +1,13 @@
-apprise_api_hostname:
+apprise.api_hostname:
   required: true
   type: string
   format: hostname
   description: The Apprise API hostname to configure the notification architecture with
-apprise_target_key:
+apprise.target_key:
   required: true
   type: string
   description: The apprise endpoint that identifies the configuration to use for the whole notification pipeline
-pushover_token:
+pushover.token:
   required: false
   level: host
   type: string

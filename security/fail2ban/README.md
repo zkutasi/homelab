@@ -29,8 +29,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_fail2ban_exporter|all|M|The host port of the Fail2ban exporter metrics endpoint|
-    |port_fail2ban_geoexporter|all|M|The host port of the Fail2ban geo exporter metrics endpoint|
+    |fail2ban.port_exporter|all|M|The host port of the Fail2ban exporter metrics endpoint|
+    |fail2ban.port_geoexporter|all|M|The host port of the Fail2ban geo exporter metrics endpoint|
 
 ### Deploy the app
 

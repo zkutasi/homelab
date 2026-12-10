@@ -1,16 +1,16 @@
-seaweedfs_admin_access_key:
+seaweedfs.admin_access_key:
   required: true
   type: string
   description: The S3 access key of the admin user
-seaweedfs_admin_secret_key:
+seaweedfs.admin_secret_key:
   required: true
   type: string
   description: The S3 secret key of the admin user
-seaweedfs_read_access_key:
+seaweedfs.read_access_key:
   required: true
   type: string
   description: The S3 access key of the read-only user
-seaweedfs_read_secret_key:
+seaweedfs.read_secret_key:
   required: true
   type: string
   description: The S3 secret key of the read-only user

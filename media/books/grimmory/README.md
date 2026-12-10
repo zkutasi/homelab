@@ -22,10 +22,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |grimmory_db_root_password|all|M|The DB root password|
-    |grimmory_db_user_password|all|M|The DB user password|
-    |port_grimmory|all|M|The host port of the Grimmory web UI|
-    |port_grimmory_mariadb|all|M|The host port of the Grimmory MariaDB database|
+    |grimmory.db_root_password|all|M|The DB root password|
+    |grimmory.db_user_password|all|M|The DB user password|
+    |grimmory.port|all|M|The host port of the Grimmory web UI|
+    |grimmory.port_mariadb|all|M|The host port of the Grimmory MariaDB database|
 
 ### Deploy the app
 

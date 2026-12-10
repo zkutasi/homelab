@@ -1,11 +1,13 @@
 # Beyla's eBPF collector on, with its GeoIP database kept up to date by a geoipupdate container
 all:
   vars:
-    port_alloy: 12345
-    alloy_beyla_enabled: true
-    alloy_beyla_geoip_enabled: true
-    geoip_account_id: "123456"
-    geoip_license_key: test-geoip-license-key
+    alloy:
+      port: 12345
+      beyla_enabled: true
+      beyla_geoip_enabled: true
+    geoip:
+      account_id: "123456"
+      license_key: test-geoip-license-key
 docker:
   hosts:
     host01:

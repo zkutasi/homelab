@@ -1,4 +1,4 @@
-port_yadnsb:
+yadnsb.port:
   required: true
   type: int
   format: port

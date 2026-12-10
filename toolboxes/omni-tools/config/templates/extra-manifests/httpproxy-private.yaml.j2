@@ -27,6 +27,6 @@ spec:
         - Content-Length
         - Content-Range
       maxAge: "10m"  # preflight requests can be cached for 10 minutes.
-    fqdn: omni-tools.{{ kubernetes_internal_domain }}
+    fqdn: omni-tools.{{ kubernetes.internal_domain }}
     tls:
       secretName: omni-tools-cert-secret

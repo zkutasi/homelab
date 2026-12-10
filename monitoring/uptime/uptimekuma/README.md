@@ -30,8 +30,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |uptimekuma_username|all|M|For Autokuma|
-    |uptimekuma_password|all|M|For Autokuma|
+    |uptimekuma.username|all|M|For Autokuma|
+    |uptimekuma.password|all|M|For Autokuma|
 
 ### Deploy the app
 

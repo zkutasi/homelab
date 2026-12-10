@@ -1,4 +1,4 @@
-port_qui:
+qui.port:
   required: true
   type: int
   format: port

@@ -25,11 +25,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |influxdb_user|all|M|The username of the admin user to create|
-    |influxdb_password|all|M|The password of the admin user|
-    |influxdb_admin_token|all|M|A randomly generated API token for the admin user, e.g. from `openssl rand -hex 32`|
-    |influxdb_hostname|all|O|The hostname InfluxDB is reachable on|
-    |port_influxdb|all|O|The port InfluxDB is reached on (e.g. 443 behind the reverse proxy)|
+    |influxdb.user|all|M|The username of the admin user to create|
+    |influxdb.password|all|M|The password of the admin user|
+    |influxdb.admin_token|all|M|A randomly generated API token for the admin user, e.g. from `openssl rand -hex 32`|
+    |influxdb.hostname|all|O|The hostname InfluxDB is reachable on|
+    |influxdb.port|all|O|The port InfluxDB is reached on (e.g. 443 behind the reverse proxy)|
 
 ### Deploy the app
 
@@ -53,5 +53,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Notable comments
 
-- The chart keeps an existing `influxdb2-auth` Secret: a changed `influxdb_admin_token` or `influxdb_password` in the inventory doesn't reach it. The Secret only feeds the first-start setup; to bring it in line, delete it and redeploy.
-- The first start creates the organization named after `network_domain` with its `proxmox` bucket, which keeps 7 days, for the Proxmox metric server (chart's `adminUser`). InfluxDB runs this setup only once: an instance already set up keeps its organizations and buckets as they are.
+- The chart keeps an existing `influxdb2-auth` Secret: a changed `influxdb.admin_token` or `influxdb.password` in the inventory doesn't reach it. The Secret only feeds the first-start setup; to bring it in line, delete it and redeploy.
+- The first start creates the organization named after `network.domain` with its `proxmox` bucket, which keeps 7 days, for the Proxmox metric server (chart's `adminUser`). InfluxDB runs this setup only once: an instance already set up keeps its organizations and buckets as they are.

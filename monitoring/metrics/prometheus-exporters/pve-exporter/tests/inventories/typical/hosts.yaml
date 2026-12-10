@@ -1,7 +1,8 @@
 # The usual setup: every Proxmox host's exporter is scraped
 all:
   vars:
-    port_pve_exporter: 9221
+    pve_exporter:
+      port: 9221
 proxmox:
   hosts:
     host01:

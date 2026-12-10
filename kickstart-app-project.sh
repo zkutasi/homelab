@@ -397,14 +397,23 @@ function populate_inventory() {
   [ -n "$(tail -c1 "${inventory_vars_file}")" ] && echo >> "${inventory_vars_file}"
   local entry
   local var_name
+  local group
+  local key
   for entry in "${APP_ENV_SECRET_PLACEHOLDERS[@]}"; do
+    # An App's variables are one dictionary (app.key is app: {key: ...}), so a key goes at the end of its App's block
     var_name="${entry#*=}"
-    if grep -qE "^${var_name}:" "${inventory_vars_file}"; then
+    group=${var_name%%.*}
+    key=${var_name#*.}
+    if awk -v group="${group}" -v key="${key}" '$0 == group ":" { inside = 1; next } inside && /^[^ ]/ { inside = 0 }
+        inside && index($0, "  " key ":") == 1 { found = 1 } END { exit !found }' "${inventory_vars_file}"; then
       echo "Variable '${var_name}' already present in '${inventory_vars_file}', skipping."
-    else
-      echo "${var_name}:" >> "${inventory_vars_file}"
-      INVENTORY_ADDED+=("${var_name}")
+      continue
     fi
+    grep -qx "${group}:" "${inventory_vars_file}" || echo "${group}:" >> "${inventory_vars_file}"
+    awk -v group="${group}" -v key="${key}" 'inside && /^[^ ]/ { print "  " key ":"; inside = 0 } { print }
+        $0 == group ":" { inside = 1 } END { if (inside) print "  " key ":" }' "${inventory_vars_file}" \
+      > "${inventory_vars_file}.new" && mv "${inventory_vars_file}.new" "${inventory_vars_file}"
+    INVENTORY_ADDED+=("${var_name}")
   done
 }
 
@@ -444,7 +453,7 @@ function swap_out_templates() {
     sed -i 's|PLACEHOLDER_PUID|{{ ansible_user_uid }}|g' "${line}"
     sed -i 's|PLACEHOLDER_GUID|{{ ansible_user_gid }}|g' "${line}"
     sed -i 's|PLACEHOLDER_TZ|{{ timezone }}|g' "${line}"
-    sed -i 's|PLACEHOLDER_KUBERNETES_DOMAIN|{{ kubernetes_internal_domain }}|g' "${line}"
+    sed -i 's|PLACEHOLDER_KUBERNETES_DOMAIN|{{ kubernetes.internal_domain }}|g' "${line}"
     sed -i 's|PLACEHOLDER_DOCKER_SOCK|{{ docker_socket_path }}|g' "${line}"
     sed -i 's|PLACEHOLDER_VOLUME_PATH|{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}|g' "${line}"
 
@@ -532,7 +541,7 @@ function kickstart_docker() {
           echo "Routing sensitive environment variable '${key}' of '${service}' into the inventory ..."
           placeholder="PLACEHOLDER_ENV_SECRET_${key}"
           KEY="${key}" PLACEHOLDER="${placeholder}" yq -i "${env_path}[env(KEY)] = strenv(PLACEHOLDER)" "${APP_TARGET_DIR}/docker-compose.yaml.j2"
-          APP_ENV_SECRET_PLACEHOLDERS+=("${placeholder}=${APP_VAR_NAME}_$(echo "${key}" | tr '[:upper:]' '[:lower:]')")
+          APP_ENV_SECRET_PLACEHOLDERS+=("${placeholder}=${APP_VAR_NAME}.$(echo "${key}" | tr '[:upper:]' '[:lower:]')")
         else
           KEY="${key}" VALUE="${value}" yq -i "${env_path}[env(KEY)] = strenv(VALUE)" "${APP_TARGET_DIR}/docker-compose.yaml.j2"
         fi
@@ -686,8 +695,8 @@ function kickstart_k8s_truecharts_local() {
         yq -i ".mariadb.rootPassword = \"PLACEHOLDER_DB_ROOTPASSWORD\"" "${APP_TARGET_DIR}/config/templates/app-values-private.yaml.j2"
       fi
 
-      APP_ENV_SECRET_PLACEHOLDERS+=("PLACEHOLDER_DB_PASSWORD=${APP_VAR_NAME}_database_password")
-      [ -n "${mariadb}" ] && APP_ENV_SECRET_PLACEHOLDERS+=("PLACEHOLDER_DB_ROOTPASSWORD=${APP_VAR_NAME}_database_rootpassword")
+      APP_ENV_SECRET_PLACEHOLDERS+=("PLACEHOLDER_DB_PASSWORD=${APP_VAR_NAME}.database_password")
+      [ -n "${mariadb}" ] && APP_ENV_SECRET_PLACEHOLDERS+=("PLACEHOLDER_DB_ROOTPASSWORD=${APP_VAR_NAME}.database_rootpassword")
     fi
 
     local -a app_services
@@ -889,7 +898,7 @@ function kickstart_k8s_truecharts_local() {
             echo "Found environment variable '${key}' ..."
             if is_secret_env "${key}"; then
               echo "Routing sensitive environment variable '${key}' into app-values-private.yaml.j2 instead of app-values.yaml ..."
-              env_var_name="${APP_VAR_NAME}_$(echo "${key}" | tr '[:upper:]' '[:lower:]')"
+              env_var_name="${APP_VAR_NAME}.$(echo "${key}" | tr '[:upper:]' '[:lower:]')"
               placeholder="PLACEHOLDER_ENV_SECRET_${key}"
               KEY="${key}" PLACEHOLDER="${placeholder}" yq -i ".workload.main.podSpec.containers.${container_key}.env[env(KEY)] = strenv(PLACEHOLDER)" "${APP_TARGET_DIR}/config/templates/app-values-private.yaml.j2"
               APP_ENV_SECRET_PLACEHOLDERS+=("${placeholder}=${env_var_name}")

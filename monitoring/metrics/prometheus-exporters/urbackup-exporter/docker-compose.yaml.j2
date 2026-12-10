@@ -3,9 +3,9 @@ services:
     container_name: urbackup-exporter
     environment:
       TZ: {{ timezone }}
-      URBACKUP_SERVER_URL: http://{{ backupserver_hostname }}:{{ port_urbackup_server_http }}/x
-      URBACKUP_SERVER_USERNAME: {{ urbackup_username }}
-      URBACKUP_SERVER_PASSWORD: {{ urbackup_password }}
+      URBACKUP_SERVER_URL: http://{{ backup.backupserver_hostname }}:{{ urbackup.port_server_http }}/x
+      URBACKUP_SERVER_USERNAME: {{ urbackup.username }}
+      URBACKUP_SERVER_PASSWORD: {{ urbackup.password }}
       EXPORT_CLIENT_BACKUPS: false
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9554/favicon.ico', timeout=4)"]
@@ -16,5 +16,5 @@ services:
     hostname: {{ id }}-urbackup-exporter
     image: {{ requested_image_version['urbackup-exporter'] }}
     ports:
-      - {{ port_urbackup_exporter }}:9554
+      - {{ urbackup_exporter.port }}:9554
     restart: unless-stopped

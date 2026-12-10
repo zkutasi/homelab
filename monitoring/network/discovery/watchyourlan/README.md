@@ -22,8 +22,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_watchyourlan|all|M|The host port of the WatchYourLAN web UI|
-    |watchyourlan_interface|host|M|The interface to listen on|
+    |watchyourlan.port|all|M|The host port of the WatchYourLAN web UI|
+    |watchyourlan.interface|host|M|The interface to listen on|
 
 ### Deploy the app
 

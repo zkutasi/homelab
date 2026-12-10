@@ -24,11 +24,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |scanopy_admin_email|all|M|The email address the Scanopy admin logs in with; the agents deploy registers this admin on a fresh server|
-    |scanopy_admin_password|all|M|The Scanopy admin's password, at least 10 characters with an uppercase letter, a lowercase letter and a digit, e.g. from `echo "Aa1$(openssl rand -hex 16)"`|
-    |scanopy_server_host|all|M|The URL of the Scanopy server, with its port|
-    |scanopy_database_password|all|M|The Postgres database password|
-    |port_scanopy_daemon|all|M|The host port of the Scanopy daemons|
+    |scanopy.admin_email|all|M|The email address the Scanopy admin logs in with; the agents deploy registers this admin on a fresh server|
+    |scanopy.admin_password|all|M|The Scanopy admin's password, at least 10 characters with an uppercase letter, a lowercase letter and a digit, e.g. from `echo "Aa1$(openssl rand -hex 16)"`|
+    |scanopy.server_host|all|M|The URL of the Scanopy server, with its port|
+    |scanopy.database_password|all|M|The Postgres database password|
+    |scanopy.port_daemon|all|M|The host port of the Scanopy daemons|
 
 ### Deploy the central server
 
@@ -60,7 +60,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Notable comments
 
-- The agents deploy sets up the server through its API, logging in as `scanopy_admin_email`:
+- The agents deploy sets up the server through its API, logging in as `scanopy.admin_email`:
   - on a fresh server it registers that admin, with the organization `Homelab` and the site `Home`;
   - each daemon gets an API key of its own, which Scanopy generates and shows only once: the deploy provisions the daemon under the host's `id`, with the server's default Docker socket credential, and passes the key in the compose file;
   - a later deploy reuses the key the daemon stored in its `config.json`, rotates the key of a daemon the server knows but whose stored key is gone, and provisions again a daemon the server doesn't know, such as after a server reinstall.

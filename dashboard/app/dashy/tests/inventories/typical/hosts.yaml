@@ -2,7 +2,6 @@
 # and a host with a TCP-only service (no section), and two Kubernetes proxies, one with a health endpoint
 all:
   vars:
-    port_dashy: 8080
     contour_endpoints:
       - metadata:
           annotations:
@@ -15,6 +14,8 @@ all:
         spec:
           virtualhost:
             fqdn: linkding.kubernetes.example.com
+    dashy:
+      port: 8080
   hosts:
     host02:
       id: host02

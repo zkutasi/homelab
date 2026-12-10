@@ -27,7 +27,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_mailrise|all|M|The port of the Mailrise SMTP server|
+    |mailrise.port|all|M|The port of the Mailrise SMTP server|
 
 ### Deploy the app
 

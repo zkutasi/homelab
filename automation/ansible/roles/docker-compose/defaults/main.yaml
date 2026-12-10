@@ -1,16 +1,16 @@
 docker_compose_create_dirs: []
 docker_compose_extra_volumes: []
-docker_compose_files_owner: "{{ ansible_user }}"
-docker_compose_files_group: "{{ ansible_user_gid }}"
-docker_compose_ipv6: false
 # Test-only: `--tags render-test` writes the App's compose file and templates without owners and starts nothing
 docker_compose_render_only: "{{ 'render-test' in ansible_run_tags }}"
 docker_compose_projectname: "{{ undef(hint='You must specify the docker compose project name') }}"
 docker_compose_source_basepath: "{{ playbook_dir }}"
 docker_compose_static_files_copy: []
 docker_compose_template_files_copy: []
-docker_data_root: /var/lib/docker
-docker_is_slave_mount_allowed: true
 docker_socket_path: /var/run/docker.sock
-
 requested_image_version: {}
+docker:
+  compose_files_owner: "{{ ansible_user }}"
+  compose_files_group: "{{ ansible_user_gid }}"
+  compose_ipv6: false
+  data_root: /var/lib/docker
+  is_slave_mount_allowed: true

@@ -1,20 +1,20 @@
-wygiwyh_admin_email:
+wygiwyh.admin_email:
   required: true
   type: string
   description: The email of the first WYGIWYH admin, which is also its login, created on the first start
-wygiwyh_admin_password:
+wygiwyh.admin_password:
   required: true
   type: string
   description: The password of that admin
-wygiwyh_database_password:
+wygiwyh.database_password:
   required: true
   type: string
   description: The Postgres database password
-wygiwyh_secret_key:
+wygiwyh.secret_key:
   required: true
   type: string
   description: A randomly generated secret, e.g. from `openssl rand -hex 32`
-wygiwyh_url:
+wygiwyh.url:
   required: true
   type: string
   format: hostname

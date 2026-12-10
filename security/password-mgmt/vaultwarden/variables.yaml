@@ -1,4 +1,4 @@
-port_vaultwarden:
+vaultwarden.port:
   required: true
   type: int
   format: port

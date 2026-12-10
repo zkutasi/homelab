@@ -16,13 +16,13 @@ services:
       PUID: {{ ansible_user_uid }}
       PGID: {{ ansible_user_gid }}
       TZ: {{ timezone }}
-      APP_URL: {{ bookorbit_app_url }}
-      JWT_SECRET: {{ bookorbit_jwt_secret }}
+      APP_URL: {{ bookorbit.app_url }}
+      JWT_SECRET: {{ bookorbit.jwt_secret }}
       POSTGRES_DB: bookorbit
       POSTGRES_HOST: postgres
-      POSTGRES_PASSWORD: {{ bookorbit_postgres_password }}
+      POSTGRES_PASSWORD: {{ bookorbit.postgres_password }}
       POSTGRES_USER: bookorbit
-      SETUP_BOOTSTRAP_TOKEN: {{ bookorbit_bootstrap_token }}
+      SETUP_BOOTSTRAP_TOKEN: {{ bookorbit.bootstrap_token }}
     healthcheck:
       interval: 30s
       retries: 3
@@ -33,7 +33,7 @@ services:
     image: {{ requested_image_version['bookorbit'] }}
     init: true
     ports:
-      - {{ port_bookorbit }}:3000
+      - {{ bookorbit.port }}:3000
     read_only: true
     restart: unless-stopped
     security_opt:
@@ -54,7 +54,7 @@ services:
       TZ: {{ timezone }}
       PGDATA: /var/lib/postgresql/data/pgdata
       POSTGRES_DB: bookorbit
-      POSTGRES_PASSWORD: {{ bookorbit_postgres_password }}
+      POSTGRES_PASSWORD: {{ bookorbit.postgres_password }}
       POSTGRES_USER: bookorbit
     healthcheck:
       interval: 10s
@@ -65,7 +65,7 @@ services:
     hostname: {{ id }}-bookorbit-postgres
     image: {{ requested_image_version['postgres'] }}
     ports:
-      - {{ port_bookorbit_postgres }}:5432
+      - {{ bookorbit.port_postgres }}:5432
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/postgres:/var/lib/postgresql/data

@@ -1,14 +1,16 @@
 # The usual setup: the media server, named htpc as the scrape config reads it by name, with two music folders
 all:
   vars:
-    port_navidrome: 4533
+    navidrome:
+      port: 4533
 mediaserver:
   hosts:
     htpc:
       id: htpc
       ansible_host: 192.0.2.51
-      music_mounts:
-        - from: /mnt/media/music
-          to: library
-        - from: /mnt/media/audiobooks
-          to: audiobooks
+      mounts:
+        music:
+          - from: /mnt/media/music
+            to: library
+          - from: /mnt/media/audiobooks
+            to: audiobooks

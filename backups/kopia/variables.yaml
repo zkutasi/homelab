@@ -1,25 +1,25 @@
-kopia_client_password:
+kopia.client_password:
   required: true
   type: string
   description: The password on the client side
-kopia_repo_password:
+kopia.repo_password:
   required: true
   type: string
   description: The Repository password
-kopia_server_username:
+kopia.server_username:
   required: true
   type: string
   description: The Kopia central server username, also acts as the control-server username
-kopia_server_password:
+kopia.server_password:
   required: true
   type: string
   description: The above user's password
-port_kopia:
+kopia.port:
   required: true
   type: int
   format: port
   description: The Kopia Server port any Server will listen on
-docker_ipv6_ipam_subnet_kopia:
+kopia.docker_ipv6_ipam_subnet:
   required: false
   level: host
   type: string

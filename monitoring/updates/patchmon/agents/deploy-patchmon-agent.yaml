@@ -14,7 +14,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    patchmon_url: "https://patchmon.{{ kubernetes_internal_domain }}"
+    patchmon_url: "https://patchmon.{{ kubernetes.internal_domain }}"
     patchmon_missing_hosts: >-
       {{ groups['linux-selfmanaged'] | difference(groups['external'] | default([])) | sort
       | map('extract', hostvars) | selectattr('patchmon_agent_installed', 'defined') | rejectattr('patchmon_agent_installed')
@@ -29,8 +29,8 @@
             method: POST
             body_format: json
             body:
-              username: "{{ patchmon_admin_username }}"
-              password: "{{ patchmon_admin_password }}"
+              username: "{{ patchmon.admin_username }}"
+              password: "{{ patchmon.admin_password }}"
             validate_certs: false
           register: patchmon_login
           check_mode: false
@@ -74,7 +74,7 @@
   hosts: linux-selfmanaged:!external
   gather_facts: false
   vars:
-    patchmon_url: "https://patchmon.{{ kubernetes_internal_domain }}"
+    patchmon_url: "https://patchmon.{{ kubernetes.internal_domain }}"
   tasks:
     - name: Install the agent with this host's credentials
       when:

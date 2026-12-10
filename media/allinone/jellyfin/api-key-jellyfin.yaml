@@ -2,11 +2,11 @@
   hosts: localhost
   gather_facts: false
   vars:
-    jellyfin_url: "http://{{ hostvars[groups['mediaserver'] | sort | first].ansible_host }}:{{ port_jellyfin_http }}"
+    jellyfin_url: "http://{{ hostvars[groups['mediaserver'] | sort | first].ansible_host }}:{{ jellyfin.port_http }}"
     jellyfin_client: 'MediaBrowser Client="homelab", Device="ansible", DeviceId="homelab-ansible", Version="1.0"'
   tasks:
     - name: Create or reuse the keys named {{ jellyfin_api_key_names | join(', ') }}
-      when: jellyfin_admin_password is defined
+      when: jellyfin.admin_password is defined
       block:
         - name: Log in as Jellyfin's admin
           ansible.builtin.uri:
@@ -16,8 +16,8 @@
               Authorization: "{{ jellyfin_client }}"
             body_format: json
             body:
-              Username: "{{ jellyfin_admin_username }}"
-              Pw: "{{ jellyfin_admin_password }}"
+              Username: "{{ jellyfin.admin_username }}"
+              Pw: "{{ jellyfin.admin_password }}"
           register: jellyfin_login
           check_mode: false
           no_log: true

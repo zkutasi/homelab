@@ -1,6 +1,7 @@
 # No Windows host: the scrape config gets an empty target list
 all:
   vars:
-    port_windows_exporter: 9182
+    windows_exporter:
+      port: 9182
 windows:
   hosts: {}

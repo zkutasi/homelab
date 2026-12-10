@@ -22,14 +22,14 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |autopulse_password|all|M|The password of the Autopulse login|
-    |autopulse_username|all|M|The username of the Autopulse login|
-    |emby_admin_username|all|O|Emby's admin user (made on its first-run wizard). With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API. If not set, Emby is not updated; with it, the deploy creates or reuses Emby's `Autopulse` API key|
-    |emby_admin_password|all|O|The password of Emby's admin user. Not set for a passwordless admin, which Emby lets log in from the local network. Not set for a passwordless admin|
-    |jellyfin_admin_username|all|O|Jellyfin's admin user (made on its first-run wizard). With it and its password, the deploys of Jellyfin's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Jellyfin's API. With it, the deploy creates or reuses Jellyfin's `Autopulse` API key|
-    |jellyfin_admin_password|all|O|The password of Jellyfin's admin user. If not set, the consumers leave Jellyfin out. If not set, Jellyfin is not updated|
-    |plex_token|all|O|The Plex authentication token (X-Plex-Token) of the server. If not set, Plex is not updated|
-    |port_autopulse|all|M|The host port of the Autopulse API|
+    |autopulse.password|all|M|The password of the Autopulse login|
+    |autopulse.username|all|M|The username of the Autopulse login|
+    |emby.admin_username|all|O|Emby's admin user (made on its first-run wizard). With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API. If not set, Emby is not updated; with it, the deploy creates or reuses Emby's `Autopulse` API key|
+    |emby.admin_password|all|O|The password of Emby's admin user. Not set for a passwordless admin, which Emby lets log in from the local network. Not set for a passwordless admin|
+    |jellyfin.admin_username|all|O|Jellyfin's admin user (made on its first-run wizard). With it and its password, the deploys of Jellyfin's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Jellyfin's API. With it, the deploy creates or reuses Jellyfin's `Autopulse` API key|
+    |jellyfin.admin_password|all|O|The password of Jellyfin's admin user. If not set, the consumers leave Jellyfin out. If not set, Jellyfin is not updated|
+    |plex.token|all|O|The Plex authentication token (X-Plex-Token) of the server. If not set, Plex is not updated|
+    |autopulse.port|all|M|The host port of the Autopulse API|
 
 ### Deploy the app
 

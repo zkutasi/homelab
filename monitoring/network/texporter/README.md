@@ -22,8 +22,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_texporter|all|M|The port of the texporter metrics endpoint|
-    |texporter_interface|host|O|The interface to listen on. If not defined, that host will not have texporter installed.|
+    |texporter.port|all|M|The port of the texporter metrics endpoint|
+    |texporter.interface|host|O|The interface to listen on. If not defined, that host will not have texporter installed.|
 
 ### Deploy on the hosts
 

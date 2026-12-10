@@ -1,7 +1,7 @@
 - name: Connect a new Nutify to its NUT server, in place of the setup wizard
   hosts: nutserver
   vars:
-    nutify_url: "http://127.0.0.1:{{ port_nutify_web | default(5050) }}"
+    nutify_url: "http://127.0.0.1:{{ nutify.port_web | default(5050) }}"
     nutify_ups_name: "{{ ups.name | default('ups') }}"
   tasks:
     - name: Check whether its setup is done, waiting for Nutify to answer
@@ -35,13 +35,13 @@
           ups_name: "{{ nutify_ups_name }}"
           remote_host: "{{ ansible_host }}"
           ups_host: "{{ ansible_host }}"
-          remote_port: "{{ port_nutserver | string }}"
-          remote_user: "{{ nut_server_monitoring_username }}"
-          remote_password: "{{ nut_server_monitoring_password }}"
+          remote_port: "{{ nutserver.port | string }}"
+          remote_user: "{{ nutserver.monitoring_username }}"
+          remote_password: "{{ nutserver.monitoring_password }}"
           upsc_command: upsc
           upscmd_command: upscmd
-          upscmd_user: "{{ nut_server_monitoring_username }}"
-          upscmd_password: "{{ nut_server_monitoring_password }}"
+          upscmd_user: "{{ nutserver.monitoring_username }}"
+          upscmd_password: "{{ nutserver.monitoring_password }}"
       register: nutify_saved
       failed_when: nutify_saved.status != 200 or nutify_saved.json.status | default('') != 'success'
       changed_when: true
@@ -52,10 +52,10 @@
         - Check that Nutify left its setup wizard
   handlers:
     - name: Restart Nutify, which reads its NUT configuration at startup
-      become: "{{ docker_with_sudo }}"
+      become: "{{ docker.with_sudo }}"
       community.docker.docker_compose_v2:
         project_src: "{{ docker_compose_rootdir }}/nutify"
-        docker_cli: "{{ docker_cli_path }}"
+        docker_cli: "{{ docker.cli_path }}"
         state: restarted
     - name: Check that Nutify left its setup wizard
       ansible.builtin.uri:

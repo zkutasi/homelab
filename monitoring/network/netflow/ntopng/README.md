@@ -24,9 +24,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |ntopng_redis_password|all|M|A randomly generated password for the bundled Redis instance, of letters and digits only, e.g. from `openssl rand -hex 32`|
-    |port_ntopng_redis|all|M|The local host port of the ntopng Redis database|
-    |ntopng_interface|host|M|The interface to listen on|
+    |ntopng.redis_password|all|M|A randomly generated password for the bundled Redis instance, of letters and digits only, e.g. from `openssl rand -hex 32`|
+    |ntopng.port_redis|all|M|The local host port of the ntopng Redis database|
+    |ntopng.interface|host|M|The interface to listen on|
 
 ### Deploy the app
 

@@ -11,11 +11,11 @@
       ansible.builtin.set_fact:
         portainer_jwt: "{{ portainer_login.json.jwt }}"
   vars:
-    rest_api_url: "{{ portainer_hostname }}"
+    rest_api_url: "{{ portainer.hostname }}"
     rest_api_endpoint: "/api/auth"
     rest_api_method: "POST"
     rest_api_run_in_check_mode: true
     rest_api_data:
-      Username: "{{ portainer_admin_username }}"
-      Password: "{{ portainer_admin_password }}"
+      Username: "{{ portainer.admin_username }}"
+      Password: "{{ portainer.admin_password }}"
     rest_api_body_format: "json"

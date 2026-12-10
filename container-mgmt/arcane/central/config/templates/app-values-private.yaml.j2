@@ -4,7 +4,7 @@ workload:
       containers:
         main:
           env:
-            ENCRYPTION_KEY: {{ arcane_encryption_key }}
-            JWT_SECRET: {{ arcane_jwt_secret }}
+            ENCRYPTION_KEY: {{ arcane.encryption_key }}
+            JWT_SECRET: {{ arcane.jwt_secret }}
 
 TZ: "{{ timezone }}"

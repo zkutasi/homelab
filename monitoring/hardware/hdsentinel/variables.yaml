@@ -1,4 +1,4 @@
-hdsentinel_dir:
+hdsentinel.dir:
   required: true
   level: host
   type: string

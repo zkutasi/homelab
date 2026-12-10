@@ -63,7 +63,7 @@ fi
 FIELD_LEVELS=3
 NAME_FIELDS='(.. | select(tag == "!!map" and has("fields") and has("row")))
   |= (.row as $row | ((.key_name | select(. != null) | "\\<" + . + "\\>.") // "") as $key
-      | .fields[] |= (.row = $row + "." + $key + key))'
+      | .fields[] |= (.row = $row + "." + $key + key | .field = true))'
 # shellcheck disable=SC2016
 ROWS='
   (.. | select(tag == "!!map" and has("required")))
@@ -73,7 +73,7 @@ for (( PASS = 0; PASS < FIELD_LEVELS; PASS++ )); do ROWS+=" | ${NAME_FIELDS}"; d
 # shellcheck disable=SC2016
 ROWS+='
   | .. | select(tag == "!!map" and has("description") and has("required"))
-  | "|" + (.row // "TOO_DEEP") + "|" + ((select(.row | test("[.]") | not) | .level // "all") // "") + "|" + .mo
+  | "|" + (.row // "TOO_DEEP") + "|" + ((select((.field // false) | not) | .level // "all") // "") + "|" + .mo
     + "|" + .description + "|"'
 HEADER='|Name|Level|Mandatory/Optional|Details|'
 

@@ -1,5 +1,5 @@
 NUT_SERVERS:
   - HOST: {{ ansible_host }}
-    PORT: {{ port_nutserver}}
-    USERNAME: "{{ nut_server_monitoring_username }}"
-    PASSWORD: "{{ nut_server_monitoring_password }}"
+    PORT: {{ nutserver.port}}
+    USERNAME: "{{ nutserver.monitoring_username }}"
+    PASSWORD: "{{ nutserver.monitoring_password }}"

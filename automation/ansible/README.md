@@ -107,29 +107,29 @@ App-specific variables are documented in each App's own README.
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |discogs_user_token|all|O|The API token of the user's Discogs account|
+    |discogs.user_token|all|O|The API token of the user's Discogs account|
     |email_full|all|O|The email address used to send (and receive) notification emails|
-    |email_password|all|O|The password of the SMTP account|
-    |email_port|all|O|The port of the SMTP server. Default is 587|
-    |email_server|all|O|The SMTP server to send emails through. If not set, OMV's email notifications are left as they are|
-    |email_tls|all|O|How the SMTP connection is encrypted: `none`, `ssl`, `starttls` or `auto`. Default is starttls|
-    |email_username|all|O|The username of the SMTP account|
-    |geoip_account_id|all|O|The account ID of a (free) MaxMind GeoLite2 account, to download the GeoIP databases|
-    |geoip_license_key|all|O|A license key of that MaxMind account|
-    |github_access_token|all|O|A GitHub personal access token of the user|
-    |github_homelab_repo|all|O|The name of the user's homelab repository on GitHub|
-    |lastfm_username|all|O|The user's Last.fm username|
-    |listenbrainz_token|all|O|The user's ListenBrainz token|
-    |listenbrainz_username|all|O|The user's ListenBrainz username|
-    |pushover_user|all|O|The Pushover user key of the account to send to|
+    |email.password|all|O|The password of the SMTP account|
+    |email.port|all|O|The port of the SMTP server. Default is 587|
+    |email.server|all|O|The SMTP server to send emails through. If not set, OMV's email notifications are left as they are|
+    |email.tls|all|O|How the SMTP connection is encrypted: `none`, `ssl`, `starttls` or `auto`. Default is starttls|
+    |email.username|all|O|The username of the SMTP account|
+    |geoip.account_id|all|O|The account ID of a (free) MaxMind GeoLite2 account, to download the GeoIP databases|
+    |geoip.license_key|all|O|A license key of that MaxMind account|
+    |github.access_token|all|O|A GitHub personal access token of the user|
+    |github.homelab_repo|all|O|The name of the user's homelab repository on GitHub|
+    |lastfm.username|all|O|The user's Last.fm username|
+    |listenbrainz.token|all|O|The user's ListenBrainz token|
+    |listenbrainz.username|all|O|The user's ListenBrainz username|
+    |pushover.user|all|O|The Pushover user key of the account to send to|
     |timezone|all|M|The timezone to be set in all containers and on the host as well|
-    |localdns_extra_cname_entries|all|O|A map of extra CNAME records, alias name to target name, both without the domain (e.g. `files: nas`)|
-    |localdns_extra_entries|all|O|A map of extra DNS records, name to IP address, the name without the domain (e.g. `nas: 192.168.1.5`)|
-    |network_domain|all|M|The local network domain all hosts and services are reachable under (e.g. `home`)|
-    |network_subnet|all|M|The network subnet that defines all of the machines' IP addresses, CIDR notation|
+    |localdns.extra_cname_entries|all|O|A map of extra CNAME records, alias name to target name, both without the domain (e.g. `files: nas`)|
+    |localdns.extra_entries|all|O|A map of extra DNS records, name to IP address, the name without the domain (e.g. `nas: 192.168.1.5`)|
+    |network.domain|all|M|The local network domain all hosts and services are reachable under (e.g. `home`)|
+    |network.subnet|all|M|The network subnet that defines all of the machines' IP addresses, CIDR notation|
     |pihole_address|all|M|The full URL to the Primary Pi-hole instance in order to call its API|
-    |pihole_password|all|M|The password set up for Pi-hole, the same on both instances|
-    |reverseproxy_internal_domain|all|M|The common suffix of the reverseproxy domain|
+    |pihole.password|all|M|The password set up for Pi-hole, the same on both instances|
+    |reverseproxy.internal_domain|all|M|The common suffix of the reverseproxy domain|
     |exposed_services|host|O|A list of the services running on the host that are published on the network|
     |exposed_services.name||M|The name of the service|
     |exposed_services.backend_port||M|The ports the service listens on, by protocol|
@@ -142,7 +142,7 @@ App-specific variables are documented in each App's own README.
     |exposed_services.redirection_path||O|A path the root URL redirects to (e.g. `/admin`)|
     |exposed_services.https_skip_verify||O|Whether the backend speaks HTTPS with a certificate that is not verified. Default is false|
     |exposed_services.accepted_extra_statuscodes||O|A list of extra HTTP status codes that count as healthy (e.g. `[401]` for a login-protected service)|
-    |network_interface|host|O|The name of the host's main network interface (e.g. `eno1`)|
+    |network.interface|host|O|The name of the host's main network interface (e.g. `eno1`)|
     |ansible_connection|host|O|If you set up the local ansible host as well, set this to local on that inventory host|
     |ansible_host|host|M|The IP address of the machine|
     |ansible_port|host|O|If the port of the SSH access is different than 22, set it here. Default is 22|

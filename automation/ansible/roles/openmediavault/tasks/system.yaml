@@ -5,7 +5,7 @@
     - conf.system.notification.email
   loop_control:
     loop_var: omv_config_fragment
-  when: email_server is defined
+  when: email.server is defined
 - name: Enable OMV Extras
   block:
     - name: Define OMV major version

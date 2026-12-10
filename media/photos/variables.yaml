@@ -1,4 +1,4 @@
-photos_mounts:
+mounts.photos:
   required: false
   level: host
   type: list

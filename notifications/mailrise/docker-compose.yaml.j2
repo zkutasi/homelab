@@ -15,7 +15,7 @@ services:
     hostname: {{ id }}-mailrise
     image: {{ requested_image_version['mailrise'] }}
     ports:
-      - {{ port_mailrise }}:8025
+      - {{ mailrise.port }}:8025
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config/mailrise.conf:/etc/mailrise.conf:ro

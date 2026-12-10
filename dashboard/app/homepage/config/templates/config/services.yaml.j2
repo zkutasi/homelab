@@ -3,7 +3,7 @@
 - {{ host }}:
 {% for service in hostvars[host].exposed_services %}
 {% if service.backend_port.http is defined %}
-{% set domain = 'https://' + service.proxy_url_prefix + '.' + reverseproxy_internal_domain %}
+{% set domain = 'https://' + service.proxy_url_prefix + '.' + reverseproxy.internal_domain %}
 {% if service.icon is defined %}
 {% if service.icon.startswith('http') %}
 {% set service_icon_url = service.icon %}
@@ -18,13 +18,13 @@
       icon: {{ service_icon_url }}
       href: {{ domain }}
       siteMonitor: {{ domain }}
-{% if service.name == "grimmory" and grimmory_username is defined and grimmory_password is defined %}
+{% if service.name == "grimmory" and grimmory.username is defined and grimmory.password is defined %}
       widget:
         type: booklore
         url: {{ domain }}
-        username: {{ grimmory_username }}
-        password: {{ grimmory_password }}
-{% elif service.name == "emby" and emby_admin_username is defined %}
+        username: {{ grimmory.username }}
+        password: {{ grimmory.password }}
+{% elif service.name == "emby" and emby.admin_username is defined %}
       widget:
         type: emby
         url: {{ domain }}
@@ -39,13 +39,13 @@
       widget:
         type: gatus
         url: {{ domain }}
-{% elif service.name == "immich" and immich_api_key is defined %}
+{% elif service.name == "immich" and immich.api_key is defined %}
       widget:
         type: immich
         url: {{ domain }}
-        key: {{ immich_api_key }}
+        key: {{ immich.api_key }}
         version: 2
-{% elif service.name == "jellyfin" and jellyfin_admin_password is defined %}
+{% elif service.name == "jellyfin" and jellyfin.admin_password is defined %}
       widget:
         type: jellyfin
         url: {{ domain }}
@@ -57,67 +57,67 @@
         enableMediaControl: true # optional, defaults to true
         showEpisodeNumber: true # optional, defaults to false
         expandOneStreamToTwoRows: true # optional, defaults to true
-{% elif service.name == "kopia" and kopia_server_username is defined and kopia_server_password is defined %}
+{% elif service.name == "kopia" and kopia.server_username is defined and kopia.server_password is defined %}
       widget:
         type: kopia
         url: {{ domain }}
-        username: {{ kopia_server_username }}
-        password: {{ kopia_server_password }}
-{% elif service.name == "netalertx" and netalertx_api_token is defined %}
+        username: {{ kopia.server_username }}
+        password: {{ kopia.server_password }}
+{% elif service.name == "netalertx" and netalertx.api_token is defined %}
       widget:
         type: netalertx
         url: {{ domain }}
-        key: {{ netalertx_api_token }}
+        key: {{ netalertx.api_token }}
         version: 1
-{% elif service.name == "omv" and omv_username is defined and omv_password is defined %}
+{% elif service.name == "omv" and omv.username is defined and omv.password is defined %}
       widgets:
         - type: openmediavault
           url: {{ domain }}
-          username: {{ omv_username }}
-          password: {{ omv_password }}
+          username: {{ omv.username }}
+          password: {{ omv.password }}
           method: services.getStatus
         - type: openmediavault
           url: {{ domain }}
-          username: {{ omv_username }}
-          password: {{ omv_password }}
+          username: {{ omv.username }}
+          password: {{ omv.password }}
           method: smart.getListBg
-{% elif service.name == "pihole" and pihole_apikey is defined and port_pihole_webui_https is defined %}
+{% elif service.name == "pihole" and pihole.apikey is defined and pihole.port_webui_https is defined %}
       widget:
         type: pihole
-        url: https://{{ hostvars[host].ansible_host }}:{{ port_pihole_webui_https }}
+        url: https://{{ hostvars[host].ansible_host }}:{{ pihole.port_webui_https }}
         version: 6
-        key: {{ pihole_apikey }}
-{% elif service.name == "plex" and plex_token is defined %}
+        key: {{ pihole.apikey }}
+{% elif service.name == "plex" and plex.token is defined %}
       widget:
         type: plex
         url: {{ domain }}
-        key: {{ plex_token }}
+        key: {{ plex.token }}
 {% elif service.name.startswith("peanut") %}
       widget:
         type: peanut
         url: {{ domain }}
         key: {{ hostvars[host].ups.name | default('ups') }}
-{% elif service.name.startswith("qbittorrent") and qbittorrent_username is defined and qbittorrent_password is defined %}
+{% elif service.name.startswith("qbittorrent") and qbittorrent.username is defined and qbittorrent.password is defined %}
       widget:
         type: qbittorrent
         url: {{ domain }}
-        username: {{ qbittorrent_username }}
-        password: {{ qbittorrent_password }}
+        username: {{ qbittorrent.username }}
+        password: {{ qbittorrent.password }}
         enableLeechProgress: true
         enableLeechSize: true
-{% elif service.name == "speedtest-tracker" and speedtest_tracker_api_key is defined %}
+{% elif service.name == "speedtest-tracker" and speedtest_tracker.api_key is defined %}
       widget:
         type: speedtest
         url: {{ domain }}
         version: 2
-        key: {{ speedtest_tracker_api_key }}
+        key: {{ speedtest_tracker.api_key }}
         bitratePrecision: 3 # optional, default is 0
-{% elif service.name == "urbackup" and urbackup_username is defined and urbackup_password is defined %}
+{% elif service.name == "urbackup" and urbackup.username is defined and urbackup.password is defined %}
       widget:
         type: urbackup
         fields: [ "ok", "errored", "noRecent", "totalUsed" ]
-        username: {{ urbackup_username }}
-        password: {{ urbackup_password }}
+        username: {{ urbackup.username }}
+        password: {{ urbackup.password }}
         url: {{ domain }}
         maxDays: 2
 {% endif %}

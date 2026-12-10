@@ -3,13 +3,13 @@ services:
     container_name: borgwarehouse
     environment:
       - PUID={{ ansible_user_uid }}
-      - PGID={{ backups_gid }}
+      - PGID={{ backup.backupserver_backups_gid }}
       - FQDN={{ hostvars[groups['backupserver'][0]].id }}.home
       - FQDN_LAN={{ hostvars[groups['backupserver'][0]].ansible_host }}
-      - SSH_SERVER_PORT={{ port_borgwarehouse_ssh }}
-      - SSH_SERVER_PORT_LAN={{ port_borgwarehouse_ssh }}
+      - SSH_SERVER_PORT={{ borgwarehouse.port_ssh }}
+      - SSH_SERVER_PORT_LAN={{ borgwarehouse.port_ssh }}
       - WEB_SERVER_PORT=3000
-      - CRONJOB_KEY={{ borgwarehouse_cronjob_key }}
+      - CRONJOB_KEY={{ borgwarehouse.cronjob_key }}
       - TZ={{ timezone }}
       - "HOSTNAME=::"
     healthcheck:
@@ -20,23 +20,23 @@ services:
       start_period: 30s
     hostname: {{ id }}-borgwarehouse
     image: {{ requested_image_version['borgwarehouse'] }}
-{% if docker_compose_ipv6 %}
+{% if docker.compose_ipv6 %}
     networks:
       - borgwarehouse-network
 {% endif %}
     ports:
-      - {{ port_borgwarehouse }}:3000
-      - {{ port_borgwarehouse_ssh }}:{{ port_borgwarehouse_ssh }}
+      - {{ borgwarehouse.port }}:3000
+      - {{ borgwarehouse.port_ssh }}:{{ borgwarehouse.port_ssh }}
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config:/home/borgwarehouse/app/config
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/ssh:/home/borgwarehouse/.ssh
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/ssh_host:/etc/ssh
-      - {{ backups_folder }}/borg:/home/borgwarehouse/repos
+      - {{ backup.backupserver_backups_folder }}/borg:/home/borgwarehouse/repos
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/tmp:/home/borgwarehouse/tmp
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/logs:/home/borgwarehouse/logs
 
-{% if docker_compose_ipv6 %}
+{% if docker.compose_ipv6 %}
 networks:
   borgwarehouse-network:
     name: borgwarehouse-ipv6

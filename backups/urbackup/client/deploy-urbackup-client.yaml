@@ -6,4 +6,4 @@
     docker_compose_projectname: urbackup-client
     requested_image_version:
       urbackup-client: "uroni/urbackup-client:2.5.x"
-    docker_ipv6_ipam_subnet: "{{ docker_ipv6_ipam_subnet_urbackup_client }}"
+    docker_ipv6_ipam_subnet: "{{ urbackup.docker_ipv6_ipam_subnet_client }}"

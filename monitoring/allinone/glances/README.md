@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_glances|all|M|The host port of the Glances agents' web UI and API|
+    |glances.port|all|M|The host port of the Glances agents' web UI and API|
 
 ### Deploy the central component
 

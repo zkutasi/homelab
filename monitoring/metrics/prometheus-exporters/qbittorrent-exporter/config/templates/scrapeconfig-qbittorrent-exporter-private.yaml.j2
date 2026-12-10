@@ -8,7 +8,7 @@ spec:
   jobName: qbittorrent-exporter
   staticConfigs:
 {% for host in groups['torrent'] | default([]) | sort %}
-    - targets: ["{{ hostvars[host].ansible_host }}:{{ port_qbittorrent_exporter }}"]
+    - targets: ["{{ hostvars[host].ansible_host }}:{{ qbittorrent_exporter.port }}"]
       labels:
         host: "{{ hostvars[host].id }}"
 {% else %}

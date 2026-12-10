@@ -1,4 +1,4 @@
-github_pat_renovate:
+github.pat_renovate:
   required: true
   type: string
   description: The Renovate Personal Access Token (PAT) to access the GitHub repo

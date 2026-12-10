@@ -47,8 +47,8 @@ services:
       retries: 3
       start_period: 40s
     ports:
-      - {{ port_emby_http }}:8096
-      - {{ port_emby_https }}:8920
+      - {{ emby.port_http }}:8096
+      - {{ emby.port_https }}:8920
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config:/config

@@ -1,4 +1,4 @@
-systemd_units_exporter_ignore:
+systemd_units_exporter.ignore:
   required: false
   level: host
   type: list

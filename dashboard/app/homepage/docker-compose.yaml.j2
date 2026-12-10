@@ -2,7 +2,7 @@ services:
   homepage:
     container_name: homepage
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: {{ homepage_allowed_hosts }}
+      HOMEPAGE_ALLOWED_HOSTS: {{ homepage.allowed_hosts }}
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
@@ -10,7 +10,7 @@ services:
     hostname: {{ id }}-homepage
     image: {{ requested_image_version['homepage'] }}
     ports:
-      - {{ port_homepage }}:3000
+      - {{ homepage.port }}:3000
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/config:/app/config

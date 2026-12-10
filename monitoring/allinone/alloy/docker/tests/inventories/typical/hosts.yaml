@@ -2,7 +2,8 @@
 # left out
 all:
   vars:
-    port_alloy: 12345
+    alloy:
+      port: 12345
 docker:
   hosts:
     host01:

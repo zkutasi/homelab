@@ -1,17 +1,17 @@
-alloy_beyla_enabled:
+alloy.beyla_enabled:
   required: false
   type: bool
   description: Whether to enable Beyla's eBPF collector. Default is False
-alloy_beyla_geoip_enabled:
+alloy.beyla_geoip_enabled:
   required: false
   type: bool
   description: Whether to enable Beyla's GeoIP features. Default is False
-port_alloy:
+alloy.port:
   required: true
   type: int
   format: port
   description: The host port of the Alloy web UI and API
-alloy_monitor_containers:
+alloy.monitor_containers:
   required: false
   level: host
   type: bool

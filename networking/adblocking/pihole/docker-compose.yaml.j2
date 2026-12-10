@@ -8,25 +8,25 @@ services:
       TZ: "{{ timezone }}"
       FTLCONF_dns_reply_host_IPv4: {{ ansible_host }}
       FTLCONF_dns_dnssec: false
-      FTLCONF_dns_domain: {{ network_domain }}
+      FTLCONF_dns_domain: {{ network.domain }}
       FTLCONF_dns_listeningMode: ALL
-      FTLCONF_dns_upstreams: {{ pihole_docker_network_3digit }}.3#5335
+      FTLCONF_dns_upstreams: {{ pihole.docker_network_3digit }}.3#5335
       FTLCONF_misc_dnsmasq_lines: |
         local-ttl=300
-      FTLCONF_webserver_api_password: "{{ pihole_password }}"
+      FTLCONF_webserver_api_password: "{{ pihole.password }}"
       FTLCONF_webserver_interface_theme: default-dark
-      VIRTUAL_HOST: pihole.{{ network_domain }}
+      VIRTUAL_HOST: pihole.{{ network.domain }}
       WEB_BIND_ADDR: {{ ansible_host }}
     hostname: {{ id }}-pihole
     image: {{ requested_image_version['pihole'] }}
     networks:
       pihole_dns_network:
-        ipv4_address: {{ pihole_docker_network_3digit }}.2
+        ipv4_address: {{ pihole.docker_network_3digit }}.2
     ports:
       - 53:53/tcp
       - 53:53/udp
-      - {{ port_pihole_webui_http }}:80
-      - {{ port_pihole_webui_https }}:443
+      - {{ pihole.port_webui_http }}:80
+      - {{ pihole.port_webui_https }}:443
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/pihole/etc-pihole:/etc/pihole
@@ -46,10 +46,10 @@ services:
     image: {{ requested_image_version['unbound'] }}
     networks:
       pihole_dns_network:
-        ipv4_address: {{ pihole_docker_network_3digit }}.3
+        ipv4_address: {{ pihole.docker_network_3digit }}.3
     ports:
-      - "{{ port_pihole_unbound }}:5335/tcp"
-      - "{{ port_pihole_unbound }}:5335/udp"
+      - "{{ pihole.port_unbound }}:5335/tcp"
+      - "{{ pihole.port_unbound }}:5335/udp"
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/unbound/unbound.conf:/usr/local/unbound/unbound.conf
@@ -63,6 +63,6 @@ networks:
     ipam:
       driver: default
       config:
-        - subnet: {{ pihole_docker_network_3digit }}.0/24
-          gateway: {{ pihole_docker_network_3digit }}.1
-          ip_range: {{ pihole_docker_network_3digit }}.0/24
+        - subnet: {{ pihole.docker_network_3digit }}.0/24
+          gateway: {{ pihole.docker_network_3digit }}.1
+          ip_range: {{ pihole.docker_network_3digit }}.0/24

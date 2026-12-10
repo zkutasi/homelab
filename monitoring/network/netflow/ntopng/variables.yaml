@@ -1,13 +1,13 @@
-ntopng_redis_password:
+ntopng.redis_password:
   required: true
   type: string
   description: A randomly generated password for the bundled Redis instance, of letters and digits only, e.g. from `openssl rand -hex 32`
-port_ntopng_redis:
+ntopng.port_redis:
   required: true
   type: int
   format: port
   description: The local host port of the ntopng Redis database
-ntopng_interface:
+ntopng.interface:
   required: true
   level: host
   type: string

@@ -28,7 +28,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_wud|all|M|The port of the Docker socket proxy on each host that WUD connects to, the same as `port_docker_socket_proxy`|
+    |wud.port|all|M|The port of the Docker socket proxy on each host that WUD connects to, the same as `docker.port_socket_proxy`|
 
 ### Deploy the app
 

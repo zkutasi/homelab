@@ -26,12 +26,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |komodo_hostname|all|M|The URL of the Komodo service, to access its REST API|
-    |komodo_database_password|all|M|The database password|
-    |komodo_database_root_password|all|M|The MongoDB root password|
-    |komodo_admin_username|all|M|The username of the first Komodo admin, created on the first start; the configure playbook logs in with it|
-    |komodo_admin_password|all|M|The password of that Komodo admin|
-    |port_komodo_periphery|all|M|The host port of the Komodo Periphery agents|
+    |komodo.hostname|all|M|The URL of the Komodo service, to access its REST API|
+    |komodo.database_password|all|M|The database password|
+    |komodo.database_root_password|all|M|The MongoDB root password|
+    |komodo.admin_username|all|M|The username of the first Komodo admin, created on the first start; the configure playbook logs in with it|
+    |komodo.admin_password|all|M|The password of that Komodo admin|
+    |komodo.port_periphery|all|M|The host port of the Komodo Periphery agents|
 
 ### Deploy the central component
 
@@ -69,5 +69,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Notable comments
 
-- The first admin is created from `komodo_admin_username` and `komodo_admin_password` on the first start, and sign-up is closed: further users are created by the admin in the UI.
+- The first admin is created from `komodo.admin_username` and `komodo.admin_password` on the first start, and sign-up is closed: further users are created by the admin in the UI.
 - The configure playbook logs in as that admin and uses the returned token, so no API key is created on the UI.

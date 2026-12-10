@@ -1,5 +1,5 @@
 redis:
-  password: {{ kener_redis_password }}
+  password: {{ kener.redis_password }}
 
 workload:
   main:
@@ -7,8 +7,8 @@ workload:
       containers:
         main:
           env:
-            KENER_SECRET_KEY: {{ kener_secret_key }}
-            ORIGIN: {{ kener_url }}
-            REDIS_URL: redis://:{{ kener_redis_password }}@kener-redis:6379
+            KENER_SECRET_KEY: {{ kener.secret_key }}
+            ORIGIN: {{ kener.url }}
+            REDIS_URL: redis://:{{ kener.redis_password }}@kener-redis:6379
 
 TZ: "{{ timezone }}"

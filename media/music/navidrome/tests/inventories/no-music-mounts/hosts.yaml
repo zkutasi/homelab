@@ -1,7 +1,8 @@
 # No music folders set: only the data volume is mounted
 all:
   vars:
-    port_navidrome: 4533
+    navidrome:
+      port: 4533
 mediaserver:
   hosts:
     htpc:

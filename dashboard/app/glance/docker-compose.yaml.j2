@@ -5,7 +5,7 @@ services:
       PGID: {{ ansible_user_gid }}
       PUID: {{ ansible_user_uid }}
       TZ: {{ timezone }}
-      GITHUB_TOKEN: {{ github_access_token }}
+      GITHUB_TOKEN: {{ github.access_token }}
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/api/healthz"]
       interval: 30s
@@ -15,7 +15,7 @@ services:
     hostname: {{ id }}-glance
     image: {{ requested_image_version['glance'] }}
     ports:
-      - {{ port_glance }}:8080
+      - {{ glance.port }}:8080
     restart: unless-stopped
     user: "{{ ansible_user_uid }}:{{ ansible_user_gid }}"
     volumes:

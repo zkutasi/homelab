@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_peanut|all|M|The host port of the PeaNUT web UI|
+    |peanut.port|all|M|The host port of the PeaNUT web UI|
 
 ### Deploy the app
 

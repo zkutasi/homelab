@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_qui|all|M|The host port of the qui web UI|
+    |qui.port|all|M|The host port of the qui web UI|
 
 ### Deploy the app
 

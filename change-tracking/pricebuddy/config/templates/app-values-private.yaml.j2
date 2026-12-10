@@ -3,11 +3,11 @@ configmap:
     enabled: true
     data:
       .env: |
-        APP_KEY={{ pricebuddy_app_key }}
+        APP_KEY={{ pricebuddy.app_key }}
 
 mariadb:
-  password: {{ pricebuddy_database_password }}
-  rootPassword: {{ pricebuddy_database_rootpassword }}
+  password: {{ pricebuddy.database_password }}
+  rootPassword: {{ pricebuddy.database_rootpassword }}
 
 workload:
   main:
@@ -15,8 +15,8 @@ workload:
       containers:
         main:
           env:
-            APP_KEY: {{ pricebuddy_app_key }}
-            APP_USER_EMAIL: {{ pricebuddy_user_email }}
-            APP_USER_PASSWORD: {{ pricebuddy_user_password }}
+            APP_KEY: {{ pricebuddy.app_key }}
+            APP_USER_EMAIL: {{ pricebuddy.user_email }}
+            APP_USER_PASSWORD: {{ pricebuddy.user_password }}
 
 TZ: "{{ timezone }}"

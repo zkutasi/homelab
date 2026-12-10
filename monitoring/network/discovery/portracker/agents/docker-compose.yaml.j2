@@ -9,7 +9,7 @@ services:
     image: {{ requested_image_version['portracker'] }}
     pid: "host"  # Required for port detection
     ports:
-      - {{ port_portracker }}:4999
+      - {{ portracker.port }}:4999
     restart: unless-stopped
     security_opt:
       - apparmor:unconfined # Required for system ports

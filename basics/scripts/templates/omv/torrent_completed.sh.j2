@@ -21,10 +21,10 @@ TORRENT_ID=${12}
 
 # Trigger updates via AutoPulse
 if ! curl -fsS -k --max-time 10 --retry 2 \
-  -u {{ autopulse_username }}:{{ autopulse_password }} \
+  -u {{ autopulse.username }}:{{ autopulse.password }} \
   -G \
   --data-urlencode "path=${TORRENT_CONTENT_PATH}" \
-  "https://autopulse.{{ reverseproxy_internal_domain }}/triggers/manual"; then
+  "https://autopulse.{{ reverseproxy.internal_domain }}/triggers/manual"; then
   echo "ERROR: Could not trigger Autopulse for ${TORRENT_CONTENT_PATH}"
   exit 1
 fi

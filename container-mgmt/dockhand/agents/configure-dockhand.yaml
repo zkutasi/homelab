@@ -20,7 +20,7 @@
         {{
           hostvars[ansible_play_hosts[0]].dockhand_environments.json
           | selectattr('connectionType', 'equalto', 'hawser-standard')
-          | selectattr('port', 'equalto', port_dockhand)
+          | selectattr('port', 'equalto', dockhand.port)
           | rejectattr('name', 'in', groups['docker'] | map('extract', hostvars, 'id') | list)
           | list
         }}
@@ -42,8 +42,8 @@
           name: "{{ id }}"
           connectionType: hawser-standard
           host: "{{ ansible_host }}"
-          port: "{{ port_dockhand }}"
-          hawserToken: "{{ dockhand_agent_token }}"
+          port: "{{ dockhand.port }}"
+          hawserToken: "{{ dockhand.agent_token }}"
   vars:
-    rest_api_url: "{{ dockhand_url }}"
+    rest_api_url: "{{ dockhand.url }}"
     rest_api_endpoint: /api/environments

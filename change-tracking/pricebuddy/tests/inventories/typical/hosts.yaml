@@ -1,8 +1,9 @@
 # The usual setup: the app key, the database passwords and the app user
 all:
   vars:
-    pricebuddy_app_key: test-app-key
-    pricebuddy_database_password: test-database-password
-    pricebuddy_database_rootpassword: test-database-root-password
-    pricebuddy_user_email: admin@example.com
-    pricebuddy_user_password: test-user-password
+    pricebuddy:
+      app_key: test-app-key
+      database_password: test-database-password
+      database_rootpassword: test-database-root-password
+      user_email: admin@example.com
+      user_password: test-user-password

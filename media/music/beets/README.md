@@ -35,11 +35,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_beets|all|M|The host port of the Beets web UI|
-    |discogs_user_token|all|M|The API token of the user's Discogs account|
-    |music_mounts|host|M|The folders to mount into the container for music. Unlike the `to` row says, Beets mounts each folder at its `to` as is, not under a music folder, so `to` is an absolute path here, usually the same as `from`: Beets's library database stores the tracks' absolute paths, so these mount points must not change. Beets imports into the first one|
-    |music_mounts.from||M|The folder on the host|
-    |music_mounts.to||M|Where the folder appears inside the container, under its music folder (e.g. `library`)|
+    |beets.port|all|M|The host port of the Beets web UI|
+    |discogs.user_token|all|M|The API token of the user's Discogs account|
+    |mounts.music|host|M|The folders to mount into the container for music. Unlike the `to` row says, Beets mounts each folder at its `to` as is, not under a music folder, so `to` is an absolute path here, usually the same as `from`: Beets's library database stores the tracks' absolute paths, so these mount points must not change. Beets imports into the first one|
+    |mounts.music.from||M|The folder on the host|
+    |mounts.music.to||M|Where the folder appears inside the container, under its music folder (e.g. `library`)|
 
 ### Deploy the app
 

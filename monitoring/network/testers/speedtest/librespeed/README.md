@@ -24,7 +24,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_librespeed|all|M|The host port of the LibreSpeed web UI|
+    |librespeed.port|all|M|The host port of the LibreSpeed web UI|
 
 ### Deploy the app
 

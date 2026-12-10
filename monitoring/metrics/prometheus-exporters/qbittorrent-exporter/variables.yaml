@@ -1,10 +1,10 @@
-qbittorrent_username:
+qbittorrent.username:
   from: torrenting/qbittorrent
   required: true
-qbittorrent_password:
+qbittorrent.password:
   from: torrenting/qbittorrent
   required: true
-port_qbittorrent_exporter:
+qbittorrent_exporter.port:
   required: true
   type: int
   format: port

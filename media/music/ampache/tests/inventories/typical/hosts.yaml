@@ -1,14 +1,16 @@
 # The usual setup: on the media server, with the music folder mounted
 all:
   vars:
-    ampache_admin_password: test-admin-password
-    ampache_db_password: test-db-password
-    ampache_mysql_password: test-mysql-password
+    ampache:
+      admin_password: test-admin-password
+      db_password: test-db-password
+      mysql_password: test-mysql-password
+      port: 8086
     email_full: admin@example.com
-    port_ampache: 8086
 mediaserver:
   hosts:
     host01:
-      music_mounts:
-        - from: /mnt/media/music
-          to: library
+      mounts:
+        music:
+          - from: /mnt/media/music
+            to: library

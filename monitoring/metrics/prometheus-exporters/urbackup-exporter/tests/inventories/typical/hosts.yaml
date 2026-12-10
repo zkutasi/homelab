@@ -1,11 +1,14 @@
 # The usual setup: the exporter on the backup server, reading UrBackup's API
 all:
   vars:
-    backupserver_hostname: backup.home.example.com
-    urbackup_username: admin
-    urbackup_password: test-urbackup-password
-    port_urbackup_exporter: 9554
-    port_urbackup_server_http: 55414
+    backup:
+      backupserver_hostname: backup.home.example.com
+    urbackup:
+      username: admin
+      password: test-urbackup-password
+      port_server_http: 55414
+    urbackup_exporter:
+      port: 9554
 backupserver:
   hosts:
     host01:

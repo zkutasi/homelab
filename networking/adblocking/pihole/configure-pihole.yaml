@@ -14,7 +14,7 @@
     rest_api_method: "POST"
     rest_api_run_in_check_mode: true
     rest_api_data:
-      password: "{{ pihole_password }}"
+      password: "{{ pihole.password }}"
     rest_api_body_format: "json"
 - name: Get the custom DNS entries
   hosts: controlserver
@@ -44,7 +44,7 @@
       when: entry not in pihole_dns_response.json.config.dns.hosts
       vars:
         ip: "{{ hostvars[item].ansible_host }}"
-        fqdn: "{{ hostvars[item].id | default(hostvars[item].inventory_hostname) }}.{{ network_domain }}"
+        fqdn: "{{ hostvars[item].id | default(hostvars[item].inventory_hostname) }}.{{ network.domain }}"
         entry: "{{ ip }} {{ fqdn }}"
         rest_api_fact_name: "pihole_response"
         rest_api_url: "{{ pihole_address }}"
@@ -59,11 +59,11 @@
     - name: Call the REST API
       ansible.builtin.include_role:
         name: rest-api
-      loop: "{{ localdns_extra_entries | default({}) | dict2items }}"
+      loop: "{{ localdns.extra_entries | default({}) | dict2items }}"
       when: entry not in pihole_dns_response.json.config.dns.hosts
       vars:
         ip: "{{ item.value }}"
-        fqdn: "{{ item.key }}.{{ network_domain }}"
+        fqdn: "{{ item.key }}.{{ network.domain }}"
         entry: "{{ ip }} {{ fqdn }}"
         rest_api_fact_name: "pihole_response"
         rest_api_url: "{{ pihole_address }}"
@@ -99,8 +99,8 @@
       loop: "{{ groups['home'] }}"
       when: entry not in pihole_cname_response.json.config.dns.cnameRecords
       vars:
-        alias: "{{ hostvars[item].id | default(hostvars[item].inventory_hostname) }}.host.{{ network_domain }}"
-        dest: "{{ hostvars[item].id | default(hostvars[item].inventory_hostname) }}.{{ network_domain }}"
+        alias: "{{ hostvars[item].id | default(hostvars[item].inventory_hostname) }}.host.{{ network.domain }}"
+        dest: "{{ hostvars[item].id | default(hostvars[item].inventory_hostname) }}.{{ network.domain }}"
         entry: "{{ alias }},{{ dest }}"
         rest_api_fact_name: "pihole_response"
         rest_api_url: "{{ pihole_address }}"
@@ -115,11 +115,11 @@
     - name: Call the REST API
       ansible.builtin.include_role:
         name: rest-api
-      loop: "{{ localdns_extra_entries | default({}) | dict2items }}"
+      loop: "{{ localdns.extra_entries | default({}) | dict2items }}"
       when: entry not in pihole_cname_response.json.config.dns.cnameRecords
       vars:
-        alias: "{{ item.key }}.host.{{ network_domain }}"
-        dest: "{{ item.key }}.{{ network_domain }}"
+        alias: "{{ item.key }}.host.{{ network.domain }}"
+        dest: "{{ item.key }}.{{ network.domain }}"
         entry: "{{ alias }},{{ dest }}"
         rest_api_fact_name: "pihole_response"
         rest_api_url: "{{ pihole_address }}"
@@ -134,11 +134,11 @@
     - name: Call the REST API
       ansible.builtin.include_role:
         name: rest-api
-      loop: "{{ localdns_extra_cname_entries | default({}) | dict2items }}"
+      loop: "{{ localdns.extra_cname_entries | default({}) | dict2items }}"
       when: entry not in pihole_cname_response.json.config.dns.cnameRecords
       vars:
-        alias: "{{ item.key }}.{{ network_domain }}"
-        dest: "{{ item.value }}.{{ network_domain }}"
+        alias: "{{ item.key }}.{{ network.domain }}"
+        dest: "{{ item.value }}.{{ network.domain }}"
         entry: "{{ alias }},{{ dest }}"
         rest_api_fact_name: "pihole_response"
         rest_api_url: "{{ pihole_address }}"

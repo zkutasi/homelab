@@ -1,4 +1,4 @@
-port_crosswatch:
+crosswatch.port:
   required: true
   type: int
   format: port

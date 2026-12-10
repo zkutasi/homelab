@@ -13,21 +13,21 @@ services:
       start_period: 30s
     hostname: {{ id }}-urbackup-server
     image: {{ requested_image_version['urbackup-server'] }}
-{% if docker_compose_ipv6 %}
+{% if docker.compose_ipv6 %}
     networks:
       - urbackup-server-network
 {% endif %}
     ports:
-      - {{ port_urbackup_server_fastcgi }}:55413
-      - {{ port_urbackup_server_http }}:55414
-      - {{ port_urbackup_server_internet_clients }}:55415
+      - {{ urbackup.port_server_fastcgi }}:55413
+      - {{ urbackup.port_server_http }}:55414
+      - {{ urbackup.port_server_internet_clients }}:55415
     restart: unless-stopped
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/database:/var/urbackup
-      - {{ backups_folder }}/urbackup:/backups
+      - {{ backup.backupserver_backups_folder }}/urbackup:/backups
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/wwwfolder:/usr/share/urbackup
 
-{% if docker_compose_ipv6 %}
+{% if docker.compose_ipv6 %}
 networks:
   urbackup-server-network:
     enable_ipv6: true

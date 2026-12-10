@@ -1,8 +1,10 @@
 # The usual setup: on the backup server, next to the Borg repositories
 all:
   vars:
-    backups_folder: /mnt/backups
-    port_borgitory: 8005
+    backup:
+      backupserver_backups_folder: /mnt/backups
+    borgitory:
+      port: 8005
 backupserver:
   hosts:
     host01:

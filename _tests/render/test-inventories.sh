@@ -51,22 +51,36 @@ function runtime_files() {
     [ -f "${REPO_ROOT}/${PARENT}/tests/runtime.yaml" ] && echo "${REPO_ROOT}/${PARENT}/tests/runtime.yaml"
   done
 }
-# The variable names an inventory sets, as host or group variables, in its file or its host_vars and group_vars folders
+# The variable names an inventory sets, as host or group variables, in its file or its host_vars and group_vars folders.
+# A dictionary also gives its keys as dotted names (an App's nested variables, e.g. app.port).
 function inventory_names() {
   local FOLDER
   FOLDER=$(dirname "$1")
+  # shellcheck disable=SC2016
+  local NAMES='[.key] + [select(.value | tag == "!!map") | .key as $name | .value | keys | .[] | $name + "." + .] | .[]'
   {
-    yq -r '.. | select(tag == "!!map" and (has("hosts") or has("vars")))
-      | [(.hosts // {})[] | select(tag == "!!map") | keys | .[]] + [(.vars // {}) | keys | .[]] | .[]' "$1"
+    yq -r ".. | select(tag == \"!!map\" and (has(\"hosts\") or has(\"vars\")))
+      | [(.hosts // {})[] | select(tag == \"!!map\") | to_entries | .[]] + [(.vars // {}) | to_entries | .[]] | .[]
+      | ${NAMES}" "$1"
     find "${FOLDER}/host_vars" "${FOLDER}/group_vars" -type f \( -name '*.yaml' -o -name '*.yml' \) \
-      -exec yq -r 'keys | .[]' {} + 2>/dev/null
+      -exec yq -r "to_entries | .[] | ${NAMES}" {} + 2>/dev/null
   } | sort -u
 }
-# The names of an inventory that none of the given variables files declares, comma-separated
+# The names of an inventory that none of the given variables files declares, comma-separated. A dictionary declared as
+# a whole covers its keys; one that isn't stands for its keys, each declared by its dotted name.
 function undeclared() {
   local INVENTORY=$1
   shift
-  comm -23 <(inventory_names "${INVENTORY}") <(yq -r 'keys | .[]' "$@" | sort -u) | paste -sd ' ' | sed 's/ /, /g'
+  inventory_names "${INVENTORY}" | awk '
+    NR == FNR { declared[$0] = 1; next }
+    { names[$0] = 1; if (index($0, ".")) { split($0, part, "."); nested[part[1]] = 1 } }
+    END {
+      for (name in names) {
+        split(name, part, ".")
+        if (index(name, ".") ? !(part[1] in declared) && !(name in declared) : !(name in declared) && !(name in nested))
+          print name
+      }
+    }' <(yq -r 'keys | .[]' "$@" | sort -u) - | sort | paste -sd ' ' | sed 's/ /, /g'
 }
 # What is wrong with the base inventory, if anything
 function base_problem() {

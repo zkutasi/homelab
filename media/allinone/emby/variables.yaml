@@ -1,14 +1,14 @@
-port_emby_http:
+emby.port_http:
   required: true
   type: int
   format: port
   description: The host port of the Emby web UI over HTTP
-port_emby_https:
+emby.port_https:
   required: true
   type: int
   format: port
   description: The host port of the Emby web UI over HTTPS
-emby_embyignores:
+emby.embyignores:
   required: false
   level: host
   type: list
@@ -23,11 +23,11 @@ emby_embyignores:
       type: string
       description: The content of the `.embyignore` file (the patterns to ignore)
   description: A list of `.embyignore` files to place on the host holding the media files
-emby_admin_username:
+emby.admin_username:
   required: false
   type: string
   description: Emby's admin user (made on its first-run wizard). With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API
-emby_admin_password:
+emby.admin_password:
   required: false
   type: string
   description: The password of Emby's admin user. Not set for a passwordless admin, which Emby lets log in from the local network

@@ -1,4 +1,4 @@
-port_smartctl_exporter:
+smartctl_exporter.port:
   required: true
   type: int
   format: port

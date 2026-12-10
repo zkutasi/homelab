@@ -24,8 +24,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |rustdesk_server_address|all|M|To generate the config, this has to be set|
-    |rustdesk_password|host|M|The host's password to login remotely after|
+    |rustdesk.server_address|all|M|To generate the config, this has to be set|
+    |rustdesk.password|host|M|The host's password to login remotely after|
 
 ### Deploy the server
 

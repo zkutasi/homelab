@@ -2,14 +2,15 @@
 # root URL
 all:
   vars:
-    uptimekuma_username: test-user
-    uptimekuma_password: test-password
     contour_endpoints:
       - metadata:
           name: app01
         spec:
           virtualhost:
             fqdn: app01.kubernetes.example.com
+    uptimekuma:
+      username: test-user
+      password: test-password
   hosts:
     host01:
       ansible_host: 192.0.2.11

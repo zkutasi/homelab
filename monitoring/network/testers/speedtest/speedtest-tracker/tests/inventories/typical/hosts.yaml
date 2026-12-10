@@ -2,11 +2,12 @@
 # (values in all: vars reach both)
 all:
   vars:
-    speedtest_tracker_app_key: base64:dGVzdC1zcGVlZHRlc3QtYXBwLWtleS0wMDAwMDA=
-    speedtest_tracker_app_url: https://speedtest.internal.example.com
-    speedtest_tracker_schedule: 0 */6 * * *
-    port_speedtest_tracker_http: 8765
-    port_speedtest_tracker_https: 8766
+    speedtest_tracker:
+      app_key: base64:dGVzdC1zcGVlZHRlc3QtYXBwLWtleS0wMDAwMDA=
+      app_url: https://speedtest.internal.example.com
+      schedule: 0 */6 * * *
+      port_http: 8765
+      port_https: 8766
 networkmonitoring:
   hosts:
     host01:

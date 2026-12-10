@@ -18,6 +18,6 @@
     - name: Enable and start arpwatch service
       when: not (ansible_check_mode and not arpwatch_unit.stat.exists)
       ansible.builtin.systemd_service:
-        name: "arpwatch@{{ arpwatch_interface }}.service"
+        name: "arpwatch@{{ arpwatch.interface }}.service"
         state: started
         enabled: true

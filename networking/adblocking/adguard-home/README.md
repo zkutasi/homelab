@@ -22,11 +22,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |adguardhome_docker_network_3digit|all|M|The used docker network between AdguardHome and Unbound. Only give the first 3 digits, the last digit is not needed.|
-    |port_adguardhome_init_webui_http|all|M|The host port of the AdGuard Home first-time setup web UI|
-    |port_adguardhome_unbound|all|M|The host port of the bundled Unbound DNS resolver (TCP and UDP)|
-    |port_adguardhome_webui_http|all|M|The host port of the AdGuard Home web UI over HTTP|
-    |port_adguardhome_webui_https|all|M|The host port of the AdGuard Home web UI over HTTPS|
+    |adguardhome.docker_network_3digit|all|M|The used docker network between AdguardHome and Unbound. Only give the first 3 digits, the last digit is not needed.|
+    |adguardhome.port_init_webui_http|all|M|The host port of the AdGuard Home first-time setup web UI|
+    |adguardhome.port_unbound|all|M|The host port of the bundled Unbound DNS resolver (TCP and UDP)|
+    |adguardhome.port_webui_http|all|M|The host port of the AdGuard Home web UI over HTTP|
+    |adguardhome.port_webui_https|all|M|The host port of the AdGuard Home web UI over HTTPS|
 
 ### Deploy the app
 

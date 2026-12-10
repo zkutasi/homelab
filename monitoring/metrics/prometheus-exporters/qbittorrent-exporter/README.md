@@ -22,9 +22,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |qbittorrent_username|all|M|The qBittorrent WebUI username|
-    |qbittorrent_password|all|M|The qBittorrent WebUI password|
-    |port_qbittorrent_exporter|all|M|The host port of the qBittorrent exporter metrics endpoint|
+    |qbittorrent.username|all|M|The qBittorrent WebUI username|
+    |qbittorrent.password|all|M|The qBittorrent WebUI password|
+    |qbittorrent_exporter.port|all|M|The host port of the qBittorrent exporter metrics endpoint|
 
 ### Deploy the app
 

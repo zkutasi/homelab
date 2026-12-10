@@ -1,9 +1,11 @@
 # The usual setup: on the music host, reading the user's last.fm history
 all:
   vars:
-    lastfm_username: listener
-    port_yourlastfm: 8088
-    yourlastfm_lastfm_api_key: test-lastfm-api-key
+    lastfm:
+      username: listener
+    yourlastfm:
+      port: 8088
+      lastfm_api_key: test-lastfm-api-key
 music:
   hosts:
     host01:

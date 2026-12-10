@@ -1,7 +1,8 @@
 # The usual setup: a standalone host and a Synology host, both running and scraped
 all:
   vars:
-    port_conntrack_exporter: 9318
+    conntrack_exporter:
+      port: 9318
 standalone:
   hosts:
     host01:

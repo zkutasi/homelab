@@ -1,7 +1,8 @@
 # The usual setup: on the media server, which sees its two network shares read-only under /media
 all:
   vars:
-    port_medialyze: 8085
+    medialyze:
+      port: 8085
 mediaserver:
   hosts:
     host01:

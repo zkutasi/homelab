@@ -13,12 +13,12 @@
       community.general.git_config:
         name: user.name
         scope: global
-        value: "{{ git_name }}"
+        value: "{{ git.name }}"
     - name: Set email
       community.general.git_config:
         name: user.email
         scope: global
-        value: "{{ git_email }}"
+        value: "{{ git.email }}"
 - name: Add some aliases for git
   hosts: controlserver
   tasks:

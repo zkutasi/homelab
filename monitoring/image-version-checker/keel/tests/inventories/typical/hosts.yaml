@@ -1,5 +1,6 @@
 # The usual setup: the dashboard's basic-auth login
 all:
   vars:
-    keel_username: admin
-    keel_password: test-keel-password
+    keel:
+      username: admin
+      password: test-keel-password

@@ -24,9 +24,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |borgui_username|all|M|The Borg UI login username|
-    |borgui_password|all|M|The Borg UI login password (the one set after changing the default)|
-    |port_borgui|all|M|The host port of the Borg UI web UI|
+    |borgui.username|all|M|The Borg UI login username|
+    |borgui.password|all|M|The Borg UI login password (the one set after changing the default)|
+    |borgui.port|all|M|The host port of the Borg UI web UI|
 
 ### Deploy the app
 
@@ -38,7 +38,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. Login with `admin/admin123` default password and change it when prompted. Set the new credentials in `borgui_username` and `borgui_password`.
+1. Login with `admin/admin123` default password and change it when prompted. Set the new credentials in `borgui.username` and `borgui.password`.
 2. Register the Borgwarehouse repositories in Borg UI
 
     ```bash

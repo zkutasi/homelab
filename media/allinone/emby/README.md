@@ -22,13 +22,13 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |port_emby_http|all|M|The host port of the Emby web UI over HTTP|
-    |port_emby_https|all|M|The host port of the Emby web UI over HTTPS|
-    |emby_embyignores|host|O|A list of `.embyignore` files to place on the host holding the media files|
-    |emby_embyignores.destination||M|The media folder to put the `.embyignore` file into|
-    |emby_embyignores.content||M|The content of the `.embyignore` file (the patterns to ignore)|
-    |emby_admin_username|all|O|Emby's admin user (made on its first-run wizard). With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API|
-    |emby_admin_password|all|O|The password of Emby's admin user. Not set for a passwordless admin, which Emby lets log in from the local network|
+    |emby.port_http|all|M|The host port of the Emby web UI over HTTP|
+    |emby.port_https|all|M|The host port of the Emby web UI over HTTPS|
+    |emby.embyignores|host|O|A list of `.embyignore` files to place on the host holding the media files|
+    |emby.embyignores.destination||M|The media folder to put the `.embyignore` file into|
+    |emby.embyignores.content||M|The content of the `.embyignore` file (the patterns to ignore)|
+    |emby.admin_username|all|O|Emby's admin user (made on its first-run wizard). With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API|
+    |emby.admin_password|all|O|The password of Emby's admin user. Not set for a passwordless admin, which Emby lets log in from the local network|
 
 ### Deploy the app
 
@@ -52,4 +52,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ## Notable comments
 
-- Its consumers (Homepage's configure playbook, Autopulse's deploy) create or reuse their own API key, named after the consumer (`Homepage`, `Autopulse`; matched case-insensitively), through Emby's API with `emby_admin_username` and, unless the admin is passwordless, `emby_admin_password` (`api-key-emby.yaml`, imported by them). They reach Emby directly on the first `mediaserver` host. Keys made on the UI under another name stay, unused.
+- Its consumers (Homepage's configure playbook, Autopulse's deploy) create or reuse their own API key, named after the consumer (`Homepage`, `Autopulse`; matched case-insensitively), through Emby's API with `emby.admin_username` and, unless the admin is passwordless, `emby.admin_password` (`api-key-emby.yaml`, imported by them). They reach Emby directly on the first `mediaserver` host. Keys made on the UI under another name stay, unused.

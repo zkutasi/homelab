@@ -2,4 +2,5 @@
 docker:
   hosts:
     host01:
-      docker_data_root: /mnt/ssd/docker
+      docker:
+        data_root: /mnt/ssd/docker

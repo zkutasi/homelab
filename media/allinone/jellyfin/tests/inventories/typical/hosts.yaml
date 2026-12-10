@@ -1,7 +1,8 @@
 # The usual setup: on the media server
 all:
   vars:
-    port_jellyfin_http: 8097
+    jellyfin:
+      port_http: 8097
 mediaserver:
   hosts:
     host01:

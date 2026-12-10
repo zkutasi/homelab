@@ -1,18 +1,18 @@
 cnpg:
   main:
-    password: {{ patchmon_database_password }}
+    password: {{ patchmon.database_password }}
 redis:
-  password: {{ patchmon_redis_password }}
+  password: {{ patchmon.redis_password }}
 workload:
   main:
     podSpec:
       containers:
         backend:
           env:
-            REDIS_PASSWORD: {{ patchmon_redis_password }}
-            DB_PASSWORD: {{ patchmon_database_password }}
-            JWT_SECRET: {{ patchmon_jwt_secret }}
-            CORS_ORIGIN: https://patchmon.{{ kubernetes_internal_domain }}
-            SERVER_HOST: patchmon.{{ kubernetes_internal_domain }}
+            REDIS_PASSWORD: {{ patchmon.redis_password }}
+            DB_PASSWORD: {{ patchmon.database_password }}
+            JWT_SECRET: {{ patchmon.jwt_secret }}
+            CORS_ORIGIN: https://patchmon.{{ kubernetes.internal_domain }}
+            SERVER_HOST: patchmon.{{ kubernetes.internal_domain }}
 
 TZ: "{{ timezone }}"

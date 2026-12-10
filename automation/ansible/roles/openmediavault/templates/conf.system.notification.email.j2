@@ -1,14 +1,14 @@
 {
     "authentication": {
         "enable": true,
-        "password": "{{ email_password }}",
-        "username": "{{ email_username }}"
+        "password": "{{ email.password }}",
+        "username": "{{ email.username }}"
     },
     "enable": true,
-    "port": {{ email_port }},
+    "port": {{ email.port }},
     "primaryemail": "{{ email_full }}",
     "secondaryemail": "",
     "sender": "{{ email_full }}",
-    "server": "{{ email_server }}",
-    "tls": "{{ email_tls }}"
+    "server": "{{ email.server }}",
+    "tls": "{{ email.tls }}"
 }

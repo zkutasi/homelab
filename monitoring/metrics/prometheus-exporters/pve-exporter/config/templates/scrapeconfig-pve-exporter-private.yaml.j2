@@ -13,7 +13,7 @@ spec:
     node: ['1']
   staticConfigs:
 {% for host in groups['proxmox'] | sort %}
-    - targets: ["{{ hostvars[host].ansible_host }}:{{ port_pve_exporter }}"]
+    - targets: ["{{ hostvars[host].ansible_host }}:{{ pve_exporter.port }}"]
       labels:
         host: "{{ hostvars[host].id }}"
 {% else %}

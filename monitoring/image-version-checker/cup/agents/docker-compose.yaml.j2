@@ -13,7 +13,7 @@ services:
     hostname: {{ id }}-cup
     image: {{ requested_image_version['cup'] }}
     ports:
-      - {{ port_cup }}:8000
+      - {{ cup.port }}:8000
     restart: unless-stopped
     volumes:
       - {{ docker_socket_path }}:/var/run/docker.sock

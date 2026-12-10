@@ -211,7 +211,7 @@ services:
       ENABLE_TLS_GENERATION: true
       TZ: {{ timezone }}
       NGINX_ENABLE_HTTP: true
-      NGINX_HTTPS_PORT: {{ port_openvas_https }}
+      NGINX_HTTPS_PORT: {{ openvas.port_https }}
     hostname: {{ id }}-greenbone-gvm-config
     image: {{ requested_image_version['gvm-config'] }}
     pull_policy: always
@@ -239,8 +239,8 @@ services:
     image: {{ requested_image_version['nginx'] }}
     pull_policy: always
     ports:
-      - {{ port_openvas_http }}:9392
-      - {{ port_openvas_https }}:443
+      - {{ openvas.port_http }}:9392
+      - {{ openvas.port_https }}:443
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/nginx_config:/etc/nginx/conf.d:ro
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/nginx_certificates:/etc/nginx/certs:ro

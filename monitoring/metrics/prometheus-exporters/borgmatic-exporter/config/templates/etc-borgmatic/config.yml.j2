@@ -1,6 +1,6 @@
 repositories:
 {% for host in groups['backupclient'] | sort %}
-    - path: {{ backups_folder }}/borg/{{ hostvars[host].id }}
+    - path: {{ backup.backupserver_backups_folder }}/borg/{{ hostvars[host].id }}
 {% endfor %}
 
-encryption_passphrase: "{{ borgmatic_encryption_passphrase }}"
+encryption_passphrase: "{{ borgmatic.encryption_passphrase }}"

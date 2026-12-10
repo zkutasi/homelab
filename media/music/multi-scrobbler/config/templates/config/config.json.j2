@@ -1,5 +1,5 @@
 {
-  "baseUrl": "{{ multiscrobbler_baseurl }}",
+  "baseUrl": "{{ multiscrobbler.baseurl }}",
   "sources": [
     {
       "name": "lastfm-source",
@@ -8,8 +8,8 @@
       "type": "lastfm",
       "enable": true,
       "data": {
-        "apiKey": "{{ multiscrobbler_lastfm_api_key }}",
-        "secret": "{{ multiscrobbler_lastfm_secret }}"
+        "apiKey": "{{ multiscrobbler.lastfm_api_key }}",
+        "secret": "{{ multiscrobbler.lastfm_secret }}"
       }
     }
   ],
@@ -21,8 +21,8 @@
       "type": "listenbrainz",
       "enable": true,
       "data": {
-        "token": "{{ listenbrainz_token }}",
-        "username": "{{ listenbrainz_username }}"
+        "token": "{{ listenbrainz.token }}",
+        "username": "{{ listenbrainz.username }}"
       }
     },
     {
@@ -35,7 +35,7 @@
         "apiKey": "anything",
         "secret": "anything"
       }
-    }{% if koito_apikey is defined %},
+    }{% if koito.apikey is defined %},
     {
       "name": "koito-client",
       "id": "koito-client",
@@ -43,9 +43,9 @@
       "type": "koito",
       "enable": true,
       "data": {
-        "token": "{{ koito_apikey }}",
+        "token": "{{ koito.apikey }}",
         "username": "admin",
-        "url": "{{ koito_endpoint_url }}"
+        "url": "{{ koito.endpoint_url }}"
       }
     }{% endif +%}
   ]

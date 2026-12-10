@@ -1,4 +1,4 @@
-port_borgitory:
+borgitory.port:
   required: true
   type: int
   format: port

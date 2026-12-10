@@ -28,6 +28,6 @@ spec:
         - Content-Length
         - Content-Range
       maxAge: "10m"  # preflight requests can be cached for 10 minutes.
-    fqdn: portainer.{{ kubernetes_internal_domain }}
+    fqdn: portainer.{{ kubernetes.internal_domain }}
     tls:
       secretName: portainer-cert-secret

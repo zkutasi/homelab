@@ -23,7 +23,7 @@ services:
     hostname: {{ id }}-smartctl-exporter
     image: {{ requested_image_version['smartctl-exporter'] }}
     ports:
-      - {{ port_smartctl_exporter }}:9633
+      - {{ smartctl_exporter.port }}:9633
     privileged: true
     restart: unless-stopped
     user: root

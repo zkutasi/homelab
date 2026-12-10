@@ -31,6 +31,6 @@ spec:
         - Content-Length
         - Content-Range
       maxAge: "10m"  # preflight requests can be cached for 10 minutes.
-    fqdn: drydock.{{ kubernetes_internal_domain }}
+    fqdn: drydock.{{ kubernetes.internal_domain }}
     tls:
       secretName: drydock-cert-secret

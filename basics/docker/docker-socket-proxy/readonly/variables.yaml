@@ -1,4 +1,4 @@
-port_docker_socket_proxy:
+docker.port_socket_proxy:
   required: true
   type: int
   format: port

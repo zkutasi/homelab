@@ -22,10 +22,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |ampache_admin_password|all|M|The password of Ampache's `admin` user, created on the first start|
-    |ampache_db_password|all|M|The password of the `ampache` database user|
-    |ampache_mysql_password|all|M|The password of the bundled MariaDB's `admin` user|
-    |port_ampache|all|M|The host port of the Ampache web UI|
+    |ampache.admin_password|all|M|The password of Ampache's `admin` user, created on the first start|
+    |ampache.db_password|all|M|The password of the `ampache` database user|
+    |ampache.mysql_password|all|M|The password of the bundled MariaDB's `admin` user|
+    |ampache.port|all|M|The host port of the Ampache web UI|
     |email_full|all|M|The email address used to send (and receive) notification emails. Ampache gives it to its admin user|
 
 ### Deploy the app
@@ -36,7 +36,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. The first start installs Ampache by itself, from the inventory. Log in as `admin` with `ampache_admin_password`.
+1. The first start installs Ampache by itself, from the inventory. Log in as `admin` with `ampache.admin_password`.
 
 ## Metrics, Alerts, Notifications
 

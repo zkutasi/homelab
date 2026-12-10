@@ -2,13 +2,16 @@
 # path as is (Beets's library database stores the absolute paths)
 all:
   vars:
-    discogs_user_token: test-discogs-token
-    port_beets: 8337
+    discogs:
+      user_token: test-discogs-token
+    beets:
+      port: 8337
 music:
   hosts:
     host01:
-      music_mounts:
-        - from: /volume1/music/library
-          to: /volume1/music/library
-        - from: /volume1/music/incoming
-          to: /volume1/music/incoming
+      mounts:
+        music:
+          - from: /volume1/music/library
+            to: /volume1/music/library
+          - from: /volume1/music/incoming
+            to: /volume1/music/incoming

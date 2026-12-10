@@ -24,13 +24,13 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |qbittorrent_username|all|M|The qBittorrent WebUI username|
-    |qbittorrent_password|all|M|The qBittorrent WebUI password|
-    |port_qbittorrent|all|M|The host port of the qBittorrent web UI and API|
-    |qbittorrent_extra_mounts|host|O|A list of extra folders to mount into the container, to transfer data from/to|
-    |qbittorrent_extra_mounts.from||M|The folder on the host|
-    |qbittorrent_extra_mounts.to||M|Where the folder appears inside the container|
-    |docker_ipv6_ipam_subnet_qbittorrent_nox|host|O|An IPv6 subnet ending in `::` for the qBittorrent docker network (e.g. `fd00:13::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
+    |qbittorrent.username|all|M|The qBittorrent WebUI username|
+    |qbittorrent.password|all|M|The qBittorrent WebUI password|
+    |qbittorrent.port|all|M|The host port of the qBittorrent web UI and API|
+    |qbittorrent.extra_mounts|host|O|A list of extra folders to mount into the container, to transfer data from/to|
+    |qbittorrent.extra_mounts.from||M|The folder on the host|
+    |qbittorrent.extra_mounts.to||M|Where the folder appears inside the container|
+    |qbittorrent.docker_ipv6_ipam_subnet|host|O|An IPv6 subnet ending in `::` for the qBittorrent docker network (e.g. `fd00:13::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
 
 ### Deploy the app
 

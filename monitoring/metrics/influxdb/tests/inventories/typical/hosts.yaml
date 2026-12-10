@@ -1,6 +1,7 @@
 # The usual setup: the admin user and its API token
 all:
   vars:
-    influxdb_user: admin
-    influxdb_password: test-influxdb-password
-    influxdb_admin_token: test-admin-token
+    influxdb:
+      user: admin
+      password: test-influxdb-password
+      admin_token: test-admin-token

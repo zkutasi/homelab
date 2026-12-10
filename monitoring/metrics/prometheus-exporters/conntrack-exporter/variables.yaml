@@ -1,4 +1,4 @@
-port_conntrack_exporter:
+conntrack_exporter.port:
   required: true
   type: int
   format: port

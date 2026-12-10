@@ -38,7 +38,7 @@
   hosts: remotecontrolled
   vars:
     config_json:
-      host: "{{ rustdesk_server_address }}"
+      host: "{{ rustdesk.server_address }}"
       relay: ""
       api: ""
       key: ""
@@ -62,6 +62,6 @@
       changed_when: true
     - name: Call --password
       ansible.builtin.command:
-        cmd: rustdesk --password {{ rustdesk_password }}
+        cmd: rustdesk --password {{ rustdesk.password }}
       changed_when: true
       no_log: true
