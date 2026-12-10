@@ -26,7 +26,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |tugtainer.port_agent|all|M|The host port of the Tugtainer agents|
     |tugtainer.agent_secret|all|M|A randomly generated secret shared between the central component and the agents, e.g. from `openssl rand -hex 32`|
-    |tugtainer.password|all|M|The password of Tugtainer's web UI, also used by the configure playbook; needs an uppercase letter, a lowercase letter and a digit, e.g. from `printf 'Aa1%s' "$(openssl rand -hex 16)"`|
+    |tugtainer.password|all|M|The password of Tugtainer's web UI, set from the inventory and also used by the configure playbook; needs an uppercase letter, a lowercase letter and a digit, e.g. from `printf 'Aa1%s' "$(openssl rand -hex 16)"`|
 
 ### Deploy the central component
 
@@ -52,7 +52,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Register the agents
 
-1. Set the web UI password on a fresh install, and register every host of the `docker` group as a Tugtainer host, deleting the hosts of agents no longer in the group
+1. Register every host of the `docker` group as a Tugtainer host, deleting the hosts of agents no longer in the group
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook monitoring/image-version-checker/tugtainer/central/configure-tugtainer.yaml --no-check
@@ -68,7 +68,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 - WARNING: it seems it only supports the "latest" tag and check newer images for those only. So no check for new versions of Semantic versioned containers.
 - The agent runs as root, which the convention allows here:
-  - the image has no non-root user and ignores `PUID`/`PGID` (still in 2.1.0): supervisord starts nginx, the agent and the backend as root;
+  - the agent image has no non-root user and ignores `PUID`/`PGID` (still in 2.1.1);
   - it updates containers through the Docker socket, which is root-equivalent anyway.
+- The central component runs as root with a writable root filesystem: since 2.0 its supervisord writes `supervisord.log` into `/`, so it fails as UID 33 or on a read-only root filesystem (still in 2.1.1).
 - `tugtainer` has no healthcheck in its compose file, as its image defines one
+- The web UI password can't be changed on the UI: the central component reads its hash, rendered from `tugtainer.password`, from a read-only Secret (`PASSWORD_FILE`), which skips the one-time setup code Tugtainer otherwise logs for the first password.
+- The central component only connects to agents in `network.subnet` and on the hosts of the `external` group (`AGENT_ALLOW_NETWORKS`, from the inventory): after adding a host to `external`, regenerate the configuration and redeploy the central component before running the configure playbook.
 - The configure playbook leaves hosts added by hand on the UI alone, unless their URL uses `tugtainer.port_agent`. It doesn't detect a changed `tugtainer.agent_secret`: after changing it, delete the agents' hosts on the UI and rerun the playbook.

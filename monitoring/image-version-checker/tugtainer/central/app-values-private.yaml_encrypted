@@ -1,14 +1,14 @@
 {
-	"data": "ENC[AES256_GCM,data:peFcFDVrXbu/2BEJsJjdu4xgOSHPYw==,iv:5jv/kSps2zqRxz6DgaWLOr3kXzIySXZL6/xr6lsjud4=,tag:gmBik9wMzXr+FRcECBdW3Q==,type:str]",
+	"data": "ENC[AES256_GCM,data:ejgG3RXnon5NB1S3rnfNWh3OMVSYJUBVPdsK24MCn2TB5D/uvFMyvtoK5SkhOdwVk9lJFy6kIt5URybdD84Cze3xCWk7rPi9aVgP9TU3bY+FbN9I8ytY+obt/6tDdScXwV/OlErU7a4a3GaOBqOzFVp2wgtc++pNTO5RMmhSd4sGrbtPkXXeUbWg5eK/zu63Ui42xg2Did1v3iGq8tgNFBS8RH9eQwdcW1aCF8AR1Z0PMt0rSXgQPpb1BSJCXjWsB1uwlNhj7wgfPOxw6HSaYj++8vj+lp71NpN5bNFvd/g5xDPl2PCspB6PlMOCrcmg9Frsdl/W/28rWHZDogHGbUx398vvLyJkKQPJhRcmDeQv/adncEE2cOBkclQcSb/c4kxU8s9cm0Fu9rpgNnSKEuvxlA==,iv:jjaFnhS+UJHY1oanWP2myadP1g1sslWItF1HbjyRr2A=,tag:w21taXOZlfvg4OZ04ksGQw==,type:str]",
 	"sops": {
 		"age": [
 			{
 				"recipient": "age1s5u088rjv3njzdlefcq5gpd0vl4p78x4luq04zwndq2s73a4550skl492d",
-				"enc": "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRWm02THBDNlFJUHcybTZn\nREV0MEtaazNzQ3UxUmFCOEhKeVRNL1lqTWhJCk02WHprZFlvRTlySTV2UnlnbUds\nbEUxaHJOcVYvVW5ZVDdqTnQ0dDVNMXcKLS0tIHA1Rm45aTJ4c3J6ZHBUb0xHeDlG\nd0hBRVdSTzF5cFU5cEdYa2o1aXd4MEkK1WMdLryUncRKz27nxiQiKCADdQ3rIUJd\n7G16OpOIY3peJusyvvtuej7+Po3nGXfHDXnQOyuszweidymbnADB4Q==\n-----END AGE ENCRYPTED FILE-----\n"
+				"enc": "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBDeFFmT0pobjZPWm5WOUVW\ndzd6L1VtaEMzd0Y5QnBucU9BQ0dPb0RwQkdvCkFJK29GeVNOZmdYcW92SlBRNnoy\nYmhoRzBUdzFwd2hzVXRqVHVidVpxSDQKLS0tIFV3NEQrWC9SZUVwZ281RTU5Qno0\nTVg5MWJReHNHSWVYRkZYZ2tmVEFTRjQKvbA2zQgcvfLGVckjis4A6ujAUG3k86fP\nyJh4D2W8ns+1A/xD3dhFeABqtLfQeXnZqPh4yUzG+Po2htHA3vZLvQ==\n-----END AGE ENCRYPTED FILE-----\n"
 			}
 		],
-		"lastmodified": "2026-11-05T08:34:21Z",
-		"mac": "ENC[AES256_GCM,data:Y6wb7ynuLnCmVw+tQysT/onxE5Eq20g0aKqKzdwxVL2cGDI+YtK0xI72BIH8XvNJ2+IZ/1jy2ETKj7BGVqEiuuWKergDyOrIkq4o27Uluqd+qfmFr+BB5uWkJi+fVXL6NH0XA0N6JxPi/YJsKZn6+sJ09rPCqURue3lUMVQwoac=,iv:4aItDZWzMfBAW5bKH8BVrXNFHVC6QRpcPsq/IX/8w6k=,tag:3vSFmJUZqIhKtBhiwUWElg==,type:str]",
+		"lastmodified": "2026-12-10T21:21:26Z",
+		"mac": "ENC[AES256_GCM,data:ClqctUsqPKLiFTqLIoJDoGzS+KJwD1fRELBN37C30ZUZLicySMlA4WpumvUUaUFVkaL8CXOI1v19lUsTA/6WNlyo247itElvfr88G1BEjvYL6GuEv3wPKvYW/RW2MXqQW3iP2RHLdc8Tueh6amKMNrUZy596WJT4UWsZJC+lTOk=,iv:M3NVAjkTw/9lMEaf6RNS5mEc/u2ZyNgPzJ5ask30GN8=,tag:ECOuuy+zgbQMlDhXy/vCQg==,type:str]",
 		"unencrypted_suffix": "_unencrypted",
 		"version": "3.10.2"
 	}

@@ -13,4 +13,3 @@ services:
     restart: unless-stopped
     volumes:
       - {{ docker_socket_path }}:/var/run/docker.sock:ro
-      - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/data:/tugtainer

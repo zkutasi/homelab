@@ -1,1 +1,13 @@
 TZ: "{{ timezone }}"
+secret:
+  password-hash:
+    enabled: true
+    data:
+      password_hash: '{{ tugtainer.password | password_hash('bcrypt', salt=(('tugtainer@' ~ kubernetes.internal_domain) | hash('sha256'))[:21] ~ '.') }}'
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          env:
+            AGENT_ALLOW_NETWORKS: "{{ network.subnet }}{% for host in groups['external'] | default([]) %},{{ hostvars[host].ansible_host }}/32{% endfor %}"

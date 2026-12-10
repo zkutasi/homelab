@@ -1,6 +1,6 @@
 image:
   repository: quenary/tugtainer
-  tag: 1.16.1
+  tag: 2.1.1
   pullPolicy: IfNotPresent
 service:
   main:
@@ -25,11 +25,18 @@ persistence:
     enabled: true
     type: emptyDir
     mountPath: /var/log/nginx
+  password-hash:
+    enabled: true
+    type: secret
+    objectName: password-hash
+    mountPath: /secrets
+    readOnly: true
 
 securityContext:
   container:
-    runAsUser: 33
-    runAsGroup: 33
+    runAsUser: 0
+    runAsGroup: 0
+    readOnlyRootFilesystem: false
 
 workload:
   main:
@@ -41,6 +48,7 @@ workload:
           enabled: true
           env:
             AGENT_ENABLED: "false"
+            PASSWORD_FILE: /secrets/password_hash
           probes:
             liveness:
               enabled: false

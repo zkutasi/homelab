@@ -1,1 +1,13 @@
-# The usual setup: Tugtainer's manifests only use the cluster's internal domain, from the base inventory
+# The usual setup: the agents are allowed from the base inventory's subnet, plus an external docker host
+all:
+  vars:
+    tugtainer:
+      password: Test-password-1
+docker:
+  hosts:
+    host01:
+    host02:
+external:
+  hosts:
+    host02:
+      ansible_host: 198.51.100.7

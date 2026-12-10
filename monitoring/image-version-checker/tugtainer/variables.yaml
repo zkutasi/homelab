@@ -10,4 +10,4 @@ tugtainer.agent_secret:
 tugtainer.password:
   required: true
   type: string
-  description: The password of Tugtainer's web UI, also used by the configure playbook; needs an uppercase letter, a lowercase letter and a digit, e.g. from `printf 'Aa1%s' "$(openssl rand -hex 16)"`
+  description: The password of Tugtainer's web UI, set from the inventory and also used by the configure playbook; needs an uppercase letter, a lowercase letter and a digit, e.g. from `printf 'Aa1%s' "$(openssl rand -hex 16)"`

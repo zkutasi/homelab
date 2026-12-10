@@ -10,25 +10,6 @@
         | map('regex_replace', '^(.*)$', 'http://\1:' ~ tugtainer.port_agent)))
       }}
   tasks:
-    - name: Check whether the web UI password is set
-      ansible.builtin.uri:
-        url: "{{ tugtainer_url }}/api/auth/is_password_set"
-        validate_certs: false
-      register: tugtainer_password_set
-      check_mode: false
-    - name: Set the web UI password on a fresh install
-      ansible.builtin.uri:
-        url: "{{ tugtainer_url }}/api/auth/set_password"
-        validate_certs: false
-        method: POST
-        body_format: json
-        body:
-          password: "{{ tugtainer.password }}"
-          confirm_password: "{{ tugtainer.password }}"
-        status_code: 201
-      when: not tugtainer_password_set.json
-      changed_when: true
-      no_log: true
     - name: Sign in to Tugtainer
       ansible.builtin.uri:
         url: "{{ tugtainer_url }}/api/auth/password/login"
@@ -38,11 +19,9 @@
         body:
           password: "{{ tugtainer.password }}"
       register: tugtainer_login
-      when: tugtainer_password_set.json or not ansible_check_mode
       check_mode: false
       no_log: true
     - name: Register the agents
-      when: tugtainer_login is not skipped
       vars:
         tugtainer_headers:
           Cookie: "{{ tugtainer_login.cookies_string }}"
@@ -83,7 +62,9 @@
               prune: false
               prune_all: false
               url: "{{ item.value }}"
+              ssl: true
               secret: "{{ tugtainer.agent_secret }}"
+              is_changing_secret: true
               timeout: 5
               container_hc_timeout: 60
             status_code: [200, 201]
