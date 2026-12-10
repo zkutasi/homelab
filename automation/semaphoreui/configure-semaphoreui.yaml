@@ -1,0 +1,284 @@
+- name: Set up Semaphore UI's project, keys, repositories, inventories, environments, templates and schedules
+  hosts: localhost
+  gather_facts: false
+  vars:
+    semaphoreui_project_wanted: "{{ semaphoreui_project_name | default('homelab') }}"
+    semaphoreui_environments_wanted: "{{ semaphoreui_environments | default([{'name': 'Empty'}]) }}"
+    semaphoreui_templates_wanted: "{{ semaphoreui_templates | default([]) }}"
+    semaphoreui_managed_marker: Managed by configure-semaphoreui.yaml
+    semaphoreui_api: "{{ semaphoreui_url }}/api"
+  tasks:
+    - name: Sign in as Semaphore's admin
+      ansible.builtin.uri:
+        url: "{{ semaphoreui_api }}/auth/login"
+        validate_certs: false
+        method: POST
+        body_format: json
+        body:
+          auth: "{{ semaphoreui_username }}"
+          password: "{{ semaphoreui_password }}"
+        status_code: 204
+      register: semaphoreui_login
+      check_mode: false
+      no_log: true
+    - name: Note the session cookie
+      ansible.builtin.set_fact:
+        semaphoreui_headers:
+          Cookie: "{{ semaphoreui_login.cookies_string }}"
+      no_log: true
+    - name: List the projects
+      ansible.builtin.uri:
+        url: "{{ semaphoreui_api }}/projects"
+        validate_certs: false
+        headers: "{{ semaphoreui_headers }}"
+      register: semaphoreui_projects
+      check_mode: false
+    - name: Create the project if it is missing
+      ansible.builtin.uri:
+        url: "{{ semaphoreui_api }}/projects"
+        validate_certs: false
+        method: POST
+        headers: "{{ semaphoreui_headers }}"
+        body_format: json
+        body:
+          name: "{{ semaphoreui_project_wanted }}"
+        status_code: 201
+      register: semaphoreui_project_created
+      when: semaphoreui_project_wanted not in semaphoreui_projects.json | map(attribute='name')
+      changed_when: true
+    - name: Note the project
+      ansible.builtin.set_fact:
+        semaphoreui_project: >-
+          {{ semaphoreui_project_created.json if semaphoreui_project_created.json is defined
+          else semaphoreui_projects.json | selectattr('name', 'equalto', semaphoreui_project_wanted) | first | default({}) }}
+    - name: Set up the project's resources
+      when: semaphoreui_project.id is defined
+      vars:
+        semaphoreui_project_api: "{{ semaphoreui_api }}/project/{{ semaphoreui_project.id }}"
+      block:
+        - name: List the keys, repositories, inventories, environments, templates and schedules
+          ansible.builtin.uri:
+            url: "{{ semaphoreui_project_api }}/{{ item }}"
+            validate_certs: false
+            headers: "{{ semaphoreui_headers }}"
+          loop: [keys, repositories, inventory, environment, templates, schedules]
+          register: semaphoreui_lists
+          check_mode: false
+        - name: Note the lists
+          ansible.builtin.set_fact:
+            semaphoreui_existing: "{{ dict(semaphoreui_lists.results | map(attribute='item') | zip(semaphoreui_lists.results | map(attribute='json'))) }}"
+        - name: Create the SSH keys if they are missing
+          ansible.builtin.uri:
+            url: "{{ semaphoreui_project_api }}/keys"
+            validate_certs: false
+            method: POST
+            headers: "{{ semaphoreui_headers }}"
+            body_format: json
+            body:
+              name: "{{ item.name }}"
+              type: ssh
+              project_id: "{{ semaphoreui_project.id }}"
+              ssh:
+                login: "{{ item.login | default('') }}"
+                passphrase: "{{ item.passphrase | default('') }}"
+                private_key: "{{ item.private_key }}"
+            status_code: 204
+          loop: "{{ semaphoreui_ssh_keys }}"
+          loop_control:
+            label: "{{ item.name }}"
+          when: item.name not in semaphoreui_existing['keys'] | map(attribute='name')
+          changed_when: true
+          no_log: true
+        - name: Create the environments if they are missing
+          ansible.builtin.uri:
+            url: "{{ semaphoreui_project_api }}/environment"
+            validate_certs: false
+            method: POST
+            headers: "{{ semaphoreui_headers }}"
+            body_format: json
+            body:
+              name: "{{ item.name }}"
+              project_id: "{{ semaphoreui_project.id }}"
+              json: "{{ item.extra_vars | default({}) | to_json }}"
+              env: "{{ item.env | default({}) | to_json }}"
+            status_code: 204
+          loop: "{{ semaphoreui_environments_wanted }}"
+          loop_control:
+            label: "{{ item.name }}"
+          when: item.name not in semaphoreui_existing['environment'] | map(attribute='name')
+          changed_when: true
+        - name: List the keys and environments again
+          ansible.builtin.uri:
+            url: "{{ semaphoreui_project_api }}/{{ item }}"
+            validate_certs: false
+            headers: "{{ semaphoreui_headers }}"
+          loop: [keys, environment]
+          register: semaphoreui_relists
+          check_mode: false
+        - name: Note the key and environment ids
+          ansible.builtin.set_fact:
+            semaphoreui_key_ids: "{{ semaphoreui_relists.results[0].json | items2dict(key_name='name', value_name='id') }}"
+            semaphoreui_environment_ids: "{{ semaphoreui_relists.results[1].json | items2dict(key_name='name', value_name='id') }}"
+        - name: Create or update the repositories
+          ansible.builtin.uri:
+            url: "{{ semaphoreui_project_api }}/repositories{{ '/' ~ semaphoreui_repository_found.id if semaphoreui_repository_found else '' }}"
+            validate_certs: false
+            method: "{{ 'PUT' if semaphoreui_repository_found else 'POST' }}"
+            headers: "{{ semaphoreui_headers }}"
+            body_format: json
+            body: "{{ semaphoreui_repository_body | combine({'id': semaphoreui_repository_found.id} if semaphoreui_repository_found else {}) }}"
+            status_code: [201, 204]
+          vars:
+            semaphoreui_repository_found: "{{ semaphoreui_existing['repositories'] | selectattr('name', 'equalto', item.name) | first | default({}) }}"
+            semaphoreui_repository_body:
+              name: "{{ item.name }}"
+              project_id: "{{ semaphoreui_project.id }}"
+              git_url: "{{ item.git_url }}"
+              git_branch: "{{ item.git_branch | default('master') }}"
+              ssh_key_id: "{{ semaphoreui_key_ids[item.ssh_key] | default(0) }}"
+          loop: "{{ semaphoreui_repositories }}"
+          loop_control:
+            label: "{{ item.name }}"
+          when: >-
+            not semaphoreui_repository_found
+            or semaphoreui_repository_found.git_url != item.git_url
+            or semaphoreui_repository_found.git_branch != item.git_branch | default('master')
+            or semaphoreui_repository_found.ssh_key_id != semaphoreui_key_ids[item.ssh_key] | default(0)
+          changed_when: true
+        - name: List the repositories again
+          ansible.builtin.uri:
+            url: "{{ semaphoreui_project_api }}/repositories"
+            validate_certs: false
+            headers: "{{ semaphoreui_headers }}"
+          register: semaphoreui_repositories_now
+          check_mode: false
+        - name: Note the repository ids
+          ansible.builtin.set_fact:
+            semaphoreui_repository_ids: "{{ semaphoreui_repositories_now.json | items2dict(key_name='name', value_name='id') }}"
+        - name: Create or update the inventories
+          ansible.builtin.uri:
+            url: "{{ semaphoreui_project_api }}/inventory{{ '/' ~ semaphoreui_inventory_found.id if semaphoreui_inventory_found else '' }}"
+            validate_certs: false
+            method: "{{ 'PUT' if semaphoreui_inventory_found else 'POST' }}"
+            headers: "{{ semaphoreui_headers }}"
+            body_format: json
+            body: "{{ semaphoreui_inventory_body | combine({'id': semaphoreui_inventory_found.id} if semaphoreui_inventory_found else {}) }}"
+            status_code: [201, 204]
+          vars:
+            semaphoreui_inventory_found: "{{ semaphoreui_existing['inventory'] | selectattr('name', 'equalto', item.name) | first | default({}) }}"
+            semaphoreui_inventory_body:
+              name: "{{ item.name }}"
+              project_id: "{{ semaphoreui_project.id }}"
+              type: "{{ item.type | default('file') }}"
+              inventory: "{{ item.path }}"
+              repository_id: "{{ semaphoreui_repository_ids[item.repository] | default(0) }}"
+              ssh_key_id: "{{ semaphoreui_key_ids[item.ssh_key] | default(0) }}"
+          loop: "{{ semaphoreui_inventories }}"
+          loop_control:
+            label: "{{ item.name }}"
+          when: >-
+            not semaphoreui_inventory_found
+            or semaphoreui_inventory_found.inventory != item.path
+            or semaphoreui_inventory_found.repository_id != semaphoreui_repository_ids[item.repository] | default(0)
+            or semaphoreui_inventory_found.ssh_key_id != semaphoreui_key_ids[item.ssh_key] | default(0)
+          changed_when: true
+        - name: List the inventories again
+          ansible.builtin.uri:
+            url: "{{ semaphoreui_project_api }}/inventory"
+            validate_certs: false
+            headers: "{{ semaphoreui_headers }}"
+          register: semaphoreui_inventories_now
+          check_mode: false
+        - name: Note the inventory ids
+          ansible.builtin.set_fact:
+            semaphoreui_inventory_ids: "{{ semaphoreui_inventories_now.json | items2dict(key_name='name', value_name='id') }}"
+        - name: Create or update the task templates
+          ansible.builtin.uri:
+            url: "{{ semaphoreui_project_api }}/templates{{ '/' ~ semaphoreui_template_found.id if semaphoreui_template_found else '' }}"
+            validate_certs: false
+            method: "{{ 'PUT' if semaphoreui_template_found else 'POST' }}"
+            headers: "{{ semaphoreui_headers }}"
+            body_format: json
+            body: "{{ semaphoreui_template_body | combine({'id': semaphoreui_template_found.id} if semaphoreui_template_found else {}) }}"
+            status_code: [201, 204]
+          vars:
+            semaphoreui_template_found: "{{ semaphoreui_existing['templates'] | selectattr('name', 'equalto', item.name) | first | default({}) }}"
+            semaphoreui_template_ids:
+              inventory_id: "{{ semaphoreui_inventory_ids[item.inventory | default(semaphoreui_inventories[0].name)] | default(0) }}"
+              repository_id: "{{ semaphoreui_repository_ids[item.repository | default(semaphoreui_repositories[0].name)] | default(0) }}"
+              environment_id: "{{ semaphoreui_environment_ids[item.environment | default(semaphoreui_environments_wanted[0].name)] | default(0) }}"
+            semaphoreui_template_limit: "{{ [item.limit] if item.limit is defined else [] }}"
+            semaphoreui_template_body:
+              name: "{{ item.name }}"
+              description: "{{ semaphoreui_managed_marker }}"
+              project_id: "{{ semaphoreui_project.id }}"
+              app: "{{ item.app | default('ansible') }}"
+              playbook: "{{ item.playbook }}"
+              arguments: "{{ item.arguments | default([]) | to_json }}"
+              inventory_id: "{{ semaphoreui_template_ids.inventory_id | int }}"
+              repository_id: "{{ semaphoreui_template_ids.repository_id | int }}"
+              environment_id: "{{ semaphoreui_template_ids.environment_id | int }}"
+              task_params:
+                allow_override_limit: false
+                limit: "{{ semaphoreui_template_limit }}"
+          loop: "{{ semaphoreui_templates_wanted }}"
+          loop_control:
+            label: "{{ item.name }}"
+          when: >-
+            not semaphoreui_template_found
+            or semaphoreui_template_found.description | default('') != semaphoreui_managed_marker
+            or semaphoreui_template_found.playbook != item.playbook
+            or semaphoreui_template_found.arguments | default('[]') != item.arguments | default([]) | to_json
+            or semaphoreui_template_found.inventory_id != semaphoreui_template_ids.inventory_id | int
+            or semaphoreui_template_found.repository_id != semaphoreui_template_ids.repository_id | int
+            or semaphoreui_template_found.environment_id != semaphoreui_template_ids.environment_id | int
+            or (semaphoreui_template_found.task_params | default({})).limit | default([]) != semaphoreui_template_limit
+          changed_when: true
+        - name: Delete the managed task templates that are no longer wanted
+          ansible.builtin.uri:
+            url: "{{ semaphoreui_project_api }}/templates/{{ item.id }}"
+            validate_certs: false
+            method: DELETE
+            headers: "{{ semaphoreui_headers }}"
+            status_code: 204
+          loop: >-
+            {{ semaphoreui_existing['templates'] | selectattr('description', 'defined')
+            | selectattr('description', 'equalto', semaphoreui_managed_marker)
+            | rejectattr('name', 'in', semaphoreui_templates_wanted | map(attribute='name')) }}
+          loop_control:
+            label: "{{ item.name }}"
+          changed_when: true
+        - name: List the task templates again
+          ansible.builtin.uri:
+            url: "{{ semaphoreui_project_api }}/templates"
+            validate_certs: false
+            headers: "{{ semaphoreui_headers }}"
+          register: semaphoreui_templates_now
+          check_mode: false
+        - name: Create or update the schedules
+          ansible.builtin.uri:
+            url: "{{ semaphoreui_project_api }}/schedules{{ '/' ~ semaphoreui_schedule_found.id if semaphoreui_schedule_found else '' }}"
+            validate_certs: false
+            method: "{{ 'PUT' if semaphoreui_schedule_found else 'POST' }}"
+            headers: "{{ semaphoreui_headers }}"
+            body_format: json
+            body: "{{ semaphoreui_schedule_body | combine({'id': semaphoreui_schedule_found.id} if semaphoreui_schedule_found else {}) }}"
+            status_code: [201, 204]
+          vars:
+            semaphoreui_template_id: "{{ semaphoreui_templates_now.json | selectattr('name', 'equalto', item.name) | map(attribute='id') | first | default(0) }}"
+            semaphoreui_schedule_found: >-
+              {{ semaphoreui_existing['schedules'] | selectattr('template_id', 'equalto', semaphoreui_template_id | int) | first | default({}) }}
+            semaphoreui_schedule_body:
+              name: "{{ item.name }}"
+              project_id: "{{ semaphoreui_project.id }}"
+              template_id: "{{ semaphoreui_template_id | int }}"
+              cron_format: "{{ item.cron }}"
+              active: true
+          loop: "{{ semaphoreui_templates_wanted | selectattr('cron', 'defined') }}"
+          loop_control:
+            label: "{{ item.name }}"
+          when: >-
+            not semaphoreui_schedule_found
+            or semaphoreui_schedule_found.cron_format != item.cron
+            or not semaphoreui_schedule_found.active
+          changed_when: true

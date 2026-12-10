@@ -279,6 +279,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - A configure playbook that registers inventory items in an App (hosts, agents, records) keeps the App in sync with the inventory: it also deletes the entries it manages whose item has left the inventory.
   - It compares with the whole group, not only the hosts of a `--limit`ed run, and deletes only entries of the kind it creates, so entries added on the UI by other means stay.
   - Data that can't be recreated, like backup repositories, is never deleted this way: the playbook only reports it.
+- A configure playbook hardcodes none of the setup choices it applies to an App (names, URLs, the items it creates in it): each comes from an inventory variable declared in the App's `variables.yaml`, with a `default()` where a sensible default exists, and items of a kind are a list it loops over. Fixed facts (API endpoints, system file paths) and sets the repository itself decides on (the tools it installs) stay in the playbook.
 
 #### Templates, private files and secrets
 

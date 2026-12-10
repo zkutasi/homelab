@@ -6,3 +6,46 @@ semaphoreui_password:
   required: true
   type: string
   description: The password of the admin user
+semaphoreui_url:
+  required: true
+  type: string
+  format: url
+  example: https://semaphoreui.kubernetes.example.com
+  description: The URL to access Semaphore UI on
+semaphoreui_ssh_keys:
+  required: true
+  type: list
+  description: >-
+    The SSH keys Semaphore clones the repositories with, each with `name`, `private_key` and an optional `login` and `passphrase`.
+    Generate one with `ssh-keygen -t ed25519 -N '' -f semaphore-key`, e.g. as a read-only deploy key
+semaphoreui_repositories:
+  required: true
+  type: list
+  description: >-
+    The git repositories Semaphore clones, each with `name`, `git_url`, `ssh_key` (the name of an entry of `semaphoreui_ssh_keys`)
+    and an optional `git_branch`, default `master`. The first one is the default repository of the task templates
+semaphoreui_inventories:
+  required: true
+  type: list
+  description: >-
+    The Ansible inventories, each with `name`, `repository` (the name of an entry of `semaphoreui_repositories`), `path` inside it,
+    `ssh_key` (the key Ansible connects to the hosts with) and an optional `type`, default `file`.
+    The first one is the default inventory of the task templates
+semaphoreui_environments:
+  required: false
+  type: list
+  description: >-
+    The environments, each with `name` and optional `extra_vars` and `env` dictionaries. Default is one empty environment named `Empty`.
+    The first one is the default environment of the task templates
+semaphoreui_project_name:
+  required: false
+  type: string
+  example: homelab
+  description: The project that holds the task templates. Default is `homelab`
+semaphoreui_templates:
+  required: false
+  type: list
+  description: >-
+    The task templates to keep in sync, each with `name`, `playbook`, and optionally `limit` (one inventory group), `cron` (a schedule),
+    `arguments` (a list), `app` (default `ansible`), and `repository`, `inventory` and `environment` by name (default: the first of each list).
+    Default is none
