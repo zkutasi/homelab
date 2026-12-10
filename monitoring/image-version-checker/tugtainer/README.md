@@ -26,6 +26,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |tugtainer.port_agent|all|M|The host port of the Tugtainer agents|
     |tugtainer.agent_secret|all|M|A randomly generated secret shared between the central component and the agents, e.g. from `openssl rand -hex 32`|
+    |tugtainer.password|all|M|The password of Tugtainer's web UI, also used by the configure playbook; needs an uppercase letter, a lowercase letter and a digit, e.g. from `printf 'Aa1%s' "$(openssl rand -hex 16)"`|
 
 ### Deploy the central component
 
@@ -49,6 +50,14 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ./common-ansible-run-playbook.sh --playbook monitoring/image-version-checker/tugtainer/agents/deploy-tugtainer.yaml --no-check
     ```
 
+### Register the agents
+
+1. Set the web UI password on a fresh install, and register every host of the `docker` group as a Tugtainer host, deleting the hosts of agents no longer in the group
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook monitoring/image-version-checker/tugtainer/central/configure-tugtainer.yaml --no-check
+    ```
+
 ### Post deployment
 
 ## Metrics, Alerts, Notifications
@@ -62,3 +71,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
   - the image has no non-root user and ignores `PUID`/`PGID` (still in 2.1.0): supervisord starts nginx, the agent and the backend as root;
   - it updates containers through the Docker socket, which is root-equivalent anyway.
 - `tugtainer` has no healthcheck in its compose file, as its image defines one
+- The configure playbook leaves hosts added by hand on the UI alone, unless their URL uses `tugtainer.port_agent`. It doesn't detect a changed `tugtainer.agent_secret`: after changing it, delete the agents' hosts on the UI and rerun the playbook.

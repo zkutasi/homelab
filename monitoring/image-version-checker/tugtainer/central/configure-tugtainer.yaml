@@ -1,0 +1,97 @@
+- name: Register the Tugtainer agents as hosts of the central component
+  hosts: localhost
+  gather_facts: false
+  vars:
+    tugtainer_url: "https://tugtainer.{{ kubernetes.internal_domain }}"
+    tugtainer_agents_wanted: >-
+      {{
+        dict(groups['docker'] | map('extract', hostvars, 'id')
+        | zip(groups['docker'] | map('extract', hostvars, 'ansible_host')
+        | map('regex_replace', '^(.*)$', 'http://\1:' ~ tugtainer.port_agent)))
+      }}
+  tasks:
+    - name: Check whether the web UI password is set
+      ansible.builtin.uri:
+        url: "{{ tugtainer_url }}/api/auth/is_password_set"
+        validate_certs: false
+      register: tugtainer_password_set
+      check_mode: false
+    - name: Set the web UI password on a fresh install
+      ansible.builtin.uri:
+        url: "{{ tugtainer_url }}/api/auth/set_password"
+        validate_certs: false
+        method: POST
+        body_format: json
+        body:
+          password: "{{ tugtainer.password }}"
+          confirm_password: "{{ tugtainer.password }}"
+        status_code: 201
+      when: not tugtainer_password_set.json
+      changed_when: true
+      no_log: true
+    - name: Sign in to Tugtainer
+      ansible.builtin.uri:
+        url: "{{ tugtainer_url }}/api/auth/password/login"
+        validate_certs: false
+        method: POST
+        body_format: json
+        body:
+          password: "{{ tugtainer.password }}"
+      register: tugtainer_login
+      when: tugtainer_password_set.json or not ansible_check_mode
+      check_mode: false
+      no_log: true
+    - name: Register the agents
+      when: tugtainer_login is not skipped
+      vars:
+        tugtainer_headers:
+          Cookie: "{{ tugtainer_login.cookies_string }}"
+      block:
+        - name: List the hosts
+          ansible.builtin.uri:
+            url: "{{ tugtainer_url }}/api/hosts/list"
+            validate_certs: false
+            headers: "{{ tugtainer_headers }}"
+          register: tugtainer_hosts
+          check_mode: false
+        - name: Delete the hosts of agents no longer in the docker group
+          ansible.builtin.uri:
+            url: "{{ tugtainer_url }}/api/hosts/{{ item.id }}"
+            validate_certs: false
+            method: DELETE
+            headers: "{{ tugtainer_headers }}"
+          loop: >-
+            {{
+              tugtainer_hosts.json
+              | selectattr('url', 'match', '^http://[^/]+:' ~ tugtainer.port_agent ~ '/?$')
+              | rejectattr('name', 'in', tugtainer_agents_wanted.keys() | list)
+              | list
+            }}
+          loop_control:
+            label: "{{ item.name }}"
+          changed_when: true
+        - name: Create the missing hosts and correct the URL of moved ones
+          ansible.builtin.uri:
+            url: "{{ tugtainer_url }}/api/hosts{{ '/' ~ tugtainer_existing.id if tugtainer_existing else '' }}"
+            validate_certs: false
+            method: "{{ 'PUT' if tugtainer_existing else 'POST' }}"
+            headers: "{{ tugtainer_headers }}"
+            body_format: json
+            body:
+              name: "{{ item.key }}"
+              enabled: true
+              prune: false
+              prune_all: false
+              url: "{{ item.value }}"
+              secret: "{{ tugtainer.agent_secret }}"
+              timeout: 5
+              container_hc_timeout: 60
+            status_code: [200, 201]
+          loop: "{{ tugtainer_agents_wanted | dict2items }}"
+          loop_control:
+            label: "{{ item.key }}"
+          vars:
+            tugtainer_existing: "{{ tugtainer_hosts.json | selectattr('name', 'equalto', item.key) | first | default({}) }}"
+          when: not tugtainer_existing or tugtainer_existing.url != item.value
+          changed_when: true
+          no_log: true
