@@ -90,63 +90,52 @@
     rest_api_data:
       sid: "{{ pihole_authresponse.cookies.sid }}"
     rest_api_body_format: "json"
-- name: Update the CNAME entries with .host. entries
+- name: Update the CNAME entries
   hosts: controlserver
   tasks:
-    - name: Call the REST API
+    - name: Debug missing CNAME entries
+      ansible.builtin.debug:
+        var: pihole_missing_cname_records
+    - name: Add all missing entries in one config change, as each change restarts FTL
+      when: pihole_missing_cname_records | length > 0
       ansible.builtin.include_role:
         name: rest-api
-      loop: "{{ groups['home'] }}"
-      when: entry not in pihole_cname_response.json.config.dns.cnameRecords
       vars:
-        alias: "{{ hostvars[item].id | default(hostvars[item].inventory_hostname) }}.host.{{ network.domain }}"
-        dest: "{{ hostvars[item].id | default(hostvars[item].inventory_hostname) }}.{{ network.domain }}"
-        entry: "{{ alias }},{{ dest }}"
-        rest_api_fact_name: "pihole_response"
+        rest_api_fact_name: "pihole_patchresponse"
         rest_api_url: "{{ pihole_address }}"
-        rest_api_endpoint: "/api/config/dns/cnameRecords/{{ alias }},{{ dest }}"
-        rest_api_method: "PUT"
+        rest_api_endpoint: "/api/config"
+        rest_api_method: "PATCH"
+        rest_api_headers:
+          X-FTL-SID: "{{ pihole_authresponse.cookies.sid }}"
         rest_api_data:
-          sid: "{{ pihole_authresponse.cookies.sid }}"
+          config:
+            dns:
+              cnameRecords: "{{ pihole_cname_response.json.config.dns.cnameRecords + pihole_missing_cname_records }}"
         rest_api_body_format: "json"
-- name: Update the extra entries with .host. CNAME entries
-  hosts: controlserver
-  tasks:
-    - name: Call the REST API
-      ansible.builtin.include_role:
-        name: rest-api
-      loop: "{{ localdns.extra_entries | default({}) | dict2items }}"
-      when: entry not in pihole_cname_response.json.config.dns.cnameRecords
-      vars:
-        alias: "{{ item.key }}.host.{{ network.domain }}"
-        dest: "{{ item.key }}.{{ network.domain }}"
-        entry: "{{ alias }},{{ dest }}"
-        rest_api_fact_name: "pihole_response"
-        rest_api_url: "{{ pihole_address }}"
-        rest_api_endpoint: "/api/config/dns/cnameRecords/{{ alias }},{{ dest }}"
-        rest_api_method: "PUT"
-        rest_api_data:
-          sid: "{{ pihole_authresponse.cookies.sid }}"
-        rest_api_body_format: "json"
-- name: Update the custom CNAME entries
-  hosts: controlserver
-  tasks:
-    - name: Call the REST API
-      ansible.builtin.include_role:
-        name: rest-api
-      loop: "{{ localdns.extra_cname_entries | default({}) | dict2items }}"
-      when: entry not in pihole_cname_response.json.config.dns.cnameRecords
-      vars:
-        alias: "{{ item.key }}.{{ network.domain }}"
-        dest: "{{ item.value }}.{{ network.domain }}"
-        entry: "{{ alias }},{{ dest }}"
-        rest_api_fact_name: "pihole_response"
-        rest_api_url: "{{ pihole_address }}"
-        rest_api_endpoint: "/api/config/dns/cnameRecords/{{ alias }},{{ dest }}"
-        rest_api_method: "PUT"
-        rest_api_data:
-          sid: "{{ pihole_authresponse.cookies.sid }}"
-        rest_api_body_format: "json"
+    - name: Wait until the Pi-hole answers DNS with the new entries
+      when: not ansible_check_mode
+      ansible.builtin.command: "dig +short +time=2 +tries=1 CNAME {{ item.split(',')[0] }} @{{ pihole.hostname }}"
+      loop: "{{ pihole_missing_cname_records }}"
+      register: pihole_dig
+      until: pihole_dig.stdout == item.split(',')[1] ~ '.'
+      retries: 12
+      delay: 5
+      changed_when: false
+  vars:
+    pihole_cname_records: >-
+      {%- set records = [] -%}
+      {%- for host in groups['home'] -%}
+      {%- set name = hostvars[host].id | default(host) -%}
+      {%- set _ = records.append(name ~ '.host.' ~ network.domain ~ ',' ~ name ~ '.' ~ network.domain) -%}
+      {%- endfor -%}
+      {%- for name in localdns.extra_entries | default({}) -%}
+      {%- set _ = records.append(name ~ '.host.' ~ network.domain ~ ',' ~ name ~ '.' ~ network.domain) -%}
+      {%- endfor -%}
+      {%- for alias, dest in (localdns.extra_cname_entries | default({})).items() -%}
+      {%- set _ = records.append(alias ~ '.' ~ network.domain ~ ',' ~ dest ~ '.' ~ network.domain) -%}
+      {%- endfor -%}
+      {{ records | unique }}
+    pihole_missing_cname_records: "{{ pihole_cname_records | difference(pihole_cname_response.json.config.dns.cnameRecords) }}"
 - name: Log out from Pi-hole
   hosts: controlserver
   tasks:

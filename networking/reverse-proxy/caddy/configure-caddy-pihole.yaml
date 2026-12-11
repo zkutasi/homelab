@@ -37,12 +37,41 @@
 - name: Update the custom CNAME entries
   hosts: controlserver
   tasks:
-    - name: Iterate through the hosts
-      ansible.builtin.include_tasks:
-        file: tasks-caddy-pihole-single-host.yaml
-      loop: "{{ groups['linux'] }}"
-      loop_control:
-        loop_var: exposed_host
+    - name: Debug missing CNAME entries
+      ansible.builtin.debug:
+        var: caddy_pihole_missing_records
+    - name: Add all missing entries in one config change, as each change restarts FTL
+      when: caddy_pihole_missing_records | length > 0
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "pihole_patchresponse"
+        rest_api_url: "{{ pihole_address }}"
+        rest_api_endpoint: "/api/config"
+        rest_api_method: "PATCH"
+        rest_api_headers:
+          X-FTL-SID: "{{ pihole_authresponse.cookies.sid }}"
+        rest_api_data:
+          config:
+            dns:
+              cnameRecords: "{{ pihole_response.json.config.dns.cnameRecords + caddy_pihole_missing_records }}"
+        rest_api_body_format: "json"
+    - name: Wait until the Pi-hole answers DNS with the new entries
+      when: not ansible_check_mode
+      ansible.builtin.command: "dig +short +time=2 +tries=1 CNAME {{ item.split(',')[0] }} @{{ pihole.hostname }}"
+      loop: "{{ caddy_pihole_missing_records }}"
+      register: caddy_pihole_dig
+      until: caddy_pihole_dig.stdout == item.split(',')[1] ~ '.'
+      retries: 12
+      delay: 5
+      changed_when: false
+  vars:
+    caddy_pihole_dest: "{{ hostvars[groups['reverseproxy'][0]].id }}.{{ network.domain }}"
+    caddy_pihole_records: >-
+      {{ groups['linux'] | map('extract', hostvars) | map(attribute='exposed_services', default=[]) | flatten
+         | selectattr('backend_port.http', 'defined') | map(attribute='proxy_url_prefix')
+         | map('regex_replace', '$', '.' ~ reverseproxy.internal_domain ~ ',' ~ caddy_pihole_dest) | unique }}
+    caddy_pihole_missing_records: "{{ caddy_pihole_records | difference(pihole_response.json.config.dns.cnameRecords) }}"
 - name: Log out from Pi-hole
   hosts: controlserver
   tasks:
