@@ -39,3 +39,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- `koito.apikey` stays a manual step: Koito can't take a chosen key value, so a key is made on the UI (Settings, API Keys) and copied into the inventory.
