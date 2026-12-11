@@ -22,11 +22,12 @@
     method OPTIONS
   }
 
-  header {
+  @cors_allowed header_regexp Origin ^https?://[a-z0-9-]+\.({{ reverseproxy.internal_domain | regex_escape }}|{{ kubernetes.internal_domain | regex_escape }})(:[0-9]+)?$
+
+  header @cors_allowed {
     >Access-Control-Allow-Origin "{header.origin}"
     Vary Origin
     Access-Control-Allow-Headers "Content-Type, Authorization"
-    Access-Control-Allow-Credentials "true"
 	}
 
   handle @cors_preflight {
@@ -54,12 +55,15 @@
 {% endif %}
 {% if service.https_skip_verify is defined and service.https_skip_verify == true %}
   reverse_proxy {{ service.backend_port.http | map('string') | map('regex_replace', '^', 'https://' ~ hostvars[host].id ~ '.' ~ network.domain ~ ':') | join(' ') }} {
+    header_down -Access-Control-*
     transport http {
       tls_insecure_skip_verify
     }
   }
 {% else %}
-  reverse_proxy {{ service.backend_port.http | map('string') | map('regex_replace', '^', 'http://' ~ hostvars[host].id ~ '.' ~ network.domain ~ ':') | join(' ') }}
+  reverse_proxy {{ service.backend_port.http | map('string') | map('regex_replace', '^', 'http://' ~ hostvars[host].id ~ '.' ~ network.domain ~ ':') | join(' ') }} {
+    header_down -Access-Control-*
+  }
 {% endif %}
   tls {
     issuer internal {

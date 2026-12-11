@@ -8,6 +8,14 @@ spec:
   routes:
     - conditions:
         - prefix: /
+      responseHeadersPolicy:
+        remove:
+          - Access-Control-Allow-Origin
+          - Access-Control-Allow-Credentials
+          - Access-Control-Allow-Methods
+          - Access-Control-Allow-Headers
+          - Access-Control-Expose-Headers
+          - Access-Control-Max-Age
       services:
         - name: wygiwyh
           port: 8000
@@ -16,9 +24,8 @@ spec:
         response: infinity
   virtualhost:
     corsPolicy:
-      allowCredentials: true
       allowOrigin:
-        - "*"  # allows any origin
+        - '^https?://[a-z0-9-]+\.({{ reverseproxy.internal_domain | regex_escape }}|{{ kubernetes.internal_domain | regex_escape }})(:[0-9]+)?$'
       allowMethods:
         - GET
         - POST
