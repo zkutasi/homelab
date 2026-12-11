@@ -1,0 +1,24 @@
+- name: Create Immich's admin user on a fresh install
+  hosts: controlserver
+  tasks:
+    - name: Get the server config
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "immich_server_config"
+        rest_api_endpoint: "/api/server/config"
+    - name: Create the admin user
+      when: not immich_server_config.json.isInitialized
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "immich_signup_response"
+        rest_api_endpoint: "/api/auth/admin-sign-up"
+        rest_api_method: "POST"
+        rest_api_data:
+          email: "{{ immich.admin_email }}"
+          name: "{{ immich.admin_name | default('Admin') }}"
+          password: "{{ immich.admin_password }}"
+        rest_api_body_format: "json"
+  vars:
+    rest_api_url: "http://{{ hostvars[groups['photos'][0]].ansible_host }}:{{ immich.port }}"

@@ -33,6 +33,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
+    |immich.admin_email|all|M|The e-mail address of the admin user that `configure-immich.yaml` creates on a fresh install, also its login|
+    |immich.admin_name|all|O|The display name of that admin user. Defaults to `Admin`|
+    |immich.admin_password|all|M|The password of that admin user, e.g. from `openssl rand -base64 24`|
     |immich.db_password|all|M|The postgres database password|
     |immich.api_key|all|M|API key for external apps to access Immich|
     |immich.port|all|M|The host port of the Immich web UI|
@@ -45,6 +48,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ```bash
 ./common-ansible-run-playbook.sh --playbook media/photos/immich/deploy-immich.yaml --no-check
+```
+
+Then create the admin user. It is skipped when Immich already has an admin
+
+```bash
+./common-ansible-run-playbook.sh --playbook media/photos/immich/configure-immich.yaml --no-check
 ```
 
 Then Navigate to the User Settings, and generate an API key and set it as well.
