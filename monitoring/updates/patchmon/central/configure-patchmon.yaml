@@ -1,0 +1,27 @@
+- name: Create PatchMon's admin user on a fresh install
+  hosts: controlserver
+  tasks:
+    - name: Check whether PatchMon has an admin
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "patchmon_admin_check"
+        rest_api_endpoint: "/api/v1/auth/check-admin-users"
+    - name: Create the admin user
+      when: not patchmon_admin_check.json.hasAdminUsers
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "patchmon_setup_response"
+        rest_api_endpoint: "/api/v1/auth/setup-admin"
+        rest_api_method: "POST"
+        rest_api_data:
+          firstName: "{{ patchmon.admin_first_name | default('Admin') }}"
+          lastName: "{{ patchmon.admin_last_name | default('User') }}"
+          username: "{{ patchmon.admin_username }}"
+          email: "{{ patchmon.admin_email }}"
+          password: "{{ patchmon.admin_password }}"
+        rest_api_body_format: "json"
+  vars:
+    patchmon_url: "https://patchmon.{{ kubernetes.internal_domain }}"
+    rest_api_url: "{{ patchmon_url }}"

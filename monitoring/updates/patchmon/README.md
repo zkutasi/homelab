@@ -25,8 +25,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |patchmon.redis_password|all|M|A randomly generated password for the bundled Redis instance, of letters and digits only, e.g. from `openssl rand -hex 32`|
     |patchmon.database_password|all|M|The Postgres database password|
     |patchmon.jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 64`|
-    |patchmon.admin_username|all|O|PatchMon's admin user (made on its first-run page), with which the agents playbook creates the hosts that lack the agent and gets their credentials|
-    |patchmon.admin_password|all|O|The password of PatchMon's admin user|
+    |patchmon.admin_username|all|M|PatchMon's admin user, which `configure-patchmon.yaml` creates on a fresh install, and with which the agents playbook creates the hosts that lack the agent and gets their credentials|
+    |patchmon.admin_password|all|M|The password of PatchMon's admin user, at least 8 characters with an uppercase letter, a lowercase letter, a digit and a special character, e.g. from `echo "$(openssl rand -hex 16)Aa1!"`|
+    |patchmon.admin_email|all|M|The e-mail address of PatchMon's admin user|
+    |patchmon.admin_first_name|all|O|The first name of PatchMon's admin user. Defaults to `Admin`|
+    |patchmon.admin_last_name|all|O|The last name of PatchMon's admin user. Defaults to `User`|
 
 ### Deploy the app
 
@@ -44,7 +47,13 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. Install the agent on every `linux-selfmanaged` host except the `external` ones that lack it: the playbook creates each of them in PatchMon (or gives a host PatchMon already lists new credentials), then runs that host's installer
+1. Create the admin user. It is skipped when PatchMon already has an admin
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook monitoring/updates/patchmon/central/configure-patchmon.yaml --no-check
+    ```
+
+2. Install the agent on every `linux-selfmanaged` host except the `external` ones that lack it: the playbook creates each of them in PatchMon (or gives a host PatchMon already lists new credentials), then runs that host's installer
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook monitoring/updates/patchmon/agents/deploy-patchmon-agent.yaml --no-check
