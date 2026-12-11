@@ -46,12 +46,12 @@ function fail_wrapper_for() {
   assert_output --partial "Usage:"
 }
 
-@test "every option but --help is passed on to each playbook run, and only --quiet to the Kubernetes deploys too" {
+@test "every option but --help is passed on to each playbook run, and only --quiet to the re-encryption and the Kubernetes deploys too" {
   write_stub "${WRAPPER}"
   run "${SCRIPT}" --quiet --limit pihole
   assert_success
   mapfile -t CALLS < <(wrapper_calls --quiet --limit pihole)
-  assert_stub_calls "${CALLS[@]}" "sops.sh --reencrypt-all" "deploy-k8s.sh --quiet" "PWD=${APP_DIR}"
+  assert_stub_calls "${CALLS[@]}" "sops.sh --reencrypt-all --quiet" "deploy-k8s.sh --quiet" "PWD=${APP_DIR}"
 }
 
 @test "each config playbook runs for real in order, then each Kubernetes App is redeployed from its own folder" {

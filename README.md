@@ -502,7 +502,7 @@ How this repository is organised and the conventions every App follows. Follow t
 #### Repository-wide helper
 
 - Some configurations depend on the list of all Apps, such as the reverse proxy, the local DNS entries, the dashboard and the uptime monitoring. Whenever an App is added or removed, run `update-homelab-config.sh` from the repository root, which regenerates and redeploys all of these in one go.
-  - It runs each of their playbooks (its `PLAYBOOKS` list) through `common-ansible-run-playbook.sh`, passing its options on to every run, then re-encrypts every private file whose content changed with `sops.sh --reencrypt-all`.
+  - It runs each of their playbooks (its `PLAYBOOKS` list) through `common-ansible-run-playbook.sh`, passing its options on to every run, then re-encrypts every private file whose content changed with `sops.sh --reencrypt-all`, passing `--quiet` on to it too.
   - Then it redeploys the Kubernetes Apps among them (its `KUBERNETES_APPS` list) with their `deploy-k8s.sh`, passing `--quiet` on to them too.
   - If any playbook or the re-encryption fails, the others still run, but no Kubernetes App is redeployed; a failed Kubernetes deploy doesn't stop the others either, and the first failure's exit code is passed on.
 

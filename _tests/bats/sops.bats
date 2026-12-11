@@ -140,6 +140,8 @@ setup() {
   assert_failure 1
   assert_output --partial "ERROR: 1 decrypted file(s) differ from their encrypted copy:"
   assert_output --partial "  ${FAKE_REPO}/app/values-private.yaml"
+  refute_output --partial "edited-but-not-encrypted"
+  refute_output --partial "hunter2"
   run cat app/values-private.yaml
   assert_output "password: edited-but-not-encrypted"
 }
@@ -167,6 +169,25 @@ setup() {
   "${SCRIPT}" --decrypt app/values-private.yaml_encrypted
   run cat app/values-private.yaml
   assert_output "password: rotated"
+}
+
+@test "--quiet leaves out the unchanged files, but still reports re-encryptions and warnings" {
+  "${SCRIPT}" --encrypt-all
+  echo "other: value" > app/other-private.yaml
+  "${SCRIPT}" --encrypt app/other-private.yaml
+  run "${SCRIPT}" --reencrypt-all --quiet
+  assert_success
+  assert_output ""
+  rm app/other-private.yaml
+  echo "password: rotated" > app/values-private.yaml
+  run "${SCRIPT}" --reencrypt-all --quiet
+  assert_success
+  assert_output --partial "Differences found. Re-encrypting"
+  assert_output --partial "WARNING: Unencrypted file ${FAKE_REPO}/app/other-private.yaml not found"
+  refute_output --partial "Checking for changes"
+  run "${SCRIPT}" --decrypt-all --quiet
+  assert_success
+  refute_output --partial "No differences found"
 }
 
 # --- the record of passed pairs ---

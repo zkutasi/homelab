@@ -7,7 +7,7 @@ function usage() {
     echo "re-encrypts every private file whose content changed (sops.sh --reencrypt-all, needs SOPS_AGE_KEY_FILE), then"
     echo "redeploys the Kubernetes Apps among them with their deploy-k8s.sh, if everything before succeeded."
     echo "All options but --help are passed on to each common-ansible-run-playbook.sh run, for example --quiet or --limit;"
-    echo "--quiet is also passed on to each deploy-k8s.sh run."
+    echo "--quiet is also passed on to sops.sh and each deploy-k8s.sh run."
 }
 
 EXTRA_PARAMS=()
@@ -47,7 +47,12 @@ for PLAYBOOK in "${PLAYBOOKS[@]}"; do
     [ "${FIRST_RC}" -eq 0 ] && FIRST_RC=${RC}
   fi
 done
-"${REPO_ROOT}"/security/secret-mgmt/age-sops/sops.sh --reencrypt-all
+# Of the passed options only --quiet applies to the re-encryption and the Kubernetes deployments too
+QUIET_PARAMS=()
+for PARAM in "${EXTRA_PARAMS[@]}"; do
+  [ "${PARAM}" = "--quiet" ] && QUIET_PARAMS=(--quiet)
+done
+"${REPO_ROOT}"/security/secret-mgmt/age-sops/sops.sh --reencrypt-all "${QUIET_PARAMS[@]}"
 RC=$?
 if [ "${RC}" -ne 0 ]; then
   echo "ERROR: re-encrypting the private files failed"
@@ -58,14 +63,9 @@ if [ "${FIRST_RC}" -ne 0 ]; then
   exit "${FIRST_RC}"
 fi
 
-# Of the passed options only --quiet applies to the Kubernetes deployments too
-DEPLOY_PARAMS=()
-for PARAM in "${EXTRA_PARAMS[@]}"; do
-  [ "${PARAM}" = "--quiet" ] && DEPLOY_PARAMS=(--quiet)
-done
 for APP in "${KUBERNETES_APPS[@]}"; do
   pushd "${REPO_ROOT}/${APP}" || exit 1
-  ./deploy-k8s.sh "${DEPLOY_PARAMS[@]}"
+  ./deploy-k8s.sh "${QUIET_PARAMS[@]}"
   RC=$?
   popd || exit 1
   if [ "${RC}" -ne 0 ]; then

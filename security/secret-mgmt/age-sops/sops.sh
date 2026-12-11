@@ -2,6 +2,7 @@
 
 ENCRYPT_FILE=""
 MODE=
+QUIET=0
 FILE_TYPE="binary"
 FAILED=0
 MISMATCHES=()
@@ -11,7 +12,7 @@ PASSED_FILE="$(dirname "$(realpath "$0")")/.decrypt-all-passed"
 trap 'rm -f "${TMP_DECRYPTED}"' EXIT
 
 function usage() {
-    echo "Usage: $0 [--encrypt <file> | --decrypt <file> | --encrypt-all | --decrypt-all | --reencrypt-all | --redecrypt-all | --help]"
+    echo "Usage: $0 [--encrypt <file> | --decrypt <file> | --encrypt-all | --decrypt-all | --reencrypt-all | --redecrypt-all | --help] [--quiet]"
     echo ""
     echo "Options:"
     echo "  --encrypt <file>      Encrypt <file> and save it as '<file>_encrypted'"
@@ -21,6 +22,7 @@ function usage() {
     echo "                        pairs unchanged since they last passed are skipped (delete ${PASSED_FILE##*/} next to this script to check all)"
     echo "  --reencrypt-all       Re-encrypt every '_encrypted' file whose plaintext has changed"
     echo "  --redecrypt-all       Overwrite every plaintext file with the decrypted content of its '_encrypted' copy"
+    echo "  --quiet               Print only what is encrypted or decrypted, warnings and errors, not the files found unchanged"
     echo "  --help                Show this help"
     echo ""
     echo "Environment Variables:"
@@ -75,17 +77,22 @@ function decrypt_to_tmp() {
     fi
 }
 
+function info() {
+    # Print $1 unless --quiet was given
+    [ "${QUIET}" -eq 1 ] || echo "$1"
+}
+
 function reencrypt_if_changed() {
     # Re-encrypt plaintext file $1 into $2 if its content differs; $3 is the name reported when skipping
     local plain_file=$1
     local encrypted_file=$2
     local skipped_name=$3
-    echo "Checking for changes in ${plain_file} to re-encrypt..."
+    info "Checking for changes in ${plain_file} to re-encrypt..."
     decrypt_to_tmp "${encrypted_file}" || return
     diff -u "${TMP_DECRYPTED}" "${plain_file}" >/dev/null
     res=$?
     if [ $res -eq 0 ]; then
-        echo "No differences found. Skipping re-encryption for ${skipped_name}."
+        info "No differences found. Skipping re-encryption for ${skipped_name}."
     elif [ $res -eq 1 ]; then
         echo "Differences found. Re-encrypting ${plain_file} to ${encrypted_file}..."
         sops_encrypt "${plain_file}" "${encrypted_file}"
@@ -117,6 +124,9 @@ while [ $# -ge 1 ]; do
         ;;
     --redecrypt-all)
         MODE=redecrypt-all
+        ;;
+    --quiet)
+        QUIET=1
         ;;
     --help)
       usage
@@ -212,12 +222,13 @@ elif [ "${MODE}" == "decrypt-all" ]; then
             PASSED_PAIRS+=("${encrypted_filename}")
             SKIPPED=$((SKIPPED + 1))
         elif [ -f "${decrypted_filename}" ]; then
-            echo "WARNING: Decrypted file ${decrypted_filename} already exists. Skipping decryption, but check the diff..."
+            echo "WARNING: Decrypted file ${decrypted_filename} already exists. Skipping decryption, but comparing it with its encrypted copy..."
             decrypt_to_tmp "${encrypted_filename}" || continue
-            diff -u "${TMP_DECRYPTED}" "${decrypted_filename}"
+            # Only the file name is reported: a diff would show the secret values
+            cmp -s "${TMP_DECRYPTED}" "${decrypted_filename}"
             res=$?
             if [ $res -eq 0 ]; then
-                echo "No differences found between decrypted content and existing file."
+                info "No differences found between decrypted content and existing file."
                 PASSED_PAIRS+=("${encrypted_filename}")
             elif [ $res -eq 1 ]; then
                 echo "Differences found between decrypted content and existing file."
@@ -229,7 +240,7 @@ elif [ "${MODE}" == "decrypt-all" ]; then
             sops_decrypt "${encrypted_filename}" "${decrypted_filename}"
         fi
     done
-    [ "${SKIPPED}" -gt 0 ] && echo "Skipped ${SKIPPED} pair(s) unchanged since they last passed."
+    [ "${SKIPPED}" -gt 0 ] && info "Skipped ${SKIPPED} pair(s) unchanged since they last passed."
     # Only the pairs that passed now are remembered, so a failed or newly decrypted pair is checked again next time
     for encrypted_filename in "${PASSED_PAIRS[@]}"; do
         echo "${CURRENT[${encrypted_filename}]}  ${encrypted_filename}"
