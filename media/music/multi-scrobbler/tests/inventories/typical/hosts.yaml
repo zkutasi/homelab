@@ -1,4 +1,4 @@
-# The usual setup: scrobbling from last.fm to ListenBrainz, libre.fm and Koito
+# The usual setup: scrobbling from ListenBrainz to Last.fm, libre.fm and Koito
 all:
   vars:
     multiscrobbler:

@@ -2,27 +2,27 @@
   "baseUrl": "{{ multiscrobbler.baseurl }}",
   "sources": [
     {
-      "name": "lastfm-source",
-      "id": "lastfm-source",
+      "name": "listenbrainz-source",
+      "id": "listenbrainz-source",
       "configureAs": "source",
-      "type": "lastfm",
-      "enable": true,
-      "data": {
-        "apiKey": "{{ multiscrobbler.lastfm_api_key }}",
-        "secret": "{{ multiscrobbler.lastfm_secret }}"
-      }
-    }
-  ],
-  "clients": [
-    {
-      "name": "listenbrainz-client",
-      "id": "listenbrainz-client",
-      "configureAs": "client",
       "type": "listenbrainz",
       "enable": true,
       "data": {
         "token": "{{ listenbrainz.token }}",
         "username": "{{ listenbrainz.username }}"
+      }
+    }
+  ],
+  "clients": [
+    {
+      "name": "lastfm-client",
+      "id": "lastfm-client",
+      "configureAs": "client",
+      "type": "lastfm",
+      "enable": true,
+      "data": {
+        "apiKey": "{{ multiscrobbler.lastfm_api_key }}",
+        "secret": "{{ multiscrobbler.lastfm_secret }}"
       }
     },
     {

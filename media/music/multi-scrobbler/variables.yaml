@@ -7,7 +7,7 @@ multiscrobbler.baseurl:
 multiscrobbler.lastfm_api_key:
   required: true
   type: string
-  description: The LastFM API KEY for MultiScrobbler, from an account with Last.fm Pro (see Notable comments)
+  description: The LastFM API KEY for MultiScrobbler; a free account's key is enough to scrobble to Last.fm
 multiscrobbler.lastfm_secret:
   required: true
   type: string
