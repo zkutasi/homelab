@@ -22,6 +22,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
+    |bookorbit.admin_email|all|M|The e-mail address of the admin user that `configure-bookorbit.yaml` creates on a fresh install|
+    |bookorbit.admin_name|all|O|The display name of that admin user. Defaults to `bookorbit.admin_username`|
+    |bookorbit.admin_password|all|M|The password of that admin user, at least 8 characters, with an uppercase letter, a lowercase letter and a digit|
+    |bookorbit.admin_username|all|M|The username of that admin user, at least 3 characters|
     |bookorbit.app_url|all|M|The full URL the app is reached on (e.g. `https://bookorbit.example.home`)|
     |bookorbit.bootstrap_token|all|M|A randomly generated token for the one-time setup wizard, e.g. from `openssl rand -hex 32`|
     |bookorbit.jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
@@ -36,6 +40,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ```
 
 ### Post deployment
+
+1. Create the admin user, which completes the one-time setup wizard with `bookorbit.bootstrap_token`. It is skipped when BookOrbit already has a user
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook media/books/bookorbit/configure-bookorbit.yaml --no-check
+    ```
 
 ## Metrics, Alerts, Notifications
 

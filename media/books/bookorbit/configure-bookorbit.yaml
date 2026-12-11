@@ -1,0 +1,27 @@
+- name: Create BookOrbit's admin user on a fresh install
+  hosts: controlserver
+  tasks:
+    - name: Get the setup status
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "bookorbit_setup_status"
+        rest_api_endpoint: "/api/v1/auth/setup-status"
+    - name: Complete the setup wizard by creating the admin user
+      when: bookorbit_setup_status.json.needsSetup
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "bookorbit_setup_response"
+        rest_api_endpoint: "/api/v1/auth/setup"
+        rest_api_method: "POST"
+        rest_api_headers:
+          X-Setup-Token: "{{ bookorbit.bootstrap_token }}"
+        rest_api_data:
+          username: "{{ bookorbit.admin_username }}"
+          name: "{{ bookorbit.admin_name | default(bookorbit.admin_username) }}"
+          email: "{{ bookorbit.admin_email }}"
+          password: "{{ bookorbit.admin_password }}"
+        rest_api_body_format: "json"
+  vars:
+    rest_api_url: "{{ bookorbit.app_url }}"

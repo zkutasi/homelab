@@ -1,3 +1,20 @@
+bookorbit.admin_email:
+  required: true
+  type: string
+  format: email
+  description: The e-mail address of the admin user that `configure-bookorbit.yaml` creates on a fresh install
+bookorbit.admin_name:
+  required: false
+  type: string
+  description: The display name of that admin user. Defaults to `bookorbit.admin_username`
+bookorbit.admin_password:
+  required: true
+  type: string
+  description: The password of that admin user, at least 8 characters, with an uppercase letter, a lowercase letter and a digit
+bookorbit.admin_username:
+  required: true
+  type: string
+  description: The username of that admin user, at least 3 characters
 bookorbit.app_url:
   required: true
   type: string
