@@ -24,6 +24,7 @@ services:
     hostname: {{ id }}-jellyfin-mount-check
     image: {{ requested_image_version['alpine'] }}
     restart: no
+    user: "{{ ansible_user_uid }}:{{ ansible_user_gid }}"
     volumes:
       - /mnt:/mnt:ro
   jellyfin:
