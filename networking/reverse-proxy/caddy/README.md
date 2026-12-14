@@ -42,10 +42,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. After deployment, the Caddyfile is also templated out. But still, the local DNS has to be set up. It can be done with the following playbook:
+1. After deployment, the Caddyfile is also templated out. But still, the local DNS has to be set up. It can be done with Pi-hole's playbook, which also deletes the CNAMEs of services no longer exposed:
 
     ```bash
-    ./common-ansible-run-playbook.sh --playbook networking/reverse-proxy/caddy/configure-caddy-pihole.yaml --no-check
+    ./common-ansible-run-playbook.sh --playbook networking/adblocking/pihole/configure-pihole.yaml --no-check
     ```
 
 ## Metrics, Alerts, Notifications
@@ -71,3 +71,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - For TLS certificates generated: There will be an intermediate certificate generated, that has a validity of `7d` (default, configurable), and a leaf certificate generated that has a validity of `12h` (default, configurable per route only). The renewal window is set to `33%` (default, configurable), meaning `4h` before the expiration the leaf cert will be renewed. This might be a problem to spot non-renewing certs, but makes sure that stolen certs are not valid for too long. Since all of the certs are managed by Caddy, if one goes down all goes down... so it is pointless to monitor them. Monitor Caddy instead with a single monitor.
+- The Pi-hole CNAMEs of the exposed services are written by Pi-hole's `configure-pihole.yaml`, together with the other local DNS entries, so all the CNAMEs have one owner and change in one config change

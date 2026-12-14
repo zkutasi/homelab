@@ -29,7 +29,6 @@ REPO_ROOT=$(git rev-parse --show-toplevel)
 # The playbooks of the configurations that depend on the list of all Apps, run in this order
 PLAYBOOKS=(
   networking/reverse-proxy/caddy/deploy-caddy.yaml
-  networking/reverse-proxy/caddy/configure-caddy-pihole.yaml
   networking/adblocking/pihole/configure-pihole.yaml
   dashboard/app/homepage/configure-homepage.yaml
   monitoring/uptime/gatus/central/generate-configuration.yaml

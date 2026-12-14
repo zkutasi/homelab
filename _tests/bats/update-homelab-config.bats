@@ -7,7 +7,6 @@ load helpers
 
 PLAYBOOKS=(
   networking/reverse-proxy/caddy/deploy-caddy.yaml
-  networking/reverse-proxy/caddy/configure-caddy-pihole.yaml
   networking/adblocking/pihole/configure-pihole.yaml
   dashboard/app/homepage/configure-homepage.yaml
   monitoring/uptime/gatus/central/generate-configuration.yaml
@@ -63,11 +62,11 @@ function fail_wrapper_for() {
 }
 
 @test "a failed playbook doesn't stop the others or the re-encryption, but no Kubernetes App is redeployed and the first failure's code is passed on" {
-  fail_wrapper_for configure-caddy-pihole.yaml 3
+  fail_wrapper_for configure-pihole.yaml 3
   sed -i "s|^exit 0$|case \"\$*\" in *configure-homepage.yaml*) exit 4;; esac\nexit 0|" "${WRAPPER}"
   run "${SCRIPT}"
   assert_failure 3
-  assert_output --partial "ERROR: networking/reverse-proxy/caddy/configure-caddy-pihole.yaml failed"
+  assert_output --partial "ERROR: networking/adblocking/pihole/configure-pihole.yaml failed"
   assert_output --partial "ERROR: dashboard/app/homepage/configure-homepage.yaml failed"
   assert_output --partial "ERROR: a config playbook or the re-encryption failed, the Kubernetes Apps are not redeployed"
   mapfile -t CALLS < <(wrapper_calls)

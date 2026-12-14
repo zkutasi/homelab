@@ -62,7 +62,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. To set up some local DNS entries, run this playbook too after:
+1. To set up some local DNS entries, run this playbook too after; it also deletes the entries no longer in the inventory:
 
 ```bash
 ./common-ansible-run-playbook.sh --playbook networking/adblocking/pihole/configure-pihole.yaml --no-check
@@ -81,3 +81,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 - `pihole.apikey` (the app password) stays a manual step. Pi-hole does take an app password's hash from `FTLCONF_webserver_api_app_pwhash`, but:
   - only Pi-hole's own BALLOON hashing makes a hash that is safe to use, and it is salted, so setting it at deploy time needs extra logic to keep the deploy idempotent;
   - a legacy double-SHA256 hash, which a playbook could compute, makes the first app-password login overwrite the admin password's hash, so the admin password stops working.
+- `configure-pihole.yaml` owns the local DNS entries and all the CNAMEs, those of the services exposed through Caddy included, and deletes the ones no longer in the inventory:
+  - entries wanted by hand go into `localdns.extra_entries` or `localdns.extra_cname_entries`, or they are deleted on the next run;
+  - it leaves alone the entries under `kubernetes.internal_domain`, which external-dns writes.
