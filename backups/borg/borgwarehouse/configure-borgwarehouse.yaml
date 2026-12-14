@@ -28,7 +28,7 @@
     - name: Call the REST API
       ansible.builtin.include_role:
         name: rest-api
-      when: not (borgwarehouse_repos.json.repoList | selectattr('alias', 'contains', hostvars[item].id))
+      when: not (borgwarehouse_repos.json.repoList | selectattr('alias', 'equalto', hostvars[item].id))
       loop: "{{ groups['backupclient'] }}"
       vars:
         rest_api_data:

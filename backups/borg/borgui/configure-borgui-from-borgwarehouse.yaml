@@ -58,7 +58,7 @@
     - name: Call the REST API
       ansible.builtin.include_role:
         name: rest-api
-      when: not (borgui_repos.json.repositories | selectattr('name', 'contains', item.alias))
+      when: not (borgui_repos.json.repositories | selectattr('name', 'equalto', item.alias))
       loop: "{{ borgwarehouse_repos.json.repoList }}"
       vars:
         rest_api_data:

@@ -53,7 +53,7 @@
         command: "kopia server users add {{ hostvars[item].ansible_user }}@{{ hostvars[item].id }}
           --user-password={{ kopia.client_password }}"
       loop: "{{ groups['backupclient'] }}"
-      when: hostvars[item].ansible_user + '@' + hostvars[item].id not in kopia_repo_users.stdout
+      when: hostvars[item].ansible_user + '@' + hostvars[item].id not in kopia_repo_users.stdout_lines
       no_log: true
     - name: Print the current users again
       ansible.builtin.debug:

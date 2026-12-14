@@ -45,7 +45,7 @@
     - name: Call the REST API
       ansible.builtin.include_role:
         name: rest-api
-      when: not (portainer_urls.json | selectattr('URL', 'contains', 'tcp://' ~ hostvars[item].ansible_host ~ ':' ~ hostvars[item].portainer.port_agent))
+      when: not (portainer_urls.json | selectattr('URL', 'equalto', 'tcp://' ~ hostvars[item].ansible_host ~ ':' ~ hostvars[item].portainer.port_agent))
       loop: "{{ groups['docker'] }}"
       loop_control:
         label: "{{ hostvars[item].id }}"
@@ -64,7 +64,7 @@
     - name: Call the REST API
       ansible.builtin.include_role:
         name: rest-api
-      when: not (portainer_urls.json | selectattr('URL', 'contains', 'https://kubernetes.default.svc'))
+      when: not (portainer_urls.json | selectattr('URL', 'equalto', 'https://kubernetes.default.svc'))
       vars:
         rest_api_data: Name=local&EndpointCreationType=5&URL=https://kubernetes.default.svc
   vars:

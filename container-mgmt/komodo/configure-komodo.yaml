@@ -56,7 +56,7 @@
     - name: Call the REST API
       ansible.builtin.include_role:
         name: rest-api
-      when: not (komodo_servers.json | selectattr('info.address', 'contains', 'https://' ~ hostvars[item].ansible_host ~ ':' ~ hostvars[item].komodo.port_periphery))
+      when: not (komodo_servers.json | selectattr('info.address', 'equalto', 'https://' ~ hostvars[item].ansible_host ~ ':' ~ hostvars[item].komodo.port_periphery))
       loop: "{{ groups['docker'] }}"
       loop_control:
         label: "{{ hostvars[item].id }}"

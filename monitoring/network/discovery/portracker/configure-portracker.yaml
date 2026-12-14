@@ -39,7 +39,7 @@
     - name: Call the REST API
       ansible.builtin.include_role:
         name: rest-api
-      when: not (portracker_servers.json | selectattr('id', 'contains', hostvars[item].id))
+      when: not (portracker_servers.json | selectattr('id', 'equalto', hostvars[item].id))
       loop: "{{ groups['docker'] }}"
       loop_control:
         label: "{{ hostvars[item].id }}"
