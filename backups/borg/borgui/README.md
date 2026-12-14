@@ -39,7 +39,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ### Post deployment
 
 1. Login with `admin/admin123` default password and change it when prompted. Set the new credentials in `borgui.username` and `borgui.password`.
-2. Register the Borgwarehouse repositories in Borg UI
+2. Register the Borgwarehouse repositories in Borg UI; the entries whose BorgWarehouse repository is gone are deleted
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook backups/borg/borgui/configure-borgui-from-borgwarehouse.yaml --no-check
@@ -52,3 +52,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - `borgui` has no healthcheck in its compose file, as its image defines one
+- The configure playbook deletes only the entries of its own kind (`observe` mode, path under `/repos/`), so repositories added on the UI another way stay
+- Deleting an entry removes it from Borg UI only, together with its script links; the backup data stays in BorgWarehouse
