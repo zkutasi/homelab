@@ -17,6 +17,28 @@
     rest_api_method: "GET"
     rest_api_headers:
       Authorization: "Bearer {{ hostvars['localhost'].portainer_jwt }}"
+- name: Delete the endpoints of hosts no longer in the docker group
+  hosts: localhost
+  tasks:
+    - name: Call the REST API
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: >-
+        {{
+          portainer_urls.json
+          | selectattr('Type', 'equalto', 2)
+          | selectattr('URL', 'match', '^tcp://.*:' ~ portainer.port_agent ~ '$')
+          | rejectattr('URL', 'in', ['tcp://'] | product(groups['docker'] | map('extract', hostvars, 'ansible_host'), [':' ~ portainer.port_agent]) | map('join') | list)
+          | list
+        }}
+      loop_control:
+        label: "{{ item.Name }} ({{ item.URL }})"
+  vars:
+    rest_api_url: "{{ portainer.hostname }}"
+    rest_api_endpoint: "/api/endpoints/{{ item.Id }}"
+    rest_api_method: "DELETE"
+    rest_api_headers:
+      Authorization: "Bearer {{ hostvars['localhost'].portainer_jwt }}"
 - name: Register in new docker endpoints
   hosts: localhost
   tasks:
