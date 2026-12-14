@@ -31,6 +31,32 @@
         remove_orphans: true
         recreate: always
       when: "'repository not initialized' in (kopia_repo_check.stderr | default(''))"
+    - name: Read the maintenance settings
+      become: "{{ docker.with_sudo }}"
+      community.docker.docker_compose_v2_exec:
+        project_src: "{{ docker_compose_rootdir }}/kopia"
+        docker_cli: "{{ docker.cli_path }}"
+        service: kopia
+        command: "kopia maintenance info --json"
+      register: kopia_maintenance
+      changed_when: false
+      check_mode: false
+    - name: Make the server the maintenance owner, with both cycles on
+      become: "{{ docker.with_sudo }}"
+      community.docker.docker_compose_v2_exec:
+        project_src: "{{ docker_compose_rootdir }}/kopia"
+        docker_cli: "{{ docker.cli_path }}"
+        service: kopia
+        command: "kopia maintenance set
+          --owner={{ ansible_user }}@{{ id }}
+          --enable-quick=true
+          --enable-full=true"
+      vars:
+        kopia_maintenance_info: "{{ kopia_maintenance.stdout | from_json }}"
+      when: >-
+        kopia_maintenance_info.owner != ansible_user ~ '@' ~ id
+        or not kopia_maintenance_info.quick.enabled
+        or not kopia_maintenance_info.full.enabled
     - name: List users
       become: "{{ docker.with_sudo }}"
       community.docker.docker_compose_v2_exec:
