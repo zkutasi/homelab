@@ -13,6 +13,26 @@
     rest_api_url: "{{ portracker.hostname }}"
     rest_api_endpoint: "/api/servers"
     rest_api_method: "GET"
+- name: Delete the servers of hosts no longer in the docker group
+  hosts: localhost
+  tasks:
+    - name: Call the REST API
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: >-
+        {{
+          portracker_servers.json
+          | selectattr('type', 'equalto', 'peer')
+          | selectattr('url', 'match', '^http://.*:' ~ portracker.port ~ '$')
+          | rejectattr('id', 'in', groups['docker'] | map('extract', hostvars, 'id') | list)
+          | list
+        }}
+      loop_control:
+        label: "{{ item.id }} ({{ item.url }})"
+  vars:
+    rest_api_url: "{{ portracker.hostname }}"
+    rest_api_endpoint: "/api/servers/{{ item.id }}"
+    rest_api_method: "DELETE"
 - name: Register in new servers
   hosts: localhost
   tasks:

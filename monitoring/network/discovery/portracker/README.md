@@ -51,7 +51,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. Register the agents
+1. Register the agents; the servers of hosts no longer in the `docker` group are deleted
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook monitoring/network/discovery/portracker/configure-portracker.yaml --no-check
@@ -64,3 +64,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - `portracker-agent` has no healthcheck in its compose file, as its image defines one
+- Undeploying the agents leaves their servers in Portracker; the configure playbook deletes them once their hosts have left the `docker` group. Only peers on `portracker.port` are its kind: the `local` server and peers of another port, such as ones added on the UI, stay.
+  - Deleting a server also deletes what Portracker keeps for it: its notes and ignored ports.
