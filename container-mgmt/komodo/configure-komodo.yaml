@@ -20,7 +20,35 @@
       Authorization: "Bearer {{ hostvars['localhost'].komodo_jwt }}"
     rest_api_data:
       type: "ListServers"
-      params: {}
+      params:
+        limit: 0
+    rest_api_body_format: "json"
+- name: Delete the servers of hosts no longer in the docker group
+  hosts: localhost
+  tasks:
+    - name: Call the REST API
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: >-
+        {{
+          komodo_servers.json
+          | selectattr('info.address', 'match', '^https://.*:' ~ komodo.port_periphery ~ '$')
+          | rejectattr('info.address', 'in', ['https://'] | product(groups['docker'] | map('extract', hostvars, 'ansible_host'), [':' ~ komodo.port_periphery]) | map('join') | list)
+          | list
+        }}
+      loop_control:
+        label: "{{ item.name }} ({{ item.info.address }})"
+      vars:
+        rest_api_data:
+          type: "DeleteServer"
+          params:
+            id: "{{ item.id }}"
+  vars:
+    rest_api_url: "{{ komodo.hostname }}"
+    rest_api_endpoint: "/write"
+    rest_api_method: "POST"
+    rest_api_headers:
+      Authorization: "Bearer {{ hostvars['localhost'].komodo_jwt }}"
     rest_api_body_format: "json"
 - name: Create new servers
   hosts: localhost
@@ -68,7 +96,8 @@
       Authorization: "Bearer {{ hostvars['localhost'].komodo_jwt }}"
     rest_api_data:
       type: "ListServers"
-      params: {}
+      params:
+        limit: 0
     rest_api_body_format: "json"
 - name: List all filesystem docker compose projects
   hosts: docker
@@ -84,6 +113,15 @@
     - name: Debug folders
       ansible.builtin.debug:
         msg: "{{ docker_compose_projects }}"
+    - name: Set the stack names of the folders in a fact
+      ansible.builtin.set_fact:
+        komodo_stack_names: "{{ [id ~ '-'] | product(docker_compose_projects) | map('join') | list }}"
+    - name: Collect the hosts and stack names of this run on localhost
+      ansible.builtin.set_fact:
+        komodo_listed_hosts: "{{ ansible_play_hosts | map('extract', hostvars, 'id') | list }}"
+        komodo_listed_stack_names: "{{ ansible_play_hosts | map('extract', hostvars, 'komodo_stack_names') | flatten }}"
+      delegate_to: localhost
+      delegate_facts: true
 - name: List all Stacks on the REST API
   hosts: localhost
   tasks:
@@ -104,7 +142,8 @@
       Authorization: "Bearer {{ hostvars['localhost'].komodo_jwt }}"
     rest_api_data:
       type: "ListStacks"
-      params: {}
+      params:
+        limit: 0
     rest_api_body_format: "json"
 - name: Gather detailed stack information on the REST API
   hosts: localhost
@@ -126,6 +165,35 @@
       type: "GetStack"
       params:
         stack: "{{ item.name }}"
+    rest_api_body_format: "json"
+- name: Delete the stacks whose compose folder or server is gone
+  hosts: localhost
+  tasks:
+    - name: Call the REST API
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: >-
+        {{
+          komodo_stacks.json
+          | selectattr('info.files_on_host')
+          | selectattr('info.state', 'in', ['down', 'unknown'])
+          | selectattr('info.server_name', 'in', komodo_listed_hosts + [''])
+          | rejectattr('name', 'in', komodo_listed_stack_names)
+          | list
+        }}
+      loop_control:
+        label: "{{ item.name }} ({{ item.info.server_name }})"
+      vars:
+        rest_api_data:
+          type: "DeleteStack"
+          params:
+            id: "{{ item.id }}"
+  vars:
+    rest_api_url: "{{ komodo.hostname }}"
+    rest_api_endpoint: "/write"
+    rest_api_method: "POST"
+    rest_api_headers:
+      Authorization: "Bearer {{ hostvars['localhost'].komodo_jwt }}"
     rest_api_body_format: "json"
 - name: Create new stacks
   hosts: docker

@@ -57,7 +57,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. Register all of the hosts and existing stacks on the REST API
+1. Register all of the hosts and existing stacks on the REST API; the servers of hosts no longer in the `docker` group, and the stacks whose compose folder or server is gone, are deleted
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook container-mgmt/komodo/configure-komodo.yaml --no-check
@@ -71,3 +71,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 - The first admin is created from `komodo.admin_username` and `komodo.admin_password` on the first start, and sign-up is closed: further users are created by the admin in the UI.
 - The configure playbook logs in as that admin and uses the returned token, so no API key is created on the UI.
+- Undeploying the agents or an App leaves their servers and stacks in Komodo; the configure playbook deletes them once their hosts have left the `docker` group or their compose folders are gone. Only its own kind goes: servers on `komodo.port_periphery`, and stacks with their files on the host.
+  - Deleting a server only detaches its stacks; nothing on the host changes. The playbook deletes them in the same run, as they have no server left.
+  - Komodo takes a stack down before deleting it while it is up, so only stacks that are down or unknown are deleted: a stack that is still up stays until its containers are gone.
+  - The stacks of hosts left out by `--limit`, or unreachable, stay, as their folders weren't listed.
