@@ -1,3 +1,5 @@
+domainFilters:
+  - "{{ kubernetes.internal_domain }}"
 extraArgs:
   - "--pihole-api-version=6"
   - "--pihole-server={{ pihole_address }}"

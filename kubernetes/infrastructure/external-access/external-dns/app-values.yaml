@@ -1,4 +1,4 @@
-policy: upsert-only
+policy: sync
 
 provider:
   name: pihole
