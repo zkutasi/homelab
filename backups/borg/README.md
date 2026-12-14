@@ -81,6 +81,7 @@ When finished go to the Borgwarehouse UI and
 1. Using the Borgwarehouse REST API, list all the repos and their IDs
 2. Make sure all clients have an SSH key, if not generate one (will be required for registering the repo for the client)
 3. Register in non-existing repos from the `backupclient` group
+4. Report the repos of hosts no longer in the `backupclient` group: their backups are never deleted by the playbook, delete such a repo on the UI once its backups are no longer needed
 
 ### Deploy Borgmatic clients
 

@@ -78,3 +78,14 @@
       loop: "{{ borgwarehouse_repos.json.repoList }}"
       loop_control:
         label: "{{ item.alias }}"
+- name: Report the repositories of hosts no longer in the backupclient group
+  hosts: backupserver
+  tasks:
+    - name: Report the repository, kept for its backups
+      ansible.builtin.debug:
+        msg: >-
+          {{ item.alias }} ({{ item.repositoryName }}) belongs to no host of the backupclient group;
+          its backups are kept, delete it on the BorgWarehouse UI once they are no longer needed
+      loop: "{{ borgwarehouse_repos.json.repoList | rejectattr('alias', 'in', groups['backupclient'] | map('extract', hostvars, 'id') | list) | list }}"
+      loop_control:
+        label: "{{ item.alias }}"
