@@ -5,7 +5,7 @@ alertmanager:
         spec:
           resources:
             requests:
-              storage: 50Gi
+              storage: 1Gi
 
 grafana:
   persistence:
