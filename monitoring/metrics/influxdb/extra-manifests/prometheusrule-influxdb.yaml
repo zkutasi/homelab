@@ -1,0 +1,45 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: influxdb
+spec:
+  groups:
+    - name: influxdb
+      rules:
+        - alert: InfluxDBDown
+          expr: absent(up{job="influxdb2"} == 1)
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: InfluxDB is down
+            description: "InfluxDB has not been up for 5 minutes; the Proxmox metric server can't write and the Proxmox dashboards stay empty."
+        - alert: InfluxDBNoWrites
+          expr: (sum(rate(http_write_request_count{job="influxdb2", status=~"2.."}[15m])) or vector(0)) == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: InfluxDB receives no writes
+            description: "No successful writes have reached InfluxDB for 15 minutes; the Proxmox metric server has stopped sending its metrics."
+        - alert: InfluxDBWriteErrors
+          expr: >-
+            (sum(rate(http_write_request_count{job="influxdb2", status!~"2.."}[15m])) or vector(0))
+            + (sum(rate(storage_writer_err_points_sum{job="influxdb2"}[15m])) or vector(0))
+            + (sum(rate(storage_writer_dropped_points_sum{job="influxdb2"}[15m])) or vector(0))
+            + (sum(rate(storage_writer_timeouts{job="influxdb2"}[15m])) or vector(0))
+            > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: InfluxDB writes are failing
+            description: "InfluxDB has been rejecting, dropping or timing out writes for 15 minutes ({{ printf \"%.3f\" $value }} per second)."
+        - alert: InfluxDBCompactionsFailing
+          expr: sum(increase(storage_compactions_failed{job="influxdb2"}[1h])) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: InfluxDB compactions are failing
+            description: "{{ $value }} TSM compactions failed in the last hour; the storage engine can't merge its files, so disk use and query times grow."
