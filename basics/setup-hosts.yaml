@@ -1,40 +1,17 @@
-- name: Set up /etc/hosts for media
-  hosts: mediaserver
+- name: Set up /etc/hosts
+  hosts: linux
   become: true
-  roles:
-    - hosts
+  gather_facts: false
+  tasks:
+    - name: Add the host's entries to /etc/hosts
+      ansible.builtin.include_role:
+        name: hosts
+      when: hosts_entries | default([]) | length > 0
+    - name: Remove the entries of the internal domains from the hosts without any, as the home DNS server resolves them
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        regexp: "^[^#\\s]+\\s.*\\.({{ kubernetes.internal_domain | regex_escape }}|{{ reverseproxy.internal_domain | regex_escape }})(\\s|$)"
+        state: absent
+      when: hosts_entries | default([]) | length == 0
   vars:
     hosts_dns_server: "@{{ hostvars[groups['dnsserver'][0]].ansible_host }}"
-    hosts_entries:
-      - "omv.{{ network.domain }}"
-      - "synology216.{{ network.domain }}"
-- name: Set up /etc/hosts for monitoring
-  hosts:
-    - standalone
-    # - synology
-    - proxmox
-  become: true
-  roles:
-    - hosts
-  vars:
-    hosts_dns_server: "@{{ hostvars[groups['dnsserver'][0]].ansible_host }}"
-    hosts_entries:
-      - "loki.{{ kubernetes.internal_domain }}"
-      - "prometheus.{{ kubernetes.internal_domain }}"
-      - "influxdb.{{ kubernetes.internal_domain }}"
-      - "pulse.{{ kubernetes.internal_domain }}"
-      - "beszel.{{ kubernetes.internal_domain }}"
-      - "grafana.{{ kubernetes.internal_domain }}"
-      - "patchmon.{{ kubernetes.internal_domain }}"
-- name: Set up /etc/hosts for ansible
-  hosts: controlserver
-  become: true
-  roles:
-    - hosts
-  vars:
-    hosts_dns_server: "@{{ hostvars[groups['dnsserver'][0]].ansible_host }}"
-    hosts_entries:
-      - "komodo.{{ kubernetes.internal_domain }}"
-      - "portainer.{{ kubernetes.internal_domain }}"
-      - "portracker.{{ kubernetes.internal_domain }}"
-      - "beszel.{{ kubernetes.internal_domain }}"

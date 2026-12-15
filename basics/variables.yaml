@@ -24,3 +24,11 @@ fstab_entries:
       type: string
       description: The mount options. Default is a set of NFS options that mount the share read-only, wait for the network and do not block the boot
   description: A list of network shares to mount on the host
+hosts_entries:
+  required: false
+  level: host
+  type: list
+  items:
+    type: string
+    format: hostname
+  description: The names to resolve through the home DNS server and pin in the host's /etc/hosts. Only needed where the host can't use the home DNS server; if empty, the lines with names under `kubernetes.internal_domain` or `reverseproxy.internal_domain` are removed from /etc/hosts

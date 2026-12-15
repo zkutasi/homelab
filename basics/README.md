@@ -10,7 +10,7 @@ This folder contains fundamental settings applied to hosts, including
 - `setup-dns.yaml` - Make the hosts resolve the local network domain through the home DNS servers
 - `setup-fastfetch.yaml` - Install fastfetch, a system information tool
 - `setup-fstab.yaml` - Mount the network shares the hosts need
-- `setup-hosts.yaml` - Add static name resolution for the services some hosts need to reach; only needed where no home DNS server is in place, as `setup-dns.yaml` covers name resolution otherwise
+- `setup-hosts.yaml` - Add static name resolution for the services some hosts need to reach, listed in each host's `hosts_entries`; only needed where no home DNS server is in place, as `setup-dns.yaml` covers name resolution otherwise
 - `setup-locale.yaml` - Install the locales
 - `setup-mail.yaml` - Enable sending emails from the hosts that need it
 - `setup-notifications.yaml` - Enable sending push notifications from the hosts
@@ -40,3 +40,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |fstab_entries.path||M|The local mount point|
     |fstab_entries.fstype||O|The filesystem type. Default is nfs|
     |fstab_entries.opts||O|The mount options. Default is a set of NFS options that mount the share read-only, wait for the network and do not block the boot|
+    |hosts_entries|host|O|The names to resolve through the home DNS server and pin in the host's /etc/hosts. Only needed where the host can't use the home DNS server; if empty, the lines with names under `kubernetes.internal_domain` or `reverseproxy.internal_domain` are removed from /etc/hosts|
