@@ -13,6 +13,7 @@ grafana:
 
 prometheus:
   prometheusSpec:
+    retentionSize: 40GB
     storageSpec:
       volumeClaimTemplate:
         spec:
