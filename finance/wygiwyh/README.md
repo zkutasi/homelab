@@ -59,6 +59,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - WYGIWYH creates its first admin on start from `ADMIN_EMAIL` and `ADMIN_PASSWORD`, set from the inventory's `wygiwyh.admin_email` and `wygiwyh.admin_password`. An admin with that email that already exists is left alone, so a changed password in the inventory doesn't reach it, and a changed email adds a second admin.
+- WYGIWYH has no self-registration: only a superuser adds users. OIDC sign-ins would create users (`OIDC_ALLOW_SIGNUP` defaults to `true`), and OIDC is not configured
 - This is my import profile:
 
     ```yaml

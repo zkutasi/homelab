@@ -73,3 +73,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 - The configure playbook marks the task templates it manages with a description. It deletes a marked template that has left `semaphoreui.templates`, and leaves templates made on the UI alone.
 - The configure playbook creates or updates repositories and inventories, and creates missing keys and environments, but never deletes any of them: Semaphore has no field to mark them as managed, so ones made on the UI can't be told apart.
 - The API never returns an SSH key's private part, so the configure playbook only creates a key when it is missing, and finds it by name. A changed key has to be updated on the UI.
+- Semaphore has no self-registration: only an admin creates users. LDAP and OIDC sign-ins would create users on first login, and neither is configured

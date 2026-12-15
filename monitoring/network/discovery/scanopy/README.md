@@ -65,3 +65,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
   - each daemon gets an API key of its own, which Scanopy generates and shows only once: the deploy provisions the daemon under the host's `id`, with the server's default Docker socket credential, and passes the key in the compose file;
   - a later deploy reuses the key the daemon stored in its `config.json`, rotates the key of a daemon the server knows but whose stored key is gone, and provisions again a daemon the server doesn't know, such as after a server reinstall.
 - The Scanopy API limits unauthenticated requests per IP address, which a daemon with a wrong key on the same host also uses up, so the deploy retries its login calls when the server answers 429.
+- Scanopy has no open self-registration: a registration creates its own organization, and the server allows only one, so after the admin's a newcomer gets 403 and needs an invite from the admin

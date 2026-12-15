@@ -68,3 +68,4 @@ Then Navigate to the User Settings, and generate an API key and set it as well.
 
 - `immich-server`, `immich-machine-learning` and `database` have no healthcheck in their compose file, as their images define one
 - `immich.api_key` stays a manual step: Immich's API generates a key and returns it only once, so a playbook couldn't create it idempotently without keeping it outside the inventory.
+- Immich has no self-registration: its admin sign-up works only while no admin exists, and only an admin adds users. OAuth sign-ins would create users (auto register is on by default), and OAuth is off

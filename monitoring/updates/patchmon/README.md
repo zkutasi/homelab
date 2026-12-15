@@ -67,3 +67,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 - A host counts as having the agent when it has `/etc/patchmon/credentials.yml`; to enrol it again, remove the agent first (PatchMon's `remove` script), then rerun the agents playbook.
 - A host's name in PatchMon is its `id`.
+- Self-registration is off by default (Settings → Users), and new users get the `user` role when it is turned on; the playbooks leave it as it is

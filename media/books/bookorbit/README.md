@@ -54,3 +54,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - Has out-of-the-box migration from BookLore & Grimmory.
+- BookOrbit's self-registration is off by default (the `allow_registration` setting), so only the admin adds users. OIDC sign-ins would create users only for a provider with auto provisioning on, and none is configured

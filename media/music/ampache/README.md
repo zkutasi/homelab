@@ -43,3 +43,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Commands
 
 ## Notable comments
+
+- Ampache has no self-registration: `allow_public_registration` stays commented out in the generated `ampache.cfg.php`, so only the admin adds users. Only local accounts sign in (`auth_methods = "mysql"`)

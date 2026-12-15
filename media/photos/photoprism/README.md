@@ -52,3 +52,5 @@ Variables that are shared by several Apps are not listed here, but in the more g
     PHOTOPRISM_PNG_SIZE: 720
     PHOTOPRISM_JPEG_QUALITY: 80
     ```
+
+- PhotoPrism has no self-registration: only the admin adds users. OIDC sign-ins would create users only with `PHOTOPRISM_OIDC_REGISTER=true` (default false, as guests), and OIDC is not configured
