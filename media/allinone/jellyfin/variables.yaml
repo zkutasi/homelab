@@ -21,8 +21,8 @@ jellyfin.ignores:
 jellyfin.admin_username:
   required: false
   type: string
-  description: Jellyfin's admin user (made on its first-run wizard). With it and its password, the deploys of Jellyfin's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Jellyfin's API
+  description: Jellyfin's admin user, created by `configure-jellyfin.yaml` with the first-run wizard on a fresh install. With it and its password, the deploys of Jellyfin's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Jellyfin's API
 jellyfin.admin_password:
   required: false
   type: string
-  description: The password of Jellyfin's admin user. If not set, the consumers leave Jellyfin out
+  description: The password of Jellyfin's admin user. If not set, the first-run wizard is left to the web UI and the consumers leave Jellyfin out

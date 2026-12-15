@@ -26,8 +26,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |jellyfin.ignores|host|O|A list of `.ignore` files to place on the host holding the media files|
     |jellyfin.ignores.destination||M|The media folder to put the `.ignore` file into|
     |jellyfin.ignores.content||M|The content of the `.ignore` file (the patterns to ignore)|
-    |jellyfin.admin_username|all|O|Jellyfin's admin user (made on its first-run wizard). With it and its password, the deploys of Jellyfin's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Jellyfin's API|
-    |jellyfin.admin_password|all|O|The password of Jellyfin's admin user. If not set, the consumers leave Jellyfin out|
+    |jellyfin.admin_username|all|O|Jellyfin's admin user, created by `configure-jellyfin.yaml` with the first-run wizard on a fresh install. With it and its password, the deploys of Jellyfin's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Jellyfin's API|
+    |jellyfin.admin_password|all|O|The password of Jellyfin's admin user. If not set, the first-run wizard is left to the web UI and the consumers leave Jellyfin out|
 
 ### Deploy the app
 
@@ -35,6 +35,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook media/allinone/jellyfin/deploy-jellyfin.yaml --no-check
+    ```
+
+2. Create the admin user and complete the first-run wizard. It is skipped once the wizard is completed, or when `jellyfin.admin_password` isn't set
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook media/allinone/jellyfin/configure-jellyfin.yaml --no-check
     ```
 
 ### Post deployment

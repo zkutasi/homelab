@@ -1,0 +1,37 @@
+- name: Complete Jellyfin's first-run wizard with its admin user on a fresh install
+  hosts: controlserver
+  tasks:
+    - name: Get the public system info
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "jellyfin_public_info"
+        rest_api_endpoint: "/System/Info/Public"
+    - name: Complete the first-run wizard
+      when:
+        - not jellyfin_public_info.json.StartupWizardCompleted
+        - jellyfin.admin_username is defined
+        - jellyfin.admin_password is defined
+      block:
+        - name: Get the default user, which Jellyfin creates on this call
+          ansible.builtin.uri:
+            url: "{{ rest_api_url }}/Startup/User"
+        - name: Make the default user the admin user
+          ansible.builtin.uri:
+            url: "{{ rest_api_url }}/Startup/User"
+            method: POST
+            body_format: json
+            body:
+              Name: "{{ jellyfin.admin_username }}"
+              Password: "{{ jellyfin.admin_password }}"
+            status_code: 204
+          changed_when: true
+          no_log: true
+        - name: Mark the wizard as completed
+          ansible.builtin.uri:
+            url: "{{ rest_api_url }}/Startup/Complete"
+            method: POST
+            status_code: 204
+          changed_when: true
+  vars:
+    rest_api_url: "http://{{ hostvars[groups['mediaserver'] | sort | first].ansible_host }}:{{ jellyfin.port_http }}"
