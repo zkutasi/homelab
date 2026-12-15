@@ -28,8 +28,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |portabase.url|all|M|The URL to access Portabase on|
     |portabase.secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
-    |portabase.admin_email|all|M|The e-mail address of Portabase's admin user (the first account made on its UI), with which the playbooks create or reuse the agent, the organization, the storage channels and the project|
-    |portabase.admin_password|all|M|The password of Portabase's admin user|
+    |portabase.admin_email|all|M|The e-mail address of Portabase's admin user, created by the playbooks' sign-in on a fresh install, with which the playbooks create or reuse the agent, the organization, the storage channels and the project|
+    |portabase.admin_password|all|M|The password of Portabase's admin user. Portabase wants at least 8 characters, with a number, a lower and an uppercase letter and a special character|
+    |portabase.admin_name|all|O|The display name of Portabase's admin user, set when it is created. Default is Admin|
     |portabase.agent_name|all|O|The name of the agent next to the central UI, created if missing. Default is Agent|
     |portabase.organization_name|all|O|The organization the agent, the storage channels and the project belong to, created if missing. Default is Default Organization, which every install has|
     |portabase.project_name|all|O|The project the agent's databases are added to, created if missing. Default is Homelab|
@@ -68,8 +69,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment of the central UI
 
-1. Create the admin account on the UI, the first one made, and add its e-mail address and password to the inventory (`portabase.admin_email`, `portabase.admin_password`)
-
 ### Deploy the agent next to the central UI
 
 1. Generate configuration from the Ansible inventory. It creates the agent on Portabase if it is missing, and fetches its edge key
@@ -100,6 +99,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 - Does not handle turning off certificate verification at any point: S3 endpoint must either be HTTP or with a known CA certificate, and also the Agent cannot connect to a self-signed certificate UI.
 - Portabase's API is off by default, and its chart has no value to turn it on. A Kustomize post-renderer (`central/kustomize.sh`) therefore adds `API_ENABLED` to the chart's ConfigMap.
+- Sign-up is turned off (`auth.signupEnabled: false`), as Portabase otherwise lets anyone who reaches it sign up and join the default organization as admin. The very first account can still sign up: the playbooks' sign-in (`login-portabase.yaml`) creates the admin from the inventory that way on a fresh install
 - The playbooks sign in as the admin and create a temporary API key named `homelab-ansible`, which they delete at the end. A run that fails halfway leaves its key behind, and the next run deletes it.
 - The API never returns a storage channel's settings, so the configure playbook only creates a channel when it is missing, and finds it by name. Changed settings, such as a new key, have to be updated on the channel on the UI.
 - The project's backup schedule, retention and storage apply to each of its databases that has none of its own. Settings made on a database on the UI take precedence.

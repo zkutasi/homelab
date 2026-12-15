@@ -2,6 +2,22 @@
   hosts: localhost
   gather_facts: false
   tasks:
+    - name: Create the admin user on a fresh install (sign-up only works while Portabase has no user)
+      ansible.builtin.uri:
+        url: "{{ portabase.url }}/api/auth/sign-up/email"
+        validate_certs: false
+        method: POST
+        headers:
+          Origin: "{{ portabase.url }}"
+        body_format: json
+        body:
+          email: "{{ portabase.admin_email }}"
+          password: "{{ portabase.admin_password }}"
+          name: "{{ portabase.admin_name | default('Admin') }}"
+        status_code: [200, 403, 422]
+      register: portabase_signup
+      changed_when: portabase_signup.status == 200
+      no_log: true
     - name: Sign in as Portabase's admin
       ansible.builtin.uri:
         url: "{{ portabase.url }}/api/auth/sign-in/email"

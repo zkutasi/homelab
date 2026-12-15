@@ -1,5 +1,8 @@
 image:
   tag: 1.37.1
 
+auth:
+  signupEnabled: false
+
 updateStrategy:
   type: Recreate
