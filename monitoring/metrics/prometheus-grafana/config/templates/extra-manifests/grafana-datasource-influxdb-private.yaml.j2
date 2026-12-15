@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: grafana-datasource-influxdb
+  labels:
+    grafana_datasource: "1"
+stringData:
+  influxdb.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: InfluxDB
+        type: influxdb
+        access: proxy
+        isDefault: false
+        orgId: 1
+        url: http://influxdb2.monitoring.svc.cluster.local/
+        jsonData:
+          version: Flux
+          organization: "{{ network.domain }}"
+          defaultBucket: proxmox
+        secureJsonData:
+          token: "{{ influxdb_grafana_token }}"

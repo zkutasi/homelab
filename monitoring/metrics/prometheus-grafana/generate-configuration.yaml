@@ -1,3 +1,56 @@
+- name: Create or reuse Grafana's read-only token in InfluxDB
+  hosts: localhost
+  gather_facts: false
+  vars:
+    influxdb_token_description: grafana
+    influxdb_url: https://{{ influxdb.hostname }}:{{ influxdb.port }}
+  tasks:
+    - name: List the InfluxDB tokens
+      ansible.builtin.uri:
+        url: "{{ influxdb_url }}/api/v2/authorizations?org={{ network.domain }}"
+        headers:
+          Authorization: Token {{ influxdb.admin_token }}
+        validate_certs: false
+      register: influxdb_authorizations
+      check_mode: false
+      no_log: true
+    - name: Read the proxmox bucket
+      ansible.builtin.uri:
+        url: "{{ influxdb_url }}/api/v2/buckets?org={{ network.domain }}&name=proxmox"
+        headers:
+          Authorization: Token {{ influxdb.admin_token }}
+        validate_certs: false
+      register: influxdb_bucket
+      check_mode: false
+      when: influxdb_authorizations.json.authorizations | selectattr('description', 'equalto', influxdb_token_description) | list | length == 0
+    - name: Create Grafana's token, allowed only to read the proxmox bucket
+      ansible.builtin.uri:
+        url: "{{ influxdb_url }}/api/v2/authorizations"
+        method: POST
+        headers:
+          Authorization: Token {{ influxdb.admin_token }}
+        body_format: json
+        body:
+          orgID: "{{ influxdb_bucket.json.buckets[0].orgID }}"
+          description: "{{ influxdb_token_description }}"
+          permissions:
+            - action: read
+              resource:
+                type: buckets
+                id: "{{ influxdb_bucket.json.buckets[0].id }}"
+                orgID: "{{ influxdb_bucket.json.buckets[0].orgID }}"
+        status_code: 201
+        validate_certs: false
+      register: influxdb_created_authorization
+      when: influxdb_bucket is not skipped
+      changed_when: true
+      no_log: true
+    - name: Keep Grafana's token for the configuration
+      ansible.builtin.set_fact:
+        influxdb_grafana_token: >-
+          {{ influxdb_created_authorization.json.token if influxdb_created_authorization.json is defined
+          else (influxdb_authorizations.json.authorizations | selectattr('description', 'equalto', influxdb_token_description) | first).token }}
+      no_log: true
 - name: Generate dynamic configuration for Prometheus
   hosts: localhost
   gather_facts: false
@@ -13,6 +66,11 @@
         path: extra-manifests
         state: directory
         mode: "0755"
+    - name: Generate grafana-datasource-influxdb from template
+      ansible.builtin.template:
+        src: config/templates/extra-manifests/grafana-datasource-influxdb-private.yaml.j2
+        dest: "extra-manifests/grafana-datasource-influxdb-private.yaml"
+        mode: "0644"
     - name: Generate alertmanager-httpproxy from template
       ansible.builtin.template:
         src: config/templates/extra-manifests/alertmanager-httpproxy-private.yaml.j2

@@ -25,3 +25,12 @@ grafana.dashboards:
       type: string
       description: The file name to save it as, without the .json extension
   description: A list of the Grafana dashboards to save into the repo and load back into Grafana. If not set, no dashboards are saved or loaded
+influxdb.admin_token:
+  from: monitoring/metrics/influxdb
+  required: true
+influxdb.hostname:
+  from: monitoring/metrics/influxdb
+  required: true
+influxdb.port:
+  from: monitoring/metrics/influxdb
+  required: true

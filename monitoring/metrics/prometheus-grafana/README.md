@@ -47,6 +47,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |grafana.dashboards|all|O|A list of the Grafana dashboards to save into the repo and load back into Grafana. If not set, no dashboards are saved or loaded|
     |grafana.dashboards.uid||M|The UID of the dashboard, see the dashboard URL|
     |grafana.dashboards.save_name||M|The file name to save it as, without the .json extension|
+    |influxdb.admin_token|all|M|A randomly generated API token for the admin user, e.g. from `openssl rand -hex 32`|
+    |influxdb.hostname|all|M|The hostname InfluxDB is reachable on|
+    |influxdb.port|all|M|The port InfluxDB is reached on (e.g. 443 behind the reverse proxy)|
 
 ### Deploy the app
 
@@ -75,3 +78,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 - For a very cool CLI-based tool for Grafana, check out [GDG (Grafana Dash-n-Grab)](https://github.com/esnet/gdg)
 - For saving Grafana dashboards into the git repo, one can use the `save-grafana-dashboards.yaml` Ansible playbook. It uses the optional `grafana.dashboards` structure in the `all` group vars (if not set, nothing is saved): each array element has a field `uid` (get it by looking at the dashboard URL) and `save_name` (without the .json extension). It leaves out Grafana's internal `id` and `version`, and turns the `\r\n` line breaks of queries edited on Windows into `\n`, so a save only shows real changes.
 - For loading the saved dashboards back into Grafana, one can use the `load-grafana-dashboards.yaml` Ansible playbook. It uses the same `grafana.dashboards` structure, and only loads the dashboards whose file differs from the live dashboard (ignoring `id` and `version`).
+- The InfluxDB data source (Flux, the `proxmox` bucket of the organization named after `network.domain`) comes from a labelled Secret in `extra-manifests`, not from `grafana.additionalDataSources`: its token is secret, and a list in the private values would replace the Loki entry of `app-values.yaml` instead of adding to it. `generate-configuration.yaml` creates the token through InfluxDB's API, allowed only to read that bucket, or reuses the one it created before, so InfluxDB has to run first.
