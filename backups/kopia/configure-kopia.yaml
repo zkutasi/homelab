@@ -1,6 +1,17 @@
 - name: Configure the repository server
   hosts: backupserver
   tasks:
+    - name: Read the server's repository connection
+      become: "{{ docker.with_sudo }}"
+      community.docker.docker_compose_v2_exec:
+        project_src: "{{ docker_compose_rootdir }}/kopia"
+        docker_cli: "{{ docker.cli_path }}"
+        service: kopia
+        command: "kopia repository status"
+      register: kopia_repo_status
+      changed_when: false
+      failed_when: false
+      check_mode: false
     - name: Check if Kopia repository is initialized
       become: "{{ docker.with_sudo }}"
       community.docker.docker_compose_v2_exec:
@@ -12,6 +23,7 @@
           --override-username={{ ansible_user }}
           --override-hostname={{ id }}"
       register: kopia_repo_check
+      when: kopia_repo_status.rc != 0
     - name: Create repository
       become: "{{ docker.with_sudo }}"
       community.docker.docker_compose_v2_exec:
@@ -80,6 +92,7 @@
           --user-password={{ kopia.client_password }}"
       loop: "{{ groups['backupclient'] + groups['backupmanualclient'] | default([]) }}"
       when: hostvars[item].ansible_user + '@' + hostvars[item].id not in kopia_repo_users.stdout_lines
+      register: kopia_user_add
       no_log: true
     - name: Find the users of the hosts in neither backupclient nor backupmanualclient
       ansible.builtin.set_fact:
@@ -125,6 +138,11 @@
         service: kopia
         command: "kopia server users delete {{ item }}"
       loop: "{{ kopia_stale_users }}"
+      register: kopia_user_delete
+    - name: Remember to refresh the server, as its users changed
+      ansible.builtin.set_fact:
+        kopia_refresh_needed: true
+      when: kopia_user_add is changed or kopia_user_delete is changed
     - name: Delete the policies of the hosts left without any user
       become: "{{ docker.with_sudo }}"
       community.docker.docker_compose_v2_exec:
@@ -156,7 +174,14 @@
 - name: Connect the clients
   hosts: backupclient
   tasks:
-    - name: Connect kopia clients
+    - name: Read the client's repository connection
+      become: true
+      ansible.builtin.slurp:
+        path: "{{ docker_compose_rootdir }}/kopia/config/repository.config"
+      register: kopia_client_config
+      failed_when: false
+      when: inventory_hostname != groups['backupserver'][0]
+    - name: Connect kopia clients, unless connected to the server as this host already
       become: "{{ docker.with_sudo }}"
       community.docker.docker_compose_v2_exec:
         project_src: "{{ docker_compose_rootdir }}/kopia"
@@ -167,20 +192,36 @@
           --override-username={{ ansible_user }}
           --override-hostname={{ id }}
           --server-cert-fingerprint {{ hostvars[groups['backupserver'][0]].kopia_server_fingerprint }}"
-      when: inventory_hostname != groups['backupserver'][0]
+      vars:
+        kopia_client_connection: "{{ kopia_client_config.content | b64decode | from_json if kopia_client_config.content is defined else {} }}"
+      when: >-
+        inventory_hostname != groups['backupserver'][0]
+        and (kopia_client_connection.apiServer.url | default('') != 'https://' ~ backup.backupserver_hostname ~ ':' ~ kopia.port
+        or kopia_client_connection.apiServer.serverCertFingerprint | default('') | lower
+        != hostvars[groups['backupserver'][0]].kopia_server_fingerprint | lower
+        or kopia_client_connection.username | default('') != ansible_user
+        or kopia_client_connection.hostname | default('') != id)
 - name: Configure the policies
   hosts: backupserver
   tasks:
+    - name: Export the policies defined on the targets
+      become: "{{ docker.with_sudo }}"
+      community.docker.docker_compose_v2_exec:
+        project_src: "{{ docker_compose_rootdir }}/kopia"
+        docker_cli: "{{ docker.cli_path }}"
+        service: kopia
+        command: "kopia policy export"
+      register: kopia_policy_export
+      changed_when: false
+      check_mode: false
     - name: Create the policies
       ansible.builtin.include_tasks:
         file: tasks-policies.yaml
       loop: "{{ groups['backupclient'] + groups['backupmanualclient'] | default([]) }}"
       loop_control:
         loop_var: backupclient
-- name: Refresh the server
-  hosts:
-    - backupserver
-    - backupclient
+- name: Refresh the server, when its users or policies changed
+  hosts: backupserver
   tasks:
     - name: Refresh the server
       become: "{{ docker.with_sudo }}"
@@ -190,4 +231,5 @@
         service: kopia
         command: "kopia server refresh
           --address https://{{ backup.backupserver_hostname }}:{{ kopia.port }}
-          --server-cert-fingerprint {{ hostvars[groups['backupserver'][0]].kopia_server_fingerprint }}"
+          --server-cert-fingerprint {{ kopia_server_fingerprint }}"
+      when: kopia_refresh_needed | default(false)

@@ -1,16 +1,32 @@
-- name: Create the policies for exclude patterns ({{ backupclient }})
+- name: Set the ignore rules of the host's policy ({{ backupclient }})
   become: "{{ docker.with_sudo }}"
   community.docker.docker_compose_v2_exec:
     project_src: "{{ docker_compose_rootdir }}/kopia"
     docker_cli: "{{ docker.cli_path }}"
     service: kopia
-    command: "kopia policy set @{{ hostvars[backupclient].id }} --add-ignore {{ item | quote }}"
-  loop: "{{ hostvars[backupclient].backup.exclude_patterns | default(['*.log']) }}"
-- name: Create the policies for cron scheduling ({{ backupclient }})
+    command: >-
+      kopia policy set @{{ hostvars[backupclient].id }}
+      {% for pattern in kopia_ignore_wanted | difference(kopia_ignore_current) %} --add-ignore {{ pattern | quote }}{% endfor %}
+      {% for pattern in kopia_ignore_current | difference(kopia_ignore_wanted) %} --remove-ignore {{ pattern | quote }}{% endfor %}
+  register: kopia_ignore_update
+  vars:
+    kopia_ignore_current: "{{ (kopia_policy_export.stdout | from_json)['@' ~ hostvars[backupclient].id].files.ignore | default([]) }}"
+    kopia_ignore_wanted: "{{ hostvars[backupclient].backup.exclude_patterns | default(['*.log']) }}"
+  when: kopia_ignore_wanted | symmetric_difference(kopia_ignore_current) | length > 0
+- name: Set the snapshot schedule of the host's policy ({{ backupclient }})
   become: "{{ docker.with_sudo }}"
   community.docker.docker_compose_v2_exec:
     project_src: "{{ docker_compose_rootdir }}/kopia"
     docker_cli: "{{ docker.cli_path }}"
     service: kopia
     command: "kopia policy set @{{ hostvars[backupclient].id }} --snapshot-time-crontab {{ hostvars[backupclient].backup.cron | quote }}"
-  when: hostvars[backupclient].backup.cron | default('') | length > 0
+  register: kopia_cron_update
+  vars:
+    kopia_cron_current: "{{ (kopia_policy_export.stdout | from_json)['@' ~ hostvars[backupclient].id].scheduling.cron | default([]) }}"
+  when:
+    - hostvars[backupclient].backup.cron | default('') | length > 0
+    - kopia_cron_current != [hostvars[backupclient].backup.cron]
+- name: Remember to refresh the server ({{ backupclient }})
+  ansible.builtin.set_fact:
+    kopia_refresh_needed: true
+  when: kopia_ignore_update is changed or kopia_cron_update is changed
