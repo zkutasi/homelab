@@ -78,9 +78,67 @@
         service: kopia
         command: "kopia server users add {{ hostvars[item].ansible_user }}@{{ hostvars[item].id }}
           --user-password={{ kopia.client_password }}"
-      loop: "{{ groups['backupclient'] }}"
+      loop: "{{ groups['backupclient'] + groups['backupmanualclient'] | default([]) }}"
       when: hostvars[item].ansible_user + '@' + hostvars[item].id not in kopia_repo_users.stdout_lines
       no_log: true
+    - name: Find the users of the hosts in neither backupclient nor backupmanualclient
+      ansible.builtin.set_fact:
+        kopia_stale_users: "{{ kopia_repo_users.stdout_lines | reject('in', kopia_client_users) | list }}"
+      vars:
+        kopia_client_users: >-
+          {%- set users = [] -%}
+          {%- for host in groups['backupclient'] + groups['backupmanualclient'] | default([]) -%}
+          {%- set _ = users.append(hostvars[host].ansible_user ~ '@' ~ hostvars[host].id) -%}
+          {%- endfor -%}
+          {{ users }}
+    - name: List the snapshot sources
+      become: "{{ docker.with_sudo }}"
+      community.docker.docker_compose_v2_exec:
+        project_src: "{{ docker_compose_rootdir }}/kopia"
+        docker_cli: "{{ docker.cli_path }}"
+        service: kopia
+        command: "kopia snapshot list --all"
+      register: kopia_snapshots
+      changed_when: false
+      check_mode: false
+      when: kopia_stale_users | length > 0
+    - name: List the policies
+      become: "{{ docker.with_sudo }}"
+      community.docker.docker_compose_v2_exec:
+        project_src: "{{ docker_compose_rootdir }}/kopia"
+        docker_cli: "{{ docker.cli_path }}"
+        service: kopia
+        command: "kopia policy list"
+      register: kopia_policies
+      changed_when: false
+      check_mode: false
+      when: kopia_stale_users | length > 0
+    - name: Report the snapshots of the users to delete, which are kept
+      ansible.builtin.debug:
+        msg: "{{ kopia_snapshots.stdout_lines | select('match', '^(' ~ (kopia_stale_users | map('regex_escape') | join('|')) ~ '):') | list }}"
+      when: kopia_stale_users | length > 0
+    - name: Delete the users of the hosts in neither backupclient nor backupmanualclient
+      become: "{{ docker.with_sudo }}"
+      community.docker.docker_compose_v2_exec:
+        project_src: "{{ docker_compose_rootdir }}/kopia"
+        docker_cli: "{{ docker.cli_path }}"
+        service: kopia
+        command: "kopia server users delete {{ item }}"
+      loop: "{{ kopia_stale_users }}"
+    - name: Delete the policies of the hosts left without any user
+      become: "{{ docker.with_sudo }}"
+      community.docker.docker_compose_v2_exec:
+        project_src: "{{ docker_compose_rootdir }}/kopia"
+        docker_cli: "{{ docker.cli_path }}"
+        service: kopia
+        command: "kopia policy delete @{{ item }}"
+      loop: >-
+        {{
+          kopia_stale_users | map('split', '@') | map('last') | unique
+          | reject('in', kopia_repo_users.stdout_lines | difference(kopia_stale_users) | map('split', '@') | map('last') | list)
+          | select('in', kopia_policies.stdout_lines | default([]) | map('split', ' ') | map('last') | map('regex_replace', '^@', '') | list)
+          | list
+        }}
     - name: Print the current users again
       ansible.builtin.debug:
         msg: "{{ kopia_repo_users.stdout | split('\n') }}"
@@ -116,7 +174,7 @@
     - name: Create the policies
       ansible.builtin.include_tasks:
         file: tasks-policies.yaml
-      loop: "{{ groups['backupclient'] }}"
+      loop: "{{ groups['backupclient'] + groups['backupmanualclient'] | default([]) }}"
       loop_control:
         loop_var: backupclient
 - name: Refresh the server

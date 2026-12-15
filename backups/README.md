@@ -175,7 +175,8 @@ Variables that are shared more widely than this group of Apps are not listed her
 
 1. Create a group called `backupserver`, and include your host to act as a backup server, hosting the backups and the server UI
 2. Create a group called `backupclient` and list all the hosts you want to take backup from, these will host the client agents
-3. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
+3. Optionally, create a group called `backupmanualclient` and list the hosts whose backup client is installed by hand (e.g. Windows desktops, where Ansible doesn't connect): only the server side is set up for them (Kopia's server user and policies), with their `id` and `ansible_user`
+4. Add the following variables to the inventory, usually where the Level column says: `all` into `group_vars/all`, a group's name into that group's `group_vars` file, `host` into the host's own entry. Any of them can be set at another level where needed:
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|

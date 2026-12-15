@@ -81,6 +81,7 @@ Groups by App:
 |Group|Description|
 |-----|-----------|
 |`backupclient`|The backup clients, those hosts that required to be backed up (install clients, set the directories, etc)|
+|`backupmanualclient`|The backup clients whose client is installed by hand (e.g. Windows desktops): Ansible never connects to them, only the backup server is set up for them|
 |`backupserver`|The Backup Server that hosts all of the backups of the various hosts|
 |`books`|The server that stores Books|
 |`controlserver`|The server that will act as an Ansible control host, git host and terraform host as well as host for other toolings like kubernetes tools.|
