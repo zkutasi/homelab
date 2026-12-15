@@ -13,8 +13,9 @@ function usage() {
     echo "  --all         All of the suites below: bats, renovate, render, render-k8s, molecule, lint"
     echo "  --bats        The bats tests of the given files or folders, or of all of _tests/bats; with --changed, only the"
     echo "                test files that cover the changed files (see the '# covers:' headers), all of them for a harness change"
-    echo "  --lint        ansible-lint on the whole repository, inside the execution environment, and the check that tasks"
-    echo "                pass no secret to a module without no_log (_tests/lint/check-no-log.sh); with --changed, only the"
+    echo "  --lint        ansible-lint on the whole repository, inside the execution environment, the check that tasks"
+    echo "                pass no secret to a module without no_log (_tests/lint/check-no-log.sh), and the masking callback's"
+    echo "                fixture run (_tests/lint/check-masking.sh, on full runs only); with --changed, only the"
     echo "                changed YAML files, and the roles of changed role files with the playbooks that use them"
     echo "  --molecule    The Molecule scenarios of the given roles, or of all roles that have some, in the execution"
     echo "                environment (_tests/molecule/molecule.sh); with --changed, only those of the changed roles"
@@ -218,6 +219,11 @@ function suite_lint() (
   fi
   FAILED=0
   "${REPO_ROOT}/_tests/lint/check-no-log.sh" "${PATHS[@]}" || FAILED=1
+  # The masking callback's fixture run, on full runs only: a change to the callback, ansible.cfg, the execution
+  # environment or _tests/lint makes one
+  if [ "${CHANGED}" -eq 0 ] || [ "${FULL}" -eq 1 ]; then
+    "${REPO_ROOT}/_tests/lint/check-masking.sh" || FAILED=1
+  fi
   EE_IMAGE=$(yq '.ansible-navigator.execution-environment.image' "${REPO_ROOT}/.ansible-navigator.yaml")
   docker run --rm "${TTY[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp \
     -v "${REPO_ROOT}:/code" -w /code --entrypoint ansible-lint "${EE_IMAGE}" "${PATHS[@]}" || FAILED=1

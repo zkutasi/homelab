@@ -1,0 +1,55 @@
+# The masking check's fixture (_tests/lint/check-masking.sh): every secret value here contains "Unmasked", so any
+# occurrence of that word in the run's output is a secret the masking callback missed
+- name: Learn the secrets a login task returns
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Keep a login result with a JWT, a token and a session cookie
+      ansible.builtin.set_fact:
+        login:
+          json:
+            jwt: UnmaskedJwt0000111122223333
+            token: UnmaskedToken000011112222
+          cookies:
+            sid: UnmaskedSid00001111222233
+    - name: Print the learned values
+      ansible.builtin.debug:
+        msg: "{{ login.json.jwt }} {{ login.json.token }} {{ login.cookies.sid }}"
+    - name: Fail with the learned values in the message
+      block:
+        - name: Fail naming the JWT and the session cookie
+          ansible.builtin.fail:
+            msg: "Login failed with {{ login.json.jwt }} and {{ login.cookies.sid }}"
+      rescue:
+        - name: Carry on after the expected failure
+          ansible.builtin.debug:
+            msg: The failure above is expected
+- name: Read a key that only the host holds
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Deploy the key file
+      ansible.builtin.copy:
+        content: "api_key=UnmaskedHostOnlyKey00001111\n"
+        dest: /tmp/masking-check-key.conf
+        mode: "0600"
+      diff: false
+    - name: Read the key file
+      ansible.builtin.slurp:
+        src: /tmp/masking-check-key.conf
+      register: masking_key_file
+      no_log: true
+    - name: Keep the key as a fact
+      ansible.builtin.set_fact:
+        masking_check_key: "{{ (masking_key_file.content | b64decode).split('=')[1] | trim }}"
+      no_log: true
+- name: Replace the key in a later play
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Write a new key file, whose diff removes the old key
+      ansible.builtin.copy:
+        content: "api_key=ReplacementKeyValue0000\n"
+        dest: /tmp/masking-check-key.conf
+        mode: "0600"
+      diff: true
