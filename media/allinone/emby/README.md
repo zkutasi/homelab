@@ -27,7 +27,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |emby.embyignores|host|O|A list of `.embyignore` files to place on the host holding the media files|
     |emby.embyignores.destination||M|The media folder to put the `.embyignore` file into|
     |emby.embyignores.content||M|The content of the `.embyignore` file (the patterns to ignore)|
-    |emby.admin_username|all|O|Emby's admin user (made on its first-run wizard). With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API|
+    |emby.admin_username|all|O|Emby's admin user, created by `configure-emby.yaml` with the first-run wizard on a fresh install; if not set, the wizard is left to the web UI. With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API|
     |emby.admin_password|all|O|The password of Emby's admin user. Not set for a passwordless admin, which Emby lets log in from the local network|
 
 ### Deploy the app
@@ -36,6 +36,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook media/allinone/emby/deploy-emby.yaml --no-check
+    ```
+
+2. Create the admin user and complete the first-run wizard. It is skipped once the wizard is completed, or when `emby.admin_username` isn't set
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook media/allinone/emby/configure-emby.yaml --no-check
     ```
 
 ### Post deployment

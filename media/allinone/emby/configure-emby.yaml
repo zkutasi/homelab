@@ -1,0 +1,33 @@
+- name: Complete Emby's first-run wizard with its admin user on a fresh install
+  hosts: controlserver
+  tasks:
+    - name: Read the wizard's configuration, which Emby only serves until the wizard is completed
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "emby_startup_config"
+        rest_api_endpoint: "/Startup/Configuration"
+        rest_api_status_codes: [200, 401]
+    - name: Complete the first-run wizard
+      when:
+        - emby_startup_config.status == 200
+        - emby.admin_username is defined
+      block:
+        - name: Make the default user the admin user
+          ansible.builtin.uri:
+            url: "{{ rest_api_url }}/Startup/User"
+            method: POST
+            body_format: json
+            body:
+              Name: "{{ emby.admin_username }}"
+              Password: "{{ emby.admin_password | default('') }}"
+          changed_when: true
+          no_log: true
+        - name: Mark the wizard as completed
+          ansible.builtin.uri:
+            url: "{{ rest_api_url }}/Startup/Complete"
+            method: POST
+            status_code: 204
+          changed_when: true
+  vars:
+    rest_api_url: "http://{{ hostvars[groups['mediaserver'] | sort | first].ansible_host }}:{{ emby.port_http }}/emby"

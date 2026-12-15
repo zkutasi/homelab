@@ -26,7 +26,7 @@ emby.embyignores:
 emby.admin_username:
   required: false
   type: string
-  description: Emby's admin user (made on its first-run wizard). With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API
+  description: Emby's admin user, created by `configure-emby.yaml` with the first-run wizard on a fresh install; if not set, the wizard is left to the web UI. With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API
 emby.admin_password:
   required: false
   type: string
