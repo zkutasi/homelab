@@ -28,6 +28,17 @@
     PATH: "{{ (path_extension_list | default([]) + [ansible_env.PATH]) | join(':') }}"
   hosts: backupclient
   tasks:
+    - name: Check whether the repository exists
+      become: "{{ docker.with_sudo }}"
+      community.docker.docker_compose_v2_exec:
+        docker_cli: "{{ docker.cli_path }}"
+        project_src: "{{ docker_compose_rootdir }}/borgmatic"
+        service: borgmatic
+        command: borgmatic repo-info
+      register: borgmatic_repo_info
+      changed_when: false
+      failed_when: false
+      check_mode: false
     - name: Docker exec borgmatic init
       become: "{{ docker.with_sudo }}"
       community.docker.docker_compose_v2_exec:
@@ -36,3 +47,4 @@
         service: borgmatic
         command: borgmatic init -e repokey-blake2
       register: result
+      when: borgmatic_repo_info.rc != 0
