@@ -13,6 +13,7 @@ services:
       FTLCONF_dns_upstreams: {{ pihole.docker_network_3digit }}.3#5335
       FTLCONF_misc_dnsmasq_lines: |
         local-ttl=300
+      FTLCONF_database_maxDBdays: {{ pihole.max_db_days | default(91) }}
       FTLCONF_webserver_api_password: "{{ pihole.password }}"
       FTLCONF_webserver_interface_theme: default-dark
       VIRTUAL_HOST: pihole.{{ network.domain }}

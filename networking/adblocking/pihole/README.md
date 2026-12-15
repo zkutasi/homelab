@@ -45,6 +45,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |pihole.port_unbound|all|M|The host port of the bundled Unbound DNS resolver (TCP and UDP)|
     |pihole.port_webui_http|all|M|The host port of the Pi-hole web UI over HTTP|
     |pihole.port_webui_https|all|M|The host port of the Pi-hole web UI over HTTPS|
+    |pihole.max_db_days|all|O|The days Pi-hole keeps queries in its long-term database (`database.maxDBdays`). Default is 91|
 
 ### Deploy the app
 

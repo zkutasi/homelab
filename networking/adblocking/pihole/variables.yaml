@@ -27,3 +27,7 @@ pihole.port_webui_https:
   type: int
   format: port
   description: The host port of the Pi-hole web UI over HTTPS
+pihole.max_db_days:
+  required: false
+  type: int
+  description: The days Pi-hole keeps queries in its long-term database (`database.maxDBdays`). Default is 91
