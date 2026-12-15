@@ -1,3 +1,11 @@
+termix.admin_password:
+  required: true
+  type: string
+  description: The password of Termix's admin user, which `configure-termix.yaml` creates on a fresh install and signs in with
+termix.admin_username:
+  required: true
+  type: string
+  description: The username of Termix's admin user, the first user, which `configure-termix.yaml` creates on a fresh install. Termix makes its first user the admin
 termix.port:
   required: true
   type: int

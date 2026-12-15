@@ -4,6 +4,8 @@
 all:
   vars:
     termix:
+      admin_password: test-admin-password
+      admin_username: test-admin
       port: 8090
       port_guacd: 4822
 controlserver:

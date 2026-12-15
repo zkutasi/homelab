@@ -1,0 +1,77 @@
+- name: Set up Termix's admin user and import the inventory's hosts
+  hosts: controlserver
+  gather_facts: false
+  tasks:
+    - name: Check whether Termix still needs its first user
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "termix_setup"
+        rest_api_endpoint: "/users/setup-required"
+    - name: Create the admin user on a fresh install (Termix makes its first user the admin)
+      when: termix_setup.json.setup_required
+      ansible.builtin.uri:
+        url: "{{ rest_api_url }}/users/create"
+        method: POST
+        body_format: json
+        body:
+          username: "{{ termix.admin_username }}"
+          password: "{{ termix.admin_password }}"
+      changed_when: true
+      no_log: true
+    - name: Sign in, turn off self-registration, import the hosts and sign out
+      # In check mode a fresh Termix has no admin yet to sign in with
+      when: not (ansible_check_mode and termix_setup.json.setup_required)
+      block:
+        - name: Sign in as Termix's admin
+          ansible.builtin.uri:
+            url: "{{ rest_api_url }}/users/login"
+            method: POST
+            body_format: json
+            body:
+              username: "{{ termix.admin_username }}"
+              password: "{{ termix.admin_password }}"
+          register: termix_login
+          check_mode: false
+          no_log: true
+        - name: Check whether self-registration is allowed
+          ansible.builtin.include_role:
+            name: rest-api
+          vars:
+            rest_api_fact_name: "termix_registration"
+            rest_api_endpoint: "/users/registration-allowed"
+        - name: Turn off self-registration
+          when: termix_registration.json.allowed
+          ansible.builtin.uri:
+            url: "{{ rest_api_url }}/users/registration-allowed"
+            method: PATCH
+            headers:
+              Cookie: "{{ termix_login.cookies_string }}"
+            body_format: json
+            body:
+              allowed: false
+          changed_when: true
+          no_log: true
+        - name: Import the inventory's Linux hosts, updating the ones Termix has (same IP, port and username)
+          ansible.builtin.uri:
+            url: "{{ rest_api_url }}/host/bulk-import"
+            method: POST
+            headers:
+              Cookie: "{{ termix_login.cookies_string }}"
+            body_format: json
+            body:
+              hosts: "{{ (lookup('ansible.builtin.template', 'config/templates/termix_hosts.json.j2', convert_data=false) | from_json).hosts }}"
+              overwrite: true
+          register: termix_import
+          changed_when: termix_import.json.success | default(0) > 0
+          no_log: true
+        - name: Sign out
+          ansible.builtin.uri:
+            url: "{{ rest_api_url }}/users/logout"
+            method: POST
+            headers:
+              Cookie: "{{ termix_login.cookies_string }}"
+          check_mode: false
+          no_log: true
+  vars:
+    rest_api_url: "http://{{ ansible_host }}:{{ termix.port }}"
