@@ -19,8 +19,8 @@ There are a handful of useful stuff set up:
 - Some shortened aliases
 - Some pre-commit hooks ([Check for more](https://pre-commit.com/hooks.html)):
   - SOPS up-to-date (local) - Ensures the SOPS-encrypted secrets are in sync with their decrypted counterparts, see [age-sops](../../security/secret-mgmt/age-sops/README.md)
-  - [Common ones](https://github.com/pre-commit/pre-commit-hooks) - Like trailing whitespaces, newline at end of file, etc...
-  - [YAMLLint](https://github.com/adrienverge/yamllint)- Since most of the config is YAML, might as well lint them
+  - [Common ones](https://github.com/pre-commit/pre-commit-hooks) - Like trailing whitespaces, newline at end of file, merge conflict markers, broken or destroyed symlinks, case conflicts, JSON and TOML syntax, new submodules, etc...
+  - [YAMLLint](https://github.com/adrienverge/yamllint)- Since most of the config is YAML, might as well lint them; it also forbids unquoted octal values such as file modes
   - [Typos](https://github.com/crate-ci/typos) - Accidental typos happen, avoid them even in code
   - [CodeSpell](https://github.com/codespell-project/codespell) - Another one for typos and spelling
   - [MarkdownLint](https://github.com/DavidAnson/markdownlint-cli2) - Lints those md files too. This one seems more up-to-date.
