@@ -1,1 +1,6 @@
-# The usual setup: Pulse's manifests only use the cluster's internal domain, from the base inventory
+# The usual setup: Pulse's manifests use the cluster's internal domain and the network subnet from the base inventory, and its admin user
+all:
+  vars:
+    pulse:
+      admin_username: test-admin
+      admin_password: test-admin-password

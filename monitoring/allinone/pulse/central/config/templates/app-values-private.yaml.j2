@@ -4,3 +4,12 @@ server:
       value: "{{ timezone }}"
     - name: PULSE_PUBLIC_URL
       value: http://pulse.{{ kubernetes.internal_domain }}
+    - name: DISCOVERY_ENABLED
+      value: "true"
+    - name: DISCOVERY_SUBNET
+      value: "{{ network.subnet }}"
+  secretEnv:
+    create: true
+    data:
+      PULSE_AUTH_USER: "{{ pulse.admin_username }}"
+      PULSE_AUTH_PASS: "{{ pulse.admin_password }}"

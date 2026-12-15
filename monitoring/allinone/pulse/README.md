@@ -24,6 +24,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
+    |pulse.admin_username|all|M|Pulse's admin user, set on every start (`PULSE_AUTH_USER`), so the bootstrap-token setup on the UI is skipped|
+    |pulse.admin_password|all|M|The password of Pulse's admin user (`PULSE_AUTH_PASS`, plain text, which Pulse hashes). It is applied on every start, so a change takes effect on the next deploy. Pulse checks no strength here, unlike its UI, so use a strong one, e.g. from `openssl rand -base64 24`|
 
 ### Deploy the central component
 
@@ -41,9 +43,6 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment of the central component
 
-1. In the logs you will find the bootstrap token, use that when going to the UI to set up.
-2. Set your Network range in the settings to speed up auto discovery.
-
 ### Deploy the unified agents
 
 Agents are deployable from the UI, as it provides a very comprehensive step-by-step tutorial with many alternatives.
@@ -57,6 +56,7 @@ Agents are deployable from the UI, as it provides a very comprehensive step-by-s
 ## Notable comments
 
 - For temperature monitoring, one needs to install `lm-sensors` package and set it up. V5 and onwards does not need the `sensor-proxy` component anymore.
-- For the Admin password, it would not let me through until it was strong enough... be sure to use lower and uppercase characters as well as numbers and at least a special character too.
+- The admin user comes from `pulse.admin_username` and `pulse.admin_password` on every start, so there is no bootstrap token to take from the logs. Pulse's UI refuses weak passwords (it wants lower and uppercase characters, numbers and a special character), but the preset one isn't checked
+- Discovery is turned on and scans `network.subnet`
 - The `--insecure` option might be needed to avoid certificate validation issues while installing the Agents. Also use the `-k` switch for the CURL command to avoid this.
 - For some reason, I get 100% CPU on both on my cluster (Pulse using like 5-6 CPU) and in my Browser when adding a bunch of Agents. Actually debugging the issue seems to be very hard on itself.

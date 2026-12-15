@@ -1,1 +1,8 @@
-{}
+pulse.admin_username:
+  required: true
+  type: string
+  description: Pulse's admin user, set on every start (`PULSE_AUTH_USER`), so the bootstrap-token setup on the UI is skipped
+pulse.admin_password:
+  required: true
+  type: string
+  description: The password of Pulse's admin user (`PULSE_AUTH_PASS`, plain text, which Pulse hashes). It is applied on every start, so a change takes effect on the next deploy. Pulse checks no strength here, unlike its UI, so use a strong one, e.g. from `openssl rand -base64 24`
