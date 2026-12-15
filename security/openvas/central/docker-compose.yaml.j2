@@ -109,9 +109,24 @@ services:
     hostname: {{ id }}-greenbone-redis-server
     image: {{ requested_image_version['redis-server'] }}
     pull_policy: always
-    restart: on-failure
+    restart: always
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/redis_socket:/run/redis/
+
+  pg-gvm-init:
+    container_name: greenbone-pg-gvm-init
+    entrypoint:
+      - /bin/sh
+      - -c
+      - ls /mnt/*/main/PG_VERSION > /dev/null 2>&1 || cp -a /var/lib/postgresql/. /mnt/
+    environment:
+      TZ: {{ timezone }}
+    hostname: {{ id }}-greenbone-pg-gvm-init
+    image: {{ requested_image_version['pg-gvm'] }}
+    pull_policy: always
+    restart: no
+    volumes:
+      - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/psql_data:/mnt
 
   pg-gvm:
     container_name: greenbone-pg-gvm
@@ -123,13 +138,16 @@ services:
     hostname: {{ id }}-greenbone-pg-gvm
     image: {{ requested_image_version['pg-gvm'] }}
     pull_policy: always
-    restart: on-failure:10
+    restart: always
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/psql_data:/var/lib/postgresql
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/psql_socket:/var/run/postgresql
 
   pg-gvm-migrator:
     container_name: greenbone-pg-gvm-migrator
+    depends_on:
+      pg-gvm-init:
+        condition: service_completed_successfully
     environment:
       TZ: {{ timezone }}
     hostname: {{ id }}-greenbone-pg-gvm-migrator
@@ -160,7 +178,7 @@ services:
     hostname: {{ id }}-greenbone-gvmd
     image: {{ requested_image_version['gvmd'] }}
     pull_policy: always
-    restart: on-failure
+    restart: always
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/gvmd_data:/var/lib/gvm
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/scap_data:/var/lib/gvm/scap-data/
@@ -184,8 +202,6 @@ services:
     hostname: {{ id }}-greenbone-gsa
     image: {{ requested_image_version['gsa'] }}
     pull_policy: always
-    tmpfs:
-      - /run/gsa
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/gsa_data:/mnt/web
 
@@ -195,12 +211,14 @@ services:
       gvmd:
         condition: service_started
     environment:
-      GSAD_ARGS: "--listen=0.0.0.0 --http-only --api-only -f"
+      GSAD_API_ONLY: "true"
+      GSAD_FOREGROUND: "true"
+      GSAD_HTTP_ONLY: "true"
       TZ: {{ timezone }}
     hostname: {{ id }}-greenbone-gsad
     image: {{ requested_image_version['gsad'] }}
     pull_policy: always
-    restart: on-failure
+    restart: always
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/gvmd_socket:/run/gvmd
 
@@ -241,6 +259,7 @@ services:
     ports:
       - {{ openvas.port_http }}:9392
       - {{ openvas.port_https }}:443
+    restart: always
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/nginx_config:/etc/nginx/conf.d:ro
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/nginx_certificates:/etc/nginx/certs:ro
@@ -287,7 +306,6 @@ services:
     hostname: {{ id }}-greenbone-openvas
     image: {{ requested_image_version['openvas-scanner'] }}
     pull_policy: always
-    restart: on-failure
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/openvas_data:/etc/openvas
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/openvas_log_data:/var/log/openvas
@@ -320,7 +338,7 @@ services:
     # enable port forwarding when you want to use the http api from your host machine
     # ports:
     #   - 127.0.0.1:3000:80
-    restart: on-failure
+    restart: always
     volumes:
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/openvas_data:/etc/openvas
       - {{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/openvas_log_data:/var/log/openvas
@@ -364,7 +382,7 @@ services:
     hostname: {{ id }}-greenbone-ospd-openvas
     image: {{ requested_image_version['ospd-openvas'] }}
     pull_policy: always
-    restart: on-failure
+    restart: always
     security_opt:
       - seccomp=unconfined
       - apparmor=unconfined

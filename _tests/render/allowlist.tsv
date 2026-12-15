@@ -7,6 +7,7 @@ monitoring/allinone/alloy/docker	geoipupdate	restart	runs once and exits
 remoting/rustdesk/server	rustdesk-hbbs	depends_on	hbbr's image has no shell or tools, so it can't have a healthcheck
 security/fail2ban	geoipupdate	restart	runs once and exits
 security/openvas/central	pg-gvm-migrator	restart	runs once and exits
+security/openvas/central	pg-gvm-init	restart	runs once and exits
 security/openvas/central	cert-bund-data	restart	follows Greenbone's compose file, whose start order depends on these policies
 security/openvas/central	configure-openvas	restart	follows Greenbone's compose file, whose start order depends on these policies
 security/openvas/central	data-objects	restart	follows Greenbone's compose file, whose start order depends on these policies

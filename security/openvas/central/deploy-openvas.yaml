@@ -16,7 +16,7 @@
       openvas-scanner: "registry.community.greenbone.net/community/openvas-scanner:stable"
       redis-server: "registry.community.greenbone.net/community/redis-server:stable"
       gvmd: "registry.community.greenbone.net/community/gvmd:stable"
-      gsa: "registry.community.greenbone.net/community/gsa:stable"
+      gsa: "registry.community.greenbone.net/community/gsa:stable-slim"
       gsad: "registry.community.greenbone.net/community/gsad:stable"
       gvm-tools: "registry.community.greenbone.net/community/gvm-tools:stable"
       ospd-openvas: "registry.community.greenbone.net/community/ospd-openvas:stable"
