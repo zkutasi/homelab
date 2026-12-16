@@ -7,7 +7,7 @@ This folder contains fundamental settings applied to hosts, including
 - `hardware/` - Hardware related settings, like alerts
 - `scripts/setup-scripts.yaml` - Some hosts have developed bash scripts. Distribute them.
 - `setup-bash.yaml` - Set up the shell environment of the login user
-- `setup-dns.yaml` - Make the hosts resolve the local network domain through the home DNS servers
+- `setup-dns.yaml` - Make the hosts resolve the local network domain through the home DNS servers, and point the main interface's own DNS servers (netplan/systemd-networkd hosts that set `network.interface`) at them instead of what cloud-init or a static netplan set
 - `setup-fastfetch.yaml` - Install fastfetch, a system information tool
 - `setup-fstab.yaml` - Mount the network shares the hosts need
 - `setup-hosts.yaml` - Add static name resolution for the services some hosts need to reach, listed in each host's `hosts_entries`; only needed where no home DNS server is in place, as `setup-dns.yaml` covers name resolution otherwise

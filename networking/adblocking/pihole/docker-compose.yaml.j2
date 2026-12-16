@@ -8,7 +8,7 @@ services:
       TZ: "{{ timezone }}"
       FTLCONF_dns_reply_host_IPv4: {{ ansible_host }}
       FTLCONF_dns_dnssec: false
-      FTLCONF_dns_domain: {{ network.domain }}
+      FTLCONF_dns_domain_name: {{ network.domain }}
       FTLCONF_dns_listeningMode: ALL
       FTLCONF_dns_upstreams: {{ pihole.docker_network_3digit }}.3#5335
 {% if pihole.reverse_server is defined %}

@@ -160,6 +160,18 @@ function make_navigator() {
   assert_stub_called "ANSIBLE_CONFIG unset"
 }
 
+@test "from a nested git repository with its own ansible.cfg, the callback and its mount come from the repo root" {
+  STUB_ENV_VARS="ANSIBLE_CONFIG HOMELAB_REPO_ROOT" make_stub ansible-navigator
+  mkdir -p "${FAKE_REPO}/kubespray-repo/.git"
+  touch "${FAKE_REPO}/kubespray-repo/ansible.cfg"
+  cd "${FAKE_REPO}/kubespray-repo" || exit 1
+  run env -u ANSIBLE_CONFIG -u HOMELAB_REPO_ROOT "${RUNNER}" --playbook site.yaml
+  assert_success
+  assert_stub_called "ansible-navigator run site.yaml -m stdout --inventory ${INVENTORY} --senv ANSIBLE_CALLBACK_PLUGINS=${FAKE_REPO}/automation/ansible/callback_plugins --check --diff"
+  assert_stub_called "HOMELAB_REPO_ROOT=${FAKE_REPO}"
+  assert_stub_called "ANSIBLE_CONFIG unset"
+}
+
 # --- quiet mode ---
 
 @test "--quiet hands the quiet Ansible settings to ansible-navigator" {

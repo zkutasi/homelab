@@ -1,5 +1,5 @@
 - name: Set up home DNS domain
-  hosts: linux-selfmanaged:!dnsserver:!external:!proxmox
+  hosts: linux-selfmanaged:!dnsserver:!external:!proxmox:!kubernetes
   become: true
   tasks:
     - name: Install systemd-resolved
@@ -31,6 +31,43 @@
         name: systemd-resolved
         state: restarted
         daemon_reload: true
+
+- name: Point the main interface's own DNS servers at the home DNS servers
+  hosts: linux-selfmanaged:!external:!proxmox
+  become: true
+  vars:
+    home_dns_link_unit: "10-netplan-{{ network.interface }}.network"
+  tasks:
+    - name: Replace the main interface's DNS servers on the hosts that name it
+      when: network.interface is defined
+      block:
+        - name: Check for the netplan-generated network unit of the main interface
+          ansible.builtin.stat:
+            path: "/run/systemd/network/{{ home_dns_link_unit }}"
+          register: home_dns_link_unit_file
+        - name: Ensure the drop-in directory exists
+          when: home_dns_link_unit_file.stat.exists
+          ansible.builtin.file:
+            path: "/etc/systemd/network/{{ home_dns_link_unit }}.d"
+            state: directory
+            owner: root
+            group: root
+            mode: "0755"
+        - name: Replace the interface's DNS servers with the home DNS servers
+          when: home_dns_link_unit_file.stat.exists
+          ansible.builtin.template:
+            src: all/home-dns-link.conf.j2
+            dest: "/etc/systemd/network/{{ home_dns_link_unit }}.d/home-dns.conf"
+            owner: root
+            group: root
+            mode: "0644"
+          notify:
+            - Reload systemd-networkd
+
+  handlers:
+    - name: Reload systemd-networkd
+      ansible.builtin.command: networkctl reload
+      changed_when: true
 
 - name: Point the Proxmox node DNS at the home DNS servers
   hosts: proxmox

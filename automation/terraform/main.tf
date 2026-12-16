@@ -126,6 +126,10 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
         gateway = "192.168.31.1"
       }
     }
+    dns {
+      domain  = "home"
+      servers = ["192.168.31.2", "192.168.31.4"]
+    }
 
     user_data_file_id = proxmox_virtual_environment_file.user_data_cloud_config[count.index].id
     meta_data_file_id = proxmox_virtual_environment_file.meta_data_cloud_config_controller[count.index].id
@@ -171,6 +175,10 @@ resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
         address = var.k8s_workers[count.index]["address"]
         gateway = "192.168.31.1"
       }
+    }
+    dns {
+      domain  = "home"
+      servers = ["192.168.31.2", "192.168.31.4"]
     }
 
     user_data_file_id = proxmox_virtual_environment_file.user_data_cloud_config[count.index].id

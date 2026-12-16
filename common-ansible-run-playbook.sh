@@ -1,11 +1,11 @@
 #!/bin/bash
 
-REPO_ROOT="."
-if command -v git >/dev/null 2>&1; then
-  REPO_ROOT=$(git rev-parse --show-toplevel)
-fi
+# The script lives in the repository root; the current folder may be a nested repository (e.g. kubespray-repo)
+REPO_ROOT=$(dirname "$(readlink -f "$0")")
 # An ansible.cfg in the current folder wins, the same way ansible-navigator picks it (e.g. kubespray-repo)
 [ -f ./ansible.cfg ] || export ANSIBLE_CONFIG="${REPO_ROOT}/ansible.cfg"
+# .ansible-navigator.yaml mounts the masking callback from here, also when the current folder is outside the repository
+export HOMELAB_REPO_ROOT="${REPO_ROOT}"
 ANSIBLE_NAVIGATOR_CONFIG="${REPO_ROOT}/.ansible-navigator.yaml"
 INVENTORY="${REPO_ROOT}/automation/ansible/homelab-ansible-inventory/inventory"
 

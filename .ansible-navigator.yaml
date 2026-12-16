@@ -14,6 +14,9 @@ ansible-navigator:
         dest: /runner/.ssh
       - src: ${HOME}/.kube
         dest: /runner/.kube
+      - src: ${HOMELAB_REPO_ROOT}/automation/ansible/callback_plugins
+        dest: ${HOMELAB_REPO_ROOT}/automation/ansible/callback_plugins
+        options: ro
   logging:
     append: false
     file: /tmp/ansible-navigator.log
