@@ -14,6 +14,7 @@ services:
 {% if pihole.reverse_server is defined %}
       FTLCONF_dns_revServers: "true,{{ network.subnet }},{{ pihole.reverse_server }}"
 {% endif %}
+      FTLCONF_dns_rateLimit_count: 0
       FTLCONF_misc_dnsmasq_lines: |
         local-ttl=300
       FTLCONF_database_maxDBdays: {{ pihole.max_db_days | default(91) }}
