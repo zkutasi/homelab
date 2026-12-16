@@ -50,7 +50,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Deploy the app
 
-1. Switch off the built-in Stub DNS resolver that would prevent to attach to port 53
+1. Prepare the host: switch off the built-in Stub DNS resolver that would prevent to attach to port 53, and raise the socket buffer limits to what Unbound asks for
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook networking/adblocking/configure-dnsserver-host.yaml --no-check
