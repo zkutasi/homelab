@@ -1,0 +1,93 @@
+- name: Keep each Pi-hole's blocklists in sync with the inventory
+  hosts: dnsserver
+  gather_facts: false
+  vars:
+    pihole_api_url: "https://{{ ansible_host }}:{{ pihole.port_webui_https }}"
+    pihole_adlists: "{{ pihole.adlists | default([]) }}"
+    # Marks the lists this playbook adds, so it deletes only those and leaves the ones added on the UI
+    pihole_adlists_comment: Managed by configure-pihole-adlists.yaml
+    pihole_adlists_present: "{{ pihole_lists_response.json.lists | map(attribute='address') | list }}"
+    pihole_adlists_missing: "{{ pihole_adlists | difference(pihole_adlists_present) | sort }}"
+    pihole_adlists_stale: >-
+      {{ pihole_lists_response.json.lists | selectattr('comment', 'equalto', pihole_adlists_comment)
+         | map(attribute='address') | reject('in', pihole_adlists) | sort }}
+  tasks:
+    - name: Log in to Pi-hole
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: pihole_authresponse
+        rest_api_url: "{{ pihole_api_url }}"
+        rest_api_endpoint: /api/auth
+        rest_api_method: POST
+        rest_api_run_in_check_mode: true
+        rest_api_data:
+          password: "{{ pihole.password }}"
+        rest_api_body_format: json
+    - name: Get the blocklists
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: pihole_lists_response
+        rest_api_url: "{{ pihole_api_url }}"
+        rest_api_endpoint: /api/lists?type=block
+        rest_api_headers:
+          X-FTL-SID: "{{ pihole_authresponse.cookies.sid }}"
+    - name: Debug missing and stale lists
+      ansible.builtin.debug:
+        msg:
+          missing: "{{ pihole_adlists_missing }}"
+          stale: "{{ pihole_adlists_stale }}"
+    - name: Add the missing lists
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: "{{ pihole_adlists_missing }}"
+      vars:
+        rest_api_fact_name: pihole_add_response
+        rest_api_url: "{{ pihole_api_url }}"
+        rest_api_endpoint: /api/lists?type=block
+        rest_api_method: POST
+        rest_api_headers:
+          X-FTL-SID: "{{ pihole_authresponse.cookies.sid }}"
+        rest_api_data:
+          address: "{{ item }}"
+          comment: "{{ pihole_adlists_comment }}"
+          enabled: true
+        rest_api_body_format: json
+    - name: Delete the lists this playbook added that left the inventory, in one call
+      when: pihole_adlists_stale | length > 0
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: pihole_delete_response
+        rest_api_url: "{{ pihole_api_url }}"
+        rest_api_endpoint: /api/lists:batchDelete
+        rest_api_method: POST
+        rest_api_headers:
+          X-FTL-SID: "{{ pihole_authresponse.cookies.sid }}"
+        rest_api_data: "{{ pihole_adlists_stale | map('community.general.dict_kv', 'item') | map('combine', {'type': 'block'}) | list }}"
+        rest_api_body_format: json
+    - name: Rebuild gravity, so the list changes take effect
+      when: (pihole_adlists_missing + pihole_adlists_stale) | length > 0
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: pihole_gravity_response
+        rest_api_url: "{{ pihole_api_url }}"
+        rest_api_endpoint: /api/action/gravity
+        rest_api_method: POST
+        rest_api_timeout: 600
+        rest_api_headers:
+          X-FTL-SID: "{{ pihole_authresponse.cookies.sid }}"
+    - name: Log out from Pi-hole
+      when: pihole_authresponse.cookies.sid is defined
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: pihole_logoutresponse
+        rest_api_url: "{{ pihole_api_url }}"
+        rest_api_endpoint: /api/auth
+        rest_api_method: DELETE
+        rest_api_run_in_check_mode: true
+        rest_api_headers:
+          X-FTL-SID: "{{ pihole_authresponse.cookies.sid }}"

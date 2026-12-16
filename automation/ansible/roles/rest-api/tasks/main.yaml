@@ -14,6 +14,7 @@
     return_content: true
     validate_certs: false
     status_code: "{{ rest_api_status_codes }}"
+    timeout: "{{ rest_api_timeout }}"
   register: rest_api_response
   # Reads and logins also run in check mode to give later tasks real data
   check_mode: "{{ ansible_check_mode and not rest_api_run_in_check_mode }}"

@@ -48,6 +48,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |pihole.max_db_days|all|O|The days Pi-hole keeps queries in its long-term database (`database.maxDBdays`). Default is 91|
     |pihole.reverse_server|all|O|The DHCP server (usually the router) Pi-hole asks for the names of the clients in `network.subnet` (`dns.revServers`). Pi-hole keeps a client's last known name when nothing answers, so without it, an address that passes to another device keeps the old device's name|
     |pihole.denylist|all|O|The domains the Pi-holes block exactly, on their exact denylist. `configure-pihole-denylist.yaml` adds them to every Pi-hole and deletes the ones it added that left the list; entries added on the UI stay. Default is none|
+    |pihole.adlists|all|O|The blocklist URLs every Pi-hole subscribes to. `configure-pihole-adlists.yaml` adds them, deletes the ones it added that left the list (lists added on the UI stay) and rebuilds gravity when something changed. Default is none|
 
 ### Deploy the app
 
@@ -75,6 +76,12 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook networking/adblocking/pihole/configure-pihole-denylist.yaml --no-check
+    ```
+
+3. To subscribe to blocklists, list their URLs in `pihole.adlists`, then run this playbook; it sets them on every Pi-hole itself, as nebula-sync doesn't copy them, and rebuilds gravity when something changed. It also deletes the lists it added that are no longer in the inventory:
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook networking/adblocking/pihole/configure-pihole-adlists.yaml --no-check
     ```
 
 ## Metrics, Alerts, Notifications

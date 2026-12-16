@@ -44,3 +44,11 @@ pihole.denylist:
     type: string
     format: domain
   description: The domains the Pi-holes block exactly, on their exact denylist. `configure-pihole-denylist.yaml` adds them to every Pi-hole and deletes the ones it added that left the list; entries added on the UI stay. Default is none
+pihole.adlists:
+  required: false
+  type: list
+  items:
+    type: string
+    format: url
+  example: https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
+  description: The blocklist URLs every Pi-hole subscribes to. `configure-pihole-adlists.yaml` adds them, deletes the ones it added that left the list (lists added on the UI stay) and rebuilds gravity when something changed. Default is none
