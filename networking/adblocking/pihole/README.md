@@ -47,6 +47,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |pihole.port_webui_https|all|M|The host port of the Pi-hole web UI over HTTPS|
     |pihole.max_db_days|all|O|The days Pi-hole keeps queries in its long-term database (`database.maxDBdays`). Default is 91|
     |pihole.reverse_server|all|O|The DHCP server (usually the router) Pi-hole asks for the names of the clients in `network.subnet` (`dns.revServers`). Pi-hole keeps a client's last known name when nothing answers, so without it, an address that passes to another device keeps the old device's name|
+    |pihole.denylist|all|O|The domains the Pi-holes block exactly, on their exact denylist. `configure-pihole-denylist.yaml` adds them to every Pi-hole and deletes the ones it added that left the list; entries added on the UI stay. Default is none|
 
 ### Deploy the app
 
@@ -66,9 +67,15 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 1. To set up some local DNS entries, run this playbook too after; it also deletes the entries no longer in the inventory:
 
-```bash
-./common-ansible-run-playbook.sh --playbook networking/adblocking/pihole/configure-pihole.yaml --no-check
-```
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook networking/adblocking/pihole/configure-pihole.yaml --no-check
+    ```
+
+2. To block single domains exactly, list them in `pihole.denylist`, then run this playbook; it sets them on every Pi-hole itself, as nebula-sync doesn't copy them. It also deletes the entries it added that are no longer in the inventory:
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook networking/adblocking/pihole/configure-pihole-denylist.yaml --no-check
+    ```
 
 ## Metrics, Alerts, Notifications
 

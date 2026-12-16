@@ -1,0 +1,81 @@
+- name: Keep each Pi-hole's exact denylist in sync with the inventory
+  hosts: dnsserver
+  gather_facts: false
+  vars:
+    pihole_api_url: "https://{{ ansible_host }}:{{ pihole.port_webui_https }}"
+    pihole_denylist: "{{ pihole.denylist | default([]) }}"
+    # Marks the entries this playbook adds, so it deletes only those and leaves the ones added on the UI
+    pihole_denylist_comment: Managed by configure-pihole-denylist.yaml
+    pihole_denylist_present: "{{ pihole_deny_response.json.domains | map(attribute='domain') | list }}"
+    pihole_denylist_missing: "{{ pihole_denylist | difference(pihole_denylist_present) | sort }}"
+    pihole_denylist_stale: >-
+      {{ pihole_deny_response.json.domains | selectattr('comment', 'equalto', pihole_denylist_comment)
+         | map(attribute='domain') | reject('in', pihole_denylist) | sort }}
+  tasks:
+    - name: Log in to Pi-hole
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: pihole_authresponse
+        rest_api_url: "{{ pihole_api_url }}"
+        rest_api_endpoint: /api/auth
+        rest_api_method: POST
+        rest_api_run_in_check_mode: true
+        rest_api_data:
+          password: "{{ pihole.password }}"
+        rest_api_body_format: json
+    - name: Get the exact denylist
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: pihole_deny_response
+        rest_api_url: "{{ pihole_api_url }}"
+        rest_api_endpoint: /api/domains/deny/exact
+        rest_api_headers:
+          X-FTL-SID: "{{ pihole_authresponse.cookies.sid }}"
+    - name: Debug missing and stale domains
+      ansible.builtin.debug:
+        msg:
+          missing: "{{ pihole_denylist_missing }}"
+          stale: "{{ pihole_denylist_stale }}"
+    - name: Add the missing domains
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: "{{ pihole_denylist_missing }}"
+      vars:
+        rest_api_fact_name: pihole_add_response
+        rest_api_url: "{{ pihole_api_url }}"
+        rest_api_endpoint: /api/domains/deny/exact
+        rest_api_method: POST
+        rest_api_headers:
+          X-FTL-SID: "{{ pihole_authresponse.cookies.sid }}"
+        rest_api_data:
+          domain: "{{ item }}"
+          comment: "{{ pihole_denylist_comment }}"
+          enabled: true
+        rest_api_body_format: json
+    - name: Delete the domains this playbook added that left the inventory, in one call
+      when: pihole_denylist_stale | length > 0
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: pihole_delete_response
+        rest_api_url: "{{ pihole_api_url }}"
+        rest_api_endpoint: /api/domains:batchDelete
+        rest_api_method: POST
+        rest_api_headers:
+          X-FTL-SID: "{{ pihole_authresponse.cookies.sid }}"
+        rest_api_data: "{{ pihole_denylist_stale | map('community.general.dict_kv', 'item') | map('combine', {'type': 'deny', 'kind': 'exact'}) | list }}"
+        rest_api_body_format: json
+    - name: Log out from Pi-hole
+      when: pihole_authresponse.cookies.sid is defined
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: pihole_logoutresponse
+        rest_api_url: "{{ pihole_api_url }}"
+        rest_api_endpoint: /api/auth
+        rest_api_method: DELETE
+        rest_api_run_in_check_mode: true
+        rest_api_headers:
+          X-FTL-SID: "{{ pihole_authresponse.cookies.sid }}"
