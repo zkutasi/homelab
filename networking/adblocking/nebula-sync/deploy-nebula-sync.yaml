@@ -4,6 +4,8 @@
     - docker-compose
   vars:
     docker_compose_projectname: nebula-sync
+    # Its only service runs once and exits; cron starts it
+    docker_compose_expect_running: false
     docker_compose_template_files_copy:
       - name: sync-on-change.sh
         file_mode: "0755"

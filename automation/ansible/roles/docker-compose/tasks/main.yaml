@@ -75,6 +75,6 @@
     msg: "Docker compose stack has no running containers"
   changed_when: true
   when: >
-    compose_running.stdout_lines | default([]) | length == 0
+    docker_compose_expect_running and compose_running.stdout_lines | default([]) | length == 0
   notify:
     - Recreate the docker compose project
