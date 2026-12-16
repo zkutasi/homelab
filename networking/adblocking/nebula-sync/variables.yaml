@@ -1,3 +1,16 @@
 pihole_secondary_address:
   from: networking/adblocking/pihole
   required: true
+nebula_sync.cron:
+  required: false
+  type: map
+  fields:
+    on_change:
+      required: false
+      type: string
+      description: The cron expression (5 fields) of the check that syncs only when the primary Pi-hole's records or lists changed. Default is every 5 minutes, `*/5 * * * *`
+    nightly:
+      required: false
+      type: string
+      description: The cron expression (5 fields) of the sync that runs even when nothing changed, so a rebuilt or drifted secondary catches up. Default is every night at 04:00, `0 4 * * *`
+  description: When the sync runs, as cron expressions

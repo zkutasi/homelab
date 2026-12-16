@@ -47,8 +47,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |pihole.port_webui_https|all|M|The host port of the Pi-hole web UI over HTTPS|
     |pihole.max_db_days|all|O|The days Pi-hole keeps queries in its long-term database (`database.maxDBdays`). Default is 91|
     |pihole.reverse_server|all|O|The DHCP server (usually the router) Pi-hole asks for the names of the clients in `network.subnet` (`dns.revServers`). Pi-hole keeps a client's last known name when nothing answers, so without it, an address that passes to another device keeps the old device's name|
-    |pihole.denylist|all|O|The domains the Pi-holes block exactly, on their exact denylist. `configure-pihole-denylist.yaml` adds them to every Pi-hole and deletes the ones it added that left the list; entries added on the UI stay. Default is none|
-    |pihole.adlists|all|O|The blocklist URLs every Pi-hole subscribes to. `configure-pihole-adlists.yaml` adds them, deletes the ones it added that left the list (lists added on the UI stay) and rebuilds gravity when something changed. Default is none|
+    |pihole.denylist|all|O|The domains the Pi-holes block exactly, on their exact denylist. `configure-pihole-denylist.yaml` adds them to the primary Pi-hole and deletes the ones it added that left the list (entries added on the UI stay); nebula-sync copies them to the secondary. Default is none|
+    |pihole.adlists|all|O|The blocklist URLs the Pi-holes subscribe to. `configure-pihole-adlists.yaml` adds them to the primary Pi-hole, deletes the ones it added that left the list (lists added on the UI stay) and rebuilds gravity when something changed; nebula-sync copies them to the secondary. Default is none|
 
 ### Deploy the app
 
@@ -72,13 +72,13 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ./common-ansible-run-playbook.sh --playbook networking/adblocking/pihole/configure-pihole.yaml --no-check
     ```
 
-2. To block single domains exactly, list them in `pihole.denylist`, then run this playbook; it sets them on every Pi-hole itself, as nebula-sync doesn't copy them. It also deletes the entries it added that are no longer in the inventory:
+2. To block single domains exactly, list them in `pihole.denylist`, then run this playbook on the primary Pi-hole; nebula-sync copies them to the secondary. It also deletes the entries it added that are no longer in the inventory:
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook networking/adblocking/pihole/configure-pihole-denylist.yaml --no-check
     ```
 
-3. To subscribe to blocklists, list their URLs in `pihole.adlists`, then run this playbook; it sets them on every Pi-hole itself, as nebula-sync doesn't copy them, and rebuilds gravity when something changed. It also deletes the lists it added that are no longer in the inventory:
+3. To subscribe to blocklists, list their URLs in `pihole.adlists`, then run this playbook on the primary Pi-hole, which rebuilds its gravity when something changed; nebula-sync copies them to the secondary. It also deletes the lists it added that are no longer in the inventory:
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook networking/adblocking/pihole/configure-pihole-adlists.yaml --no-check

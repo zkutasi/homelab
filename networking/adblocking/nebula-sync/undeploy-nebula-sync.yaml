@@ -4,3 +4,9 @@
     - docker-compose-remove
   vars:
     docker_compose_projectname: nebula-sync
+  tasks:
+    - name: Remove the cron jobs that start the sync
+      become: true
+      ansible.builtin.file:
+        path: /etc/cron.d/nebula-sync
+        state: absent

@@ -4,5 +4,30 @@
     - docker-compose
   vars:
     docker_compose_projectname: nebula-sync
+    docker_compose_template_files_copy:
+      - name: sync-on-change.sh
+        file_mode: "0755"
     requested_image_version:
       nebula-sync: "ghcr.io/lovelaze/nebula-sync:v0.11.2"
+  tasks:
+    - name: Schedule the sync, as cron jobs that each take a whole cron expression from the inventory
+      become: true
+      ansible.builtin.cron:
+        name: "nebula-sync {{ item.name }}"
+        cron_file: nebula-sync
+        user: root
+        minute: "{{ item.schedule.split()[0] }}"
+        hour: "{{ item.schedule.split()[1] }}"
+        day: "{{ item.schedule.split()[2] }}"
+        month: "{{ item.schedule.split()[3] }}"
+        weekday: "{{ item.schedule.split()[4] }}"
+        job: "{{ docker_compose_rootdir }}/nebula-sync/sync-on-change.sh{{ item.option }}"
+      loop:
+        # Checks the primary Pi-hole, and syncs only when something it copies changed
+        - name: on change
+          schedule: "{{ nebula_sync.cron.on_change | default('*/5 * * * *') }}"
+          option: ""
+        # Syncs anyway, so the secondary can't stay behind unnoticed
+        - name: nightly
+          schedule: "{{ nebula_sync.cron.nightly | default('0 4 * * *') }}"
+          option: " --force"

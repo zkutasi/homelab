@@ -4,6 +4,7 @@ media/allinone/emby	mount-check	restart	runs once and exits
 media/allinone/jellyfin	mount-check	restart	runs once and exits
 media/allinone/plex	mount-check	restart	runs once and exits
 monitoring/allinone/alloy/docker	geoipupdate	restart	runs once and exits
+networking/adblocking/nebula-sync	nebula-sync	restart	runs once and exits; a cron job starts it when the primary's local DNS records changed
 remoting/rustdesk/server	rustdesk-hbbs	depends_on	hbbr's image has no shell or tools, so it can't have a healthcheck
 security/fail2ban	geoipupdate	restart	runs once and exits
 security/openvas/central	pg-gvm-migrator	restart	runs once and exits

@@ -1,8 +1,8 @@
-- name: Keep each Pi-hole's blocklists in sync with the inventory
-  hosts: dnsserver
+- name: Keep the primary Pi-hole's blocklists in sync with the inventory
+  hosts: controlserver
   gather_facts: false
   vars:
-    pihole_api_url: "https://{{ ansible_host }}:{{ pihole.port_webui_https }}"
+    pihole_api_url: "{{ pihole_address }}"
     pihole_adlists: "{{ pihole.adlists | default([]) }}"
     # Marks the lists this playbook adds, so it deletes only those and leaves the ones added on the UI
     pihole_adlists_comment: Managed by configure-pihole-adlists.yaml

@@ -3,10 +3,13 @@ services:
     container_name: nebula-sync
     environment:
       CLIENT_SKIP_TLS_VERIFICATION: true
-      CRON: "0 * * * *"
       FULL_SYNC: false
       SYNC_CONFIG_DNS: true
       SYNC_CONFIG_DNS_INCLUDE: hosts,cnameRecords
+      SYNC_GRAVITY_AD_LIST: true
+      SYNC_GRAVITY_AD_LIST_BY_GROUP: true
+      SYNC_GRAVITY_DOMAIN_LIST: true
+      SYNC_GRAVITY_DOMAIN_LIST_BY_GROUP: true
       PGID: {{ ansible_user_gid }}
       PRIMARY: {{ pihole_address }}|{{ pihole.password }}
       PUID: {{ ansible_user_uid }}
@@ -15,4 +18,4 @@ services:
       TZ: {{ timezone }}
     hostname: {{ id }}-nebula-sync
     image: {{ requested_image_version['nebula-sync'] }}
-    restart: unless-stopped
+    restart: "no"

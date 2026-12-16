@@ -1,8 +1,8 @@
-- name: Keep each Pi-hole's exact denylist in sync with the inventory
-  hosts: dnsserver
+- name: Keep the primary Pi-hole's exact denylist in sync with the inventory
+  hosts: controlserver
   gather_facts: false
   vars:
-    pihole_api_url: "https://{{ ansible_host }}:{{ pihole.port_webui_https }}"
+    pihole_api_url: "{{ pihole_address }}"
     pihole_denylist: "{{ pihole.denylist | default([]) }}"
     # Marks the entries this playbook adds, so it deletes only those and leaves the ones added on the UI
     pihole_denylist_comment: Managed by configure-pihole-denylist.yaml
