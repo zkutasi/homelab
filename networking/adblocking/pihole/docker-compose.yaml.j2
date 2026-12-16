@@ -1,5 +1,7 @@
 services:
   pihole:
+    cap_add:
+      - SYS_NICE
     container_name: pihole
     depends_on:
       pihole-unbound:
@@ -17,6 +19,9 @@ services:
       FTLCONF_dns_rateLimit_count: 0
       FTLCONF_misc_dnsmasq_lines: |
         local-ttl=300
+      FTLCONF_ntp_ipv4_active: false
+      FTLCONF_ntp_ipv6_active: false
+      FTLCONF_ntp_sync_active: false
       FTLCONF_database_maxDBdays: {{ pihole.max_db_days | default(91) }}
       FTLCONF_webserver_api_password: "{{ pihole.password }}"
       FTLCONF_webserver_interface_theme: default-dark

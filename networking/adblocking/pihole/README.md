@@ -80,6 +80,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
   - DNSSEC validation
   - IPv6
 - `pihole` has no healthcheck in its compose file, as its image defines one
+- Pi-hole's NTP server and client are off: the hosts keep their clocks with their own time sync, the container may not set the clock, and port 123 isn't published
+- `pihole` gets the `SYS_NICE` capability, as Pi-hole recommends, so it can raise its own process priority (`misc.nice`) and keep answering DNS fast while the host is busy
 - `pihole.apikey` (the app password) stays a manual step. Pi-hole does take an app password's hash from `FTLCONF_webserver_api_app_pwhash`, but:
   - only Pi-hole's own BALLOON hashing makes a hash that is safe to use, and it is salted, so setting it at deploy time needs extra logic to keep the deploy idempotent;
   - a legacy double-SHA256 hash, which a playbook could compute, makes the first app-password login overwrite the admin password's hash, so the admin password stops working.
