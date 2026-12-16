@@ -7,6 +7,7 @@ all:
       port_unbound: 5335
       port_webui_http: 8053
       port_webui_https: 8453
+      reverse_server: 192.0.2.1
 dnsserver:
   hosts:
     host01:

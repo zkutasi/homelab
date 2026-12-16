@@ -31,3 +31,9 @@ pihole.max_db_days:
   required: false
   type: int
   description: The days Pi-hole keeps queries in its long-term database (`database.maxDBdays`). Default is 91
+pihole.reverse_server:
+  required: false
+  type: string
+  format: ip
+  example: 192.0.2.1
+  description: The DHCP server (usually the router) Pi-hole asks for the names of the clients in `network.subnet` (`dns.revServers`). Pi-hole keeps a client's last known name when nothing answers, so without it, an address that passes to another device keeps the old device's name

@@ -46,6 +46,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |pihole.port_webui_http|all|M|The host port of the Pi-hole web UI over HTTP|
     |pihole.port_webui_https|all|M|The host port of the Pi-hole web UI over HTTPS|
     |pihole.max_db_days|all|O|The days Pi-hole keeps queries in its long-term database (`database.maxDBdays`). Default is 91|
+    |pihole.reverse_server|all|O|The DHCP server (usually the router) Pi-hole asks for the names of the clients in `network.subnet` (`dns.revServers`). Pi-hole keeps a client's last known name when nothing answers, so without it, an address that passes to another device keeps the old device's name|
 
 ### Deploy the app
 

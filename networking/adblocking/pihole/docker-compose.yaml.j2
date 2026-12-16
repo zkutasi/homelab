@@ -11,6 +11,9 @@ services:
       FTLCONF_dns_domain: {{ network.domain }}
       FTLCONF_dns_listeningMode: ALL
       FTLCONF_dns_upstreams: {{ pihole.docker_network_3digit }}.3#5335
+{% if pihole.reverse_server is defined %}
+      FTLCONF_dns_revServers: "true,{{ network.subnet }},{{ pihole.reverse_server }}"
+{% endif %}
       FTLCONF_misc_dnsmasq_lines: |
         local-ttl=300
       FTLCONF_database_maxDBdays: {{ pihole.max_db_days | default(91) }}
