@@ -9,8 +9,9 @@ function usage() {
     echo "    in the arguments of command, shell, raw or a Docker exec"
     echo "  - a slurp of a .key, .pw or privkey file"
     echo "  - a kubernetes.core.k8s Secret built from templated data"
-    echo "Checks the given files and the YAML files in the given folders, or every tracked YAML file, minus the"
-    echo "exclude_paths of .ansible-lint, extra-manifests and private files. Prints file:line: task name per finding."
+    echo "Checks the given files and the YAML files in the given folders, or every YAML file, as they are in the working"
+    echo "tree (tracked files that still exist and untracked ones that aren't ignored), minus the exclude_paths of"
+    echo ".ansible-lint, extra-manifests and private files. Prints file:line: task name per finding."
     echo ""
     echo "Options:"
     echo "  --help    Display this help message"
@@ -44,8 +45,11 @@ fi
 SECRET_NAME="(?i)$(sed 's/\$/\\b/g; s/\^/\\b/g' <<< "${SECRET_NAME}")"
 export SECRET_NAME
 
+# shellcheck source=_tests/render/worktree-files.sh
+source "${REPO_ROOT}/_tests/render/worktree-files.sh"
+
 mapfile -t EXCLUDED < <(yq -r '.exclude_paths[]' .ansible-lint)
-mapfile -t FILES < <(git ls-files -- "${PATHS[@]}" | grep -E '\.ya?ml$')
+mapfile -d '' -t FILES < <(worktree_files "${PATHS[@]}" | grep -zE '\.ya?ml$')
 CHECKED=()
 for FILE in "${FILES[@]}"; do
   [[ "${FILE}" == */extra-manifests/* || "$(basename "${FILE}")" == *private* ]] && continue
