@@ -1,0 +1,34 @@
+- name: Replace Shiori's default owner login with the inventory's
+  hosts: controlserver
+  gather_facts: false
+  tasks:
+    - name: Try the default login Shiori creates on a fresh install
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "shiori_default_login"
+        rest_api_endpoint: "/api/v1/auth/login"
+        rest_api_method: "POST"
+        rest_api_data:
+          username: shiori
+          password: gopher
+        rest_api_body_format: "json"
+        rest_api_status_codes: [200, 400]
+        rest_api_run_in_check_mode: true
+    - name: Rename the default account and set its password
+      when: shiori_default_login.status == 200
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "shiori_account_update"
+        rest_api_endpoint: "/api/v1/auth/account"
+        rest_api_method: "PATCH"
+        rest_api_headers:
+          Authorization: "Bearer {{ shiori_default_login.json.message.token }}"
+        rest_api_data:
+          username: "{{ shiori.admin_username }}"
+          old_password: gopher
+          new_password: "{{ shiori.admin_password }}"
+        rest_api_body_format: "json"
+  vars:
+    rest_api_url: "https://shiori.{{ kubernetes.internal_domain }}"

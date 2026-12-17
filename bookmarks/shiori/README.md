@@ -22,6 +22,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
+    |shiori.admin_password|all|M|The password of Shiori's owner account, which `configure-shiori.yaml` sets in place of the default `gopher` on a fresh install|
+    |shiori.admin_username|all|M|The username of Shiori's owner account, which `configure-shiori.yaml` renames the default `shiori` account to on a fresh install|
+    |shiori.database_password|all|M|The Postgres database password, e.g. from `openssl rand -hex 24`|
+    |shiori.secret_key|all|M|The key Shiori signs its login sessions with, so they survive restarts; any string, e.g. from `openssl rand -hex 32`|
 
 ### Deploy the app
 
@@ -39,10 +43,16 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
-1. Use the default user/password of `shiori/gopher` to log in first
+1. Replace the default `shiori/gopher` owner login with the inventory's username and password. It is skipped once the default login no longer works
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook bookmarks/shiori/configure-shiori.yaml --no-check
+    ```
 
 ## Metrics, Alerts, Notifications
 
 ## Commands
 
 ## Notable comments
+
+- Shiori creates a `shiori/gopher` owner account on start whenever it has no accounts. `configure-shiori.yaml` changes it only while that default login still works, so a password changed later in the inventory doesn't reach Shiori.

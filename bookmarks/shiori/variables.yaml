@@ -1,1 +1,16 @@
-{}
+shiori.admin_password:
+  required: true
+  type: string
+  description: The password of Shiori's owner account, which `configure-shiori.yaml` sets in place of the default `gopher` on a fresh install
+shiori.admin_username:
+  required: true
+  type: string
+  description: The username of Shiori's owner account, which `configure-shiori.yaml` renames the default `shiori` account to on a fresh install
+shiori.database_password:
+  required: true
+  type: string
+  description: The Postgres database password, e.g. from `openssl rand -hex 24`
+shiori.secret_key:
+  required: true
+  type: string
+  description: The key Shiori signs its login sessions with, so they survive restarts; any string, e.g. from `openssl rand -hex 32`

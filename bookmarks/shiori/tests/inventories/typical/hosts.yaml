@@ -1,1 +1,8 @@
-# The usual setup: Shiori's manifests only use the cluster's internal domain, from the base inventory
+# The usual setup: the owner login, the database password, the session key, and the cluster's internal domain from the base inventory
+all:
+  vars:
+    shiori:
+      admin_password: test-admin-password
+      admin_username: test-admin
+      database_password: test-database-password
+      secret_key: test-secret-key

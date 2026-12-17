@@ -1,0 +1,10 @@
+cnpg:
+  main:
+    password: {{ shiori.database_password }}
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          env:
+            SHIORI_HTTP_SECRET_KEY: {{ shiori.secret_key }}
