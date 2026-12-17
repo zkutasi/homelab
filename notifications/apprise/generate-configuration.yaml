@@ -76,7 +76,7 @@
 - name: Load in the generated configuration file
   hosts: localhost
   tasks:
-    # A fresh install has no configuration under the key yet: Apprise answers 204, which Envoy turns into a 502
+    # A fresh install has no configuration under the key yet, which Apprise answers with 204
     - name: Read the stored configuration
       ansible.builtin.include_role:
         name: rest-api
@@ -87,7 +87,7 @@
         rest_api_endpoint: "/get/{{ apprise.target_key }}"
         rest_api_method: "POST"
         rest_api_run_in_check_mode: true
-        rest_api_status_codes: [200, 204, 502]
+        rest_api_status_codes: [200, 204]
     - name: Upload the configuration when it differs from the stored one
       when: apprise_stored_config.content | default('') != lookup('file', 'app-values-private.yaml')
       ansible.builtin.include_role:
