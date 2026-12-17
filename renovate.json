@@ -198,6 +198,8 @@
     "enabled": true
   },
 
+  "prConcurrentLimit": 0,
+
   "prHourlyLimit": 10,
 
   "schedule": ["before 6am on monday"]
