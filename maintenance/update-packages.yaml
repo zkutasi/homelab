@@ -3,3 +3,37 @@
   become: true
   roles:
     - package-update
+
+# A Docker upgrade restarts the daemon; with live-restore the containers keep running, but those that mount the Docker
+# socket keep the old, dead one
+- name: Reconnect the containers that mount the Docker socket
+  hosts: docker:&linux-selfmanaged:!kubernetes
+  become: true
+  tasks:
+    - name: Read when the daemon created its socket
+      ansible.builtin.stat:
+        path: /var/run/docker.sock
+        get_checksum: false
+      register: docker_socket
+    - name: List the running containers that mount the Docker socket
+      community.docker.docker_host_info:
+        containers: true
+        containers_filters:
+          volume: /var/run/docker.sock
+      register: docker_socket_users
+    - name: Read when they started
+      community.docker.docker_container_info:
+        name: "{{ item.Id }}"
+      loop: "{{ docker_socket_users.containers }}"
+      loop_control:
+        label: "{{ item.Names | first }}"
+      register: docker_socket_user_info
+    - name: Restart the ones that started before the socket, so they get the new one
+      community.docker.docker_container:
+        name: "{{ item.Name }}"
+        state: started
+        restart: true
+      loop: "{{ docker_socket_user_info.results | map(attribute='container')
+                | selectattr('State.StartedAt', '<', '%Y-%m-%dT%H:%M:%S' | strftime(docker_socket.stat.mtime, utc=true)) }}"
+      loop_control:
+        label: "{{ item.Name }}"
