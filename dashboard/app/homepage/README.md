@@ -46,10 +46,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |ups.vendorid||M|The UPS Vendor ID. Use nut-scanner to discover the value required.|
     |ups.productid||M|The UPS Product ID. Use nut-scanner to discover the value required.|
     |ups.desc||M|The UPS description|
-    |emby.admin_username|all|O|Emby's admin user (made on its first-run wizard). With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API. If not set, the Emby widget is not shown; with it, the configure playbook creates or reuses Emby's `Homepage` API key for the widget|
+    |emby.admin_username|all|O|Emby's admin user, created by `configure-emby.yaml` with the first-run wizard on a fresh install; if not set, the wizard is left to the web UI. With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API. If not set, the Emby widget is not shown; with it, the configure playbook creates or reuses Emby's `Homepage` API key for the widget|
     |emby.admin_password|all|O|The password of Emby's admin user. Not set for a passwordless admin, which Emby lets log in from the local network. Not set for a passwordless admin|
-    |jellyfin.admin_username|all|O|Jellyfin's admin user (made on its first-run wizard). With it and its password, the deploys of Jellyfin's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Jellyfin's API. With it, the configure playbook creates or reuses Jellyfin's `Homepage` API key for the widget|
-    |jellyfin.admin_password|all|O|The password of Jellyfin's admin user. If not set, the consumers leave Jellyfin out. If not set, the Jellyfin widget is not shown|
+    |jellyfin.admin_username|all|O|Jellyfin's admin user, created by `configure-jellyfin.yaml` with the first-run wizard on a fresh install. With it and its password, the deploys of Jellyfin's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Jellyfin's API. With it, the configure playbook creates or reuses Jellyfin's `Homepage` API key for the widget|
+    |jellyfin.admin_password|all|O|The password of Jellyfin's admin user. If not set, the first-run wizard is left to the web UI and the consumers leave Jellyfin out. If not set, the Jellyfin widget is not shown|
 
 ### Deploy the app
 

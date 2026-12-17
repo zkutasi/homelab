@@ -1,6 +1,10 @@
 app:
   api_logging: true
 
+auth:
+  username: "{{ autopulse.username }}"
+  password: "{{ autopulse.password }}"
+
 targets:
 {% if plex.token is defined %}
   my_plex:
