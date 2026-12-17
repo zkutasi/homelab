@@ -38,7 +38,7 @@ Kubespray requires an inventory to identify what to do with the Nodes, which rol
 3. Edit the inventory file itself... I used a YAML format instead of INI
    1. Also edit the settings if needed. These are my changes:
 
-    | File | Setting | Comment |
+    |File|Setting|Comment|
     |------|---------|---------|
     |group_vars/all/all.yml|ntp_enabled: true||
     |group_vars/all/all.yml|upstream_dns_servers: ...|The Pi-holes, so CoreDNS and NodeLocalDNS forward every other name to them directly, not to the nodes' own resolver list|

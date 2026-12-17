@@ -52,7 +52,7 @@ They consist of:
 These are fundamental or general tools I built my infrastructure on or use it across the whole homelab.
 
 | Logo | Name | Description |
-|------|------|-------------|
+| ---- | ---- | ----------- |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/docker.svg" alt="Docker"> | [Docker](https://www.docker.com/) | Docker is an open platform for developing, shipping, and running applications. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/proxmox.svg" alt="Proxmox"> | [Proxmox](https://www.proxmox.com) | Proxmox Virtual Environment is a complete open-source platform for enterprise virtualization. With the built-in web interface you can easily manage VMs and containers, software-defined storage and networking, high-availability clustering, and multiple out-of-the-box tools using a single solution. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/ubuntu.svg" alt="Ubuntu Server"> | [Ubuntu Server](https://ubuntu.com/server) | Base OS for anything requiring one |
@@ -62,7 +62,7 @@ These are fundamental or general tools I built my infrastructure on or use it ac
 Automating the setup of the hosts and apps, keeping the versions up-to-date and reconciling what is deployed.
 
 | Logo | Name | Description |
-|------|------|-------------|
+| ---- | ---- | ----------- |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/ansible.svg" alt="Ansible"> | [Ansible](https://www.ansible.com) | Ansible is a radically simple IT automation platform that makes your applications and systems easier to deploy and maintain. Automate everything from code deployment to network configuration to cloud management, in a language that approaches plain English, using SSH, with no agents to install on remote systems. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/hashicorp-terraform.svg" alt="Terraform"> | [Terraform](https://developer.hashicorp.com/terraform) | Terraform enables you to safely and predictably create, change, and improve infrastructure. It is a source-available tool that codifies APIs into declarative configuration files that can be shared amongst team members, treated as code, edited, reviewed, and versioned. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/renovate.svg" alt="Renovate"> | [Renovate](https://www.mend.io/renovate/) | Cross-platform Dependency Automation by Mend.io |
@@ -72,16 +72,16 @@ Automating the setup of the hosts and apps, keeping the versions up-to-date and 
 #### Networking stack
 
 | Logo | Name | Description |
-|------|------|-------------|
+| ---- | ---- | ----------- |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/pi-hole.svg" alt="Pi-hole"> | [Pi-hole](https://pi-hole.net/) | A black hole for Internet advertisements |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/unbound.svg" alt="Unbound"> | [Unbound](https://www.nlnetlabs.nl/projects/unbound/about/) | Used with Pi-hole, to bypass public DNS Servers |
-|| [Nebula-sync](https://github.com/lovelaze/nebula-sync) | Synchronize configuration of multiple Pi-hole v6.x instances. |
+| | [Nebula-sync](https://github.com/lovelaze/nebula-sync) | Synchronize configuration of multiple Pi-hole v6.x instances. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/caddy.svg" alt="Caddy"> | [Caddy](https://github.com/caddyserver/caddy) | Fast and extensible multi-platform HTTP/1-2-3 web server with automatic HTTPS |
 
 #### Backups stack
 
 | Logo | Name | Description |
-|------|------|-------------|
+| ---- | ---- | ----------- |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/borgmatic.svg" alt="Borgmatic"> | [Borgmatic](https://torsion.org/borgmatic/) | Simple, configuration-driven backup software for servers and workstations |
 | <img width="32" src="https://media.sys.truenas.net/apps/borgwarehouse/icons/icon.svg" alt="Borgwarehouse"> | [Borgwarehouse](https://borgwarehouse.com/) | A fast and modern WebUI for a BorgBackup's central repository server. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/kopia.svg" alt="Kopia"> | [Kopia](https://kopia.io/) | Cross-platform backup tool for Windows, macOS & Linux with fast, incremental backups, client-side end-to-end encryption, compression and data deduplication. CLI and GUI included. |
@@ -92,7 +92,7 @@ Automating the setup of the hosts and apps, keeping the versions up-to-date and 
 #### Kubernetes infrastructure stack
 
 | Logo | Name | Description |
-|------|------|-------------|
+| ---- | ---- | ----------- |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/kubernetes.svg" alt="Kubernetes"> | [Kubernetes](https://kubernetes.io/) | Orchestrate containerized applications |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/helm.svg" alt="Helm"> | [Helm](https://helm.sh/) | A package manager for Kubernetes |
 | <img width="32" src="https://raw.githubusercontent.com/rook/artwork/master/logo/blue.svg" alt="Rook Ceph"> | [Rook Ceph](https://rook.io) | Storage Orchestration for Kubernetes |
@@ -108,7 +108,7 @@ Automating the setup of the hosts and apps, keeping the versions up-to-date and 
 Manage my Movies, Music, Books, Photos and all media files.
 
 | Logo | Name | Description |
-|------|------|-------------|
+| ---- | ---- | ----------- |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/openmediavault.svg" alt="OMV"> | [OpenMediaVault](https://www.openmediavault.org/) | openmediavault is the next generation network attached storage (NAS) solution based on Debian Linux. It contains services like SSH, (S)FTP, SMB/CIFS, DAAP media server, RSync, Kubernetes and many more ready to use. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/emby.svg" alt="Emby"> | [Emby](https://emby.media/) | Bringing all of your home videos, music, and photos together into one place has never been easier. Your personal Emby Server automatically converts and streams your media on-the-fly to play on any device. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/kodi.svg" alt="Kodi"> | [Kodi](https://kodi.tv/) | Kodi is an award-winning free and open source home theater/media center software and entertainment hub for digital media. With its beautiful interface and powerful skinning engine, it's available for Android, BSD, Linux, macOS, iOS, tvOS and Windows. |
@@ -126,7 +126,7 @@ Manage my Movies, Music, Books, Photos and all media files.
 #### Monitoring stack
 
 | Logo | Name | Description |
-|------|------|-------------|
+| ---- | ---- | ----------- |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/grafana-alloy.svg" alt="Alloy"> | [Alloy](https://grafana.com/docs/alloy/latest/) | Grafana Alloy combines the strengths of the leading collectors into one place. Whether observing applications, infrastructure, or both, Grafana Alloy can collect, process, and export telemetry signals to scale and future-proof your observability approach. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/prometheus.svg" alt="Prometheus"> | [Prometheus](https://prometheus.io) | The Prometheus monitoring system and time series database. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/loki.svg" alt="Loki"> | [Loki](https://grafana.com/oss/loki/) | Loki is a horizontally scalable, highly available, multi-tenant log aggregation system inspired by Prometheus. It is designed to be very cost effective and easy to operate. It does not index the contents of the logs, but rather a set of labels for each log stream. |
@@ -141,7 +141,7 @@ Manage my Movies, Music, Books, Photos and all media files.
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/speedtest-tracker.svg" alt="Speedtest tracker"> | [Speedtest tracker](https://github.com/alexjustesen/speedtest-tracker) | Speedtest Tracker is a self-hosted application that monitors the performance and uptime of your internet connection. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/smokeping.png" alt="SmokePing"> | [SmokePing](https://oss.oetiker.ch/smokeping/) | SmokePing is a deluxe latency measurement tool. It can measure, store and display latency, latency distribution and packet loss. SmokePing uses RRDtool to maintain a longterm data-store and to draw pretty graphs, giving up to the minute information on the state of each network connection. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/yadnsb.svg" alt="YaDNSb"> | [YaDNSb](https://github.com/butialabs/yadnsb) | A DNS performance testing IPv4, IPv6, DNS over HTTPS (DoH), DNS over TLS (DoT), and DNS over QUIC (DoQ). |
-|| [Arpwatch](https://www.kali.org/tools/arpwatch/) | Arpwatch maintains a database of Ethernet MAC addresses seen on the network, with their associated IP pairs. Alerts the system administrator via e-mail if any change happens, such as new station/activity, flip-flops, changed and reused old addresses. |
+| | [Arpwatch](https://www.kali.org/tools/arpwatch/) | Arpwatch maintains a database of Ethernet MAC addresses seen on the network, with their associated IP pairs. Alerts the system administrator via e-mail if any change happens, such as new station/activity, flip-flops, changed and reused old addresses. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/netalertx.svg" alt="NetAlertX"> | [NetAlertX](https://netalertx.com/) | Centralized network visibility and continuous asset discovery. Monitor devices, detect change, and stay aware across distributed networks. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/glances.svg" alt="Glances"> | [Glances](https://github.com/nicolargo/glances) | Glances an Eye on your system. A top/htop alternative for GNU/Linux, BSD, macOS and Windows operating systems. |
 
@@ -150,12 +150,12 @@ Manage my Movies, Music, Books, Photos and all media files.
 Everything goes through Apprise and fan out into the push services. Every notification/email worth it becomes a push event. Or an Alert in Prometheus/Alertmanager.
 
 | Logo | Name | Description |
-|------|------|-------------|
+| ---- | ---- | ----------- |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/apprise.svg" alt="Apprise"> | [Apprise](https://appriseit.com/) | Push Notifications that work with just about every platform! |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/pushover.svg" alt="Pushover"> | [Pushover](https://pushover.net/) | Pushover makes it easy to get real-time notifications on your Android, iPhone, iPad, and Desktop (Android Wear and Apple Watch, too!) |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/ntfy.svg" alt="Ntfy"> | [Ntfy](https://ntfy.sh/) | Send push notifications to your phone or desktop using PUT/POST |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/gotify.svg" alt="Gotify"> | [Gotify](https://gotify.net/) | A simple server for sending and receiving messages in real-time per WebSocket. (Includes a sleek web-ui) |
-|| [Mailrise](https://mailrise.xyz/) | An SMTP gateway for Apprise notifications. |
+| | [Mailrise](https://mailrise.xyz/) | An SMTP gateway for Apprise notifications. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/alertmanager.png" alt="AlertManager"> | [Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/) | Handles alerts sent by client applications such as the Prometheus server. It takes care of deduplicating, grouping, and routing them to the correct receiver integration such as email, PagerDuty, or OpsGenie. It also takes care of silencing and inhibition of alerts. |
 
 #### Management stack
@@ -163,7 +163,7 @@ Everything goes through Apprise and fan out into the push services. Every notifi
 These are services that allow me to manage certain aspects of the infrastructure, being containers, remote desktop, SSH, network or any hardware, like a UPS.
 
 | Logo | Name | Description |
-|------|------|-------------|
+| ---- | ---- | ----------- |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/dockhand.png" alt="Dockhand"> | [DockHand](https://dockhand.pro) | Docker management you will like. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/portainer.svg" alt="Portainer"> | [Portainer](https://www.portainer.io/) | Making Docker and Kubernetes management easy. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/rustdesk.svg" alt="RustDesk"> | [RustDesk](https://rustdesk.com/) | An open-source remote desktop application designed for self-hosting, as an alternative to TeamViewer. |
@@ -174,17 +174,17 @@ These are services that allow me to manage certain aspects of the infrastructure
 Protecting the hosts, scanning for vulnerabilities, and keeping secrets and passwords safe.
 
 | Logo | Name | Description |
-|------|------|-------------|
+| ---- | ---- | ----------- |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/wazuh.svg" alt="Wazuh"> | [Wazuh](https://wazuh.com/) | The Open Source Security Platform. Unified XDR and SIEM protection for endpoints and cloud workloads. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/openvas.svg" alt="OpenVAS"> | [OpenVAS](https://www.openvas.org/) | A full-featured vulnerability scanner. Its capabilities include unauthenticated and authenticated testing, various high-level and low-level internet and industrial protocols, performance tuning for large-scale scans and a powerful internal programming language to implement any type of vulnerability test. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/fail2ban.png" alt="Fail2Ban"> | [Fail2Ban](https://github.com/fail2ban/fail2ban) | Daemon to ban hosts that cause multiple authentication errors |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/vaultwarden.svg" alt="Vaultwarden"> | [Vaultwarden](https://github.com/dani-garcia/vaultwarden) | Unofficial Bitwarden compatible server written in Rust, formerly known as bitwarden_rs |
-|| [SOPS](https://getsops.io/) & [age](https://github.com/FiloSottile/age) | Encrypting secrets so they can still be committed and version-controlled in git |
+| | [SOPS](https://getsops.io/) & [age](https://github.com/FiloSottile/age) | Encrypting secrets so they can still be committed and version-controlled in git |
 
 #### Others
 
 | Logo | Name | Description |
-|------|------|-------------|
+| ---- | ---- | ----------- |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/homepage.svg" alt="Homepage"> | [Homepage](https://gethomepage.dev/) | A highly customizable homepage (or startpage / application dashboard) with Docker and service API integrations. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/glance.svg" alt="Glance"> | [Glance](https://github.com/glanceapp/glance) | A self-hosted dashboard that puts all your feeds in one place |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/wygiwyh.svg" alt="WYGIWYH"> | [WYGIWYH](https://github.com/eitchtee/WYGIWYH) | A simple but powerful self-hosted finance tracker |

@@ -96,11 +96,11 @@ repos:
     hooks:
       - id: codespell
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.18.1
+    rev: v0.24.2
     hooks:
       - id: markdownlint-cli2-docker
         # The image follows rev; without a tag, pre-commit would run whatever :latest is local
-        entry: davidanson/markdownlint-cli2:v0.18.1
+        entry: davidanson/markdownlint-cli2:v0.24.2
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.28.0
     hooks:
