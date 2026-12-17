@@ -1,7 +1,5 @@
 - name: Authenticate to qbittorrent web UI
-  hosts:
-    - openmediavault
-    - synology216
+  hosts: torrent
   roles:
     - rest-api
   vars:
@@ -15,57 +13,42 @@
     rest_api_data:
       username: "{{ qbittorrent.username }}"
       password: "{{ qbittorrent.password }}"
-- name: Let the container's own healthcheck call the API without logging in
-  hosts:
-    - openmediavault
-    - synology216
-  roles:
-    - rest-api
+- name: Set the preferences that differ from qBittorrent's current ones
+  hosts: torrent
+  tasks:
+    - name: Read the current preferences
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: qbittorrent_current_preferences
+        rest_api_endpoint: "/api/v2/app/preferences"
+    - name: Send only the preferences that differ
+      when: qbittorrent_preferences_changed | length > 0
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_endpoint: "/api/v2/app/setPreferences"
+        rest_api_method: "POST"
+        rest_api_data: "json={{ qbittorrent_preferences_changed | to_json }}"
   vars:
     rest_api_url: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
-    rest_api_endpoint: "/api/v2/app/setPreferences"
-    rest_api_method: "POST"
-    rest_api_headers:
-      Cookie: "{{ qbittorrent_login.cookies_string }}"
-      Referer: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
-    rest_api_data: 'json={"bypass_local_auth": true}'
-- name: Set completion script for torrent completion
-  hosts:
-    - openmediavault
-    - synology216
-  roles:
-    - rest-api
-  vars:
-    rest_api_url: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
-    rest_api_endpoint: "/api/v2/app/setPreferences"
-    rest_api_method: "POST"
     rest_api_headers:
       Cookie: "{{ qbittorrent_login.cookies_string }}"
       Referer: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
     qbittorrent_preferences:
+      # Lets the container's own healthcheck call the API without logging in
+      bypass_local_auth: true
+      # Runs the completion script when a torrent completes
       autorun_enabled: true
       autorun_program: >-
         /bin/bash {{ ansible_user_dir }}/torrent_completed.sh
         "%N" "%L" "%G" "%F" "%R" "%D" "%C" "%Z" "%T" "%I" "%J" "%K"
-    rest_api_data: "json={{ qbittorrent_preferences | to_json }}"
-- name: Limit the tracker announces, as every announce takes one of the carrier's NAT sessions
-  hosts:
-    - openmediavault
-    - synology216
-  roles:
-    - rest-api
-  vars:
-    rest_api_url: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
-    rest_api_endpoint: "/api/v2/app/setPreferences"
-    rest_api_method: "POST"
-    rest_api_headers:
-      Cookie: "{{ qbittorrent_login.cookies_string }}"
-      Referer: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
-    qbittorrent_preferences:
+      # Limits the tracker announces, as every announce takes one of the carrier's NAT sessions
       queueing_enabled: true
       max_active_uploads: "{{ qbittorrent.max_active_torrents | default(500) | int }}"
       max_active_torrents: "{{ qbittorrent.max_active_torrents | default(500) | int }}"
       dont_count_slow_torrents: false
       max_concurrent_http_announces: 50
       stop_tracker_timeout: 0
-    rest_api_data: "json={{ qbittorrent_preferences | to_json }}"
+    qbittorrent_preferences_changed: "{{ qbittorrent_preferences | dict2items
+      | difference(qbittorrent_current_preferences.json | dict2items) | items2dict }}"
