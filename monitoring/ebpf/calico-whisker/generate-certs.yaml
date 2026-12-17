@@ -29,41 +29,42 @@
         path: "{{ cert_dir }}"
         state: directory
         mode: "0755"
+      register: cert_dir_state
     - name: Generate private keys
       community.crypto.openssl_privatekey:
         path: "{{ cert_dir }}/{{ item.name }}.key"
         size: "{{ key_size }}"
         type: RSA
+        mode: "0600"
       loop: "{{ services }}"
+      when: not (ansible_check_mode and cert_dir_state is changed)
+      register: private_keys
     - name: Generate CSRs
-      community.crypto.openssl_csr:
-        path: "{{ cert_dir }}/{{ item.name }}.csr"
-        privatekey_path: "{{ cert_dir }}/{{ item.name }}.key"
-        common_name: "{{ item.cn }}"
-        subject_alt_name: "{{ item.san }}"
+      community.crypto.openssl_csr_pipe:
+        privatekey_path: "{{ cert_dir }}/{{ item.item.name }}.key"
+        common_name: "{{ item.item.cn }}"
+        subject_alt_name: "{{ item.item.san }}"
         key_usage:
           - digitalSignature
           - keyEncipherment
         extended_key_usage:
           - serverAuth
           - clientAuth
-      loop: "{{ services }}"
+      loop: "{{ private_keys.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when: not (ansible_check_mode and (item is changed or item is skipped))
+      register: csrs
+      changed_when: false
     - name: Sign certificates with Kubernetes CA
       community.crypto.x509_certificate:
-        path: "{{ cert_dir }}/{{ item.name }}.crt"
-        csr_path: "{{ cert_dir }}/{{ item.name }}.csr"
+        path: "{{ cert_dir }}/{{ item.item.item.name }}.crt"
+        csr_content: "{{ item.csr }}"
         provider: ownca
         ownca_path: "{{ ca_cert }}"
         ownca_privatekey_path: "{{ ca_key }}"
         ownca_not_after: "+{{ cert_validity_days }}d"
-      loop: "{{ services }}"
-    - name: Set secure permissions on private keys
-      ansible.builtin.file:
-        path: "{{ cert_dir }}/{{ item.name }}.key"
-        mode: "0600"
-      loop: "{{ services }}"
-    - name: Clean up CSRs
-      ansible.builtin.file:
-        path: "{{ cert_dir }}/{{ item.name }}.csr"
-        state: absent
-      loop: "{{ services }}"
+      loop: "{{ csrs.results }}"
+      loop_control:
+        label: "{{ item.item.item.name }}"
+      when: item is not skipped
