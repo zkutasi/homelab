@@ -42,7 +42,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |urbackup.port_server_internet_clients|all|M|The host port of the UrBackup server for internet clients|
     |urbackup.password|all|M|The password of that UrBackup Server user|
     |urbackup.username|all|M|A UrBackup Server web UI username|
-    |urbackup.authkey|host|M|This is the client auth-key the server expects in case of manual internet-client setup. This is a unique key per client and can be acquired by trying to add a named client on the UI, then on the next page where the client download links are, copy the generated new key and set it in the inventory.|
+    |urbackup.authkey|host|M|The client's auth key on the UrBackup server, unique per client and chosen by you: 10 letters and digits, e.g. from `openssl rand -hex 5`. `configure-urbackup-clients.yaml` registers the client on the server with it|
     |urbackup.docker_ipv6_ipam_subnet_client|host|O|An IPv6 subnet ending in `::` for the UrBackup client docker network (e.g. `fd00:12::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
     |urbackup.docker_ipv6_ipam_subnet_server|host|O|The same, for the UrBackup server docker network|
 
@@ -54,17 +54,18 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Deploy the clients
 
-1. Generate an auth-key for each client
-    1. On the UrBackup Server UI, click on the "+ Add new client" button
-    2. Internet/active client --> Set a name of the client
-    3. Upon clicking "Add client", note the auth-key at the top of the page
-    4. Edit the inventory and add this auth-key and also make sure that the given ID equals to the name of the client
+1. Choose an auth key for each client and set it as the host's `urbackup.authkey` (see the table above)
+2. Register the clients on the server: this adds the missing ones, named by their `id`, and sets each one's auth key from the inventory
 
-2. Deploy UrBackup client on each backup client host
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook backups/urbackup/server/configure-urbackup-clients.yaml --no-check
+    ```
 
-```bash
-./common-ansible-run-playbook.sh --playbook backups/urbackup/client/deploy-urbackup-client.yaml --no-check
-```
+3. Deploy UrBackup client on each backup client host
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook backups/urbackup/client/deploy-urbackup-client.yaml --no-check
+    ```
 
 ### Manual client setup
 
@@ -88,7 +89,7 @@ This solution seems entirely UI based, which makes it very simple to handle.
 
 ## Notable comments
 
-- Make sure the client has a unique auth key set and known by the server, mapped to the client identifier. To do this, first on the UI, Add a new client, make it internet/active client, write the name as the identifier of the host
+- `configure-urbackup-clients.yaml` logs in to the web API the way the web UI does (a salted, PBKDF2-strengthened password hash, computed by the filter plugin next to it). When it saves a client's auth key, it sends all the client's other settings back unchanged, as UrBackup's own Python API wrapper does
 - If you ever need to migrate the server's backup-folder, here is what I have used, between two Synology devices:
 
     ```bash

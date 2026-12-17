@@ -40,7 +40,7 @@ urbackup.authkey:
   required: true
   level: host
   type: string
-  description: This is the client auth-key the server expects in case of manual internet-client setup. This is a unique key per client and can be acquired by trying to add a named client on the UI, then on the next page where the client download links are, copy the generated new key and set it in the inventory.
+  description: 'The client''s auth key on the UrBackup server, unique per client and chosen by you: 10 letters and digits, e.g. from `openssl rand -hex 5`. `configure-urbackup-clients.yaml` registers the client on the server with it'
 urbackup.docker_ipv6_ipam_subnet_client:
   required: false
   level: host

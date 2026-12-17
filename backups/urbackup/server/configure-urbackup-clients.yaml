@@ -1,0 +1,94 @@
+- name: Register every backup client on the UrBackup server, with its auth key from the inventory
+  hosts: backupserver
+  gather_facts: false
+  vars:
+    urbackup_api: "http://{{ ansible_host }}:{{ urbackup.port_server_http }}/x"
+    # The client name each client deploy sets (URBACKUP_CLIENT_NAME), with its auth key
+    urbackup_clients: >-
+      {{ dict(groups['backupclient'] | map('extract', hostvars, 'id')
+              | zip(groups['backupclient'] | map('extract', hostvars, ['urbackup', 'authkey']))) }}
+  tasks:
+    - name: Start a session
+      ansible.builtin.uri:
+        url: "{{ urbackup_api }}?a=salt"
+        method: POST
+        body_format: form-urlencoded
+        body:
+          username: "{{ urbackup.username }}"
+      register: urbackup_salt
+      check_mode: false
+    - name: Log in
+      ansible.builtin.uri:
+        url: "{{ urbackup_api }}?a=login"
+        method: POST
+        body_format: form-urlencoded
+        body:
+          ses: "{{ urbackup_salt.json.ses }}"
+          username: "{{ urbackup.username }}"
+          password: >-
+            {{ urbackup.password | urbackup_login_hash(urbackup_salt.json.salt, urbackup_salt.json.rnd,
+                                                       urbackup_salt.json.pbkdf2_rounds | default(0)) }}
+      register: urbackup_login
+      failed_when: not urbackup_login.json.success | default(false)
+      check_mode: false
+      no_log: true
+    - name: List the clients the server knows
+      ansible.builtin.uri:
+        url: "{{ urbackup_api }}?a=status"
+        method: POST
+        body_format: form-urlencoded
+        body:
+          ses: "{{ urbackup_salt.json.ses }}"
+      register: urbackup_status
+      check_mode: false
+    - name: Add the missing clients
+      ansible.builtin.uri:
+        url: "{{ urbackup_api }}?a=add_client"
+        method: POST
+        body_format: form-urlencoded
+        body:
+          ses: "{{ urbackup_salt.json.ses }}"
+          clientname: "{{ item }}"
+      loop: "{{ urbackup_clients.keys() | difference(urbackup_status.json.status | map(attribute='name')) }}"
+      changed_when: true
+      no_log: true
+    - name: List the clients again, with the added ones
+      ansible.builtin.uri:
+        url: "{{ urbackup_api }}?a=status"
+        method: POST
+        body_format: form-urlencoded
+        body:
+          ses: "{{ urbackup_salt.json.ses }}"
+      register: urbackup_status
+      check_mode: false
+    - name: Read the clients' settings
+      ansible.builtin.uri:
+        url: "{{ urbackup_api }}?a=settings"
+        method: POST
+        body_format: form-urlencoded
+        body:
+          ses: "{{ urbackup_salt.json.ses }}"
+          sa: clientsettings
+          t_clientid: "{{ item.id }}"
+      loop: "{{ urbackup_status.json.status | selectattr('name', 'in', urbackup_clients) }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: urbackup_settings
+      check_mode: false
+      no_log: true
+    # The save gets all the client's other settings back unchanged, as UrBackup's own Python API wrapper sends them
+    - name: Set the auth key of the clients whose key differs from the inventory
+      ansible.builtin.uri:
+        url: "{{ urbackup_api }}?a=settings"
+        method: POST
+        body_format: form-urlencoded
+        body: >-
+          {{ item.json.settings | urbackup_settings_form
+             | combine({'ses': urbackup_salt.json.ses, 'sa': 'clientsettings_save', 'overwrite': 'true',
+                        't_clientid': item.item.id, 'internet_authkey': urbackup_clients[item.item.name]}) }}
+      loop: "{{ urbackup_settings.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when: item.json.settings.internet_authkey.value != urbackup_clients[item.item.name]
+      changed_when: true
+      no_log: true
