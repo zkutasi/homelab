@@ -42,4 +42,30 @@
     rest_api_headers:
       Cookie: "{{ qbittorrent_login.cookies_string }}"
       Referer: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
-    rest_api_data: 'json={"autorun_enabled": true, "autorun_program": "/bin/bash {{ ansible_user_dir }}/torrent_completed.sh \"%N\" \"%L\" \"%G\" \"%F\" \"%R\" \"%D\" \"%C\" \"%Z\" \"%T\" \"%I\" \"%J\" \"%K\""}'
+    qbittorrent_preferences:
+      autorun_enabled: true
+      autorun_program: >-
+        /bin/bash {{ ansible_user_dir }}/torrent_completed.sh
+        "%N" "%L" "%G" "%F" "%R" "%D" "%C" "%Z" "%T" "%I" "%J" "%K"
+    rest_api_data: "json={{ qbittorrent_preferences | to_json }}"
+- name: Limit the tracker announces, as every announce takes one of the carrier's NAT sessions
+  hosts:
+    - openmediavault
+    - synology216
+  roles:
+    - rest-api
+  vars:
+    rest_api_url: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
+    rest_api_endpoint: "/api/v2/app/setPreferences"
+    rest_api_method: "POST"
+    rest_api_headers:
+      Cookie: "{{ qbittorrent_login.cookies_string }}"
+      Referer: "http://{{ ansible_host }}:{{ qbittorrent.port }}"
+    qbittorrent_preferences:
+      queueing_enabled: true
+      max_active_uploads: "{{ qbittorrent.max_active_torrents | default(500) | int }}"
+      max_active_torrents: "{{ qbittorrent.max_active_torrents | default(500) | int }}"
+      dont_count_slow_torrents: false
+      max_concurrent_http_announces: 50
+      stop_tracker_timeout: 0
+    rest_api_data: "json={{ qbittorrent_preferences | to_json }}"

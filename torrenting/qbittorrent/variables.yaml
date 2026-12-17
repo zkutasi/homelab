@@ -32,3 +32,8 @@ qbittorrent.docker_ipv6_ipam_subnet:
   type: string
   example: fd00:13::/64
   description: An IPv6 subnet ending in `::` for the qBittorrent docker network (e.g. `fd00:13::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only
+qbittorrent.max_active_torrents:
+  required: false
+  level: host
+  type: int
+  description: How many torrents may be active, and so announce to their trackers, at a time; the rest wait in the queue. Default is 500

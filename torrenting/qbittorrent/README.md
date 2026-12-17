@@ -31,6 +31,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |qbittorrent.extra_mounts.from||M|The folder on the host|
     |qbittorrent.extra_mounts.to||M|Where the folder appears inside the container|
     |qbittorrent.docker_ipv6_ipam_subnet|host|O|An IPv6 subnet ending in `::` for the qBittorrent docker network (e.g. `fd00:13::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
+    |qbittorrent.max_active_torrents|host|O|How many torrents may be active, and so announce to their trackers, at a time; the rest wait in the queue. Default is 500|
 
 ### Deploy the app
 
@@ -51,6 +52,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 This does the following:
 
 - Sets a completion-script that runs every time a torrent Completes.
+- Limits the tracker announces: only `qbittorrent.max_active_torrents` torrents are active and announce, the others wait in the queue; slow (stalled) torrents count towards the limit, at most 50 announces run at the same time, and the stopped announce at shutdown is skipped.
 - Turns on "Bypass authentication for clients on localhost", so the container's healthcheck can call the API: it stays unhealthy until this has run. Only requests from inside the container skip the login; other containers and the published port still log in.
 
 ## Metrics, Alerts, Notifications
@@ -58,6 +60,8 @@ This does the following:
 ## Commands
 
 ## Notable comments
+
+- Every tracker announce is a new connection, and the uplink's carrier-grade NAT keeps a session for each for minutes: with thousands of seeding torrents announcing, the carrier ran out of sessions and rejected new IPv4 connections for the whole LAN. Hence the active-torrent limit, with `dont_count_slow_torrents` off (otherwise idle seeds bypass it), `max_concurrent_http_announces` 50 (libtorrent's default) and `stop_tracker_timeout` 0 (no burst of stopped announces at shutdown). A queued torrent doesn't announce, so the tracker doesn't list it and its leechers can't connect; qBittorrent only learns about them from scrapes, at most one queued torrent every 5 minutes, and then swaps the torrents that need seeding most into the active set.
 
 There are various other cool projects to help manage things in a different way:
 
