@@ -18,6 +18,7 @@
           - "{{ playbook_dir }}/check-mode-calls.yml"
       delegate_to: localhost
       changed_when: false
+      register: check_run
     - name: Read the request log
       ansible.builtin.slurp:
         src: /srv/mock/requests.log
@@ -27,4 +28,9 @@
         that: (requests.content | b64decode).splitlines() | map('split') | map('first') | list == ['GET', 'POST']
           and 'login-case' in requests.content | b64decode
         fail_msg: "{{ requests.content | b64decode }}"
+        quiet: true
+    - name: Check the skipped write is reported as a change, the read and the login are not
+      ansible.builtin.assert:
+        that: check_run.stdout is search('changed=1 ')
+        fail_msg: "{{ check_run.stdout }}"
         quiet: true

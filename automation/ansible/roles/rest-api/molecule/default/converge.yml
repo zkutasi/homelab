@@ -13,11 +13,18 @@
         that: mock_data.json['items'] == [1, 2]
         quiet: true
 
+# Callers only write what the App lacks, so the writes are guarded by what the mock already received
 - name: Case a JSON POST with a header
   hosts: all
   gather_facts: false
+  pre_tasks:
+    - name: Read what the API received
+      ansible.builtin.slurp:
+        src: /srv/mock/requests.log
+      register: requests
   roles:
     - role: rest-api
+      when: "'json-case' not in requests.content | b64decode"
       vars:
         rest_api_url: http://127.0.0.1:8080
         rest_api_endpoint: /cgi-bin/echo.sh
@@ -28,16 +35,25 @@
         rest_api_data:
           name: json-case
   post_tasks:
-    - name: Check the response arrives in the default fact
+    - name: Check the response arrives in the default fact, as a change
+      when: "'json-case' not in requests.content | b64decode"
       ansible.builtin.assert:
-        that: rest_api_response.json.method == "POST"
+        that:
+          - rest_api_response.json.method == "POST"
+          - rest_api_response is changed
         quiet: true
 
 - name: Case a form POST with the defaults
   hosts: all
   gather_facts: false
+  pre_tasks:
+    - name: Read what the API received
+      ansible.builtin.slurp:
+        src: /srv/mock/requests.log
+      register: requests
   roles:
     - role: rest-api
+      when: "'form-case' not in requests.content | b64decode"
       vars:
         rest_api_url: http://127.0.0.1:8080
         rest_api_endpoint: /cgi-bin/echo.sh

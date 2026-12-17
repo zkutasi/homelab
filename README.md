@@ -275,7 +275,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - Plays target inventory groups named after a role, never single host names; host-specific template and script folders are named after the host.
   - Combinations use host patterns, not Jinja set filters: `docker:!external`, `smart:&docker`, `dnsserver[0]`.
 - Playbooks work in check mode: read-only lookups run with `check_mode: false`, and later tasks tolerate what a skipped write would have created.
-  - The `rest-api` role runs GETs in check mode; a non-GET call that only reads or logs in (or out) sets `rest_api_run_in_check_mode: true`.
+  - The `rest-api` role runs GETs in check mode; a non-GET call that only reads or logs in (or out) sets `rest_api_run_in_check_mode: true`. Every other call is a write: it reports changed, and in check mode, which skips it, the role reports it as changed instead, so callers make a write only for what the App lacks.
 - Services are restarted through handlers on actual changes, not unconditionally.
 - An undeploy removes everything the deploy and its configure playbooks created, and can be re-run without failing.
 - A configure playbook that registers inventory items in an App (hosts, agents, records) keeps the App in sync with the inventory: it also deletes the entries it manages whose item has left the inventory.
