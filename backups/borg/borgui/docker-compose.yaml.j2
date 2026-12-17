@@ -5,6 +5,7 @@ services:
       - PUID={{ ansible_user_uid }}
       - PGID={{ ansible_user_gid }}
       - TZ={{ timezone }}
+      - INITIAL_ADMIN_PASSWORD={{ borgui.password }}
     hostname: {{ id }}-borgui
     image: {{ requested_image_version['borgui'] }}
     ports:

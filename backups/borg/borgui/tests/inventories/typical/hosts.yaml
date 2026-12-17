@@ -4,6 +4,7 @@ all:
     backup:
       backupserver_backups_folder: /mnt/backups
     borgui:
+      password: test-borgui-password
       port: 8081
 backupserver:
   hosts:

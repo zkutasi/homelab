@@ -1,11 +1,11 @@
 borgui.username:
   required: true
   type: string
-  description: The Borg UI login username
+  description: The Borg UI login username, `admin`, the only user Borg UI creates on the first start
 borgui.password:
   required: true
   type: string
-  description: The Borg UI login password (the one set after changing the default)
+  description: The password of Borg UI's `admin` user, created on the first start; the configure playbook logs in with it
 borgui.port:
   required: true
   type: int
