@@ -62,25 +62,33 @@
           Acquire::ForceIPv4 "true";
         mode: "0644"
 - name: Handle the Intel NIC bug
-  hosts:
-    - proxmox1
-    - proxmox2
-    - proxmox3
+  hosts: proxmox
   tasks:
-    - name: Create a new Service for the Intel NIC bug fix
-      ansible.builtin.template:
-        src: templates/disable-offloading.service.j2
-        dest: /etc/systemd/system/disable-offloading.service
-        mode: '0644'
-        owner: root
-        group: root
-      register: offloading_unit
-    # Check mode doesn't write the unit file, so systemd can't know a new service yet
-    - name: Start the new service
-      when: not (ansible_check_mode and offloading_unit is changed)
-      ansible.builtin.systemd_service:
-        daemon_reexec: true
-        daemon_reload: true
-        name: disable-offloading
-        state: started
-        enabled: true
+    - name: Read the main network interface's driver
+      when: network.interface is defined
+      ansible.builtin.command:
+        cmd: ethtool -i {{ network.interface }}
+      register: nic_driver
+      changed_when: false
+      check_mode: false
+    # Intel NICs on the e1000e driver hang with hardware offloading on, so a service turns it off
+    - name: Work around the e1000e NIC bug
+      when: "nic_driver.stdout is defined and nic_driver.stdout is search('^driver: e1000e$', multiline=True)"
+      block:
+        - name: Create a new Service for the Intel NIC bug fix
+          ansible.builtin.template:
+            src: templates/disable-offloading.service.j2
+            dest: /etc/systemd/system/disable-offloading.service
+            mode: '0644'
+            owner: root
+            group: root
+          register: offloading_unit
+        # Check mode doesn't write the unit file, so systemd can't know a new service yet
+        - name: Start the new service
+          when: not (ansible_check_mode and offloading_unit is changed)
+          ansible.builtin.systemd_service:
+            daemon_reexec: true
+            daemon_reload: true
+            name: disable-offloading
+            state: started
+            enabled: true
