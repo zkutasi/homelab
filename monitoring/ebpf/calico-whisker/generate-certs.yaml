@@ -1,6 +1,6 @@
 ---
 - name: Generate Goldmane + Whisker backend TLS certs using Kubernetes CA
-  hosts: k8s-controller-1
+  hosts: kubernetescontrollers[0]
   become: true
   vars:
     cert_dir: /etc/calico/certs

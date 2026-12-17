@@ -66,6 +66,7 @@ Groups by kind of host:
 |`external`|Represent machines that are fully external. Requires special handling if networking is required towards other services on other Hosts.|
 |`home`|Represent machines that are fully internal, on the home network.|
 |`kubernetes`|The kubernetes inventory if anything is required on the hosts that Kubespray cannot do itself (Kubespray has its own inventory elsewhere)|
+|`kubernetescontrollers`|The Kubernetes control-plane nodes, a subset of `kubernetes`, for what runs only there (etcd backups, the cluster CA)|
 |`linux`|All Linux hosts, separated from Windows ones|
 |`linux-selfmanaged`|All Linux hosts that are self-managed, so Linux machines except Synology for example|
 |`openmediavault`|All the OpenMediaVault NAS hosts|

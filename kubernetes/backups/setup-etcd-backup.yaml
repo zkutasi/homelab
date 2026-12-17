@@ -1,8 +1,5 @@
 - name: Configure etcd backups
-  hosts:
-    - k8s-controller-1
-    - k8s-controller-2
-    - k8s-controller-3
+  hosts: kubernetescontrollers
   vars:
     backup_dir: "{{ ansible_user_dir }}/etcd-backups"
     backup_hour: 2
