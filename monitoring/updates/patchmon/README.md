@@ -53,7 +53,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ./common-ansible-run-playbook.sh --playbook monitoring/updates/patchmon/central/configure-patchmon.yaml --no-check
     ```
 
-2. Install the agent on every `linux-selfmanaged` host except the `external` ones that lack it: the playbook creates each of them in PatchMon (or gives a host PatchMon already lists new credentials), then runs that host's installer
+2. Install the agent on every `linuxselfmanaged` host except the `external` ones that lack it: the playbook creates each of them in PatchMon (or gives a host PatchMon already lists new credentials), then runs that host's installer
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook monitoring/updates/patchmon/agents/deploy-patchmon-agent.yaml --no-check

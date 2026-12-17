@@ -1,5 +1,5 @@
 - name: Set up home DNS domain
-  hosts: linux-selfmanaged:!dnsserver:!external:!proxmox:!kubernetes
+  hosts: linuxselfmanaged:!dnsserver:!external:!proxmox:!kubernetes
   become: true
   tasks:
     - name: Install systemd-resolved
@@ -33,7 +33,7 @@
         daemon_reload: true
 
 - name: Point the main interface's own DNS servers at the home DNS servers
-  hosts: linux-selfmanaged:!external:!proxmox
+  hosts: linuxselfmanaged:!external:!proxmox
   become: true
   vars:
     home_dns_link_unit: "10-netplan-{{ network.interface }}.network"

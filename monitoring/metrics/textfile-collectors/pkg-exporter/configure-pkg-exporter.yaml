@@ -1,5 +1,5 @@
 - name: Configure pkg-exporter
-  hosts: linux-selfmanaged
+  hosts: linuxselfmanaged
   tasks:
     - name: Configure apt
       become: true

@@ -1,5 +1,5 @@
 - name: Install some python-related packages
-  hosts: linux-selfmanaged
+  hosts: linuxselfmanaged
   become: true
   roles:
     - package-install
@@ -8,7 +8,7 @@
       - python3-pip
       - pipx
 - name: Update pipx by installing pipx in pipx
-  hosts: linux-selfmanaged
+  hosts: linuxselfmanaged
   tasks:
     - name: Bootstrap pipx
       ansible.builtin.shell:

@@ -1,5 +1,5 @@
 - name: Delete pkg-exporter configuration
-  hosts: linux-selfmanaged
+  hosts: linuxselfmanaged
   tasks:
     - name: Remove the cron job, the APT hook, the metrics file and the APT hook markers
       become: true
@@ -13,7 +13,7 @@
         - /tmp/pkg-exporter-apt-update-pre
         - /tmp/pkg-exporter-apt-update-post
 - name: Remove pkg-exporter package
-  hosts: linux-selfmanaged
+  hosts: linuxselfmanaged
   roles:
     - package-remove-pipx
   vars:

@@ -1,5 +1,5 @@
 - name: Delete Nut-server as service
-  hosts: nutserver:&linux-selfmanaged
+  hosts: nutserver:&linuxselfmanaged
   roles:
     - package-remove
   vars:

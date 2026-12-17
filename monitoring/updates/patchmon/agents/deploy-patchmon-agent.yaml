@@ -1,5 +1,5 @@
 - name: Find the hosts without the PatchMon agent
-  hosts: linux-selfmanaged:!external
+  hosts: linuxselfmanaged:!external
   gather_facts: false
   tasks:
     - name: Look for the agent's credentials
@@ -16,7 +16,7 @@
   vars:
     patchmon_url: "https://patchmon.{{ kubernetes.internal_domain }}"
     patchmon_missing_hosts: >-
-      {{ groups['linux-selfmanaged'] | difference(groups['external'] | default([])) | sort
+      {{ groups['linuxselfmanaged'] | difference(groups['external'] | default([])) | sort
       | map('extract', hostvars) | selectattr('patchmon_agent_installed', 'defined') | rejectattr('patchmon_agent_installed')
       | map(attribute='inventory_hostname') | list }}
   tasks:
@@ -71,7 +71,7 @@
           when: patchmon_enrolled is not skipped
           no_log: true
 - name: Install the PatchMon agent where it is missing
-  hosts: linux-selfmanaged:!external
+  hosts: linuxselfmanaged:!external
   gather_facts: false
   vars:
     patchmon_url: "https://patchmon.{{ kubernetes.internal_domain }}"

@@ -1,5 +1,5 @@
 - name: Install locales
-  hosts: linux-selfmanaged
+  hosts: linuxselfmanaged
   become: true
   roles:
     - package-install
@@ -8,7 +8,7 @@
       - locales
       - locales-all
 - name: Configure System Locale
-  hosts: linux-selfmanaged
+  hosts: linuxselfmanaged
   become: true
   tasks:
     - name: Get current system locale

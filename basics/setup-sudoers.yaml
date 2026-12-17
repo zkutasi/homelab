@@ -22,7 +22,7 @@
         group: root
         mode: '0440'
 - name: Passwordless sudo for reboot
-  hosts: linux-selfmanaged
+  hosts: linuxselfmanaged
   become: true
   tasks:
     - name: Allow reboot without password

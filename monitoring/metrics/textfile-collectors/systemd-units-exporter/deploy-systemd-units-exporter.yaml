@@ -1,5 +1,5 @@
 - name: Deploy systemd-units-exporter
-  hosts: linux-selfmanaged:synology
+  hosts: linuxselfmanaged:synology
   tasks:
     - name: Install the script
       become: true

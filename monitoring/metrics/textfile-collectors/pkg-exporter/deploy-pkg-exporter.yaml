@@ -1,5 +1,5 @@
 - name: Install some python-related packages
-  hosts: linux-selfmanaged
+  hosts: linuxselfmanaged
   become: true
   roles:
     - package-install
@@ -7,7 +7,7 @@
     packages:
       - python3-apt
 - name: Install pkg-exporter package
-  hosts: linux-selfmanaged
+  hosts: linuxselfmanaged
   roles:
     - package-install-pipx
   vars:

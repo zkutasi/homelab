@@ -68,7 +68,7 @@ Groups by kind of host:
 |`kubernetes`|The kubernetes inventory if anything is required on the hosts that Kubespray cannot do itself (Kubespray has its own inventory elsewhere)|
 |`kubernetescontrollers`|The Kubernetes control-plane nodes, a subset of `kubernetes`, for what runs only there (etcd backups, the cluster CA)|
 |`linux`|All Linux hosts, separated from Windows ones|
-|`linux-selfmanaged`|All Linux hosts that are self-managed, so Linux machines except Synology for example|
+|`linuxselfmanaged`|All Linux hosts that are self-managed, so Linux machines except Synology for example|
 |`openmediavault`|All the OpenMediaVault NAS hosts|
 |`proxmox`|All the Proxmox hosts|
 |`proxmoxclusters`|The individual clusters, as some operations should not be done on all cluster Nodes|

@@ -1,5 +1,5 @@
 - name: Deploy Nut-server as service
-  hosts: nutserver:&linux-selfmanaged
+  hosts: nutserver:&linuxselfmanaged
   roles:
     - package-install
   vars:

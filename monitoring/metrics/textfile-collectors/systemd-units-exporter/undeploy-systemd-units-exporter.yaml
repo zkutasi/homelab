@@ -1,5 +1,5 @@
 - name: Delete systemd-units-exporter
-  hosts: linux-selfmanaged:synology
+  hosts: linuxselfmanaged:synology
   tasks:
     - name: Remove the cron job, the script and the metrics files
       become: true

@@ -1,4 +1,4 @@
 - name: Update and upgrade pipx packages
-  hosts: linux-selfmanaged
+  hosts: linuxselfmanaged
   roles:
     - package-update-pipx

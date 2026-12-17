@@ -1,5 +1,5 @@
 - name: Update and upgrade packages
-  hosts: linux-selfmanaged:!kubernetes
+  hosts: linuxselfmanaged:!kubernetes
   become: true
   roles:
     - package-update
@@ -7,7 +7,7 @@
 # A Docker upgrade restarts the daemon; with live-restore the containers keep running, but those that mount the Docker
 # socket keep the old, dead one
 - name: Reconnect the containers that mount the Docker socket
-  hosts: docker:&linux-selfmanaged:!kubernetes
+  hosts: docker:&linuxselfmanaged:!kubernetes
   become: true
   tasks:
     - name: Read when the daemon created its socket

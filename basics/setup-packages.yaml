@@ -1,5 +1,5 @@
 - name: Install some generic packages
-  hosts: linux-selfmanaged
+  hosts: linuxselfmanaged
   become: true
   roles:
     - package-install

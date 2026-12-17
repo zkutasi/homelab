@@ -1,5 +1,5 @@
 - name: Configure Nut-server
-  hosts: nutserver:&linux-selfmanaged
+  hosts: nutserver:&linuxselfmanaged
   become: true
   tasks:
     - name: Prepare ups.conf file
