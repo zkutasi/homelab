@@ -30,6 +30,7 @@ All panels query Prometheus. The `host` label carries the Ansible inventory host
 |`kubelet`, `kube-state-metrics` and the chart's recording rules|Pod CPU and memory, node capacity, requests and limits, PVC usage|The `kubernetes` group|
 |smartctl-exporter|S.M.A.R.T. attributes|The `smart` group|
 |Rook-Ceph|Ceph cluster capacity|The `kubernetes` group|
+|wan-flows-exporter, through node-exporter's textfile collector|IPv4 connections towards the internet|The `home` group, except `proxmox`|
 |`ALERTS` and Prometheus' own metrics|Alert states, targets and rules|-|
 
 ## Annotations
@@ -308,3 +309,12 @@ Bytes sent and received per host, per hour and per day.
 - Days run from midnight to midnight UTC, as Grafana aligns the day steps to UTC.
 - Virtual interfaces (loopback, Docker, Kubernetes, bridges, tunnels) are skipped, so traffic is counted on the physical interface only.
 - The Kubernetes and Proxmox hosts are left out on purpose: the cluster's traffic is shown per namespace in the K8s networking panels, and nothing heavy on traffic runs directly on the Proxmox hosts.
+
+#### IPv4 flows to the internet
+
+The connections each host tracks towards public IPv4 addresses, stacked per host.
+
+- Stacked, so the top line is the whole LAN's count: every new IPv4 connection takes one of the uplink's carrier-grade NAT sessions for minutes, and too many make the carrier reject new connections for every host.
+- All TCP states and UDP count, a closed connection in `TIME_WAIT` included: the carrier keeps its session for a while after the close too.
+- The Kubernetes nodes are included, unlike in the traffic panels: their pods open their own connections, and each node tracks its pods' connections itself.
+- Devices outside the inventory (phones, laptops) aren't counted, and neither are the Proxmox hosts, which track no connections.
