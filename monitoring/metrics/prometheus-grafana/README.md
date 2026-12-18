@@ -47,7 +47,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |grafana.dashboards|all|O|A list of the Grafana dashboards to save into the repo and load back into Grafana. If not set, no dashboards are saved or loaded|
     |grafana.dashboards.uid||M|The UID of the dashboard, see the dashboard URL|
     |grafana.dashboards.save_name||M|The file name to save it as, without the .json extension|
-    |influxdb.admin_token|all|M|A randomly generated API token for the admin user, e.g. from `openssl rand -hex 32`|
+    |influxdb.admin_token|all|M|A random API token for the admin user, 64 letters and digits, e.g. from the generator in the root README's secrets section|
     |influxdb.hostname|all|M|The hostname InfluxDB is reachable on|
     |influxdb.port|all|M|The port InfluxDB is reached on (e.g. 443 behind the reverse proxy)|
 

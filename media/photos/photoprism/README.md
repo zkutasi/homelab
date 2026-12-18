@@ -22,8 +22,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |photoprism.db_password|all|M|The password for the MariaDB|
-    |photoprism.db_root_password|all|M|The root password for the MariaDB|
+    |photoprism.db_password|all|M|The password for the MariaDB, 12 letters and digits, e.g. from the generator in the root README's secrets section|
+    |photoprism.db_root_password|all|M|The root password for the MariaDB, 12 letters and digits, e.g. from the generator in the root README's secrets section|
     |photoprism.admin_password|all|M|The initial Admin password for the app|
     |photoprism.port|all|M|The host port of the PhotoPrism web UI|
 

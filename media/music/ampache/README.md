@@ -23,8 +23,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |ampache.admin_password|all|M|The password of Ampache's `admin` user, created on the first start|
-    |ampache.db_password|all|M|The password of the `ampache` database user|
-    |ampache.mysql_password|all|M|The password of the bundled MariaDB's `admin` user|
+    |ampache.db_password|all|M|The password of the `ampache` database user, 12 letters and digits, e.g. from the generator in the root README's secrets section|
+    |ampache.mysql_password|all|M|The password of the bundled MariaDB's `admin` user, 12 letters and digits, e.g. from the generator in the root README's secrets section|
     |ampache.port|all|M|The host port of the Ampache web UI|
     |email_full|all|M|The email address used to send (and receive) notification emails. Ampache gives it to its admin user|
 

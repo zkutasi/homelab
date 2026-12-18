@@ -42,7 +42,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |urbackup.port_server_internet_clients|all|M|The host port of the UrBackup server for internet clients|
     |urbackup.password|all|M|The password of that UrBackup Server user|
     |urbackup.username|all|M|A UrBackup Server web UI username|
-    |urbackup.authkey|host|M|The client's auth key on the UrBackup server, unique per client and chosen by you: 10 letters and digits, e.g. from `openssl rand -hex 5`. `configure-urbackup-clients.yaml` registers the client on the server with it|
+    |urbackup.authkey|host|M|The client's auth key on the UrBackup server, unique per client and chosen by you: 10 letters and digits, e.g. from the generator in the root README's secrets section. `configure-urbackup-clients.yaml` registers the client on the server with it|
     |urbackup.docker_ipv6_ipam_subnet_client|host|O|An IPv6 subnet ending in `::` for the UrBackup client docker network (e.g. `fd00:12::/64`), its gateway will be the `::1` address. If not set, the network is IPv4 only|
     |urbackup.docker_ipv6_ipam_subnet_server|host|O|The same, for the UrBackup server docker network|
 

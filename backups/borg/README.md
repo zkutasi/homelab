@@ -42,7 +42,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |borgwarehouse.cronjob_key|all|M|A Secret key generated via `openssl rand -base64 32` for example|
+    |borgwarehouse.cronjob_key|all|M|A secret key, 44 letters and digits, e.g. from the generator in the root README's secrets section|
     |borgwarehouse.port_ssh|all|M|The SSH port the borg server will listen on, on the backupserver host|
     |borgmatic.encryption_passphrase|all|M|The encryption passphrase of the Borg repositories|
     |borgwarehouse.api_key|all|M|An API token generated on the BorgWarehouse UI, to access its REST API|

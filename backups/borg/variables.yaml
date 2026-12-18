@@ -1,7 +1,7 @@
 borgwarehouse.cronjob_key:
   required: true
   type: string
-  description: A Secret key generated via `openssl rand -base64 32` for example
+  description: A secret key, 44 letters and digits, e.g. from the generator in the root README's secrets section
 borgwarehouse.port_ssh:
   required: true
   type: int

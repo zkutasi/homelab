@@ -40,7 +40,7 @@ urbackup.authkey:
   required: true
   level: host
   type: string
-  description: 'The client''s auth key on the UrBackup server, unique per client and chosen by you: 10 letters and digits, e.g. from `openssl rand -hex 5`. `configure-urbackup-clients.yaml` registers the client on the server with it'
+  description: 'The client''s auth key on the UrBackup server, unique per client and chosen by you: 10 letters and digits, e.g. from the generator in the root README''s secrets section. `configure-urbackup-clients.yaml` registers the client on the server with it'
 urbackup.docker_ipv6_ipam_subnet_client:
   required: false
   level: host

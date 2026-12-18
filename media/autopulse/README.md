@@ -22,7 +22,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |autopulse.password|all|M|The password of the Autopulse login, for the API and the Admin UI, e.g. from `openssl rand -hex 24` (the torrent script passes it to `curl -u` unquoted)|
+    |autopulse.password|all|M|The password of the Autopulse login, for the API and the Admin UI, 48 letters and digits (the torrent script passes it to `curl -u` unquoted), e.g. from the generator in the root README's secrets section|
     |autopulse.username|all|M|The username of the Autopulse login, for the API and the Admin UI|
     |emby.admin_username|all|O|Emby's admin user, created by `configure-emby.yaml` with the first-run wizard on a fresh install; if not set, the wizard is left to the web UI. With it, the deploys of Emby's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Emby's API. If not set, Emby is not updated; with it, the deploy creates or reuses Emby's `Autopulse` API key|
     |emby.admin_password|all|O|The password of Emby's admin user. Not set for a passwordless admin, which Emby lets log in from the local network. Not set for a passwordless admin|

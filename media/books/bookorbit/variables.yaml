@@ -24,15 +24,15 @@ bookorbit.app_url:
 bookorbit.bootstrap_token:
   required: true
   type: string
-  description: A randomly generated token for the one-time setup wizard, e.g. from `openssl rand -hex 32`
+  description: A random token for the one-time setup wizard, 64 letters and digits, e.g. from the generator in the root README's secrets section
 bookorbit.jwt_secret:
   required: true
   type: string
-  description: A randomly generated secret, e.g. from `openssl rand -hex 32`
+  description: A random secret, 64 letters and digits, e.g. from the generator in the root README's secrets section
 bookorbit.postgres_password:
   required: true
   type: string
-  description: The DB password
+  description: The DB password, 12 letters and digits, e.g. from the generator in the root README's secrets section
 bookorbit.port:
   required: true
   type: int

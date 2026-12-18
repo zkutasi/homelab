@@ -5,4 +5,4 @@ pulse.admin_username:
 pulse.admin_password:
   required: true
   type: string
-  description: The password of Pulse's admin user (`PULSE_AUTH_PASS`, plain text, which Pulse hashes). It is applied on every start, so a change takes effect on the next deploy. Pulse checks no strength here, unlike its UI, so use a strong one, e.g. from `openssl rand -base64 24`
+  description: The password of Pulse's admin user (`PULSE_AUTH_PASS`, plain text, which Pulse hashes). It is applied on every start, so a change takes effect on the next deploy. Pulse checks no strength here, unlike its UI, so use a strong one, e.g. 32 letters and digits from the generator in the root README's secrets section

@@ -27,7 +27,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |portabase.url|all|M|The URL to access Portabase on|
-    |portabase.secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
+    |portabase.secret|all|M|A random secret, 64 letters and digits, e.g. from the generator in the root README's secrets section|
     |portabase.admin_email|all|M|The e-mail address of Portabase's admin user, created by the playbooks' sign-in on a fresh install, with which the playbooks create or reuse the agent, the organization, the storage channels and the project|
     |portabase.admin_password|all|M|The password of Portabase's admin user. Portabase wants at least 8 characters, with a number, a lower and an uppercase letter and a special character|
     |portabase.admin_name|all|O|The display name of Portabase's admin user, set when it is created. Default is Admin|
@@ -49,9 +49,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |portabase.storage_channels.name||M|The channel's name on Portabase (5-40 characters), by which the playbook finds it|
     |portabase.storage_channels.provider||M|The channel's type, as Portabase names it (e.g. `s3`, `local`, `google-drive`, `blob`)|
     |portabase.storage_channels.config||M|The provider's settings, as Portabase's API takes them (for `s3`: `endPointUrl` without the scheme, `port`, `ssl`, `bucketName`, `accessKey`, `secretKey`, optional `region`). Used only when the channel is created|
-    |grimmory.db_user_password|all|O|The DB user password. If not set, that database is not configured in Portabase|
-    |paperless_ngx.db_password|all|O|The Postgres database password. If not set, that database is not configured in Portabase|
-    |wygiwyh.database_password|all|O|The Postgres database password. If not set, that database is not configured in Portabase|
+    |grimmory.db_user_password|all|O|The DB user password, 12 letters and digits, e.g. from the generator in the root README's secrets section. If not set, that database is not configured in Portabase|
+    |paperless_ngx.db_password|all|O|The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section. If not set, that database is not configured in Portabase|
+    |wygiwyh.database_password|all|O|The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section. If not set, that database is not configured in Portabase|
 
 ### Deploy the central UI
 

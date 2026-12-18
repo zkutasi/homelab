@@ -24,8 +24,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |dockhand.agent_token|all|M|A token of your choice that the Hawser agents require (their `TOKEN`) and Dockhand sends them (each environment's `hawserToken`): any non-empty string, e.g. from `openssl rand -hex 32`|
-    |dockhand.database_password|all|M|The Database password to use|
+    |dockhand.agent_token|all|M|A token of your choice that the Hawser agents require (their `TOKEN`) and Dockhand sends them (each environment's `hawserToken`): any non-empty string, e.g. 64 letters and digits from the generator in the root README's secrets section|
+    |dockhand.database_password|all|M|The Database password to use, 12 letters and digits, e.g. from the generator in the root README's secrets section|
     |dockhand.url|all|M|The URL of the central Dockhand, used to register the agents as environments|
     |dockhand.port|all|M|The host port of the Dockhand agents|
 

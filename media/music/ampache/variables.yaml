@@ -5,11 +5,11 @@ ampache.admin_password:
 ampache.db_password:
   required: true
   type: string
-  description: The password of the `ampache` database user
+  description: The password of the `ampache` database user, 12 letters and digits, e.g. from the generator in the root README's secrets section
 ampache.mysql_password:
   required: true
   type: string
-  description: The password of the bundled MariaDB's `admin` user
+  description: The password of the bundled MariaDB's `admin` user, 12 letters and digits, e.g. from the generator in the root README's secrets section
 ampache.port:
   required: true
   type: int

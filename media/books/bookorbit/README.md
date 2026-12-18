@@ -27,9 +27,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |bookorbit.admin_password|all|M|The password of that admin user, at least 8 characters, with an uppercase letter, a lowercase letter and a digit|
     |bookorbit.admin_username|all|M|The username of that admin user, at least 3 characters|
     |bookorbit.app_url|all|M|The full URL the app is reached on (e.g. `https://bookorbit.example.home`)|
-    |bookorbit.bootstrap_token|all|M|A randomly generated token for the one-time setup wizard, e.g. from `openssl rand -hex 32`|
-    |bookorbit.jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
-    |bookorbit.postgres_password|all|M|The DB password|
+    |bookorbit.bootstrap_token|all|M|A random token for the one-time setup wizard, 64 letters and digits, e.g. from the generator in the root README's secrets section|
+    |bookorbit.jwt_secret|all|M|A random secret, 64 letters and digits, e.g. from the generator in the root README's secrets section|
+    |bookorbit.postgres_password|all|M|The DB password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
     |bookorbit.port|all|M|The host port of the BookOrbit web UI|
     |bookorbit.port_postgres|all|M|The host port of the BookOrbit PostgreSQL database|
 

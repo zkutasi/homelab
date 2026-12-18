@@ -1,11 +1,11 @@
 photoprism.db_password:
   required: true
   type: string
-  description: The password for the MariaDB
+  description: The password for the MariaDB, 12 letters and digits, e.g. from the generator in the root README's secrets section
 photoprism.db_root_password:
   required: true
   type: string
-  description: The root password for the MariaDB
+  description: The root password for the MariaDB, 12 letters and digits, e.g. from the generator in the root README's secrets section
 photoprism.admin_password:
   required: true
   type: string

@@ -1,11 +1,11 @@
 grimmory.db_root_password:
   required: true
   type: string
-  description: The DB root password
+  description: The DB root password, 12 letters and digits, e.g. from the generator in the root README's secrets section
 grimmory.db_user_password:
   required: true
   type: string
-  description: The DB user password
+  description: The DB user password, 12 letters and digits, e.g. from the generator in the root README's secrets section
 grimmory.port:
   required: true
   type: int

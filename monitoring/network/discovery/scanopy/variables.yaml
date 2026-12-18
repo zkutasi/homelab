@@ -7,7 +7,7 @@ scanopy.admin_email:
 scanopy.admin_password:
   required: true
   type: string
-  description: The Scanopy admin's password, at least 10 characters with an uppercase letter, a lowercase letter and a digit, e.g. from `echo "Aa1$(openssl rand -hex 16)"`
+  description: The Scanopy admin's password, at least 10 characters with an uppercase letter, a lowercase letter and a digit, e.g. `Aa1` followed by 32 letters and digits from the generator in the root README's secrets section
 scanopy.server_host:
   required: true
   type: string
@@ -17,7 +17,7 @@ scanopy.server_host:
 scanopy.database_password:
   required: true
   type: string
-  description: The Postgres database password
+  description: The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section
 scanopy.port_daemon:
   required: true
   type: int

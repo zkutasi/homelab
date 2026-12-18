@@ -22,8 +22,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |grimmory.db_root_password|all|M|The DB root password|
-    |grimmory.db_user_password|all|M|The DB user password|
+    |grimmory.db_root_password|all|M|The DB root password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
+    |grimmory.db_user_password|all|M|The DB user password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
     |grimmory.port|all|M|The host port of the Grimmory web UI|
     |grimmory.port_mariadb|all|M|The host port of the Grimmory MariaDB database|
 

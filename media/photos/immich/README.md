@@ -35,8 +35,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |immich.admin_email|all|M|The e-mail address of the admin user that `configure-immich.yaml` creates on a fresh install, also its login|
     |immich.admin_name|all|O|The display name of that admin user. Defaults to `Admin`|
-    |immich.admin_password|all|M|The password of that admin user, e.g. from `openssl rand -base64 24`|
-    |immich.db_password|all|M|The postgres database password|
+    |immich.admin_password|all|M|The password of that admin user, 32 letters and digits, e.g. from the generator in the root README's secrets section|
+    |immich.db_password|all|M|The postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
     |immich.api_key|all|M|API key for external apps to access Immich|
     |immich.port|all|M|The host port of the Immich web UI|
     |immich.port_power_tools|all|M|The host port of the Immich Power Tools web UI|

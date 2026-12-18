@@ -25,8 +25,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |tugtainer.port_agent|all|M|The host port of the Tugtainer agents|
-    |tugtainer.agent_secret|all|M|A randomly generated secret shared between the central component and the agents, e.g. from `openssl rand -hex 32`|
-    |tugtainer.password|all|M|The password of Tugtainer's web UI, set from the inventory and also used by the configure playbook; needs an uppercase letter, a lowercase letter and a digit, e.g. from `printf 'Aa1%s' "$(openssl rand -hex 16)"`|
+    |tugtainer.agent_secret|all|M|A random secret shared between the central component and the agents, 64 letters and digits, e.g. from the generator in the root README's secrets section|
+    |tugtainer.password|all|M|The password of Tugtainer's web UI, set from the inventory and also used by the configure playbook; needs an uppercase letter, a lowercase letter and a digit, e.g. `Aa1` followed by 32 letters and digits from the generator in the root README's secrets section|
 
 ### Deploy the central component
 

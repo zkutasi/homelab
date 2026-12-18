@@ -25,9 +25,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |scanopy.admin_email|all|M|The email address the Scanopy admin logs in with; the agents deploy registers this admin on a fresh server|
-    |scanopy.admin_password|all|M|The Scanopy admin's password, at least 10 characters with an uppercase letter, a lowercase letter and a digit, e.g. from `echo "Aa1$(openssl rand -hex 16)"`|
+    |scanopy.admin_password|all|M|The Scanopy admin's password, at least 10 characters with an uppercase letter, a lowercase letter and a digit, e.g. `Aa1` followed by 32 letters and digits from the generator in the root README's secrets section|
     |scanopy.server_host|all|M|The URL of the Scanopy server, with its port|
-    |scanopy.database_password|all|M|The Postgres database password|
+    |scanopy.database_password|all|M|The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
     |scanopy.port_daemon|all|M|The host port of the Scanopy daemons|
 
 ### Deploy the central server

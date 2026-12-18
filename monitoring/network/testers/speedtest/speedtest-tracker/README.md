@@ -26,7 +26,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |speedtest_tracker.api_key|all|O|An API token generated on the Speedtest Tracker UI|
     |speedtest_tracker.schedule|all|M|A cron-expression to specify how many times a test should be scheduled|
-    |speedtest_tracker.app_key|all|M|A Laravel App-key, `base64:` and 32 random bytes in base64, from `echo "base64:$(openssl rand -base64 32)"`|
+    |speedtest_tracker.app_key|all|M|A Laravel App-key, exactly 32 letters and digits (taken as is, without `base64:`), e.g. from the generator in the root README's secrets section|
     |speedtest_tracker.app_url|all|M|The App URL used in notifications and emails|
     |speedtest_tracker.port_http|all|M|The host port of the Speedtest Tracker web UI over HTTP, also serving its metrics|
     |speedtest_tracker.port_https|all|M|The host port of the Speedtest Tracker web UI over HTTPS|

@@ -1,11 +1,11 @@
 dockhand.agent_token:
   required: true
   type: string
-  description: "A token of your choice that the Hawser agents require (their `TOKEN`) and Dockhand sends them (each environment's `hawserToken`): any non-empty string, e.g. from `openssl rand -hex 32`"
+  description: "A token of your choice that the Hawser agents require (their `TOKEN`) and Dockhand sends them (each environment's `hawserToken`): any non-empty string, e.g. 64 letters and digits from the generator in the root README's secrets section"
 dockhand.database_password:
   required: true
   type: string
-  description: The Database password to use
+  description: The Database password to use, 12 letters and digits, e.g. from the generator in the root README's secrets section
 dockhand.url:
   required: true
   type: string

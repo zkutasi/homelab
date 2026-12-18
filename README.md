@@ -298,6 +298,7 @@ How this repository is organised and the conventions every App follows. Follow t
   - `_tests/run.sh --lint` fails when a task passes a secret-named variable to `command`, `shell`, `raw` or a Docker exec, slurps a key or `.pw` file, or builds a k8s Secret from templated data, without `no_log: true`.
   - `_tests/run.sh --lint` also runs a fixture playbook (`_tests/lint/masking/`) with diffs and `-v`, and fails when a secret it learns at run time shows unmasked: a token, JWT or session cookie from a task's result printed by `debug` or a failure, or a `*_key` fact read from a host file in the removed line of a later play's diff.
 - An App's API keys and tokens that its consumers use are generated and fetched at deploy time the App's official way (its API, CLI or environment), with the App's admin credentials from the inventory where its API needs them, never by writing into its database. A key stays a manual step on the App's UI, kept in the inventory, only when the API returns it once, at creation, so a playbook couldn't find it again on the next run.
+- Generated secrets are random letters and digits of the length their `variables.yaml` description names (12 for database passwords), e.g. from `dd if=/dev/urandom bs=1 count=N status=none | base64 | tr -dc 'a-zA-Z0-9' | head -c N`, with `N` that length. Only a secret whose App needs another format names its own generator.
 
 #### Docker Apps
 

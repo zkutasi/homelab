@@ -9,8 +9,8 @@ shiori.admin_username:
 shiori.database_password:
   required: true
   type: string
-  description: The Postgres database password, e.g. from `openssl rand -hex 24`
+  description: The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section
 shiori.secret_key:
   required: true
   type: string
-  description: The key Shiori signs its login sessions with, so they survive restarts; any string, e.g. from `openssl rand -hex 32`
+  description: The key Shiori signs its login sessions with, so they survive restarts; any string, e.g. 64 letters and digits from the generator in the root README's secrets section

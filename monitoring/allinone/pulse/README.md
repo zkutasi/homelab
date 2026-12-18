@@ -25,7 +25,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |pulse.admin_username|all|M|Pulse's admin user, set on every start (`PULSE_AUTH_USER`), so the bootstrap-token setup on the UI is skipped|
-    |pulse.admin_password|all|M|The password of Pulse's admin user (`PULSE_AUTH_PASS`, plain text, which Pulse hashes). It is applied on every start, so a change takes effect on the next deploy. Pulse checks no strength here, unlike its UI, so use a strong one, e.g. from `openssl rand -base64 24`|
+    |pulse.admin_password|all|M|The password of Pulse's admin user (`PULSE_AUTH_PASS`, plain text, which Pulse hashes). It is applied on every start, so a change takes effect on the next deploy. Pulse checks no strength here, unlike its UI, so use a strong one, e.g. 32 letters and digits from the generator in the root README's secrets section|
 
 ### Deploy the central component
 

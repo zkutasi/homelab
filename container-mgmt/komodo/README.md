@@ -27,8 +27,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |komodo.hostname|all|M|The URL of the Komodo service, to access its REST API|
-    |komodo.database_password|all|M|The database password|
-    |komodo.database_root_password|all|M|The MongoDB root password|
+    |komodo.database_password|all|M|The database password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
+    |komodo.database_root_password|all|M|The MongoDB root password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
     |komodo.admin_username|all|M|The username of the first Komodo admin, created on the first start; the configure playbook logs in with it|
     |komodo.admin_password|all|M|The password of that Komodo admin|
     |komodo.port_periphery|all|M|The host port of the Komodo Periphery agents|

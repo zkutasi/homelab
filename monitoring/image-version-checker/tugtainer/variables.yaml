@@ -6,8 +6,8 @@ tugtainer.port_agent:
 tugtainer.agent_secret:
   required: true
   type: string
-  description: A randomly generated secret shared between the central component and the agents, e.g. from `openssl rand -hex 32`
+  description: A random secret shared between the central component and the agents, 64 letters and digits, e.g. from the generator in the root README's secrets section
 tugtainer.password:
   required: true
   type: string
-  description: The password of Tugtainer's web UI, set from the inventory and also used by the configure playbook; needs an uppercase letter, a lowercase letter and a digit, e.g. from `printf 'Aa1%s' "$(openssl rand -hex 16)"`
+  description: The password of Tugtainer's web UI, set from the inventory and also used by the configure playbook; needs an uppercase letter, a lowercase letter and a digit, e.g. `Aa1` followed by 32 letters and digits from the generator in the root README's secrets section

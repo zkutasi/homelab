@@ -24,7 +24,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |netalertx.api_token|all|M|API token for the API and its metrics, set into NetAlertX on every start. Any random letters and digits, e.g. from `openssl rand -hex 20`|
+    |netalertx.api_token|all|M|API token for the API and its metrics, set into NetAlertX on every start. 40 random letters and digits, e.g. from the generator in the root README's secrets section|
     |netalertx.interface|all|M|The interface to scan for devices from.|
     |netalertx.port|all|M|The host port of the NetAlertX web UI|
     |netalertx.port_graphql|all|M|The host port of the NetAlertX GraphQL API, also serving its metrics|

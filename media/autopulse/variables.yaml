@@ -1,7 +1,7 @@
 autopulse.password:
   required: true
   type: string
-  description: The password of the Autopulse login, for the API and the Admin UI, e.g. from `openssl rand -hex 24` (the torrent script passes it to `curl -u` unquoted)
+  description: The password of the Autopulse login, for the API and the Admin UI, 48 letters and digits (the torrent script passes it to `curl -u` unquoted), e.g. from the generator in the root README's secrets section
 autopulse.username:
   required: true
   type: string

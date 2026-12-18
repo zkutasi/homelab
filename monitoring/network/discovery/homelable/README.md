@@ -24,7 +24,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |homelable.auth_username|all|M|The login username|
     |homelable.auth_password|all|M|The login password|
-    |homelable.secret_key|all|M|A randomly generated secret, e.g. from `openssl rand -hex 32`|
+    |homelable.secret_key|all|M|A random secret, 64 letters and digits, e.g. from the generator in the root README's secrets section|
     |homelable.url|all|M|The full URL the app is reached on (e.g. `https://homelable.example.home`)|
 
 ### Deploy the app

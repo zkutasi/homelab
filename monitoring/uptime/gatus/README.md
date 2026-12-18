@@ -24,7 +24,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |gatus.database_password|all|M|The Postgres database password|
+    |gatus.database_password|all|M|The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
     |gatus.port|all|M|The host port of the Gatus agents' web UI|
     |ddns.hostname|all|M (a host has `ddns.aliases`)|The Dynamic DNS hostname to be updated with the correct IP|
     |ddns.aliases|host|O|The list of aliases to set the IP on. If empty, the DDNS client is not deployed on that host. Gatus pings each alias over IPv4 and IPv6|

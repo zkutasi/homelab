@@ -9,11 +9,11 @@ wygiwyh.admin_password:
 wygiwyh.database_password:
   required: true
   type: string
-  description: The Postgres database password
+  description: The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section
 wygiwyh.secret_key:
   required: true
   type: string
-  description: A randomly generated secret, e.g. from `openssl rand -hex 32`
+  description: A random secret, 64 letters and digits, e.g. from the generator in the root README's secrets section
 wygiwyh.url:
   required: true
   type: string

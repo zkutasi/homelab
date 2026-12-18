@@ -22,11 +22,11 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |patchmon.redis_password|all|M|A randomly generated password for the bundled Redis instance, of letters and digits only, e.g. from `openssl rand -hex 32`|
-    |patchmon.database_password|all|M|The Postgres database password|
-    |patchmon.jwt_secret|all|M|A randomly generated secret, e.g. from `openssl rand -hex 64`|
+    |patchmon.redis_password|all|M|A random password for the bundled Redis instance, 12 letters and digits, e.g. from the generator in the root README's secrets section|
+    |patchmon.database_password|all|M|The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
+    |patchmon.jwt_secret|all|M|A random secret, 128 letters and digits, e.g. from the generator in the root README's secrets section|
     |patchmon.admin_username|all|M|PatchMon's admin user, which `configure-patchmon.yaml` creates on a fresh install, and with which the agents playbook creates the hosts that lack the agent and gets their credentials|
-    |patchmon.admin_password|all|M|The password of PatchMon's admin user, at least 8 characters with an uppercase letter, a lowercase letter, a digit and a special character, e.g. from `echo "$(openssl rand -hex 16)Aa1!"`|
+    |patchmon.admin_password|all|M|The password of PatchMon's admin user, at least 8 characters with an uppercase letter, a lowercase letter, a digit and a special character, e.g. 32 letters and digits from the generator in the root README's secrets section, followed by `Aa1!`|
     |patchmon.admin_email|all|M|The e-mail address of PatchMon's admin user|
     |patchmon.admin_first_name|all|O|The first name of PatchMon's admin user. Defaults to `Admin`|
     |patchmon.admin_last_name|all|O|The last name of PatchMon's admin user. Defaults to `User`|

@@ -1,7 +1,7 @@
 nutify.secret_key:
   required: true
   type: string
-  description: A string of at least 32 characters to encrypt the database with, e.g. from `openssl rand -hex 32`
+  description: A string of at least 32 characters to encrypt the database with, e.g. 64 letters and digits from the generator in the root README's secrets section
 nutify.port_web:
   required: false
   type: int

@@ -24,9 +24,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
-    |pricebuddy.app_key|all|M|A unique app-key, generate it with for example `openssl rand -hex 16`|
-    |pricebuddy.database_password|all|M|The database password|
-    |pricebuddy.database_rootpassword|all|M|The database rootpassword|
+    |pricebuddy.app_key|all|M|A Laravel App-key, exactly 32 letters and digits (taken as is, without `base64:`), e.g. from the generator in the root README's secrets section|
+    |pricebuddy.database_password|all|M|The database password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
+    |pricebuddy.database_rootpassword|all|M|The database rootpassword, 12 letters and digits, e.g. from the generator in the root README's secrets section|
     |pricebuddy.user_email|all|M|The email address the app user logs in with|
     |pricebuddy.user_password|all|M|The app password|
 

@@ -1,7 +1,7 @@
 pdfding.secret_key:
   required: true
   type: string
-  description: A randomly generated secret, e.g. from `openssl rand -hex 32`
+  description: A random secret, 64 letters and digits, e.g. from the generator in the root README's secrets section
 pdfding.hostname:
   required: true
   type: string

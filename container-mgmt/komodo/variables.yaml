@@ -7,11 +7,11 @@ komodo.hostname:
 komodo.database_password:
   required: true
   type: string
-  description: The database password
+  description: The database password, 12 letters and digits, e.g. from the generator in the root README's secrets section
 komodo.database_root_password:
   required: true
   type: string
-  description: The MongoDB root password
+  description: The MongoDB root password, 12 letters and digits, e.g. from the generator in the root README's secrets section
 komodo.admin_username:
   required: true
   type: string

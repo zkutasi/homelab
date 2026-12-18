@@ -1,4 +1,4 @@
 ezbookkeeping.database_password:
   required: true
   type: string
-  description: The Postgres database password
+  description: The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section

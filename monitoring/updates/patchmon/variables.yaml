@@ -1,15 +1,15 @@
 patchmon.redis_password:
   required: true
   type: string
-  description: A randomly generated password for the bundled Redis instance, of letters and digits only, e.g. from `openssl rand -hex 32`
+  description: A random password for the bundled Redis instance, 12 letters and digits, e.g. from the generator in the root README's secrets section
 patchmon.database_password:
   required: true
   type: string
-  description: The Postgres database password
+  description: The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section
 patchmon.jwt_secret:
   required: true
   type: string
-  description: A randomly generated secret, e.g. from `openssl rand -hex 64`
+  description: A random secret, 128 letters and digits, e.g. from the generator in the root README's secrets section
 patchmon.admin_username:
   required: true
   type: string
@@ -17,7 +17,7 @@ patchmon.admin_username:
 patchmon.admin_password:
   required: true
   type: string
-  description: The password of PatchMon's admin user, at least 8 characters with an uppercase letter, a lowercase letter, a digit and a special character, e.g. from `echo "$(openssl rand -hex 16)Aa1!"`
+  description: The password of PatchMon's admin user, at least 8 characters with an uppercase letter, a lowercase letter, a digit and a special character, e.g. 32 letters and digits from the generator in the root README's secrets section, followed by `Aa1!`
 patchmon.admin_email:
   required: true
   type: string
