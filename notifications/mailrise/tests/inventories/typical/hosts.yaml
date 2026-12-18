@@ -4,6 +4,7 @@ all:
     mailrise:
       port: 8025
     apprise:
+      url: https://apprise.internal.example.com
       target_key: homelab
 emailnotifiers:
   hosts:

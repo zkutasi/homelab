@@ -1,4 +1,4 @@
 configs:
   {{ inventory_hostname }}:
     urls:
-      - apprises://apprise.{{ kubernetes.internal_domain }}/{{ apprise.target_key }}?tags={{ inventory_hostname }}&verify=no
+      - {{ apprise.url | regex_replace('^http', 'apprise') }}/{{ apprise.target_key }}?tags={{ inventory_hostname }}&verify=no
