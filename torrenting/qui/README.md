@@ -23,6 +23,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |qui.port|all|M|The host port of the qui web UI|
+    |qui.hostname|all|M|The host name the app is reached on through the reverse proxy; the only one qui accepts requests for besides localhost (`QUI__ALLOWED_HOSTS`)|
 
 ### Deploy the app
 

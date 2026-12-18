@@ -3,3 +3,9 @@ qui.port:
   type: int
   format: port
   description: The host port of the qui web UI
+qui.hostname:
+  required: true
+  type: string
+  format: hostname
+  example: qui.internal.example.com
+  description: The host name the app is reached on through the reverse proxy; the only one qui accepts requests for besides localhost (`QUI__ALLOWED_HOSTS`)

@@ -5,7 +5,7 @@ services:
       - PUID={{ ansible_user_uid }}
       - PGID={{ ansible_user_gid }}
       - TZ={{ timezone }}
-      - QUI__ALLOWED_HOSTS=qui.{{ reverseproxy.internal_domain }}
+      - QUI__ALLOWED_HOSTS={{ qui.hostname }}
     hostname: {{ id }}-qui
     image: {{ requested_image_version['qui'] }}
     ports:

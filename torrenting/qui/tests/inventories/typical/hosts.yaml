@@ -1,8 +1,9 @@
-# The usual setup: on the OpenMediaVault host, allowed under the reverse proxy's internal domain
+# The usual setup: on the OpenMediaVault host, accepting requests only for its host name
 all:
   vars:
     qui:
       port: 7476
+      hostname: qui.internal.example.com
 openmediavault:
   hosts:
     host01:
