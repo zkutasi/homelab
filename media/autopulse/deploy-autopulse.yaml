@@ -9,6 +9,11 @@
 - name: Deploy Autopulse as docker
   hosts: openmediavault
   pre_tasks:
+    - name: Require at least one media server to update
+      ansible.builtin.assert:
+        that: plex.token is defined or emby.admin_username is defined or jellyfin.admin_password is defined
+        fail_msg: "Autopulse needs plex.token, emby.admin_username or jellyfin.admin_password; none is set"
+        quiet: true
     - name: Take the Jellyfin API key
       ansible.builtin.set_fact:
         autopulse_jellyfin_apikey: "{{ hostvars['localhost'].jellyfin_api_keys.Autopulse | default('') }}"
