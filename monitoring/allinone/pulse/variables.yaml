@@ -6,3 +6,9 @@ pulse.admin_password:
   required: true
   type: string
   description: The password of Pulse's admin user (`PULSE_AUTH_PASS`, plain text, which Pulse hashes). It is applied on every start, so a change takes effect on the next deploy. Pulse checks no strength here, unlike its UI, so use a strong one, e.g. 32 letters and digits from the generator in the root README's secrets section
+pulse.public_url:
+  required: true
+  type: string
+  format: url
+  example: https://pulse.internal.example.com
+  description: The URL the app is reached on (`PULSE_PUBLIC_URL`), used for the links in the UI and in notifications

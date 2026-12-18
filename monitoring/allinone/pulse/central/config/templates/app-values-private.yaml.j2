@@ -3,7 +3,7 @@ server:
     - name: TZ
       value: "{{ timezone }}"
     - name: PULSE_PUBLIC_URL
-      value: http://pulse.{{ kubernetes.internal_domain }}
+      value: "{{ pulse.public_url }}"
     - name: DISCOVERY_ENABLED
       value: "true"
     - name: DISCOVERY_SUBNET
