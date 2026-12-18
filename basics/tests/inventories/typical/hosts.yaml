@@ -1,0 +1,12 @@
+# The usual setup: two Linux hosts, each notifying Apprise under its own id
+all:
+  vars:
+    apprise:
+      url: https://apprise.internal.example.com
+      target_key: test-target-key
+linux:
+  hosts:
+    host01:
+      id: host01
+    host02:
+      id: host02

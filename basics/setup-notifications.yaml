@@ -1,8 +1,11 @@
 - name: Setup notifications via Apprise
   hosts: linux
+  vars:
+    scripts_dir: "{{ ansible_user_dir }}"
   tasks:
     - name: Copy and set up send_notification script
       ansible.builtin.template:
         src: all/send_notification.sh.j2
-        dest: "{{ ansible_user_dir }}/send_notification.sh"
+        dest: "{{ scripts_dir }}/send_notification.sh"
         mode: "0755"
+      tags: render-test

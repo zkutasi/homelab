@@ -3,6 +3,9 @@
   become: true
   vars:
     docker_config_dir: /etc/docker
+    docker_config_owner: root
+    docker_config_group: root
+    docker_restart_on_config_change: true
   tasks:
     - name: Install some packages
       ansible.builtin.include_role:
@@ -38,15 +41,14 @@
       ansible.builtin.template:
         src: config/templates/daemon.json.j2
         dest: "{{ docker_config_dir }}/daemon.json"
-        owner: "{{ omit if 'render-test' in ansible_run_tags else 'root' }}"
-        group: "{{ omit if 'render-test' in ansible_run_tags else 'root' }}"
+        owner: "{{ docker_config_owner }}"
+        group: "{{ docker_config_group }}"
         mode: '0644'
       notify: Restart Docker
       tags: render-test
   handlers:
     - name: Restart Docker
-      # A render-test run only writes the config
-      when: "'render-test' not in ansible_run_tags"
+      when: docker_restart_on_config_change
       ansible.builtin.service:
         name: docker
         state: restarted

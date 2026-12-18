@@ -5,6 +5,20 @@ autopulse.url:
   from: media/autopulse
   required: true
   note: The OMV hosts' `torrent_completed.sh` triggers Autopulse's manual scan there
+autopulse.username:
+  from: media/autopulse
+  required: true
+  note: The login `torrent_completed.sh` triggers Autopulse with
+autopulse.password:
+  from: media/autopulse
+  required: true
+apprise.url:
+  from: notifications
+  required: true
+  note: The hosts' `send_notification.sh` posts there
+apprise.target_key:
+  from: notifications
+  required: true
 fstab_entries:
   required: false
   level: host

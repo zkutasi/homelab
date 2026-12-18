@@ -1,0 +1,12 @@
+# The usual setup: the hosts with their own scripts (the folders are host names), the OMV host's torrent_completed.sh
+# triggering Autopulse
+all:
+  vars:
+    autopulse:
+      url: https://autopulse.internal.example.com
+      username: admin
+      password: test-autopulse-password
+linux:
+  hosts:
+    omv:
+    synology216:

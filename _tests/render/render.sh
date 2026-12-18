@@ -201,9 +201,16 @@ for DIR in "${!PLAYBOOKS_OF[@]}"; do
       echo '{"all": {"vars": {}}}'
     fi > "${RUN}/runtime.json"
     # Each host renders into its own folder: its docker_compose_rootdir, with the paths that other playbooks write
-    # outside of it below it
+    # outside of it below it (the home folder made beforehand, as it always exists on a host), their files owned by the
+    # running user, and no service restarted
+    yq '[.. | select(tag == "!!map" and has("hosts")) | .hosts | select(tag == "!!map") | keys | .[]] | unique | .[]' \
+      "${INVENTORY}" | while read -r HOST; do mkdir -p "${WORK_DIR}/out/${LABEL}/${HOST}/home"; done
     jq -n --arg out "/work/out/${LABEL}" '{"docker_compose_rootdir": ($out + "/{{ inventory_hostname }}"),
       "docker_config_dir": ($out + "/{{ inventory_hostname }}/etc/docker"),
+      "scripts_dir": ($out + "/{{ inventory_hostname }}/home"),
+      "docker_compose_render_only": true,
+      "docker_config_owner": "{{ omit }}", "docker_config_group": "{{ omit }}", "docker_restart_on_config_change": false,
+      "scripts_ownership_user": "{{ omit }}", "scripts_ownership_group": "{{ omit }}",
       "termix_hosts_json": ($out + "/localhost/termix_hosts.json")}' > "${RUN}/out-vars.json"
     {
       for PLAYBOOK in ${PLAYBOOKS_OF[${DIR}]}; do
@@ -279,10 +286,12 @@ while read -r COMPOSE; do
     "${WORK_DIR}/runs/${LABEL//\//-}/hostvars.json" > "${PROJECT_DIR}/expected.json"
 done < <(find "${WORK_DIR}/out" -name docker-compose.yaml | sort)
 
-# The rendered config files in a format with a parser: YAML through yq, JSON through jq; the others stay unchecked
+# The rendered config files in a format with a parser: YAML through yq, JSON through jq, shell scripts through bash -n;
+# the others stay unchecked
 while read -r FILE; do
   case "${FILE}" in
     *.json) ERROR=$(jq empty "${FILE}" 2>&1) ;;
+    *.sh) ERROR=$(bash -n "${FILE}" 2>&1) ;;
     *) ERROR=$(yq '.' "${FILE}" 2>&1 > /dev/null) ;;
   esac
   if [ -n "${ERROR}" ]; then
@@ -290,7 +299,7 @@ while read -r FILE; do
     echo "FAIL ${REL#out/}: ${ERROR}" | head -3
     FAILED=1
   fi
-done < <(find "${WORK_DIR}/out" -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) \
+done < <(find "${WORK_DIR}/out" -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' -o -name '*.sh' \) \
   ! -name docker-compose.yaml ! -name expected.json | sort)
 
 # docker compose config validates every rendered compose file, in one container, one file per CPU at a time

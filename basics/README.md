@@ -36,6 +36,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |mailrise.port|all|M|The port of the Mailrise SMTP server|
     |autopulse.url|all|M|The URL the app is reached on through the reverse proxy, without a trailing slash. The OMV hosts' `torrent_completed.sh` triggers Autopulse's manual scan there|
+    |autopulse.username|all|M|The username of the Autopulse login, for the API and the Admin UI. The login `torrent_completed.sh` triggers Autopulse with|
+    |autopulse.password|all|M|The password of the Autopulse login, for the API and the Admin UI, 48 letters and digits (the torrent script passes it to `curl -u` unquoted), e.g. from the generator in the root README's secrets section|
+    |apprise.url|all|M|The URL of the Apprise API, without a trailing slash; the hosts' `send_notification.sh` and Apprise's configuration generator call it. The hosts' `send_notification.sh` posts there|
+    |apprise.target_key|all|M|The apprise endpoint that identifies the configuration to use for the whole notification pipeline|
     |fstab_entries|host|O|A list of network shares to mount on the host|
     |fstab_entries.src||M|The source of the share (e.g. `nas.home:/export/media`)|
     |fstab_entries.path||M|The local mount point|
