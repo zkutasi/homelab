@@ -11,3 +11,9 @@ tugtainer.password:
   required: true
   type: string
   description: The password of Tugtainer's web UI, set from the inventory and also used by the configure playbook; needs an uppercase letter, a lowercase letter and a digit, e.g. `Aa1` followed by 32 letters and digits from the generator in the root README's secrets section
+tugtainer.url:
+  required: true
+  type: string
+  format: url
+  example: https://tugtainer.internal.example.com
+  description: The URL of the central component, without a trailing slash; the API `configure-tugtainer.yaml` calls

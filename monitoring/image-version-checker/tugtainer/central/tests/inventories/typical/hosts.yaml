@@ -1,8 +1,9 @@
-# The usual setup: the agents are allowed from the base inventory's subnet, plus an external docker host
+# The usual setup: the agents are allowed from the base inventory's subnet, plus an external docker host, and the central component's URL
 all:
   vars:
     tugtainer:
       password: Test-password-1
+      url: https://tugtainer.internal.example.com
 docker:
   hosts:
     host01:

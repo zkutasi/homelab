@@ -2,7 +2,6 @@
   hosts: localhost
   gather_facts: false
   vars:
-    tugtainer_url: "https://tugtainer.{{ kubernetes.internal_domain }}"
     tugtainer_agents_wanted: >-
       {{
         dict(groups['docker'] | map('extract', hostvars, 'id')
@@ -12,7 +11,7 @@
   tasks:
     - name: Sign in to Tugtainer
       ansible.builtin.uri:
-        url: "{{ tugtainer_url }}/api/auth/password/login"
+        url: "{{ tugtainer.url }}/api/auth/password/login"
         validate_certs: false
         method: POST
         body_format: json
@@ -28,14 +27,14 @@
       block:
         - name: List the hosts
           ansible.builtin.uri:
-            url: "{{ tugtainer_url }}/api/hosts/list"
+            url: "{{ tugtainer.url }}/api/hosts/list"
             validate_certs: false
             headers: "{{ tugtainer_headers }}"
           register: tugtainer_hosts
           check_mode: false
         - name: Delete the hosts of agents no longer in the docker group
           ansible.builtin.uri:
-            url: "{{ tugtainer_url }}/api/hosts/{{ item.id }}"
+            url: "{{ tugtainer.url }}/api/hosts/{{ item.id }}"
             validate_certs: false
             method: DELETE
             headers: "{{ tugtainer_headers }}"
@@ -51,7 +50,7 @@
           changed_when: true
         - name: Create the missing hosts and correct the URL of moved ones
           ansible.builtin.uri:
-            url: "{{ tugtainer_url }}/api/hosts{{ '/' ~ tugtainer_existing.id if tugtainer_existing else '' }}"
+            url: "{{ tugtainer.url }}/api/hosts{{ '/' ~ tugtainer_existing.id if tugtainer_existing else '' }}"
             validate_certs: false
             method: "{{ 'PUT' if tugtainer_existing else 'POST' }}"
             headers: "{{ tugtainer_headers }}"
