@@ -1,5 +1,6 @@
-# The usual setup: the database password, and the cluster's internal domain from the base inventory
+# The usual setup: the database password and the NextAuth URL
 all:
   vars:
     linkwarden:
       database_password: test-database-password
+      nextauth_url: https://linkwarden.internal.example.com/api/v1/auth

@@ -23,6 +23,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |linkwarden.database_password|all|M|The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
+    |linkwarden.nextauth_url|all|M|The URL the app is reached on, followed by `/api/v1/auth`, used by NextAuth for login callbacks and redirects|
 
 ### Deploy the app
 

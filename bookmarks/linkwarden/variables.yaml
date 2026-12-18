@@ -2,3 +2,9 @@ linkwarden.database_password:
   required: true
   type: string
   description: The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section
+linkwarden.nextauth_url:
+  required: true
+  type: string
+  format: url
+  example: https://linkwarden.internal.example.com/api/v1/auth
+  description: The URL the app is reached on, followed by `/api/v1/auth`, used by NextAuth for login callbacks and redirects
