@@ -1,8 +1,9 @@
-apprise.api_hostname:
+apprise.url:
   required: true
   type: string
-  format: hostname
-  description: The Apprise API hostname to configure the notification architecture with
+  format: url
+  example: https://apprise.internal.example.com
+  description: The URL of the Apprise API, without a trailing slash; the hosts' `send_notification.sh` and Apprise's configuration generator call it
 apprise.target_key:
   required: true
   type: string

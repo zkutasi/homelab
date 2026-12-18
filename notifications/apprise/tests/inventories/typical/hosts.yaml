@@ -3,7 +3,7 @@
 all:
   vars:
     apprise:
-      api_hostname: apprise.kubernetes.example.com
+      url: https://apprise.internal.example.com
       target_key: homelab
     pushover:
       user: test-pushover-user

@@ -98,4 +98,4 @@
           format: "yaml"
           config: "{{ lookup('file', 'app-values-private.yaml') }}"
   vars:
-    rest_api_url: "{{ apprise.api_hostname }}"
+    rest_api_url: "{{ apprise.url }}"
