@@ -50,6 +50,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |influxdb.admin_token|all|M|A random API token for the admin user, 64 letters and digits, e.g. from the generator in the root README's secrets section|
     |influxdb.hostname|all|M|The hostname InfluxDB is reachable on|
     |influxdb.port|all|M|The port InfluxDB is reached on (e.g. 443 behind the reverse proxy)|
+    |prometheus.url|all|M|The URL Prometheus is reached on, without a trailing slash|
 
 ### Deploy the app
 

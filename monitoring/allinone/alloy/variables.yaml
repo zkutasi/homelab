@@ -16,3 +16,11 @@ alloy.monitor_containers:
   level: host
   type: bool
   description: Whether to monitor docker containers or not. Default is True
+loki.url:
+  from: monitoring/logs/loki
+  required: true
+  note: Alloy on the Docker hosts pushes its logs there
+prometheus.url:
+  from: monitoring/metrics/prometheus-grafana
+  required: true
+  note: Alloy on the Docker hosts remote-writes its metrics there

@@ -27,6 +27,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |----|-----|------------------|-------|
     |seaweedfs.admin_access_key|all|M|The S3 access key of the admin user|
     |seaweedfs.admin_secret_key|all|M|The S3 secret key of the admin user|
+    |loki.url|all|M|The URL Loki is reached on, without a trailing slash|
 
 ### Deploy the app
 

@@ -34,3 +34,9 @@ influxdb.hostname:
 influxdb.port:
   from: monitoring/metrics/influxdb
   required: true
+prometheus.url:
+  required: true
+  type: string
+  format: url
+  example: https://prometheus.internal.example.com
+  description: The URL Prometheus is reached on, without a trailing slash

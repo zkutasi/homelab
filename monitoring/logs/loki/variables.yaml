@@ -4,3 +4,9 @@ seaweedfs.admin_access_key:
 seaweedfs.admin_secret_key:
   from: storage/s3/seaweedfs
   required: true
+loki.url:
+  required: true
+  type: string
+  format: url
+  example: https://loki.internal.example.com
+  description: The URL Loki is reached on, without a trailing slash

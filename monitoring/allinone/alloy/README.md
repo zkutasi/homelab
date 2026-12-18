@@ -32,6 +32,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |alloy.beyla_geoip_enabled|all|O|Whether to enable Beyla's GeoIP features. Default is False|
     |alloy.port|all|M|The host port of the Alloy web UI and API|
     |alloy.monitor_containers|host|O|Whether to monitor docker containers or not. Default is True|
+    |loki.url|all|M|The URL Loki is reached on, without a trailing slash. Alloy on the Docker hosts pushes its logs there|
+    |prometheus.url|all|M|The URL Prometheus is reached on, without a trailing slash. Alloy on the Docker hosts remote-writes its metrics there|
 
 ### Deploy the kubernetes deployment
 

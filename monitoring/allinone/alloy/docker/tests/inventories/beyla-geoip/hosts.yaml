@@ -5,6 +5,10 @@ all:
       port: 12345
       beyla_enabled: true
       beyla_geoip_enabled: true
+    loki:
+      url: https://loki.internal.example.com
+    prometheus:
+      url: https://prometheus.internal.example.com
     geoip:
       account_id: "123456"
       license_key: test-geoip-license-key

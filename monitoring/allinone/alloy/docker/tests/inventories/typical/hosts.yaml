@@ -4,6 +4,10 @@ all:
   vars:
     alloy:
       port: 12345
+    loki:
+      url: https://loki.internal.example.com
+    prometheus:
+      url: https://prometheus.internal.example.com
 docker:
   hosts:
     host01:
