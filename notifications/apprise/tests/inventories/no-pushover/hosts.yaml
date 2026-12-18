@@ -7,6 +7,7 @@ all:
       target_key: homelab
     gotify:
       default_user_pass: test-gotify-password
+      url: https://gotify.internal.example.com
   hosts:
     host01:
       id: host01

@@ -2,3 +2,9 @@ gotify.default_user_pass:
   required: true
   type: string
   description: The password of the default admin user
+gotify.url:
+  required: true
+  type: string
+  format: url
+  example: https://gotify.internal.example.com
+  description: The URL the app is reached on, without a trailing slash

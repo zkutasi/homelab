@@ -34,6 +34,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |gotify.default_user_pass|all|M|The password of the default admin user. With it, the configuration generator creates or reuses a Gotify application per host (named by its `id`, except the `windows` and `external` groups' hosts) and Proxmox's and Kubernetes' shared ones, and takes their tokens|
+    |gotify.url|all|M|The URL the app is reached on, without a trailing slash. The configuration generator calls Gotify's API there|
 
 ### Deploy the app
 

@@ -2,7 +2,6 @@
   hosts: localhost
   gather_facts: false
   vars:
-    gotify_url: "https://gotify.{{ kubernetes.internal_domain }}"
     gotify_app_names: >-
       {{ groups['all'] | difference(groups['proxmox'] | default([])) | difference(groups['kubernetes'] | default([]))
       | difference(groups['windows'] | default([])) | difference(groups['external'] | default([])) | sort
@@ -11,7 +10,7 @@
   tasks:
     - name: List Gotify's applications
       ansible.builtin.uri:
-        url: "{{ gotify_url }}/application"
+        url: "{{ gotify.url }}/application"
         url_username: admin
         url_password: "{{ gotify.default_user_pass }}"
         force_basic_auth: true
@@ -21,7 +20,7 @@
       no_log: true
     - name: Create the missing applications
       ansible.builtin.uri:
-        url: "{{ gotify_url }}/application"
+        url: "{{ gotify.url }}/application"
         method: POST
         url_username: admin
         url_password: "{{ gotify.default_user_pass }}"
@@ -36,7 +35,7 @@
       no_log: true
     - name: List Gotify's applications again, with any new ones
       ansible.builtin.uri:
-        url: "{{ gotify_url }}/application"
+        url: "{{ gotify.url }}/application"
         url_username: admin
         url_password: "{{ gotify.default_user_pass }}"
         force_basic_auth: true

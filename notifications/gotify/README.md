@@ -23,6 +23,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |gotify.default_user_pass|all|M|The password of the default admin user|
+    |gotify.url|all|M|The URL the app is reached on, without a trailing slash|
 
 ### Deploy the app
 
