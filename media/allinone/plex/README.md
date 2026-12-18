@@ -36,6 +36,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |plex.plexignores|host|O|A list of `.plexignore` files to place on the host holding the media files|
     |plex.plexignores.destination||M|The media folder to put the `.plexignore` file into|
     |plex.plexignores.content||M|The content of the `.plexignore` file (the patterns to ignore)|
+    |plex.url|all|O|The URL the app is reached on through the reverse proxy, without a trailing slash; Autopulse updates it there|
 
 ### Deploy the app
 

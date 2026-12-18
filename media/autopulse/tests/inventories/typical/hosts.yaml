@@ -1,4 +1,4 @@
-# The usual setup: Plex, Emby and Jellyfin all updated, reached under the reverse proxy's internal domain
+# The usual setup: Plex, Emby and Jellyfin all updated, each at its own URL
 all:
   vars:
     autopulse:
@@ -8,12 +8,15 @@ all:
       url: https://autopulse.internal.example.com
     plex:
       token: test-plex-token
+      url: https://plex.internal.example.com
     emby:
       admin_username: test-user
       admin_password: test-emby-password
+      url: https://emby.internal.example.com
     jellyfin:
       admin_username: test-user
       admin_password: test-jellyfin-password
+      url: https://jellyfin.internal.example.com
 openmediavault:
   hosts:
     host01:

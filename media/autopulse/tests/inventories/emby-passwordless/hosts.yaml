@@ -8,6 +8,7 @@ all:
       url: https://autopulse.internal.example.com
     emby:
       admin_username: test-user
+      url: https://emby.internal.example.com
 openmediavault:
   hosts:
     host01:

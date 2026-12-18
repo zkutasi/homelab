@@ -9,7 +9,7 @@ targets:
 {% if plex.token is defined %}
   my_plex:
     type: "plex"
-    url: "https://plex.{{ reverseproxy.internal_domain }}:443"
+    url: "{{ plex.url }}"
     token: "{{ plex.token }}"
     request:
       insecure: true
@@ -21,7 +21,7 @@ targets:
 
   my_emby:
     type: "emby"
-    url: "https://emby.{{ reverseproxy.internal_domain }}:443"
+    url: "{{ emby.url }}"
     token: "{{ autopulse_emby_apikey }}"
     request:
       insecure: true
@@ -33,7 +33,7 @@ targets:
 
   my_jellyfin:
     type: "jellyfin"
-    url: "https://jellyfin.{{ reverseproxy.internal_domain }}:443"
+    url: "{{ jellyfin.url }}"
     token: "{{ autopulse_jellyfin_apikey }}"
     request:
       insecure: true

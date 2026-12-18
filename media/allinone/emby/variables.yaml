@@ -31,3 +31,9 @@ emby.admin_password:
   required: false
   type: string
   description: The password of Emby's admin user. Not set for a passwordless admin, which Emby lets log in from the local network
+emby.url:
+  required: false
+  type: string
+  format: url
+  example: https://emby.internal.example.com
+  description: The URL the app is reached on through the reverse proxy, without a trailing slash; Autopulse updates it there

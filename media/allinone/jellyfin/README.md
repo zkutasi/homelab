@@ -28,6 +28,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |jellyfin.ignores.content||M|The content of the `.ignore` file (the patterns to ignore)|
     |jellyfin.admin_username|all|O|Jellyfin's admin user, created by `configure-jellyfin.yaml` with the first-run wizard on a fresh install. With it and its password, the deploys of Jellyfin's consumers (Homepage, Autopulse) create or reuse their API key, named after the consumer, through Jellyfin's API|
     |jellyfin.admin_password|all|O|The password of Jellyfin's admin user. If not set, the first-run wizard is left to the web UI and the consumers leave Jellyfin out|
+    |jellyfin.url|all|O|The URL the app is reached on through the reverse proxy, without a trailing slash; Autopulse updates it there|
 
 ### Deploy the app
 

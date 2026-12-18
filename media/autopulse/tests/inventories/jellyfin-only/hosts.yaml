@@ -9,6 +9,7 @@ all:
     jellyfin:
       admin_username: test-user
       admin_password: test-jellyfin-password
+      url: https://jellyfin.internal.example.com
 openmediavault:
   hosts:
     host01:

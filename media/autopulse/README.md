@@ -31,6 +31,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |plex.token|all|O|The Plex authentication token (X-Plex-Token) of the server. If not set, Plex is not updated|
     |autopulse.port|all|M|The host port of the Autopulse API|
     |autopulse.url|all|M|The URL the app is reached on through the reverse proxy, without a trailing slash|
+    |plex.url|all|O|The URL the app is reached on through the reverse proxy, without a trailing slash; Autopulse updates it there. Needed together with `plex.token`|
+    |emby.url|all|O|The URL the app is reached on through the reverse proxy, without a trailing slash; Autopulse updates it there. Needed together with `emby.admin_username`|
+    |jellyfin.url|all|O|The URL the app is reached on through the reverse proxy, without a trailing slash; Autopulse updates it there. Needed together with `jellyfin.admin_password`|
 
 ### Deploy the app
 

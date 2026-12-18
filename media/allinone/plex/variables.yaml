@@ -27,3 +27,9 @@ plex.plexignores:
       type: string
       description: The content of the `.plexignore` file (the patterns to ignore)
   description: A list of `.plexignore` files to place on the host holding the media files
+plex.url:
+  required: false
+  type: string
+  format: url
+  example: https://plex.internal.example.com
+  description: The URL the app is reached on through the reverse proxy, without a trailing slash; Autopulse updates it there

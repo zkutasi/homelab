@@ -26,3 +26,9 @@ jellyfin.admin_password:
   required: false
   type: string
   description: The password of Jellyfin's admin user. If not set, the first-run wizard is left to the web UI and the consumers leave Jellyfin out
+jellyfin.url:
+  required: false
+  type: string
+  format: url
+  example: https://jellyfin.internal.example.com
+  description: The URL the app is reached on through the reverse proxy, without a trailing slash; Autopulse updates it there

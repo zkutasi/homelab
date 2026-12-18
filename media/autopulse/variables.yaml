@@ -37,3 +37,15 @@ autopulse.url:
   format: url
   example: https://autopulse.internal.example.com
   description: The URL the app is reached on through the reverse proxy, without a trailing slash
+plex.url:
+  from: media/allinone/plex
+  required: false
+  note: Needed together with `plex.token`
+emby.url:
+  from: media/allinone/emby
+  required: false
+  note: Needed together with `emby.admin_username`
+jellyfin.url:
+  from: media/allinone/jellyfin
+  required: false
+  note: Needed together with `jellyfin.admin_password`
