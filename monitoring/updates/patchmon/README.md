@@ -30,6 +30,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |patchmon.admin_email|all|M|The e-mail address of PatchMon's admin user|
     |patchmon.admin_first_name|all|O|The first name of PatchMon's admin user. Defaults to `Admin`|
     |patchmon.admin_last_name|all|O|The last name of PatchMon's admin user. Defaults to `User`|
+    |patchmon.url|all|M|The URL the app is reached on, without a trailing slash; the browser origin (`CORS_ORIGIN`), its host name the agents connect to (`SERVER_HOST`), and the API the configure and agents playbooks call|
 
 ### Deploy the app
 

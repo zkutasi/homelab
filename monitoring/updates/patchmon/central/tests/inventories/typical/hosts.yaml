@@ -1,7 +1,8 @@
-# The usual setup: the database and Redis passwords and the JWT secret
+# The usual setup: the database and Redis passwords, the JWT secret and the URL
 all:
   vars:
     patchmon:
       database_password: test-database-password
       redis_password: test-redis-password
       jwt_secret: test-jwt-secret
+      url: https://patchmon.internal.example.com

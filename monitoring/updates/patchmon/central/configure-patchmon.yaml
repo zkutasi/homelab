@@ -23,5 +23,4 @@
           password: "{{ patchmon.admin_password }}"
         rest_api_body_format: "json"
   vars:
-    patchmon_url: "https://patchmon.{{ kubernetes.internal_domain }}"
-    rest_api_url: "{{ patchmon_url }}"
+    rest_api_url: "{{ patchmon.url }}"

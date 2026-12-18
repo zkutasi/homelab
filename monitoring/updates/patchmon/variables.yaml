@@ -31,3 +31,9 @@ patchmon.admin_last_name:
   required: false
   type: string
   description: The last name of PatchMon's admin user. Defaults to `User`
+patchmon.url:
+  required: true
+  type: string
+  format: url
+  example: https://patchmon.internal.example.com
+  description: The URL the app is reached on, without a trailing slash; the browser origin (`CORS_ORIGIN`), its host name the agents connect to (`SERVER_HOST`), and the API the configure and agents playbooks call

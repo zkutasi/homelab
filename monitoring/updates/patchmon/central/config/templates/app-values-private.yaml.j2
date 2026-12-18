@@ -12,7 +12,7 @@ workload:
             REDIS_PASSWORD: {{ patchmon.redis_password }}
             DB_PASSWORD: {{ patchmon.database_password }}
             JWT_SECRET: {{ patchmon.jwt_secret }}
-            CORS_ORIGIN: https://patchmon.{{ kubernetes.internal_domain }}
-            SERVER_HOST: patchmon.{{ kubernetes.internal_domain }}
+            CORS_ORIGIN: {{ patchmon.url }}
+            SERVER_HOST: {{ patchmon.url | urlsplit('hostname') }}
 
 TZ: "{{ timezone }}"
