@@ -1,1 +1,5 @@
-# The usual setup: Linkwarden's manifests only use the cluster's internal domain, from the base inventory
+# The usual setup: the database password, and the cluster's internal domain from the base inventory
+all:
+  vars:
+    linkwarden:
+      database_password: test-database-password
