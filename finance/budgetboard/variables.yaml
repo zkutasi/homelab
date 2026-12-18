@@ -2,3 +2,9 @@ budgetboard.database_password:
   required: true
   type: string
   description: The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section
+budgetboard.domain:
+  required: true
+  type: string
+  format: hostname
+  example: budgetboard.internal.example.com
+  description: The host name the app is reached on, without scheme (`VITE_BUDGET_BOARD_DOMAIN`, the client's nginx `server_name`)

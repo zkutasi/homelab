@@ -23,6 +23,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |budgetboard.database_password|all|M|The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
+    |budgetboard.domain|all|M|The host name the app is reached on, without scheme (`VITE_BUDGET_BOARD_DOMAIN`, the client's nginx `server_name`)|
 
 ### Deploy the app
 

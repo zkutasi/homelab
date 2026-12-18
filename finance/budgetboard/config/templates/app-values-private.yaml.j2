@@ -7,6 +7,6 @@ workload:
       containers:
         main:
           env:
-            VITE_BUDGET_BOARD_DOMAIN: budgetboard.{{ kubernetes.internal_domain }}
+            VITE_BUDGET_BOARD_DOMAIN: {{ budgetboard.domain }}
 
 TZ: "{{ timezone }}"
