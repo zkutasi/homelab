@@ -12,6 +12,7 @@ all:
             fqdn: linkding.kubernetes.example.com
     gatus:
       database_password: test-database-password
+      agent_url: http://gatus-agent.internal.example.com
   hosts:
     host01:
       ansible_host: 192.0.2.11

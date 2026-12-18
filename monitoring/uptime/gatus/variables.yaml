@@ -7,6 +7,12 @@ gatus.port:
   type: int
   format: port
   description: The host port of the Gatus agents' web UI
+gatus.agent_url:
+  required: true
+  type: string
+  format: url
+  example: http://gatus-agent.internal.example.com
+  description: The URL of the Gatus agent on the first `networkmonitoring` host through the reverse proxy, without a trailing slash; the central Gatus reads the agent's endpoint statuses there
 ddns.hostname:
   from: networking/ddns
   required: true
