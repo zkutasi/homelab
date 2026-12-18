@@ -26,6 +26,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |shiori.admin_username|all|M|The username of Shiori's owner account, which `configure-shiori.yaml` renames the default `shiori` account to on a fresh install|
     |shiori.database_password|all|M|The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
     |shiori.secret_key|all|M|The key Shiori signs its login sessions with, so they survive restarts; any string, e.g. 64 letters and digits from the generator in the root README's secrets section|
+    |shiori.url|all|M|The URL the app is reached on, without a trailing slash; the API `configure-shiori.yaml` calls|
 
 ### Deploy the app
 

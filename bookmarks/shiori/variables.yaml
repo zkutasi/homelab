@@ -14,3 +14,9 @@ shiori.secret_key:
   required: true
   type: string
   description: The key Shiori signs its login sessions with, so they survive restarts; any string, e.g. 64 letters and digits from the generator in the root README's secrets section
+shiori.url:
+  required: true
+  type: string
+  format: url
+  example: https://shiori.internal.example.com
+  description: The URL the app is reached on, without a trailing slash; the API `configure-shiori.yaml` calls

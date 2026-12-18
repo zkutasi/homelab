@@ -31,4 +31,4 @@
           new_password: "{{ shiori.admin_password }}"
         rest_api_body_format: "json"
   vars:
-    rest_api_url: "https://shiori.{{ kubernetes.internal_domain }}"
+    rest_api_url: "{{ shiori.url }}"
