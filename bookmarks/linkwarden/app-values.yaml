@@ -7,5 +7,4 @@ persistence:
   data:
     enabled: true
     accessModes: ReadWriteOnce
-    mountPath: /etc/linkding/data
     type: pvc
