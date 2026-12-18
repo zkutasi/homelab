@@ -35,6 +35,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |mailrise.port|all|M|The port of the Mailrise SMTP server|
+    |autopulse.url|all|M|The URL the app is reached on through the reverse proxy, without a trailing slash. The OMV hosts' `torrent_completed.sh` triggers Autopulse's manual scan there|
     |fstab_entries|host|O|A list of network shares to mount on the host|
     |fstab_entries.src||M|The source of the share (e.g. `nas.home:/export/media`)|
     |fstab_entries.path||M|The local mount point|

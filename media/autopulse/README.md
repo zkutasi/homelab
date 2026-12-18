@@ -30,6 +30,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |jellyfin.admin_password|all|O|The password of Jellyfin's admin user. If not set, the first-run wizard is left to the web UI and the consumers leave Jellyfin out. If not set, Jellyfin is not updated|
     |plex.token|all|O|The Plex authentication token (X-Plex-Token) of the server. If not set, Plex is not updated|
     |autopulse.port|all|M|The host port of the Autopulse API|
+    |autopulse.url|all|M|The URL the app is reached on through the reverse proxy, without a trailing slash|
 
 ### Deploy the app
 

@@ -5,6 +5,7 @@ all:
       port: 2875
       username: admin
       password: test-autopulse-password
+      url: https://autopulse.internal.example.com
     jellyfin:
       admin_username: test-user
       admin_password: test-jellyfin-password

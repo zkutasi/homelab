@@ -1,6 +1,10 @@
 mailrise.port:
   from: notifications/mailrise
   required: true
+autopulse.url:
+  from: media/autopulse
+  required: true
+  note: The OMV hosts' `torrent_completed.sh` triggers Autopulse's manual scan there
 fstab_entries:
   required: false
   level: host

@@ -24,7 +24,7 @@ if ! curl -fsS -k --max-time 10 --retry 2 \
   -u {{ autopulse.username }}:{{ autopulse.password }} \
   -G \
   --data-urlencode "path=${TORRENT_CONTENT_PATH}" \
-  "https://autopulse.{{ reverseproxy.internal_domain }}/triggers/manual"; then
+  "{{ autopulse.url }}/triggers/manual"; then
   echo "ERROR: Could not trigger Autopulse for ${TORRENT_CONTENT_PATH}"
   exit 1
 fi

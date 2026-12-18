@@ -31,3 +31,9 @@ autopulse.port:
   type: int
   format: port
   description: The host port of the Autopulse API
+autopulse.url:
+  required: true
+  type: string
+  format: url
+  example: https://autopulse.internal.example.com
+  description: The URL the app is reached on through the reverse proxy, without a trailing slash
