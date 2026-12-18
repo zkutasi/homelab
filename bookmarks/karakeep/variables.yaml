@@ -2,3 +2,9 @@ karakeep.nextauth_secret:
   required: true
   type: string
   description: A random secret, 64 letters and digits, e.g. from the generator in the root README's secrets section
+karakeep.nextauth_url:
+  required: true
+  type: string
+  format: url
+  example: https://karakeep.internal.example.com
+  description: The URL the app is reached on, used by NextAuth for login callbacks and redirects and for the links in emails

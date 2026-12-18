@@ -1,5 +1,6 @@
-# The usual setup: the NextAuth secret
+# The usual setup: the NextAuth secret and URL
 all:
   vars:
     karakeep:
       nextauth_secret: test-nextauth-secret
+      nextauth_url: https://karakeep.internal.example.com

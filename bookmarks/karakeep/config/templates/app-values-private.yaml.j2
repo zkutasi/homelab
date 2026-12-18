@@ -5,6 +5,6 @@ workload:
         main:
           env:
             NEXTAUTH_SECRET: {{ karakeep.nextauth_secret }}
-            NEXTAUTH_URL: https://karakeep.{{ kubernetes.internal_domain }}
+            NEXTAUTH_URL: {{ karakeep.nextauth_url }}
 
 TZ: "{{ timezone }}"

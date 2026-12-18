@@ -27,6 +27,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
     |karakeep.nextauth_secret|all|M|A random secret, 64 letters and digits, e.g. from the generator in the root README's secrets section|
+    |karakeep.nextauth_url|all|M|The URL the app is reached on, used by NextAuth for login callbacks and redirects and for the links in emails|
 
 ### Deploy the app
 
