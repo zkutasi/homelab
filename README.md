@@ -397,7 +397,7 @@ How this repository is organised and the conventions every App follows. Follow t
 
 #### Tests
 
-- Tests are written in Bash (bats) and YAML/Ansible only, never in Python. The harness lives in `_tests/`: `run.sh`, `bats/`, `render/`, `renovate/` and `molecule/` (the Molecule base config, target image and fixtures); a role's Molecule scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`.
+- Tests are written in Bash (bats) and YAML/Ansible only, never in Python. The harness lives in `_tests/`: `run.sh`, `bats/`, `render/`, `renovate/`, `schema/` and `molecule/` (the Molecule base config, target image and fixtures); a role's Molecule scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`.
 - `_tests/run.sh` runs the test suites in containers. There is no default: every run names its suites, or `--all` for every one of them:
   - `--bats` for the bats tests in `_tests/bats`;
   - `--renovate` for the Renovate extraction check;
@@ -412,6 +412,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - The test tooling itself (everything in `_tests/`: the harness, the render and convention checks, the stubs) gets no tests: it is checked by hand when it changes, by comparing its results before and after.
 - Tests never read a README: no test takes what to check or what to accept from README text or tables. A test may enforce a convention written here, but the rule lives in the test code, accepted exceptions go into an allowlist file with their reason, and per-App data a test needs lives in a data file of its own. Where documentation and test data have to agree, the documentation is generated from the data.
 - A new or changed Renovate rule gets a fixture under `_tests/renovate/fixtures`, and `_tests/renovate/expected.tsv` lists exactly what Renovate must extract from them.
+- A new or changed rule of `_templates/variables.schema.yaml` gets a fixture in `_tests/schema/`: a copy of `valid.yaml` that breaks only that rule, named `invalid-<rule>.yaml`. A commit hook, run when the schema or its fixtures change, fails when the schema rejects `valid.yaml` or accepts an invalid one.
 - Every test file names what it tests in `# covers:` header lines: paths or patterns from the repository root, where `*` also matches `/`. Keep them honest, as `_tests/run.sh --bats --changed <files>` (and its manual pre-commit hook) picks the tests by them:
   - it runs only the test files that cover the changed files;
   - a change to the harness itself runs all of them;
@@ -525,5 +526,5 @@ How this repository is organised and the conventions every App follows. Follow t
 
 #### Linting
 
-- Pre-commit hooks run on every commit: file hygiene (whitespace, line endings, large files, executable scripts), YAML and Markdown linting, two spell checkers, secret detection, the check that the SOPS-encrypted files are up-to-date, the check that a `ca.key` is only committed as a symlink, the check of the variables files against their schema, and the check that the README variable tables match their `variables.yaml`.
+- Pre-commit hooks run on every commit: file hygiene (whitespace, line endings, large files, executable scripts), YAML and Markdown linting, two spell checkers, secret detection, the check that the SOPS-encrypted files are up-to-date, the check that a `ca.key` is only committed as a symlink, the check of the variables files against their schema (and of the schema against its fixtures), and the check that the README variable tables match their `variables.yaml`.
 - `_tests/run.sh --lint` lints the Ansible code in the execution environment; with `--changed <files>`, only what they affect (see the Tests chapter).

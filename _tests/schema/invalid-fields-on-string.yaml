@@ -1,0 +1,20 @@
+# Breaks: fields need type list or map
+app.port:
+  required: true
+  level: all
+  type: int
+  format: port
+  description: The App's port
+app.hosts:
+  required: false
+  type: string
+  fields:
+    url:
+      required: true
+      type: string
+      format: url
+      description: The host's URL
+  description: The hosts the App watches
+timezone:
+  from: basics
+  required: true

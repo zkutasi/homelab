@@ -1,0 +1,21 @@
+# Follows every rule of _templates/variables.schema.yaml. Each invalid-*.yaml is a copy of it with one rule broken.
+app.port:
+  required: true
+  level: all
+  type: int
+  format: port
+  description: The App's port
+app.hosts:
+  required: false
+  type: map
+  key_name: host
+  fields:
+    url:
+      required: true
+      type: string
+      format: url
+      description: The host's URL
+  description: The hosts the App watches
+timezone:
+  from: basics
+  required: true

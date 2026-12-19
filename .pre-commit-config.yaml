@@ -85,6 +85,12 @@ repos:
         name: Check the variables files against their schema
         files: (^|/)variables\.yaml$
         args: [--schemafile, _templates/variables.schema.yaml]
+      - id: check-jsonschema
+        alias: variables-schema-fixtures
+        name: Check that the variables schema accepts and rejects its fixtures
+        entry: _tests/schema/check-variables-schema.sh
+        files: ^(_templates/variables\.schema\.yaml|_tests/schema/)
+        pass_filenames: false
   - repo: https://github.com/crate-ci/typos
     rev: v1.36.2
     hooks:

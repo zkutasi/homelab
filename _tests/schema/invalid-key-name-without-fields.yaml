@@ -1,0 +1,26 @@
+# Breaks: key_name needs fields
+app.port:
+  required: true
+  level: all
+  type: int
+  format: port
+  description: The App's port
+app.hosts:
+  required: false
+  type: map
+  key_name: host
+  fields:
+    url:
+      required: true
+      type: string
+      format: url
+      description: The host's URL
+  description: The hosts the App watches
+timezone:
+  from: basics
+  required: true
+app.list:
+  required: true
+  type: map
+  key_name: host
+  description: A map
