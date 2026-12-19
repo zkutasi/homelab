@@ -1,0 +1,10 @@
+# The callback runs on the controller: no target to create, the fixture runs against localhost
+driver:
+  name: default
+  options:
+    managed: false
+platforms:
+  - name: controller
+scenario:
+  test_sequence:
+    - verify

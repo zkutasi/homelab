@@ -20,8 +20,8 @@ provisioner:
   name: ansible
   # Our own create and destroy: the driver's poll with a 5 s delay and run steps we don't use
   playbooks:
-    create: ${MOLECULE_PROJECT_DIRECTORY}/../../../../_tests/molecule/create.yml
-    destroy: ${MOLECULE_PROJECT_DIRECTORY}/../../../../_tests/molecule/destroy.yml
+    create: /code/_tests/molecule/create.yml
+    destroy: /code/_tests/molecule/destroy.yml
   # The execution environment has the Docker SDK but no docker CLI
   connection_options:
     ansible_connection: community.docker.docker_api
@@ -30,9 +30,9 @@ provisioner:
   env:
     # The repository's settings, like a real run (jinja2_native above all); its profiling callbacks stay off,
     # replaced by the stdout callback it has anyway, as an empty list makes Ansible warn on every run
-    ANSIBLE_CONFIG: ${MOLECULE_PROJECT_DIRECTORY}/../../../../ansible.cfg
+    ANSIBLE_CONFIG: /code/ansible.cfg
     ANSIBLE_CALLBACKS_ENABLED: ansible.builtin.default
-    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/..
+    ANSIBLE_ROLES_PATH: /code/automation/ansible/roles
     ANSIBLE_PIPELINING: "true"
 verifier:
   name: ansible

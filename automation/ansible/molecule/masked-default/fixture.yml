@@ -1,4 +1,4 @@
-# The masking check's fixture (_tests/lint/check-masking.sh): every secret value here contains "Unmasked", so any
+# The masked_default scenario's fixture (verify.yml runs it): every secret value here contains "Unmasked", so any
 # occurrence of that word in the run's output is a secret the masking callback missed
 - name: Learn the secrets a login task returns
   hosts: localhost

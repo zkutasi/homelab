@@ -296,7 +296,7 @@ How this repository is organised and the conventions every App follows. Follow t
   - `_tests/run.sh --render` runs with diffs on and fails when a value of a secret-named test inventory variable shows unmasked in the output.
   - `ansible.cfg` sets `no_target_syslog`, so modules don't log their arguments to the targets' journals. Tasks that pass a secret on a command line also set `no_log: true`; the command still shows in `ps` while it runs.
   - `_tests/run.sh --lint` fails when a task passes a secret-named variable to `command`, `shell`, `raw` or a Docker exec, slurps a key or `.pw` file, or builds a k8s Secret from templated data, without `no_log: true`.
-  - `_tests/run.sh --lint` also runs a fixture playbook (`_tests/lint/masking/`) with diffs and `-v`, and fails when a secret it learns at run time shows unmasked: a token, JWT or session cookie from a task's result printed by `debug` or a failure, or a `*_key` fact read from a host file in the removed line of a later play's diff.
+  - `_tests/run.sh --molecule` also runs a fixture playbook (`automation/ansible/molecule/masked-default/`) with diffs and `-v`, and fails when a secret it learns at run time shows unmasked: a token, JWT or session cookie from a task's result printed by `debug` or a failure, or a `*_key` fact read from a host file in the removed line of a later play's diff.
 - An App's API keys and tokens that its consumers use are generated and fetched at deploy time the App's official way (its API, CLI or environment), with the App's admin credentials from the inventory where its API needs them, never by writing into its database. A key stays a manual step on the App's UI, kept in the inventory, only when the API returns it once, at creation, so a playbook couldn't find it again on the next run.
 - Generated secrets are random letters and digits of the length their `variables.yaml` description names (12 for database passwords), e.g. from `dd if=/dev/urandom bs=1 count=N status=none | base64 | tr -dc 'a-zA-Z0-9' | head -c N`, with `N` that length. Only a secret whose App needs another format names its own generator.
 
@@ -397,13 +397,13 @@ How this repository is organised and the conventions every App follows. Follow t
 
 #### Tests
 
-- Tests are written in Bash (bats) and YAML/Ansible only, never in Python. The harness lives in `_tests/`: `run.sh`, `bats/`, `render/`, `renovate/`, `schema/` and `molecule/` (the Molecule base config, target image and fixtures); a role's Molecule scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`.
+- Tests are written in Bash (bats) and YAML/Ansible only, never in Python. The harness lives in `_tests/`: `run.sh`, `bats/`, `render/`, `renovate/`, `schema/` and `molecule/` (the Molecule base config, target image and fixtures); a role's Molecule scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`, those of plugins outside a role next to their plugin folder (see Molecule below).
 - `_tests/run.sh` runs the test suites in containers. There is no default: every run names its suites, or `--all` for every one of them:
   - `--bats` for the bats tests in `_tests/bats`;
   - `--renovate` for the Renovate extraction check;
-  - `--lint` for ansible-lint in the execution environment, the check that no task passes a secret to a module without `no_log`, and the masking callback's fixture run;
+  - `--lint` for ansible-lint in the execution environment and the check that no task passes a secret to a module without `no_log`;
   - `--render` and `--render-k8s` for the render tests below;
-  - `--molecule` for the role scenarios.
+  - `--molecule` for the role and plugin scenarios.
 - Several suites run in the order given, each of them even when an earlier one failed, and the run fails if any did. `--changed <files>` applies to all of them: each suite selects what the changed files affect (ansible-lint the changed YAML files, and for a changed role file the role and the playbooks that use it), and the Renovate check runs only when `renovate.json` or `_tests/renovate/` changed. Test files or role names without `--changed` need a single suite.
 - Only Docker and the host's own static tools are needed: sops, age, yq and kustomize, plus helm, kubectl and kubeconform for `--render-k8s`, which also needs the network.
 - Bats tests never touch hosts, the cluster or the real files: each test works in a throwaway copy of the scripts it needs (a temporary folder with an empty `.git` marker), with stub commands on `PATH` that record their calls. The `git` stub only answers `rev-parse --show-toplevel`.
@@ -423,7 +423,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - They are pre-commit hooks in the manual stage:
   - the covering bats tests when shell files change;
   - the render tests for the Docker Apps and for the Kubernetes Apps whose files changed;
-  - the Molecule scenarios of the changed roles and of the roles whose scenarios use them;
+  - the Molecule scenarios of the changed roles and plugins, and of the roles whose scenarios use them;
   - the Renovate check when `renovate.json` or its fixtures change;
   - ansible-lint and the `no_log` check of the changed Ansible files, and of the roles and playbooks they affect.
 - To run them:
@@ -444,7 +444,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - Each kind of code has its level:
   - shell scripts, the host scripts under `files/` and `*.sh.j2` templates: bats, rendering a template first;
   - templates, compose files, Helm values, Kustomize Apps and generate playbooks: the render tests;
-  - roles and the filter plugins they ship: Molecule.
+  - roles and Ansible plugins, in a role or not: Molecule.
 
 ##### Docker render tests
 
@@ -490,20 +490,21 @@ How this repository is organised and the conventions every App follows. Follow t
 
 ##### Molecule
 
-- `_tests/run.sh --molecule [<role>...]` runs every Molecule scenario of the given roles, or of all roles that have some.
-- Every role in the repository has Molecule scenarios: `_tests/molecule/molecule.sh` fails before running any when a role, tracked or new, has no `molecule` folder. Vendored roles are ignored by git, so they need none.
+- `_tests/run.sh --molecule [<role or folder>...]` runs every Molecule scenario of the given projects, or of all of them. A project is a folder with a `molecule` folder of scenarios: a role, named by its name, or the folder holding a plugin folder outside a role, named by its path from the repository root.
+- Every role in the repository has Molecule scenarios, and so does every folder holding a plugin folder (`*_plugins`) outside a role: `_tests/molecule/molecule.sh` fails before running any when one, tracked or new, has no `molecule` folder. Vendored roles are ignored by git, so they need none.
+- Plugins outside a role get their scenarios next to their plugin folder, in `<folder>/molecule/<scenario>/`, one scenario per plugin file, named after it (the callback plugins of `automation/ansible/callback_plugins/` in `automation/ansible/molecule/`).
 - `_tests/run.sh` runs Molecule with `--quiet`, compact like the other suites: Ansible's ok and skipped hosts are left out, changed and failed tasks, warnings and the recaps stay. `_tests/molecule/molecule.sh` run on its own shows everything unless given `--quiet`.
 - Molecule runs inside the execution environment, so tests and deploys share one ansible-core and one set of collections, and it drives the host's Docker through the mounted socket.
 - The scenarios run with the repository's `ansible.cfg`, like a real run, and connect as a normal user with passwordless sudo, like the hosts: a scenario's plays use `become` where the role's callers do, and setup or checks that need root use it too.
 - `--keep` runs the scenarios one by one without removing their target and stops at the first failed one, so its target can be inspected; the next run removes it.
-- Scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`, Ansible-only (prepare, converge, verify). They share the base config `_tests/molecule/config.yml`, which `-c` passes:
+- Scenarios are Ansible-only (prepare, converge, verify). They share the base config `_tests/molecule/config.yml`, which `-c` passes:
   - the targets;
   - the `docker_api` connection, as the execution environment has no docker CLI;
   - the roles path and pipelining;
   - lean create and destroy playbooks of its own (`_tests/molecule/create.yml`, `destroy.yml`), as the driver's poll with a 5-second delay and run steps the tests don't use.
 - Each scenario runs on one target, Ubuntu 24.04, the OS most hosts run; other hosts are left untested on purpose, to keep the tests on one image family. The target is built from `_tests/molecule/Dockerfile` as `homelab-molecule:testing`. It's rebuilt only when the Dockerfile changes, and the replaced image is removed.
 - The targets boot systemd without `privileged`: they share the host's cgroup namespace with `/sys/fs/cgroup` mounted read-write, and tmpfs on `/run`, `/run/lock` and `/tmp`.
-- A scenario that only tests code running on the controller, like the `openmediavault` filter plugin, needs no target: it uses Molecule's unmanaged `default` driver and runs only its verify playbook against localhost.
+- A scenario that only tests code running on the controller, like a filter or callback plugin, needs no target: it uses Molecule's unmanaged `default` driver and runs only its verify playbook against localhost, with the cases as an `assert` loop. A callback plugin's scenario runs a fixture playbook with `ansible-playbook` and checks its output.
 - Roles that deploy with Docker run on a second target, `homelab-molecule-docker:testing`, from the Dockerfile's `docker` stage (docker-ce from Docker's repository, like the hosts). It needs `privileged`, as Docker can't set up container networking without it, a private cgroup namespace, and tmpfs for Docker's storage, which can't sit on the target's overlay. Each such scenario names this platform in its own `molecule.yml`, and the runner builds the image only when a selected role uses it.
 - Nothing is downloaded during a run:
   - the prepare step builds fake binaries, archives, packages, Python wheels and a busybox image on each target and serves them on its localhost (`_tests/molecule/*-fixtures.yml`);

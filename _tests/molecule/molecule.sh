@@ -1,19 +1,20 @@
 #!/bin/bash
 
 function usage() {
-    echo "Usage: $0 [--changed <file>... | --list] [--keep] [--quiet] [<role>...]"
+    echo "Usage: $0 [--changed <file>... | --list] [--keep] [--quiet] [<role or folder>...]"
     echo ""
-    echo "Runs every Molecule scenario of the given roles (all roles with a molecule folder by default) inside the"
-    echo "Ansible execution environment, against systemd containers built from _tests/molecule/Dockerfile."
+    echo "Runs every Molecule scenario of the given projects (all of them by default) inside the Ansible execution"
+    echo "environment, against systemd containers built from _tests/molecule/Dockerfile. A project is a role, named by its"
+    echo "name, or a folder holding plugins outside a role, named by its path from the repository root."
     echo ""
     echo "Options:"
-    echo "  --changed     The arguments are changed files (relative to the repository root): test only the roles they belong"
-    echo "                to and the roles whose scenarios use them, or all of them when the Molecule harness or the"
-    echo "                execution environment changed"
+    echo "  --changed     The arguments are changed files (relative to the repository root): test only the projects they belong"
+    echo "                to and the roles whose scenarios use them, or all of them when the Molecule harness, ansible.cfg"
+    echo "                or the execution environment changed"
     echo "  --help        Display this help message"
     echo "  --keep        Run the scenarios one by one without removing their target, and stop at the first failed one,"
     echo "                so its target can be inspected; the next run removes it"
-    echo "  --list        Only print which roles would be tested"
+    echo "  --list        Only print which projects would be tested"
     echo "  --quiet       Leave out Ansible's ok and skipped hosts; changed and failed tasks, warnings and recaps stay"
 }
 
@@ -53,65 +54,84 @@ while [ $# -ge 1 ]; do
 done
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
-ROLES_DIR="${REPO_ROOT}/automation/ansible/roles"
 
-# The tested roles: every role with a molecule folder
-ALL_ROLES=()
-for MOLECULE_DIR in "${ROLES_DIR}"/*/molecule; do
-  [ -d "${MOLECULE_DIR}" ] && ALL_ROLES+=("$(basename "$(dirname "${MOLECULE_DIR}")")")
-done
-# Every role of the repository has scenarios, a new one too; vendored roles are ignored by git, so they don't count
+# A project is a folder with Molecule scenarios: a role, or the folder holding a plugin folder outside a role.
+# A role is named by its name, any other project by its path from the repository root.
+# project_dir <name>
+function project_dir() {
+  if [[ "$1" == */* ]]; then echo "$1"; else echo "automation/ansible/roles/$1"; fi
+}
+# The tested projects: every folder with a molecule folder of scenarios
+ALL_PROJECTS=()
+while IFS= read -r DIR; do
+  [ -d "${REPO_ROOT}/${DIR}/molecule" ] || continue
+  if [[ "${DIR}" == automation/ansible/roles/* ]]; then ALL_PROJECTS+=("${DIR##*/}"); else ALL_PROJECTS+=("${DIR}"); fi
+done < <(git -C "${REPO_ROOT}" ls-files --cached --others --exclude-standard -- '*/molecule/*/molecule.yml' \
+  | sed -E 's#/molecule/[^/]+/molecule\.yml$##' | sort -u)
+# Every role of the repository has scenarios, a new one too, and so does every folder holding a plugin folder
+# (*_plugins) outside a role; vendored roles are ignored by git, so they don't count
 MISSING=()
-while IFS= read -r ROLE; do
-  [ -d "${ROLES_DIR}/${ROLE}" ] && [ ! -d "${ROLES_DIR}/${ROLE}/molecule" ] && MISSING+=("${ROLE}")
-done < <(git -C "${REPO_ROOT}" ls-files --cached --others --exclude-standard -- automation/ansible/roles | cut -d/ -f4 | sort -u)
+while IFS= read -r DIR; do
+  [ -d "${REPO_ROOT}/${DIR}" ] && [ ! -d "${REPO_ROOT}/${DIR}/molecule" ] && MISSING+=("${DIR}")
+done < <(cd "${REPO_ROOT}" && {
+  git ls-files --cached --others --exclude-standard -- automation/ansible/roles | cut -d/ -f1-4
+  git ls-files --cached --others --exclude-standard -- '*_plugins/*' ':!automation/ansible/roles/**' \
+    | sed -E 's#/[^/]+_plugins/.*$##'
+} | sort -u)
 if [ "${#MISSING[@]}" -gt 0 ]; then
-  echo "ERROR: Roles without Molecule scenarios: ${MISSING[*]}"
+  echo "ERROR: Roles or plugin folders without Molecule scenarios: ${MISSING[*]}"
   exit 1
 fi
 
-ROLES=()
+PROJECTS=()
 if [ "${CHANGED}" -eq 1 ]; then
   declare -A SELECTED
   for FILE in "${ARGS[@]}"; do
     case "${FILE}" in
-      _tests/molecule/*|automation/ansible/ansible-execution-environment/*)
-        for ROLE in "${ALL_ROLES[@]}"; do SELECTED[${ROLE}]=1; done
+      _tests/molecule/*|automation/ansible/ansible-execution-environment/*|ansible.cfg)
+        for PROJECT in "${ALL_PROJECTS[@]}"; do SELECTED[${PROJECT}]=1; done
         ;;
       automation/ansible/roles/*/*)
         CHANGED_ROLE=${FILE#automation/ansible/roles/}
         CHANGED_ROLE=${CHANGED_ROLE%%/*}
         # Its own scenarios, and the scenarios that run it (in prepare, for example)
-        for ROLE in "${ALL_ROLES[@]}"; do
-          if [ "${ROLE}" = "${CHANGED_ROLE}" ] \
-              || grep -q -r -E "^\s*(- |name: )${CHANGED_ROLE}\s*$" "${ROLES_DIR}/${ROLE}/molecule"; then
-            SELECTED[${ROLE}]=1
+        for PROJECT in "${ALL_PROJECTS[@]}"; do
+          if [ "${PROJECT}" = "${CHANGED_ROLE}" ] \
+              || grep -q -r -E "^\s*(- |name: )${CHANGED_ROLE}\s*$" "${REPO_ROOT}/$(project_dir "${PROJECT}")/molecule"; then
+            SELECTED[${PROJECT}]=1
           fi
+        done
+        ;;
+      *)
+        # A plugin outside a role, or its scenarios
+        for PROJECT in "${ALL_PROJECTS[@]}"; do
+          [[ "${PROJECT}" == */* ]] || continue
+          [[ "${FILE}" == "${PROJECT}"/molecule/* || "${FILE}" =~ ^"${PROJECT}"/[^/]+_plugins/ ]] && SELECTED[${PROJECT}]=1
         done
         ;;
     esac
   done
-  for ROLE in "${ALL_ROLES[@]}"; do
-    [ -n "${SELECTED[${ROLE}]:-}" ] && ROLES+=("${ROLE}")
+  for PROJECT in "${ALL_PROJECTS[@]}"; do
+    [ -n "${SELECTED[${PROJECT}]:-}" ] && PROJECTS+=("${PROJECT}")
   done
-  if [ "${#ROLES[@]}" -eq 0 ]; then
+  if [ "${#PROJECTS[@]}" -eq 0 ]; then
     echo "INFO: No Molecule scenario covers the changed files"
     exit 0
   fi
 elif [ "${#ARGS[@]}" -gt 0 ]; then
-  for ROLE in "${ARGS[@]}"; do
-    if [ ! -d "${ROLES_DIR}/${ROLE}/molecule" ]; then
-      echo "ERROR: role ${ROLE} has no Molecule scenarios"
+  for PROJECT in "${ARGS[@]}"; do
+    if [ ! -d "${REPO_ROOT}/$(project_dir "${PROJECT}")/molecule" ]; then
+      echo "ERROR: ${PROJECT} has no Molecule scenarios"
       exit 1
     fi
   done
-  ROLES=("${ARGS[@]}")
+  PROJECTS=("${ARGS[@]}")
 else
-  ROLES=("${ALL_ROLES[@]}")
+  PROJECTS=("${ALL_PROJECTS[@]}")
 fi
 
 if [ "${LIST}" -eq 1 ]; then
-  printf '%s\n' "${ROLES[@]}"
+  printf '%s\n' "${PROJECTS[@]}"
   exit 0
 fi
 
@@ -133,9 +153,9 @@ function build_target() {
   fi
 }
 build_target base homelab-molecule:testing
-# The Docker target only when a selected role's scenarios use it
-for ROLE in "${ROLES[@]}"; do
-  if grep -q -r -F homelab-molecule-docker:testing "${ROLES_DIR}/${ROLE}/molecule"; then
+# The Docker target only when a selected project's scenarios use it
+for PROJECT in "${PROJECTS[@]}"; do
+  if grep -q -r -F homelab-molecule-docker:testing "${REPO_ROOT}/$(project_dir "${PROJECT}")/molecule"; then
     build_target docker homelab-molecule-docker:testing
     break
   fi
@@ -147,26 +167,26 @@ DOCKER_GID=$(stat -c %g /var/run/docker.sock)
 TTY=()
 [ -t 1 ] && TTY=(-t)
 FAILED=()
-for ROLE in "${ROLES[@]}"; do
-  echo "INFO: Testing ${ROLE}..."
-  # molecule ROLE_ARGS..., in the role's folder inside the execution environment
+for PROJECT in "${PROJECTS[@]}"; do
+  echo "INFO: Testing ${PROJECT}..."
+  # molecule ARGS..., in the project's folder inside the execution environment
   function molecule_in_ee() {
     docker run --rm "${TTY[@]}" --user "$(id -u):$(id -g)" --group-add "${DOCKER_GID}" -e HOME=/tmp "${QUIET_ENV[@]}" \
-      -v /var/run/docker.sock:/var/run/docker.sock -v "${REPO_ROOT}:/code" -w "/code/automation/ansible/roles/${ROLE}" \
+      -v /var/run/docker.sock:/var/run/docker.sock -v "${REPO_ROOT}:/code" -w "/code/$(project_dir "${PROJECT}")" \
       --entrypoint molecule "${EE_IMAGE}" -c /code/_tests/molecule/config.yml "$@"
   }
   if [ "${KEEP}" -eq 0 ]; then
-    molecule_in_ee test --all || FAILED+=("${ROLE}")
+    molecule_in_ee test --all || FAILED+=("${PROJECT}")
     continue
   fi
   # --destroy=never also skips the destroy each scenario starts with, so the scenarios run one by one here,
   # each after removing the previous one's target, and the run stops at the first failure
-  for SCENARIO_DIR in "${ROLES_DIR}/${ROLE}"/molecule/*/; do
+  for SCENARIO_DIR in "${REPO_ROOT}/$(project_dir "${PROJECT}")"/molecule/*/; do
     SCENARIO=$(basename "${SCENARIO_DIR}")
     molecule_in_ee destroy -s "${SCENARIO}" > /dev/null
     if ! molecule_in_ee test -s "${SCENARIO}" --destroy=never; then
-      FAILED+=("${ROLE}")
-      echo "INFO: Kept the target of ${ROLE}'s failed scenario ${SCENARIO}; look inside with: docker exec -it ubuntu-24.04 bash"
+      FAILED+=("${PROJECT}")
+      echo "INFO: Kept the target of ${PROJECT}'s failed scenario ${SCENARIO}; look inside with: docker exec -it ubuntu-24.04 bash"
       break 2
     fi
   done
@@ -175,4 +195,4 @@ if [ "${#FAILED[@]}" -gt 0 ]; then
   echo "ERROR: Molecule failed for: ${FAILED[*]}"
   exit 1
 fi
-echo "INFO: All scenarios passed for: ${ROLES[*]}"
+echo "INFO: All scenarios passed for: ${PROJECTS[*]}"

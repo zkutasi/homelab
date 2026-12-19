@@ -1,0 +1,51 @@
+- name: Verify the UrBackup filters
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    # The expected hashes were computed apart from the plugin, with md5sum and openssl:
+    #   M=$(printf %s SaltValueFakePassw0rd | md5sum | cut -d' ' -f1)
+    #   without rounds: printf %s "RandomValue$M" | md5sum
+    #   with rounds: K=$(openssl kdf -keylen 32 -kdfopt digest:SHA256 -kdfopt hexpass:$M -kdfopt salt:SaltValue \
+    #     -kdfopt iter:10000 PBKDF2 | tr -d : | tr A-F a-f); printf %s "RandomValue$K" | md5sum
+    - name: Check the login hash
+      ansible.builtin.assert:
+        that: "'FakePassw0rd' | urbackup_login_hash('SaltValue', 'RandomValue', item.rounds) == item.expected"
+        fail_msg: "{{ item.case }} gave {{ 'FakePassw0rd' | urbackup_login_hash('SaltValue', 'RandomValue', item.rounds) }}"
+        quiet: true
+      loop:
+        - case: without PBKDF2 rounds
+          rounds: 0
+          expected: c8a974962c955eabda4706d8fabd73ff
+        # The API returns the rounds as a string
+        - case: with PBKDF2 rounds
+          rounds: "10000"
+          expected: df9c428c90852df9879143a2774f6c40
+      loop_control:
+        label: "{{ item.case }}"
+    - name: Check the settings form
+      ansible.builtin.assert:
+        that: item.settings | urbackup_settings_form == item.expected
+        fail_msg: "{{ item.case }} gave {{ item.settings | urbackup_settings_form }}"
+        quiet: true
+      loop:
+        - case: a scoped setting
+          settings:
+            update_freq_incr: { value: 18000, use: 2 }
+          expected: { update_freq_incr: 18000, update_freq_incr.use: 2 }
+        - case: a plain setting
+          settings:
+            client_quota: ""
+          expected: { client_quota: "" }
+        - case: a list, which is read-only
+          settings:
+            archive: [{ next_archive: 0 }]
+          expected: {}
+        - case: a scoped setting without a scope
+          settings:
+            internet_speed: { value: "-1" }
+          expected: { internet_speed: "-1" }
+        - case: no settings
+          settings: {}
+          expected: {}
+      loop_control:
+        label: "{{ item.case }}"

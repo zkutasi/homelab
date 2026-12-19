@@ -1,0 +1,29 @@
+- name: Verify the masked_default callback
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    # With the repository's ansible.cfg (and so the callback as its stdout callback), like a real run
+    - name: Run the fixture playbook with diffs and -v
+      ansible.builtin.command:
+        cmd: ansible-playbook -i localhost, -c local fixture.yml --diff -v
+        chdir: "{{ playbook_dir }}"
+      environment:
+        ANSIBLE_LOCALHOST_WARNING: "False"
+        # Every case shows, also when Molecule runs with --quiet
+        ANSIBLE_DISPLAY_OK_HOSTS: "True"
+        ANSIBLE_DISPLAY_SKIPPED_HOSTS: "True"
+      register: masking_run
+      changed_when: false
+    - name: Check that no secret value of the fixture shows unmasked
+      ansible.builtin.assert:
+        that: "'Unmasked' not in masking_run.stdout"
+        fail_msg: >-
+          {{ masking_run.stdout_lines | select('search', 'Unmasked') | length }} output line(s) show a secret value of
+          the fixture unmasked
+        quiet: true
+    - name: Check that every case ran as intended
+      ansible.builtin.assert:
+        that: item in masking_run.stdout
+        fail_msg: "The output lacks the line: {{ item }}"
+        quiet: true
+      loop: "{{ lookup('ansible.builtin.file', 'expected.txt').splitlines() | select }}"

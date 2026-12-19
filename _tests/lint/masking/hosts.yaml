@@ -1,5 +1,0 @@
-# The masking check's fixture inventory: only the control node, run locally
-all:
-  hosts:
-    localhost:
-      ansible_connection: local
