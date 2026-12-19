@@ -245,6 +245,46 @@ function suite_bats() (
     done
   done
 
+  # Every script outside the harness (a *.sh or *.sh.j2 file, or any other file whose first line is a shebang) needs a
+  # test file that covers it, or an entry in _tests/bats/no-tests.tsv saying why it has none yet. An entry that has a
+  # test now, or isn't a script any more, fails too, so the list only shrinks.
+  ALL_PATTERNS=()
+  for TEST_FILE in "${!COVERS[@]}"; do
+    read -r -a PATTERNS <<< "${COVERS[${TEST_FILE}]}"
+    ALL_PATTERNS+=("${PATTERNS[@]}")
+  done
+  declare -A NO_TESTS
+  while IFS=$'\t' read -r SCRIPT REASON; do
+    [[ -z "${SCRIPT}" || "${SCRIPT}" == \#* ]] && continue
+    NO_TESTS[${SCRIPT}]=${REASON}
+  done < "${REPO_ROOT}/_tests/bats/no-tests.tsv"
+  COVERAGE_FAILED=0
+  while IFS= read -r SCRIPT; do
+    COVERED=0
+    for PATTERN in "${ALL_PATTERNS[@]}"; do
+      # shellcheck disable=SC2053 # the pattern is a glob on purpose
+      [[ "${SCRIPT}" == ${PATTERN} ]] && { COVERED=1; break; }
+    done
+    if [ "${COVERED}" -eq 1 ] && [ -n "${NO_TESTS[${SCRIPT}]+set}" ]; then
+      echo "ERROR: ${SCRIPT} has a test now: remove it from _tests/bats/no-tests.tsv"
+      COVERAGE_FAILED=1
+    elif [ "${COVERED}" -eq 0 ] && [ -z "${NO_TESTS[${SCRIPT}]+set}" ]; then
+      echo "ERROR: No test covers ${SCRIPT}: add one, or list it in _tests/bats/no-tests.tsv with the reason"
+      COVERAGE_FAILED=1
+    fi
+    unset "NO_TESTS[${SCRIPT}]"
+  done < <({
+      git -C "${REPO_ROOT}" ls-files -- '*.sh' '*.sh.j2'
+      # Symlinks are left out: they would lead outside the repository (the CA key), or nowhere
+      git -C "${REPO_ROOT}" ls-files | while IFS= read -r FILE; do
+          [ -f "${REPO_ROOT}/${FILE}" ] && [ ! -L "${REPO_ROOT}/${FILE}" ] && printf '%s\0' "${REPO_ROOT}/${FILE}"
+        done | xargs -0 awk -v root="${REPO_ROOT}/" 'FNR == 1 { if (/^#!/) print substr(FILENAME, length(root) + 1); nextfile }'
+    } | grep -v '^_tests/' | sort -u)
+  for SCRIPT in "${!NO_TESTS[@]}"; do
+    echo "ERROR: _tests/bats/no-tests.tsv lists ${SCRIPT}, which isn't a script of the repository"
+    COVERAGE_FAILED=1
+  done
+
   # --changed: pick the test files to run. A harness change runs all of them, a changed test file itself, and a
   # changed file (outside the Renovate fixtures) every test file that covers it. When only wrappers changed, wrappers.bats checks
   # just those (WRAPPERS_ONLY) instead of all of them.
@@ -286,7 +326,7 @@ function suite_bats() (
     done
     if [ "${#TARGETS[@]}" -eq 0 ]; then
       echo "INFO: No test covers the changed files"
-      exit 0
+      exit "${COVERAGE_FAILED}"
     fi
   fi
 
@@ -325,6 +365,9 @@ function suite_bats() (
   docker run --rm "${TTY[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp -e WRAPPERS_ONLY="${WRAPPERS_ONLY[*]}" \
     -v "${REPO_ROOT}:/code:ro" "${TOOL_MOUNTS[@]}" \
     "bats/bats:${BATS_VERSION}" "${CONTAINER_TARGETS[@]}"
+  RC=$?
+  [ "${RC}" -eq 0 ] && RC=${COVERAGE_FAILED}
+  exit "${RC}"
 )
 
 if [ "${#SUITES[@]}" -eq 1 ]; then

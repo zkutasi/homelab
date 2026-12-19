@@ -418,6 +418,7 @@ How this repository is organised and the conventions every App follows. Follow t
   - a change to the harness itself runs all of them;
   - `wrappers.bats` checks only the changed wrappers.
 - `_tests/run.sh --bats` alone still runs every test file.
+- Every script outside `_tests/` (a `*.sh` or `*.sh.j2` file, or any other file whose first line is a shebang) has a test file that covers it. Until it has one, `_tests/bats/no-tests.tsv` lists it with the reason. Every `--bats` run fails on a script that is neither, and on an entry that has a test now or isn't a script any more, so the list only shrinks.
 - The test suites don't run on commit, to keep commits fast; every change has to pass the suites it affects before it is done.
 - They are pre-commit hooks in the manual stage:
   - the covering bats tests when shell files change;
@@ -490,6 +491,7 @@ How this repository is organised and the conventions every App follows. Follow t
 ##### Molecule
 
 - `_tests/run.sh --molecule [<role>...]` runs every Molecule scenario of the given roles, or of all roles that have some.
+- Every role in the repository has Molecule scenarios: `_tests/molecule/molecule.sh` fails before running any when a tracked role has no `molecule` folder. Vendored roles aren't tracked, so they need none.
 - `_tests/run.sh` runs Molecule with `--quiet`, compact like the other suites: Ansible's ok and skipped hosts are left out, changed and failed tasks, warnings and the recaps stay. `_tests/molecule/molecule.sh` run on its own shows everything unless given `--quiet`.
 - Molecule runs inside the execution environment, so tests and deploys share one ansible-core and one set of collections, and it drives the host's Docker through the mounted socket.
 - The scenarios run with the repository's `ansible.cfg`, like a real run, and connect as a normal user with passwordless sudo, like the hosts: a scenario's plays use `become` where the role's callers do, and setup or checks that need root use it too.

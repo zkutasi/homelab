@@ -1,0 +1,17 @@
+# Scripts that no bats test covers yet, with the reason (tab-separated): path, reason.
+# _tests/run.sh --bats fails on any other script without a test, and on an entry that has a test now or is gone.
+basics/scripts/files/htpc/kodi-wait-for-emby.sh	host script, no test written yet
+basics/scripts/files/htpc/music_stats.sh	host script, no test written yet
+basics/scripts/files/omv/fix_ownership.sh	host script, no test written yet
+basics/scripts/files/omv/hasher.sh	host script, no test written yet
+basics/scripts/files/omv/media.sh	host script, no test written yet
+basics/scripts/files/omv/subtitles.sh	host script, no test written yet
+basics/scripts/files/synology216/create_backup.sh	host script, no test written yet
+basics/scripts/files/synology216/qbt_renamer.py	host script, no test written yet
+basics/scripts/templates/omv/torrent_completed.sh.j2	host script template, no test written yet
+basics/scripts/templates/synology216/torrent_completed.sh.j2	host script template, no test written yet
+basics/templates/all/send_notification.sh.j2	host script template, no test written yet
+kickstart-app-project.sh	no test written yet
+kubernetes/backups/templates/etcd-backup.sh.j2	host script template, no test written yet
+monitoring/metrics/textfile-collectors/snapraid-exporter/config/static/snapraid-prom.sh	textfile collector, no test written yet
+networking/adblocking/nebula-sync/config/templates/sync-on-change.sh.j2	host script template, no test written yet
