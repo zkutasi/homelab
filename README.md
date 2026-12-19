@@ -473,6 +473,7 @@ How this repository is organised and the conventions every App follows. Follow t
   - test hosts are named `host01`, `host02`, …, as the run-time stand-ins use those names, and never like a group; a template that reads a host by name gets a host of that name;
   - a group a template loops over exists in every case, empty where the case has no host in it, as the real inventory always has it;
   - an App with a `variables.yaml` needs at least one test inventory, so a missing `typical` case fails the render.
+  - a negative case holds an `expected-failure.txt` next to its `hosts.yaml`, with the one message its run must fail with: it passes only when the run fails with that message, and is named after the check it trips (`no-media-server`); the pre-flight `assert` or `fail` task it trips carries the `render-test` tag.
 
 ##### Kubernetes render tests
 
@@ -482,6 +483,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - `kubeconform -strict` then validates the renders and every `extra-manifests` file, with the custom resources' schemas from the CRDs-catalog pinned to one commit.
 - `_tests/render/check-k8s-conventions.sh` checks the Kubernetes App rules above.
 - A Kubernetes App with a generate playbook generates its files once per test inventory, after the base inventory, in a copy of its own, rendered and checked there; its failures are reported under the test inventory's name.
+- Negative cases work as in the Docker render tests: a test inventory with an `expected-failure.txt` passes only when its generate run fails with that message, and nothing is rendered from it.
 - Every play of a generate playbook carries the `render-test` tag, so a run that generates nothing fails; a task or play that reaches a live service (the cluster, an API) carries none, and what it fetches gets a stand-in in the App's `tests/runtime.yaml`.
 - A Kubernetes App without one is rendered and checked as it is, once.
 - Accepted deviations go into `_tests/render/allowlist-k8s.tsv` with their reason, Apps the harness can't render into `_tests/render/skip-k8s.tsv`; the allowlist names Apps, so it covers an App's test inventories too.

@@ -1,0 +1,11 @@
+# No media server set: the deploy must stop before rendering
+all:
+  vars:
+    autopulse:
+      port: 2875
+      username: admin
+      password: test-autopulse-password
+      url: https://autopulse.internal.example.com
+openmediavault:
+  hosts:
+    host01:

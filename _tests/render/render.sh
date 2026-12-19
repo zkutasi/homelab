@@ -12,6 +12,8 @@ function usage() {
     echo "common levels' mandatory values), without contacting any host, then checks the compose files. Every App needs a"
     echo "variables.yaml next to its README, and every variable its test inventories set must be declared in a variables"
     echo "file the App can reach."
+    echo "A test inventory with an expected-failure.txt next to its hosts.yaml is a negative case: it passes only when its"
+    echo "run fails with the message the file holds."
     echo ""
     echo "Options:"
     echo "  --changed     The arguments are changed files (relative to the repository root): render only the Apps they belong"
@@ -194,6 +196,9 @@ for DIR in "${!PLAYBOOKS_OF[@]}"; do
     mkdir -p "${RUN}" "${WORK_DIR}/out/${LABEL}/localhost"
     printf '%s\n' "${LABEL}" > "${RUN}/label"
     printf '%s\n' "/code/${INVENTORY#"${REPO_ROOT}"/}" > "${RUN}/inventory"
+    # A negative case: the one message its run must fail with, next to its hosts.yaml
+    EXPECTED_FAILURE="$(dirname "${INVENTORY}")/expected-failure.txt"
+    [ -f "${EXPECTED_FAILURE}" ] && cp "${EXPECTED_FAILURE}" "${RUN}/expected-failure"
     # The App's run-time stand-ins, the more specific folders' last
     if [ "${#RUNTIME[@]}" -gt 0 ]; then
       yq -o=json eval-all '. as $item ireduce ({}; . * $item) | {"all": {"vars": .}}' "${RUNTIME[@]}"
@@ -245,7 +250,18 @@ function run_all() {
 for RUN in "${WORK_DIR}"/runs/*/; do
   [ -d "${RUN}" ] || continue
   LABEL=$(cat "${RUN}/label")
-  if [ "$(cat "${RUN}/rc" 2>/dev/null)" != 0 ]; then
+  if [ -f "${RUN}/expected-failure" ]; then
+    # Compared with runs of white space squeezed, as the YAML result format wraps long values
+    MESSAGE=$(tr -s '[:space:]' ' ' < "${RUN}/expected-failure" | sed 's/ $//')
+    if [ "$(cat "${RUN}/rc" 2>/dev/null)" = 0 ]; then
+      echo "FAIL ${LABEL}: ansible-playbook passed, but must fail with: ${MESSAGE}"
+      FAILED_RUNS=1
+    elif ! tr -s '[:space:]' ' ' < "${RUN}/ansible.log" | grep -q -F -e "${MESSAGE}"; then
+      echo "FAIL ${LABEL}: ansible-playbook failed, but not with: ${MESSAGE}"
+      tail -10 "${RUN}/ansible.log"
+      FAILED_RUNS=1
+    fi
+  elif [ "$(cat "${RUN}/rc" 2>/dev/null)" != 0 ]; then
     echo "FAIL ${LABEL}: ansible-playbook failed:"
     tail -10 "${RUN}/ansible.log"
     FAILED_RUNS=1

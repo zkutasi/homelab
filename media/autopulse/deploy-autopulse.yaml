@@ -14,6 +14,7 @@
         that: plex.token is defined or emby.admin_username is defined or jellyfin.admin_password is defined
         fail_msg: "Autopulse needs plex.token, emby.admin_username or jellyfin.admin_password; none is set"
         quiet: true
+      tags: render-test
     - name: Take the Jellyfin API key
       ansible.builtin.set_fact:
         autopulse_jellyfin_apikey: "{{ hostvars['localhost'].jellyfin_api_keys.Autopulse | default('') }}"

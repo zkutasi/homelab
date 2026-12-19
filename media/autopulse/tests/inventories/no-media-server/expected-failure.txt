@@ -1,0 +1,1 @@
+Autopulse needs plex.token, emby.admin_username or jellyfin.admin_password; none is set

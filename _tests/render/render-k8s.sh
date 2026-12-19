@@ -250,6 +250,20 @@ function display() {
 ROOTS=(.)
 GENERATED=0
 for LABEL in "${SCENARIOS[@]}"; do
+  # A negative case passes only when its run fails with the message of its expected-failure.txt
+  if [ -f "${REPO_ROOT}/${LABEL}/expected-failure.txt" ]; then
+    # Compared with runs of white space squeezed, as the YAML result format wraps long values
+    MESSAGE=$(tr -s '[:space:]' ' ' < "${REPO_ROOT}/${LABEL}/expected-failure.txt" | sed 's/ $//')
+    if [ "$(cat "${WORK_DIR}/scenarios/${LABEL}/rc" 2>/dev/null)" = 0 ]; then
+      echo "FAIL ${LABEL}: ansible-playbook passed, but must fail with: ${MESSAGE}"
+      FAILED=1
+    elif ! tr -s '[:space:]' ' ' < "${WORK_DIR}/scenarios/${LABEL}/ansible.log" | grep -q -F -e "${MESSAGE}"; then
+      echo "FAIL ${LABEL}: ansible-playbook failed, but not with: ${MESSAGE}"
+      tail -10 "${WORK_DIR}/scenarios/${LABEL}/ansible.log"
+      FAILED=1
+    fi
+    continue
+  fi
   if [ "$(cat "${WORK_DIR}/scenarios/${LABEL}/rc" 2>/dev/null)" != 0 ]; then
     echo "FAIL ${LABEL}: ansible-playbook failed:"
     tail -10 "${WORK_DIR}/scenarios/${LABEL}/ansible.log"
