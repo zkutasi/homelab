@@ -3,14 +3,15 @@
 # successful sync (local DNS records, domain lists, blocklists): every sync restarts the secondary's FTL, so it
 # shouldn't run when nothing changed. --force syncs anyway.
 set -o pipefail
+DOCKER_CLI=${DOCKER_CLI:-docker}
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 
 FORCE=0
 [ "${1:-}" = "--force" ] && FORCE=1
 
-CURRENT=$( { {{ docker.cli_path }} exec pihole pihole-FTL --config dns.hosts \
-  && {{ docker.cli_path }} exec pihole pihole-FTL --config dns.cnameRecords \
-  && {{ docker.cli_path }} exec pihole pihole-FTL sqlite3 -readonly /etc/pihole/gravity.db \
+CURRENT=$( { "${DOCKER_CLI}" exec pihole pihole-FTL --config dns.hosts \
+  && "${DOCKER_CLI}" exec pihole pihole-FTL --config dns.cnameRecords \
+  && "${DOCKER_CLI}" exec pihole pihole-FTL sqlite3 -readonly /etc/pihole/gravity.db \
     "SELECT type, domain, enabled, comment FROM domainlist ORDER BY type, domain;
      SELECT address, type, enabled, comment FROM adlist ORDER BY address;
      SELECT d.domain, g.group_id FROM domainlist_by_group g JOIN domainlist d ON d.id = g.domainlist_id ORDER BY 1, 2;
@@ -18,5 +19,5 @@ CURRENT=$( { {{ docker.cli_path }} exec pihole pihole-FTL --config dns.hosts \
   | sha256sum | cut -d ' ' -f 1) || exit 1
 [ "${FORCE}" -eq 0 ] && [ "${CURRENT}" = "$(cat last-synced.sha256 2>/dev/null)" ] && exit 0
 
-{{ docker.cli_path }} start --attach nebula-sync > /dev/null || exit 1
+"${DOCKER_CLI}" start --attach nebula-sync > /dev/null || exit 1
 echo "${CURRENT}" > last-synced.sha256

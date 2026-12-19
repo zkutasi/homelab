@@ -491,7 +491,7 @@ How this repository is organised and the conventions every App follows. Follow t
 ##### Molecule
 
 - `_tests/run.sh --molecule [<role>...]` runs every Molecule scenario of the given roles, or of all roles that have some.
-- Every role in the repository has Molecule scenarios: `_tests/molecule/molecule.sh` fails before running any when a tracked role has no `molecule` folder. Vendored roles aren't tracked, so they need none.
+- Every role in the repository has Molecule scenarios: `_tests/molecule/molecule.sh` fails before running any when a role, tracked or new, has no `molecule` folder. Vendored roles are ignored by git, so they need none.
 - `_tests/run.sh` runs Molecule with `--quiet`, compact like the other suites: Ansible's ok and skipped hosts are left out, changed and failed tasks, warnings and the recaps stay. `_tests/molecule/molecule.sh` run on its own shows everything unless given `--quiet`.
 - Molecule runs inside the execution environment, so tests and deploys share one ansible-core and one set of collections, and it drives the host's Docker through the mounted socket.
 - The scenarios run with the repository's `ansible.cfg`, like a real run, and connect as a normal user with passwordless sudo, like the hosts: a scenario's plays use `become` where the role's callers do, and setup or checks that need root use it too.

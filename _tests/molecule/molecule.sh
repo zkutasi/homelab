@@ -60,11 +60,11 @@ ALL_ROLES=()
 for MOLECULE_DIR in "${ROLES_DIR}"/*/molecule; do
   [ -d "${MOLECULE_DIR}" ] && ALL_ROLES+=("$(basename "$(dirname "${MOLECULE_DIR}")")")
 done
-# Every role of the repository has scenarios; vendored roles aren't tracked, so they don't count
+# Every role of the repository has scenarios, a new one too; vendored roles are ignored by git, so they don't count
 MISSING=()
 while IFS= read -r ROLE; do
-  [ -d "${ROLES_DIR}/${ROLE}/molecule" ] || MISSING+=("${ROLE}")
-done < <(git -C "${REPO_ROOT}" ls-files -- automation/ansible/roles | cut -d/ -f4 | sort -u)
+  [ -d "${ROLES_DIR}/${ROLE}" ] && [ ! -d "${ROLES_DIR}/${ROLE}/molecule" ] && MISSING+=("${ROLE}")
+done < <(git -C "${REPO_ROOT}" ls-files --cached --others --exclude-standard -- automation/ansible/roles | cut -d/ -f4 | sort -u)
 if [ "${#MISSING[@]}" -gt 0 ]; then
   echo "ERROR: Roles without Molecule scenarios: ${MISSING[*]}"
   exit 1

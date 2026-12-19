@@ -258,6 +258,12 @@ function suite_bats() (
     [[ -z "${SCRIPT}" || "${SCRIPT}" == \#* ]] && continue
     NO_TESTS[${SCRIPT}]=${REASON}
   done < "${REPO_ROOT}/_tests/bats/no-tests.tsv"
+  # The working tree's files as they are before a commit: tracked and new ones, not ignored or deleted ones. Symlinks are
+  # left out: they would lead outside the repository (the CA key), or nowhere.
+  FILES=()
+  while IFS= read -r FILE; do
+    [ -f "${REPO_ROOT}/${FILE}" ] && [ ! -L "${REPO_ROOT}/${FILE}" ] && FILES+=("${FILE}")
+  done < <(git -C "${REPO_ROOT}" ls-files --cached --others --exclude-standard | sort -u)
   COVERAGE_FAILED=0
   while IFS= read -r SCRIPT; do
     COVERED=0
@@ -274,11 +280,9 @@ function suite_bats() (
     fi
     unset "NO_TESTS[${SCRIPT}]"
   done < <({
-      git -C "${REPO_ROOT}" ls-files -- '*.sh' '*.sh.j2'
-      # Symlinks are left out: they would lead outside the repository (the CA key), or nowhere
-      git -C "${REPO_ROOT}" ls-files | while IFS= read -r FILE; do
-          [ -f "${REPO_ROOT}/${FILE}" ] && [ ! -L "${REPO_ROOT}/${FILE}" ] && printf '%s\0' "${REPO_ROOT}/${FILE}"
-        done | xargs -0 awk -v root="${REPO_ROOT}/" 'FNR == 1 { if (/^#!/) print substr(FILENAME, length(root) + 1); nextfile }'
+      printf '%s\n' "${FILES[@]}" | grep -E '\.(sh|sh\.j2)$'
+      printf "${REPO_ROOT}/%s\0" "${FILES[@]}" \
+        | xargs -0 awk -v root="${REPO_ROOT}/" 'FNR == 1 { if (/^#!/) print substr(FILENAME, length(root) + 1); nextfile }'
     } | grep -v '^_tests/' | sort -u)
   for SCRIPT in "${!NO_TESTS[@]}"; do
     echo "ERROR: _tests/bats/no-tests.tsv lists ${SCRIPT}, which isn't a script of the repository"

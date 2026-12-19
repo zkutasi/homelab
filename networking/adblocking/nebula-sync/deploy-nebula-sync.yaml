@@ -6,8 +6,8 @@
     docker_compose_projectname: nebula-sync
     # Its only service runs once and exits; cron starts it
     docker_compose_expect_running: false
-    docker_compose_template_files_copy:
-      - name: sync-on-change.sh
+    docker_compose_static_files_copy:
+      - name: scripts
         file_mode: "0755"
     requested_image_version:
       nebula-sync: "ghcr.io/lovelaze/nebula-sync:v0.11.2"
@@ -23,7 +23,7 @@
         day: "{{ item.schedule.split()[2] }}"
         month: "{{ item.schedule.split()[3] }}"
         weekday: "{{ item.schedule.split()[4] }}"
-        job: "{{ docker_compose_rootdir }}/nebula-sync/sync-on-change.sh{{ item.option }}"
+        job: "DOCKER_CLI={{ docker.cli_path }} {{ docker_compose_rootdir }}/nebula-sync/scripts/sync-on-change.sh{{ item.option }}"
       loop:
         # Checks the primary Pi-hole, and syncs only when something it copies changed
         - name: on change
