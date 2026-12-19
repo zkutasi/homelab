@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 # update-homelab-config.sh: runs each config playbook for real through the playbook wrapper, re-encrypts the
-# changed private files, then redeploys the listed Kubernetes Apps, but only if all of that succeeded (item 187)
+# changed private files, then redeploys the listed Kubernetes Apps, but only if all of that succeeded
 # covers: update-homelab-config.sh
 
 load helpers

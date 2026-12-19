@@ -306,7 +306,7 @@ done > "${WORK_DIR}/render.list"
 RENDERS=$(wc -l < "${WORK_DIR}/render.list")
 
 # One container renders them all, a few at a time, with the host's own helm, kubectl, kustomize and yq. It uses the
-# host's network, as the default bridge only has IPv4, whose connections out of the LAN fail at random (item 148).
+# host's network, as the default bridge only has IPv4, whose connections out of the LAN fail at random.
 docker run --rm --network host --user "$(id -u):$(id -g)" -e HOME=/tmp \
     -e HELM_CACHE_HOME=/cache/helm/cache -e HELM_CONFIG_HOME=/cache/helm/config -e HELM_DATA_HOME=/cache/helm/data \
     -v "${WORK_DIR}:/work" -v "${CACHE_DIR}:/cache" \

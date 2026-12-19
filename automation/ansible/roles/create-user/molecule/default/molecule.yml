@@ -1,4 +1,4 @@
-# No idempotence step yet: the role rehashes the password with a new salt on every run (backlog 188)
+# No idempotence step yet: the role rehashes the password with a new salt on every run
 scenario:
   test_sequence:
     - destroy
