@@ -430,6 +430,20 @@ How this repository is organised and the conventions every App follows. Follow t
   - `pre-commit run --hook-stage manual <hook id>` for one.
 - shellcheck (warning level) still runs on every commit.
 
+##### Test levels
+
+- A change is tested at the lowest level that runs the real code; a higher level only adds what the lower ones can't see:
+  - the commit hooks and `--lint`, for how files are written;
+  - the render tests, for what templates and playbooks produce;
+  - bats, for the logic of shell scripts;
+  - Molecule, for what changes a host or needs a running service;
+  - a check run or a trial deploy by hand, for what only the real hosts show.
+- A test checks what the code does, not how its source is written: a property that a test already proves by running the code gets no second check on the code's text.
+- Each kind of code has its level:
+  - shell scripts, the host scripts under `files/` and `*.sh.j2` templates: bats, rendering a template first;
+  - templates, compose files, Helm values, Kustomize Apps and generate playbooks: the render tests;
+  - roles and the filter plugins they ship: Molecule.
+
 ##### Docker render tests
 
 - `_tests/run.sh --render` renders every Docker App's compose file and config templates against the App's own test inventories, without contacting any host.
