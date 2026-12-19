@@ -2,8 +2,10 @@ docker_compose_create_dirs: []
 docker_compose_extra_volumes: []
 # false for a stack whose services all run once and exit: a stack with no running containers is then not down
 docker_compose_expect_running: true
-# true writes the App's compose file and templates without owners and starts nothing
-docker_compose_render_only: false
+# false writes the App's folders and files as the deploying user, without owners
+docker_compose_set_owners: true
+# false leaves the stack alone: nothing is created or recreated
+docker_compose_start_stack: true
 docker_compose_projectname: "{{ undef(hint='You must specify the docker compose project name') }}"
 docker_compose_source_basepath: "{{ playbook_dir }}"
 docker_compose_static_files_copy: []

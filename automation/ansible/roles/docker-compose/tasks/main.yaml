@@ -10,12 +10,12 @@
     path: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/{{ item.name }}"
     state: directory
     mode: "{{ item.folder_mode | default('0755') }}"
-    owner: "{{ omit if docker_compose_render_only else item.owner | default(docker.compose_files_owner) }}"
-    group: "{{ omit if docker_compose_render_only else item.group | default(docker.compose_files_group) }}"
+    owner: "{{ item.owner | default(docker.compose_files_owner) if docker_compose_set_owners else omit }}"
+    group: "{{ item.group | default(docker.compose_files_group) if docker_compose_set_owners else omit }}"
   loop: "{{ docker_compose_create_dirs }}"
   # Containers may re-own their data folders; keep going if the owner cannot be reset
   ignore_errors: true  # noqa: ignore-errors
-  become: "{{ (item.owner is defined or item.group is defined) and not docker_compose_render_only }}"
+  become: "{{ (item.owner is defined or item.group is defined) and docker_compose_set_owners }}"
   tags: render-test
 - name: Copy any static files necessary
   ansible.builtin.copy:
@@ -33,8 +33,8 @@
     path: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/{{ item.name | dirname }}"
     state: directory
     mode: "{{ item.folder_mode | default('0755') }}"
-    owner: "{{ omit if docker_compose_render_only else item.owner | default(docker.compose_files_owner) }}"
-    group: "{{ omit if docker_compose_render_only else item.group | default(docker.compose_files_group) }}"
+    owner: "{{ item.owner | default(docker.compose_files_owner) if docker_compose_set_owners else omit }}"
+    group: "{{ item.group | default(docker.compose_files_group) if docker_compose_set_owners else omit }}"
   loop: "{{ docker_compose_template_files_copy }}"
   tags: render-test
 - name: Copy any template files necessary
@@ -42,8 +42,8 @@
     src: "{{ docker_compose_source_basepath }}/config/templates/{{ item.name }}.j2"
     dest: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/{{ item.name }}"
     mode: "{{ item.file_mode | default('0644') }}"
-    owner: "{{ omit if docker_compose_render_only else item.owner | default(docker.compose_files_owner) }}"
-    group: "{{ omit if docker_compose_render_only else item.group | default(docker.compose_files_group) }}"
+    owner: "{{ item.owner | default(docker.compose_files_owner) if docker_compose_set_owners else omit }}"
+    group: "{{ item.group | default(docker.compose_files_group) if docker_compose_set_owners else omit }}"
     follow: true
   loop: "{{ docker_compose_template_files_copy }}"
   notify:
@@ -54,8 +54,8 @@
     src: "{{ docker_compose_source_basepath }}/docker-compose.yaml.j2"
     dest: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/docker-compose.yaml"
     mode: "0644"
-    owner: "{{ omit if docker_compose_render_only else docker.compose_files_owner }}"
-    group: "{{ omit if docker_compose_render_only else docker.compose_files_group }}"
+    owner: "{{ docker.compose_files_owner if docker_compose_set_owners else omit }}"
+    group: "{{ docker.compose_files_group if docker_compose_set_owners else omit }}"
   notify:
     - Recreate the docker compose project
   tags: render-test

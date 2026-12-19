@@ -448,7 +448,7 @@ How this repository is organised and the conventions every App follows. Follow t
 
 - `_tests/run.sh --render` renders every Docker App's compose file and config templates against the App's own test inventories, without contacting any host.
 - A render runs the App's own playbooks as they are, locally, with `--tags render-test`: only the tasks with that tag run, and each host's files land in a folder of its own, as its `docker_compose_rootdir`.
-- The `render-test` tag is for the render tests only: the `docker-compose` role's folder and file tasks carry it, and the render sets `docker_compose_render_only: true`, with which the role writes no owners and never touches the stack. Production code never checks the run's tags.
+- The `render-test` tag is for the render tests only: the `docker-compose` role's folder and file tasks carry it, and the render sets the role's `docker_compose_set_owners` and `docker_compose_start_stack` to false, so it writes no owners and never touches the stack. Production code never checks the run's tags, and its variables are named after what they do, never after a test.
 - A template task outside the role that the render tests should cover gets the `render-test` tag too; its owner, a restart it notifies and a destination outside `docker_compose_rootdir` become plain play variables with their real defaults, which `_tests/render/render.sh` overrides (no owner, no restart, a folder below the host's).
 - Each compose file must pass `docker compose config` and the Docker App rules above, and a full run fails when two Apps share a `container_name` or an App with a `docker-compose.yaml.j2` isn't rendered.
 - The rendered config files that are YAML or JSON (by their extension) must parse.

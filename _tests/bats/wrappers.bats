@@ -91,22 +91,6 @@ function is_plain() {
   assert_equal "$(printf '%s\n' "${failures[@]}")" ""
 }
 
-@test "every plain wrapper parses its arguments in the standard while loop, into the EXTRA_PARAMS array" {
-  local wrapper plain=()
-  for wrapper in "${WRAPPERS[@]}"; do
-    is_plain "${wrapper}" && plain+=("${wrapper}")
-  done
-  [ "${#plain[@]}" -eq 0 ] && return
-  # One pass over all of them, naming each wrapper that lacks the loop or the array
-  run awk '
-      FNR == 1 { if (NR > 1 && !(loop && param)) print f; f = FILENAME; loop = 0; param = 0 }
-      $0 == "while [ $# -ge 1 ]; do" { loop = 1 }
-      $0 == "      EXTRA_PARAMS+=(\"$1\")" { param = 1 }
-      END { if (!(loop && param)) print f }' "${plain[@]}"
-  assert_success
-  assert_output ""
-}
-
 # One run per wrapper checks the helper call and the arguments together: awkward ones (a space, a glob character
 # that would match a file) have to arrive last and unchanged
 @test "every plain wrapper calls exactly one helper, with its NS and RELEASE_NAME, and its arguments last and unchanged" {

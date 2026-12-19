@@ -208,7 +208,7 @@ for DIR in "${!PLAYBOOKS_OF[@]}"; do
     jq -n --arg out "/work/out/${LABEL}" '{"docker_compose_rootdir": ($out + "/{{ inventory_hostname }}"),
       "docker_config_dir": ($out + "/{{ inventory_hostname }}/etc/docker"),
       "scripts_dir": ($out + "/{{ inventory_hostname }}/home"),
-      "docker_compose_render_only": true,
+      "docker_compose_set_owners": false, "docker_compose_start_stack": false,
       "docker_config_owner": "{{ omit }}", "docker_config_group": "{{ omit }}", "docker_restart_on_config_change": false,
       "scripts_ownership_user": "{{ omit }}", "scripts_ownership_group": "{{ omit }}",
       "termix_hosts_json": ($out + "/localhost/termix_hosts.json")}' > "${RUN}/out-vars.json"

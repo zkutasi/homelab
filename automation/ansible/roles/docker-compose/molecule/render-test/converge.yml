@@ -1,5 +1,5 @@
-# Runs the default scenario's deploy with --tags render-test and docker_compose_render_only, as the render tests do:
-# it has to only write the files
+# Runs the default scenario's deploy with --tags render-test, without owners and without starting the stack, as the
+# render tests do: it has to only write the files
 - name: Run the deploy with the render-test tag
   hosts: localhost
   gather_facts: false
@@ -11,7 +11,7 @@
           - --tags
           - render-test
           - --extra-vars
-          - docker_compose_render_only=true
+          - '{"docker_compose_set_owners": false, "docker_compose_start_stack": false}'
           - --inventory
           - "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/inventory"
           - "{{ playbook_dir }}/../default/converge.yml"
