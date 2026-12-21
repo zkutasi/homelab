@@ -1,6 +1,6 @@
 # The usual setup: Termix alone on the control server (no RDP), and its hosts file listing the Linux hosts in the
-# folder of their group: a Docker, a Proxmox and a Kubernetes host, and one in none of them on its own SSH port and
-# with a password
+# folder of their group: a Docker, a Proxmox and a Kubernetes host, and one in none of them on its own SSH port, with a
+# password and without the status check
 all:
   vars:
     termix:
@@ -23,6 +23,7 @@ linux:
       ansible_host: 192.0.2.14
       ansible_port: 2222
       ansible_ssh_pass: test-ssh-password
+      termix_status_check: false
 docker:
   hosts:
     host01:

@@ -14,6 +14,9 @@
 {% elif host in groups['kubernetes'] %}
       "folder": "kubernetes",
 {% endif %}
+{% if not hostvars[host]['termix_status_check'] | default(true) %}
+      "statsConfig": { "statusCheckEnabled": false },
+{% endif %}
       "connectionType": "ssh",
       "authType": "password",
       "enableTerminal" : true,

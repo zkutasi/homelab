@@ -20,3 +20,8 @@ termix.rdp:
   required: false
   type: bool
   description: Whether to run the bundled Guacamole daemon (guacd) too, which Termix needs for RDP. Default is false
+termix_status_check:
+  required: false
+  level: host
+  type: bool
+  description: Whether Termix pings the host's SSH port every minute for its status (default true); false where fail2ban's SSH jail runs in `mode=aggressive`
