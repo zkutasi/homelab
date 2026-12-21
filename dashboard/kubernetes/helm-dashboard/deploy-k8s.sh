@@ -10,7 +10,7 @@ CHART_NAME=komodorio/helm-dashboard
 NS=helm-dashboard
 RELEASE_NAME=helm-dashboard
 REPO_URL=https://helm-charts.komodor.io
-VERSION=2.0.7
+VERSION=2.0.8
 
 EXTRA_PARAMS=()
 
