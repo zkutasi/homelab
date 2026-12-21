@@ -13,4 +13,3 @@ basics/scripts/templates/synology216/torrent_completed.sh.j2	host script templat
 basics/templates/all/send_notification.sh.j2	host script template, no test written yet
 kickstart-app-project.sh	no test written yet
 kubernetes/backups/templates/etcd-backup.sh.j2	host script template, no test written yet
-monitoring/metrics/textfile-collectors/snapraid-exporter/config/static/snapraid-prom.sh	textfile collector, no test written yet
