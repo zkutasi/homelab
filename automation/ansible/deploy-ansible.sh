@@ -41,7 +41,7 @@ fi
 EE_DIR="${REPO_ROOT}/automation/ansible/ansible-execution-environment"
 EE_CONFIG="${EE_DIR}/execution-environment.yaml"
 # renovate: datasource=pypi depName=ansible-navigator
-NAVIGATOR_VERSION="26.11.0"
+NAVIGATOR_VERSION="26.11.1"
 # renovate: datasource=pypi depName=ansible-builder
 BUILDER_VERSION="3.1.1"
 
