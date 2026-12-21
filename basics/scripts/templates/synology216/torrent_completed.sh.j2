@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Names every parameter qBittorrent passes (autorun_program in torrenting/qbittorrent/configure-qbittorrent.yaml), in
+# its order, used or not
+# shellcheck disable=SC2034
 TORRENT_NAME=$1
 TORRENT_CATEGORY=$2
 TORRENT_TAGS=$3

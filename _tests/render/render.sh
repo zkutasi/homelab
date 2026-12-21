@@ -2,6 +2,8 @@
 
 # renovate: datasource=docker depName=docker
 DOCKER_CLI_VERSION="29.9.3-cli"
+# renovate: datasource=docker depName=koalaman/shellcheck
+SHELLCHECK_VERSION="v0.11.0"
 
 function usage() {
     echo "Usage: $0 [--changed <file>...]"
@@ -302,12 +304,11 @@ while read -r COMPOSE; do
     "${WORK_DIR}/runs/${LABEL//\//-}/hostvars.json" > "${PROJECT_DIR}/expected.json"
 done < <(find "${WORK_DIR}/out" -name docker-compose.yaml | sort)
 
-# The rendered config files in a format with a parser: YAML through yq, JSON through jq, shell scripts through bash -n;
-# the others stay unchecked
+# The rendered config files in a format with a parser: YAML through yq, JSON through jq; the others stay unchecked, but
+# for the shell scripts below
 while read -r FILE; do
   case "${FILE}" in
     *.json) ERROR=$(jq empty "${FILE}" 2>&1) ;;
-    *.sh) ERROR=$(bash -n "${FILE}" 2>&1) ;;
     *) ERROR=$(yq '.' "${FILE}" 2>&1 > /dev/null) ;;
   esac
   if [ -n "${ERROR}" ]; then
@@ -315,8 +316,17 @@ while read -r FILE; do
     echo "FAIL ${REL#out/}: ${ERROR}" | head -3
     FAILED=1
   fi
-done < <(find "${WORK_DIR}/out" -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' -o -name '*.sh' \) \
+done < <(find "${WORK_DIR}/out" -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) \
   ! -name docker-compose.yaml ! -name expected.json | sort)
+
+# Every rendered shell script goes through shellcheck at warning level, like the static ones on commit, in one
+# container
+mapfile -t SCRIPTS < <(cd "${WORK_DIR}" && find out -type f -name '*.sh' | sort)
+if [ "${#SCRIPTS[@]}" -gt 0 ] && ! docker run --rm --user "$(id -u):$(id -g)" -v "${WORK_DIR}:/work:ro" -w /work \
+    "koalaman/shellcheck:${SHELLCHECK_VERSION}" --severity=warning --format=gcc "${SCRIPTS[@]}" > "${WORK_DIR}/shellcheck.log" 2>&1; then
+  sed 's|^out/|FAIL |' "${WORK_DIR}/shellcheck.log"
+  FAILED=1
+fi
 
 # docker compose config validates every rendered compose file, in one container, one file per CPU at a time
 docker run --rm --user "$(id -u):$(id -g)" -v "${WORK_DIR}:/work" -w /work --entrypoint sh "docker:${DOCKER_CLI_VERSION}" -c '
