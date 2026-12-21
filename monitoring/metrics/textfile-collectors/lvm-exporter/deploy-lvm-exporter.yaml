@@ -2,7 +2,7 @@
   hosts: proxmox
   vars:
     # renovate: datasource=git-refs depName=https://github.com/prometheus-community/node-exporter-textfile-collector-scripts currentValue=master
-    lvm_prom_collector_commit: 9f22320f026560c43c6bef7d1c0176459e37661b
+    lvm_prom_collector_commit: 7ce4dfc54e9ab6bf9d2066caf7320f172fae432e
   tasks:
     - name: Install lvm-prom-collector
       become: true
