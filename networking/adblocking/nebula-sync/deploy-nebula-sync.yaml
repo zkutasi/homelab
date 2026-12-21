@@ -10,7 +10,7 @@
       - name: sync-on-change.sh
         file_mode: "0755"
     requested_image_version:
-      nebula-sync: "ghcr.io/lovelaze/nebula-sync:v0.11.2"
+      nebula-sync: "ghcr.io/lovelaze/nebula-sync:v0.11.3"
   tasks:
     - name: Schedule the sync, as cron jobs that each take a whole cron expression from the inventory
       become: true
