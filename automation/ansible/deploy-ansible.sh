@@ -43,7 +43,7 @@ EE_CONFIG="${EE_DIR}/execution-environment.yaml"
 # renovate: datasource=pypi depName=ansible-navigator
 NAVIGATOR_VERSION="26.11.0"
 # renovate: datasource=pypi depName=ansible-builder
-BUILDER_VERSION="3.1.1"
+BUILDER_VERSION="3.2.0"
 
 echo "Installing Ansible navigator..."
 sudo apt-get install -y "${APT_QUIET[@]}" pipx
