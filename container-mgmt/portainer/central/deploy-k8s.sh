@@ -10,7 +10,7 @@ CHART_NAME=portainer/portainer
 NS=portainer
 RELEASE_NAME=portainer
 REPO_URL=https://portainer.github.io/k8s/
-VERSION=1.0.66
+VERSION=1.0.69
 
 EXTRA_PARAMS=()
 
