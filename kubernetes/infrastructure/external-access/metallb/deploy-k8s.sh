@@ -10,7 +10,7 @@ CHART_NAME=metallb/metallb
 NS=metallb-system
 RELEASE_NAME=metallb
 REPO_URL=https://metallb.github.io/metallb
-VERSION=0.16.1
+VERSION=0.16.2
 
 EXTRA_PARAMS=()
 
