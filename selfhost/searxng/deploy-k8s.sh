@@ -9,7 +9,7 @@ fi
 CHART_NAME=oci://oci.trueforge.org/truecharts/searxng
 NS=searxng
 RELEASE_NAME=searxng
-VERSION=10.17.3
+VERSION=10.17.7
 
 EXTRA_PARAMS=()
 
