@@ -8,7 +8,7 @@
     WAZUH_REGISTRATION_PASSWORD: "{{ wazuh.registration_password }}"
     WAZUH_AGENT_NAME: "{{ id }}"
   vars:
-    requested_binary_repo_version: "wazuh/wazuh:4.14.2"
+    requested_binary_repo_version: "wazuh/wazuh:4.14.12"
     requested_binary_version: "{{ requested_binary_repo_version.split(':')[1] | string }}"
     bin_filename: wazuh-agentd
     # The package installs the agent into its own folder
