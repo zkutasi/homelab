@@ -10,6 +10,5 @@ basics/scripts/files/synology216/create_backup.sh	host script, no test written y
 basics/scripts/files/synology216/qbt_renamer.py	host script, no test written yet
 basics/scripts/templates/omv/torrent_completed.sh.j2	host script template, no test written yet
 basics/scripts/templates/synology216/torrent_completed.sh.j2	host script template, no test written yet
-basics/templates/all/send_notification.sh.j2	host script template, no test written yet
 kickstart-app-project.sh	no test written yet
 kubernetes/backups/templates/etcd-backup.sh.j2	host script template, no test written yet

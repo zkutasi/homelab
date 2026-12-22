@@ -1,9 +1,8 @@
 #!/bin/bash
 
 MESSAGE="$1"
-CURL="/usr/bin/curl"
 
-if ! ${CURL} -fsS -k --max-time 10 --retry 2 \
+if ! curl -fsS -k --max-time 10 --retry 2 \
   -X POST \
   --data-urlencode "body=${MESSAGE}" \
   --data-urlencode "type=info" \
