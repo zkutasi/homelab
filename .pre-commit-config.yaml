@@ -24,6 +24,13 @@ repos:
         require_serial: true
         files: (\.(sh|bash|bats)$|^_tests/)
         stages: [manual]
+      - id: pytest
+        name: Run the pytest tests when a Python file changed
+        entry: _tests/run.sh --pytest --changed
+        language: script
+        require_serial: true
+        files: (\.py$|^_tests/pytest/)
+        stages: [manual]
       - id: render
         name: Render and check the Docker Apps whose files changed
         entry: _tests/run.sh --render --changed

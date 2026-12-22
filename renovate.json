@@ -148,6 +148,11 @@
 
   "packageRules": [
     {
+      "description": "The pytest image matches the hosts that run the Python scripts (synology216's DSM): its Python and module versions follow theirs, by hand",
+      "matchFileNames": ["_tests/pytest/**"],
+      "enabled": false
+    },
+    {
       "description": "Images in plain manifests usually follow another component's version (the CNI, the storage cluster): approve them from the Dependency Dashboard",
       "matchManagers": ["kubernetes"],
       "dependencyDashboardApproval": true

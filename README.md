@@ -397,15 +397,18 @@ How this repository is organised and the conventions every App follows. Follow t
 
 #### Tests
 
-- Tests are written in Bash (bats) and YAML/Ansible only, never in Python. The harness lives in `_tests/`: `run.sh`, `bats/`, `render/`, `renovate/`, `schema/` and `molecule/` (the Molecule base config, target image and fixtures); a role's Molecule scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`, those of plugins outside a role next to their plugin folder (see Molecule below).
+- Each kind of code is tested with its own language's native framework: Bash scripts with bats, Python scripts with pytest, Ansible roles and plugins with Molecule; templates and the playbooks writing them with the render tests. The harness lives in `_tests/`: `run.sh`, `bats/`, `pytest/` (the pytest tests and their image), `render/`, `renovate/`, `schema/` and `molecule/` (the Molecule base config, target image and fixtures); a role's Molecule scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`, those of plugins outside a role next to their plugin folder (see Molecule below).
 - `_tests/run.sh` runs the test suites in containers. There is no default: every run names its suites, or `--all` for every one of them:
   - `--bats` for the bats tests in `_tests/bats`;
+  - `--pytest` for the pytest tests in `_tests/pytest`;
   - `--renovate` for the Renovate extraction check;
   - `--lint` for ansible-lint in the execution environment and the check that no task passes a secret to a module without `no_log`;
   - `--render` and `--render-k8s` for the render tests below;
   - `--molecule` for the role and plugin scenarios.
 - Several suites run in the order given, each of them even when an earlier one failed, and the run fails if any did. `--changed <files>` applies to all of them: each suite selects what the changed files affect (ansible-lint the changed YAML files, and for a changed role file the role and the playbooks that use it), and the Renovate check runs only when `renovate.json` or `_tests/renovate/` changed. Test files or role names without `--changed` need a single suite.
 - Only Docker and the host's own static tools are needed: sops, age, yq and kustomize, plus helm, kubectl and kubeconform for `--render-k8s`, which also needs the network.
+- The pytest image runs the Python and the modules (`_tests/pytest/requirements.txt`) of the hosts that run the Python scripts, synology216's DSM. Renovate leaves `_tests/pytest/` alone: its versions change by hand, with the host's.
+- Pytest tests import the script and replace what it reaches outside itself with fakes (`monkeypatch`): the qBittorrent session, Discogs and the answers to its prompts. No test reaches the network.
 - Bats tests never touch hosts, the cluster or the real files: each test works in a throwaway copy of the scripts it needs (a temporary folder with an empty `.git` marker), with stub commands on `PATH` that record their calls. The `git` stub only answers `rev-parse --show-toplevel`.
 - Every change that adds or changes code comes with tests for that code, where the kinds of test the repository has can cover it: new test cases in the existing suites (a bats test, a test inventory, a Molecule scenario or case, a render or schema fixture). A fix comes with a test that fails without it. A known bug can wait as a skipped test that names the reason.
 - A new kind of test (a new suite or harness, or a test type the repository doesn't have yet) is a backlog item of its own, not part of the change that needs it.

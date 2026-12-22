@@ -10,12 +10,14 @@ function usage() {
     echo "default: name the suites. Every suite runs even when an earlier one failed; the run fails if any of them did."
     echo ""
     echo "Suites:"
-    echo "  --all         All of the suites below: bats, renovate, render, render-k8s, molecule, lint"
+    echo "  --all         All of the suites below: bats, pytest, renovate, render, render-k8s, molecule, lint"
     echo "  --bats        The bats tests of the given files or folders, or of all of _tests/bats; with --changed, only the"
     echo "                test files that cover the changed files (see the '# covers:' headers), all of them for a harness change"
     echo "  --lint        ansible-lint on the whole repository, inside the execution environment, the check that tasks"
     echo "                pass no secret to a module without no_log (_tests/lint/check-no-log.sh); with --changed, only"
     echo "                the changed YAML files, and the roles of changed role files with the playbooks that use them"
+    echo "  --pytest      The pytest tests of the given files or folders, or of all of _tests/pytest, of the repository's"
+    echo "                Python scripts; with --changed, only when a Python file or _tests/pytest/ changed"
     echo "  --molecule    The Molecule scenarios of the given roles and plugin folders, or of all of them, in the"
     echo "                execution environment (_tests/molecule/molecule.sh); with --changed, only those of the changed"
     echo "                roles and plugins"
@@ -37,7 +39,7 @@ function usage() {
     echo "Test files or roles without --changed need a single suite, as they mean different things per suite."
 }
 
-ALL_SUITES=(bats renovate render render-k8s molecule lint)
+ALL_SUITES=(bats pytest renovate render render-k8s molecule lint)
 SUITES=()
 CHANGED=0
 KEEP=0
@@ -52,7 +54,7 @@ while [ $# -ge 1 ]; do
     --all)
       SUITES+=("${ALL_SUITES[@]}")
       ;;
-    --bats|--lint|--molecule|--render|--render-k8s|--renovate)
+    --bats|--lint|--molecule|--pytest|--render|--render-k8s|--renovate)
       SUITES+=("${1#--}")
       ;;
     --changed)
@@ -83,7 +85,7 @@ TTY=()
 [ -t 1 ] && TTY=(-t)
 
 if [ "${#SUITES[@]}" -eq 0 ]; then
-  echo "ERROR: name the suites to run: --bats, --lint, --molecule, --render, --render-k8s, --renovate, or --all"
+  echo "ERROR: name the suites to run: --bats, --lint, --molecule, --pytest, --render, --render-k8s, --renovate, or --all"
   usage
   exit 1
 fi
@@ -132,6 +134,43 @@ function suite_render-k8s() (
     exec "${REPO_ROOT}/_tests/render/render-k8s.sh" "${OPTIONS[@]}" --changed "${TARGETS[@]}"
   fi
   exec "${REPO_ROOT}/_tests/render/render-k8s.sh" "${OPTIONS[@]}"
+)
+
+function suite_pytest() (
+  if [ "${CHANGED}" -eq 1 ] && ! printf '%s\n' "${TARGETS[@]}" | grep -q -E '(\.py$|^_tests/pytest/)'; then
+    echo "INFO: No Python file and nothing in _tests/pytest/ changed, nothing to test"
+    exit 0
+  fi
+  # Test files are given relative to the caller's folder; inside the container the repository is /code
+  CONTAINER_TARGETS=()
+  if [ "${CHANGED}" -eq 0 ]; then
+    for TARGET in "${TARGETS[@]}"; do
+      if [ ! -e "${TARGET}" ]; then
+        echo "ERROR: ${TARGET} not found"
+        exit 1
+      fi
+      TARGET=$(realpath "${TARGET}")
+      CONTAINER_TARGETS+=("/code/${TARGET#"${REPO_ROOT}"/}")
+    done
+  fi
+  [ "${#CONTAINER_TARGETS[@]}" -eq 0 ] && CONTAINER_TARGETS=(/code/_tests/pytest)
+  # The image is built locally, and rebuilt only when its Dockerfile or requirements change (their hash is a label)
+  PYTEST_DIR="${REPO_ROOT}/_tests/pytest"
+  IMAGE=homelab-pytest:testing
+  IMAGE_HASH=$(cat "${PYTEST_DIR}/Dockerfile" "${PYTEST_DIR}/requirements.txt" | sha256sum | cut -c1-16)
+  if [ "$(docker image inspect -f '{{index .Config.Labels "homelab.dockerfile"}}' "${IMAGE}" 2>/dev/null)" != "${IMAGE_HASH}" ]; then
+    OLD_IMAGE=$(docker image inspect -f '{{.Id}}' "${IMAGE}" 2>/dev/null)
+    echo "INFO: Building ${IMAGE}..."
+    if ! docker build -q --label "homelab.dockerfile=${IMAGE_HASH}" -t "${IMAGE}" "${PYTEST_DIR}" > /dev/null; then
+      echo "ERROR: Could not build ${IMAGE}"
+      exit 1
+    fi
+    if [ -n "${OLD_IMAGE}" ] && [ "${OLD_IMAGE}" != "$(docker image inspect -f '{{.Id}}' "${IMAGE}")" ]; then
+      docker rmi "${OLD_IMAGE}" > /dev/null 2>&1
+    fi
+  fi
+  exec docker run --rm "${TTY[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp -v "${REPO_ROOT}:/code:ro" -w /code \
+    "${IMAGE}" python -m pytest -q -p no:cacheprovider "${CONTAINER_TARGETS[@]}"
 )
 
 function suite_renovate() (
@@ -229,7 +268,7 @@ function suite_bats() (
   # Every test file declares what it covers in "# covers: <pattern>..." header lines: paths relative to the
   # repository root, where "*" also matches "/"
   declare -A COVERS
-  for TEST_FILE in "${REPO_ROOT}"/_tests/bats/*.bats; do
+  for TEST_FILE in "${REPO_ROOT}"/_tests/bats/*.bats "${REPO_ROOT}"/_tests/pytest/test_*.py; do
     COVERS[${TEST_FILE}]=$(sed -n 's/^# covers: //p' "${TEST_FILE}" | tr '\n' ' ')
     # A literal path that no longer exists means its test silently lost what it covers (a rename, a deletion)
     # read -a splits the patterns without expanding them as file globs
