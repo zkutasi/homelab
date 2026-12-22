@@ -5,4 +5,4 @@
   vars:
     docker_compose_projectname: tugtainer
     requested_image_version:
-      tugtainer: "quenary/tugtainer-agent:2.1.1"
+      tugtainer: "quenary/tugtainer-agent:v2.1.2"
