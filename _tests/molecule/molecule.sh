@@ -175,8 +175,23 @@ for PROJECT in "${PROJECTS[@]}"; do
       -v /var/run/docker.sock:/var/run/docker.sock -v "${REPO_ROOT}:/code" -w "/code/$(project_dir "${PROJECT}")" \
       --entrypoint molecule "${EE_IMAGE}" -c /code/_tests/molecule/config.yml "$@"
   }
+  # molecule_checked ARGS...: molecule_in_ee, failing also when Ansible printed a warning, as every real run of the code
+  # under test would print it too; only the warnings' first lines, as Ansible wraps a warning without marking its end
+  function molecule_checked() {
+    local log rc
+    log=$(mktemp)
+    molecule_in_ee "$@" 2>&1 | tee "${log}"
+    rc=${PIPESTATUS[0]}
+    if sed 's/\x1b\[[0-9;]*m//g' "${log}" | grep -q -E '^\[(DEPRECATION )?WARNING\]'; then
+      echo "ERROR: Ansible printed warnings in ${PROJECT}'s scenarios:"
+      sed 's/\x1b\[[0-9;]*m//g' "${log}" | grep -E '^\[(DEPRECATION )?WARNING\]' | head -5
+      rc=1
+    fi
+    rm -f "${log}"
+    return "${rc}"
+  }
   if [ "${KEEP}" -eq 0 ]; then
-    molecule_in_ee test --all || FAILED+=("${PROJECT}")
+    molecule_checked test --all || FAILED+=("${PROJECT}")
     continue
   fi
   # --destroy=never also skips the destroy each scenario starts with, so the scenarios run one by one here,
@@ -184,7 +199,7 @@ for PROJECT in "${PROJECTS[@]}"; do
   for SCENARIO_DIR in "${REPO_ROOT}/$(project_dir "${PROJECT}")"/molecule/*/; do
     SCENARIO=$(basename "${SCENARIO_DIR}")
     molecule_in_ee destroy -s "${SCENARIO}" > /dev/null
-    if ! molecule_in_ee test -s "${SCENARIO}" --destroy=never; then
+    if ! molecule_checked test -s "${SCENARIO}" --destroy=never; then
       FAILED+=("${PROJECT}")
       echo "INFO: Kept the target of ${PROJECT}'s failed scenario ${SCENARIO}; look inside with: docker exec -it ubuntu-24.04 bash"
       break 2

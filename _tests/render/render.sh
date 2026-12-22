@@ -273,6 +273,13 @@ for RUN in "${WORK_DIR}"/runs/*/; do
     echo "FAIL ${LABEL}: no play of the App targets a host of the test inventory, nothing rendered"
     FAILED_RUNS=1
   fi
+  # An Ansible warning shows on every real run of the playbook too (a lookup that finds nothing, a deprecated option)
+  if grep -q -E '^\[(DEPRECATION )?WARNING\]' "${RUN}/ansible.log"; then
+    # Their first lines only, as Ansible wraps a warning without marking where it ends; --keep keeps the whole log
+    echo "FAIL ${LABEL}: ansible-playbook printed warnings:"
+    grep -E '^\[(DEPRECATION )?WARNING\]' "${RUN}/ansible.log" | head -5
+    FAILED_RUNS=1
+  fi
   # The masking stdout callback (automation/ansible/callback_plugins/masked_default.py) hides the values of
   # secret-named variables in the run's output and diffs; a value it missed names its variable, never the value
   jq -r --arg pattern "${SECRET_NAME}" '._meta.hostvars[] | .. | objects | to_entries[] | select(.key | test($pattern; "i"))

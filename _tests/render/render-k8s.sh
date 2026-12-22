@@ -270,6 +270,13 @@ for LABEL in "${SCENARIOS[@]}"; do
     FAILED=1
     continue
   fi
+  # An Ansible warning shows on every real run of the playbook too (a lookup that finds nothing, a deprecated option)
+  if grep -q -E '^\[(DEPRECATION )?WARNING\]' "${WORK_DIR}/scenarios/${LABEL}/ansible.log"; then
+    # Their first lines only, as Ansible wraps a warning without marking where it ends; --keep keeps the whole log
+    echo "FAIL ${LABEL}: ansible-playbook printed warnings:"
+    grep -E '^\[(DEPRECATION )?WARNING\]' "${WORK_DIR}/scenarios/${LABEL}/ansible.log" | head -5
+    FAILED=1
+  fi
   # The internal domain the run's inventories resolve, for the rule checks
   jq -r '.kubernetes.internal_domain // empty' "${WORK_DIR}/scenarios/${LABEL}/localhost-vars.json" \
     > "${WORK_DIR}/scenarios/${LABEL}/internal-domain"

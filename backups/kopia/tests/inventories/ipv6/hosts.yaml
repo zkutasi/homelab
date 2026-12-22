@@ -17,3 +17,5 @@ all:
 backupserver:
   hosts:
     host01:
+# No clients, so the play that connects them has no host
+backupclient: {}

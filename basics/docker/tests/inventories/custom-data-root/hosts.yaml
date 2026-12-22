@@ -4,3 +4,5 @@ docker:
     host01:
       docker:
         data_root: /mnt/ssd/docker
+# No Synology host, so its play has no host
+synology: {}

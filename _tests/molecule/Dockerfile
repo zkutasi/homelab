@@ -6,6 +6,8 @@ RUN apt-get update \
 RUN useradd --create-home --shell /bin/bash tester \
  && echo 'tester ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/tester \
  && chmod 0440 /etc/sudoers.d/tester
+# Ansible's temporary folder for become, which the hosts have from earlier runs (Ansible warns when it creates it)
+RUN install -d -m 0700 /root/.ansible /root/.ansible/tmp
 # pipx the way the hosts get it (basics/setup-python.yaml): Ubuntu's, then a current one installed by pipx itself
 # into the user's ~/.local/bin, as Ubuntu's is too old for version pins
 RUN runuser -u tester -- sh -c 'cd \

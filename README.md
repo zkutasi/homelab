@@ -455,6 +455,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - A template task outside the role that the render tests should cover gets the `render-test` tag too; its owner, a restart it notifies and a destination outside `docker_compose_rootdir` become plain play variables with their real defaults, which `_tests/render/render.sh` overrides (no owner, no restart, a folder below the host's).
 - Each compose file must pass `docker compose config` and the Docker App rules above, and a full run fails when two Apps share a `container_name` or an App with a `docker-compose.yaml.j2` isn't rendered.
 - The rendered config files that are YAML or JSON (by their extension) must parse, and the rendered shell scripts (`*.sh`) must pass shellcheck at warning level, like the static ones on commit.
+- A run that prints an Ansible warning fails, as every real run of the playbook would print it too. So a test inventory defines every group its App's plays target, as an empty group (`<group>: {}`) where it has no such host, and a mistyped group in a play's `hosts:` fails.
 - `_tests/render/playbooks.tsv` lists other playbooks that write an App's config files, like the dashboards; they run after the App's deploy playbook, and their files are parsed too.
 - Accepted deviations go into `_tests/render/allowlist.tsv` with their reason, Apps that need a specific host into `_tests/render/skip.tsv`.
 - Values that another task of a playbook fetches or registers at run time (skipped by the tag) get stand-ins in a `tests/runtime.yaml` of the App or of a parent folder, loaded before its test inventories.
@@ -485,6 +486,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - `_tests/render/check-k8s-conventions.sh` checks the Kubernetes App rules above.
 - A Kubernetes App with a generate playbook generates its files once per test inventory, after the base inventory, in a copy of its own, rendered and checked there; its failures are reported under the test inventory's name.
 - Negative cases work as in the Docker render tests: a test inventory with an `expected-failure.txt` passes only when its generate run fails with that message, and nothing is rendered from it.
+- A generate run that prints an Ansible warning fails, as in the Docker render tests.
 - Every play of a generate playbook carries the `render-test` tag, so a run that generates nothing fails; a task or play that reaches a live service (the cluster, an API) carries none, and what it fetches gets a stand-in in the App's `tests/runtime.yaml`.
 - A Kubernetes App without one is rendered and checked as it is, once.
 - Accepted deviations go into `_tests/render/allowlist-k8s.tsv` with their reason, Apps the harness can't render into `_tests/render/skip-k8s.tsv`; the allowlist names Apps, so it covers an App's test inventories too.
@@ -499,6 +501,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - `_tests/run.sh` runs Molecule with `--quiet`, compact like the other suites: Ansible's ok and skipped hosts are left out, changed and failed tasks, warnings and the recaps stay. `_tests/molecule/molecule.sh` run on its own shows everything unless given `--quiet`.
 - Molecule runs inside the execution environment, so tests and deploys share one ansible-core and one set of collections, and it drives the host's Docker through the mounted socket.
 - The scenarios run with the repository's `ansible.cfg`, like a real run, and connect as a normal user with passwordless sudo, like the hosts: a scenario's plays use `become` where the role's callers do, and setup or checks that need root use it too.
+- A scenario run that prints an Ansible warning fails, as in the render tests.
 - `--keep` runs the scenarios one by one without removing their target and stops at the first failed one, so its target can be inspected; the next run removes it.
 - Scenarios are Ansible-only (prepare, converge, verify). They share the base config `_tests/molecule/config.yml`, which `-c` passes:
   - the targets;
@@ -507,6 +510,7 @@ How this repository is organised and the conventions every App follows. Follow t
   - lean create and destroy playbooks of its own (`_tests/molecule/create.yml`, `destroy.yml`), as the driver's poll with a 5-second delay and run steps the tests don't use.
 - Each scenario runs on one target, Ubuntu 24.04, the OS most hosts run; other hosts are left untested on purpose, to keep the tests on one image family. The target is built from `_tests/molecule/Dockerfile` as `homelab-molecule:testing`. It's rebuilt only when the Dockerfile changes, and the replaced image is removed.
 - The targets boot systemd without `privileged`: they share the host's cgroup namespace with `/sys/fs/cgroup` mounted read-write, and tmpfs on `/run`, `/run/lock` and `/tmp`.
+- The targets match the hosts where Ansible would warn otherwise: they use the inventory's `ansible_python_interpreter` (`/usr/bin/python3`), and root's Ansible temporary folder exists, as on a host after its first run.
 - A scenario that only tests code running on the controller, like a filter or callback plugin, needs no target: it uses Molecule's unmanaged `default` driver and runs only its verify playbook against localhost, with the cases as an `assert` loop. A callback plugin's scenario runs a fixture playbook with `ansible-playbook` and checks its output.
 - Roles that deploy with Docker run on a second target, `homelab-molecule-docker:testing`, from the Dockerfile's `docker` stage (docker-ce from Docker's repository, like the hosts). It needs `privileged`, as Docker can't set up container networking without it, a private cgroup namespace, and tmpfs for Docker's storage, which can't sit on the target's overlay. Each such scenario names this platform in its own `molecule.yml`, and the runner builds the image only when a selected role uses it.
 - Nothing is downloaded during a run:

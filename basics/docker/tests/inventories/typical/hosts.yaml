@@ -2,3 +2,5 @@
 docker:
   hosts:
     host01:
+# No Synology host, so its play has no host
+synology: {}
