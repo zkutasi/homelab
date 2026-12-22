@@ -3,7 +3,6 @@
 basics/scripts/files/htpc/kodi-wait-for-emby.sh	host script, no test written yet
 basics/scripts/files/htpc/music_stats.sh	host script, no test written yet
 basics/scripts/files/omv/fix_ownership.sh	host script, no test written yet
-basics/scripts/files/omv/hasher.sh	host script, no test written yet
 basics/scripts/files/omv/media.sh	host script, no test written yet
 basics/scripts/files/omv/subtitles.sh	host script, no test written yet
 basics/scripts/files/synology216/create_backup.sh	host script, no test written yet

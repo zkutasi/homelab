@@ -46,7 +46,8 @@ elif [ $# -eq 1 ]; then
   hash_all_mkv_files "$1"
 else
   echo "Traversing all the disks..."
-  drive_dir="/srv/dev-disk-by-label-hdd0"
+  # The data disks' mount points without their number (hdd08 is the parity disk)
+  drive_dir="${HASHER_DRIVE_DIR:-/srv/dev-disk-by-label-hdd0}"
   drives=$(seq -w 1 7 | sed "s,^,${drive_dir},")
 
   for drive in ${drives}; do
