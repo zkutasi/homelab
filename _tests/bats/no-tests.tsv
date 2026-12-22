@@ -2,4 +2,3 @@
 # _tests/run.sh --bats fails on any other script without a test, and on an entry that has a test now or is gone.
 basics/scripts/files/synology216/qbt_renamer.py	host script, no test written yet
 kickstart-app-project.sh	no test written yet
-kubernetes/backups/templates/etcd-backup.sh.j2	host script template, no test written yet

@@ -4,6 +4,10 @@
     backup_dir: "{{ ansible_user_dir }}/etcd-backups"
     backup_hour: 2
     backup_minute: 15
+    etcd_backup_script_dir: /usr/local/bin
+    etcd_backup_cron_dir: /etc/cron.d
+    etcd_backup_owner: root
+    etcd_backup_group: root
   tasks:
     - name: Create backup directory
       ansible.builtin.file:
@@ -14,15 +18,17 @@
       become: true
       ansible.builtin.template:
         src: templates/etcd-backup.sh.j2
-        dest: /usr/local/bin/etcd-backup.sh
-        owner: root
-        group: root
+        dest: "{{ etcd_backup_script_dir }}/etcd-backup.sh"
+        owner: "{{ etcd_backup_owner }}"
+        group: "{{ etcd_backup_group }}"
         mode: "0750"
+      tags: render-test
     - name: Install cron job
       become: true
       ansible.builtin.template:
         src: templates/etcd-backup.cron.j2
-        dest: /etc/cron.d/etcd-backup
-        owner: root
-        group: root
+        dest: "{{ etcd_backup_cron_dir }}/etcd-backup"
+        owner: "{{ etcd_backup_owner }}"
+        group: "{{ etcd_backup_group }}"
         mode: "0644"
+      tags: render-test

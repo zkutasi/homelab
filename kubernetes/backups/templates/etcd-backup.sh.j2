@@ -2,13 +2,51 @@
 
 set -euo pipefail
 
+function usage() {
+  echo "Usage: $0 [--etcdctl <path>]"
+  echo ""
+  echo "Saves and verifies a snapshot of this node's etcd in {{ backup_dir }}, and removes the snapshots older than 7 days."
+  echo ""
+  echo "Options:"
+  echo "  --etcdctl <path>   The etcdctl binary (default: /usr/local/bin/etcdctl)"
+  echo "  --help             Display this help message"
+}
+
+function require_value() {
+  if [ -z "${2:-}" ] || [[ "$2" == --* ]]; then
+    echo "ERROR: $1 needs a value"
+    usage
+    exit 1
+  fi
+}
+
+ETCDCTL="/usr/local/bin/etcdctl"
+while [ $# -ge 1 ]; do
+  case "$1" in
+    --etcdctl)
+      require_value "$1" "${2:-}"
+      ETCDCTL=$2
+      shift
+      ;;
+    --help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "ERROR: unknown parameter \"$1\""
+      usage
+      exit 1
+      ;;
+  esac
+  shift
+done
+
 export ETCDCTL_API=3
 
 # Configuration
 BACKUP_DIR="{{ backup_dir }}"
 RETENTION_DAYS="7"
 
-ETCDCTL="/usr/local/bin/etcdctl"
 ENDPOINT="https://127.0.0.1:2379"
 CA_CERT="/etc/ssl/etcd/ssl/ca.pem"
 CLIENT_CERT="/etc/ssl/etcd/ssl/admin-{{ inventory_hostname }}.pem"

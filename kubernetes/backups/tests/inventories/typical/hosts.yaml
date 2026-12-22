@@ -1,0 +1,4 @@
+# The usual setup: one controller node, which snapshots its etcd into the deploying user's home
+kubernetescontrollers:
+  hosts:
+    k8s-controller-1:

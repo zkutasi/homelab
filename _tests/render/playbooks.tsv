@@ -2,6 +2,7 @@
 basics/docker/setup-docker.yaml	The Docker daemon's daemon.json
 basics/setup-notifications.yaml	The hosts' send_notification.sh Apprise script
 basics/scripts/setup-scripts.yaml	The hosts' own scripts, e.g. the OMV host's torrent_completed.sh
+kubernetes/backups/setup-etcd-backup.yaml	The controller nodes' etcd backup script and its cron job
 dashboard/app/dashy/configure-dashy.yaml	Dashy's config from the cluster's HTTPProxies
 dashboard/app/homepage/configure-homepage.yaml	Homepage's services and widgets
 dashboard/app/homer/configure-homer.yaml	Homer's config

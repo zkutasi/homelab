@@ -218,6 +218,9 @@ for DIR in "${!PLAYBOOKS_OF[@]}"; do
       "docker_compose_set_owners": false, "docker_compose_start_stack": false,
       "docker_config_owner": "{{ omit }}", "docker_config_group": "{{ omit }}", "docker_restart_on_config_change": false,
       "scripts_ownership_user": "{{ omit }}", "scripts_ownership_group": "{{ omit }}",
+      "etcd_backup_script_dir": ($out + "/{{ inventory_hostname }}/home"),
+      "etcd_backup_cron_dir": ($out + "/{{ inventory_hostname }}/home"),
+      "etcd_backup_owner": "{{ omit }}", "etcd_backup_group": "{{ omit }}",
       "termix_hosts_json": ($out + "/localhost/termix_hosts.json")}' > "${RUN}/out-vars.json"
     {
       for PLAYBOOK in ${PLAYBOOKS_OF[${DIR}]}; do
