@@ -533,4 +533,5 @@ How this repository is organised and the conventions every App follows. Follow t
 #### Linting
 
 - Pre-commit hooks run on every commit: file hygiene (whitespace, line endings, large files, executable scripts), YAML and Markdown linting, two spell checkers, secret detection, the check that the SOPS-encrypted files are up-to-date, the check that a `ca.key` is only committed as a symlink, the check of the variables files against their schema (and of the schema against its fixtures), and the check that the README variable tables match their `variables.yaml`.
+- The secret detection (gitleaks) skips `_tests/` (`.gitleaks.toml`), as the test fixtures hold fake secrets only; a real secret never goes there.
 - `_tests/run.sh --lint` lints the Ansible code in the execution environment; with `--changed <files>`, only what they affect (see the Tests chapter).

@@ -1,0 +1,7 @@
+# Extends the default rules; the test fixtures hold fake secrets only
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test fixtures, whose secrets are fakes"
+paths = ['''^_tests/''']
