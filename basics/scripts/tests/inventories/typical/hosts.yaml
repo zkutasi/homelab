@@ -1,5 +1,5 @@
 # The usual setup: the hosts with their own scripts (the folders are host names), the OMV host's torrent_completed.sh
-# triggering Autopulse
+# triggering Autopulse, and a host with files but no templates folder
 all:
   vars:
     autopulse:
@@ -10,3 +10,4 @@ linux:
   hosts:
     omv:
     synology216:
+    htpc:
