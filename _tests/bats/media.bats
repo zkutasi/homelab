@@ -1,15 +1,23 @@
 #!/usr/bin/env bats
 # The OMV host's media counter, on fake data disks
-# covers: basics/scripts/files/omv/media.sh
+# covers: basics/scripts/templates/omv/media.sh.j2
 
 load helpers
 
-COUNTER=basics/scripts/files/omv/media.sh
+COUNTER=basics/scripts/templates/omv/media.sh.j2
+
+# render_script <labels>: the template rendered with the given data disks' labels; a leftover expression fails the test
+function render_script() {
+  sed "s#{{ omv_data_disks | join(' ') }}#$1#" "${REPO_ROOT}/${COUNTER}" > "${SCRIPT}"
+  run grep -F -e '{{' -e '{%' "${SCRIPT}"
+  assert_failure
+  chmod +x "${SCRIPT}"
+}
 
 setup() {
   setup_fake_repo
-  copy_into_repo "${COUNTER}"
-  SCRIPT="${FAKE_REPO}/${COUNTER}"
+  SCRIPT="${BATS_TEST_TMPDIR}/media.sh"
+  render_script "hdd01 hdd02 hdd03 hdd04 hdd05 hdd06 hdd07"
   # Named like the real mount points, as the table's first column is cut from them
   D="${BATS_TEST_TMPDIR}/dev-disk-by-label-hdd0"
   for DISK in 1 2 3 4 5 6 7; do
@@ -46,7 +54,7 @@ setup() {
   # The parity disk isn't counted
   mkdir -p "${BATS_TEST_TMPDIR}/dev-disk-by-label-hdd08/Movies"
   touch "${BATS_TEST_TMPDIR}/dev-disk-by-label-hdd08/Movies/Parity.mkv"
-  run "${SCRIPT}" --drive-dir "${D}"
+  run "${SCRIPT}" --drive-dir "${BATS_TEST_TMPDIR}/dev-disk-by-label-"
   assert_success
   assert_output "Singles:
 DRIVE  ANIMATION      ANIME       DOCU      MOVIE
@@ -69,4 +77,15 @@ hdd05          0          0          0
 hdd06          0          0          0
 hdd07          1          0          0
   SUM          1          0          2"
+}
+
+@test "the table has the inventory's data disks, in its order" {
+  render_script "hdd03 hdd01"
+  touch "${D}3/Anime/Three.mkv" "${D}2/Anime/Unlisted.mkv"
+  run "${SCRIPT}" --drive-dir "${BATS_TEST_TMPDIR}/dev-disk-by-label-"
+  assert_success
+  assert_line --index 2 "hdd03          0          1          0          0"
+  assert_line --index 3 "hdd01          0          0          0          0"
+  assert_line --index 4 "  SUM          0          1          0          0"
+  refute_line --partial "hdd02"
 }

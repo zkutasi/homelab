@@ -2,11 +2,7 @@
 
 # This script creates a sha1 hash next to all of the movie files, if there is none already
 # Requirements:
-#    - A sane and simple naming convention for the drives:
-#      > Labelled for example hddXX, where XX goes 01,02,03,...
-#      > Mounted by label with a sane naming convention
-#    - Setting up the drive_dir, drives variables properly, so you end up with a list of your required drives
-#      Of course if you have mounts and labels all around the place, give them manually
+#    - The data disks mounted by label, as OMV does; their labels come from the inventory's omv.input_disks
 #    - A sane directory structure, same on every HDD (Movies, Animation, Anime, Docu, etc...)
 # Arguments: If a specific subfolder needs to be traversed, that folder, otherwise we traverse the whole host
 
@@ -38,7 +34,7 @@ function usage() {
   echo "Writes a sha1 hash next to every .mkv without one, in <folder> or on all disks."
   echo ""
   echo "Options:"
-  echo "  --drive-dir <prefix>   The data disks' mount points without their number (default: /srv/dev-disk-by-label-hdd0)"
+  echo "  --drive-dir <prefix>   The data disks' mount points without their label (default: /srv/dev-disk-by-label-)"
   echo "  --help                 Display this help message"
 }
 
@@ -50,8 +46,9 @@ function require_value() {
   fi
 }
 
-# The data disks' mount points without their number (hdd08 is the parity disk)
-DRIVE_DIR=/srv/dev-disk-by-label-hdd0
+# The labels of the data disks, from the inventory's omv.input_disks, and their mount points without the label
+DATA_DISKS="{{ omv_data_disks | join(' ') }}"
+DRIVE_DIR=/srv/dev-disk-by-label-
 
 FOLDER=""
 while [ $# -ge 1 ]; do
@@ -85,7 +82,7 @@ if [ -n "${FOLDER}" ]; then
   hash_all_mkv_files "${FOLDER}"
 else
   echo "Traversing all the disks..."
-  drives=$(seq -w 1 7 | sed "s,^,${DRIVE_DIR},")
+  drives=$(for label in ${DATA_DISKS}; do echo "${DRIVE_DIR}${label}"; done)
 
   for drive in ${drives}; do
     echo "Handling drive ${drive}..."

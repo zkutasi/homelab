@@ -3,11 +3,7 @@
 # This script tries to quickly parse the NAS's given HDDs, given directories
 # and counts how many unique media-elements there are (movies, series, etc...)
 # Requirements:
-#    - A sane and simple naming convention for the drives:
-#      > Labelled for example hddXX, where XX goes 01,02,03,...
-#      > Mounted by label with a sane naming convention
-#    - Setting up the DRIVE_DIR (or --drive-dir), DRIVES and LABELS variables properly, so you end up with a list of your drives and labels
-#      Of course if you have mounts and labels all around the place, give them manually
+#    - The data disks mounted by label, as OMV does; their labels come from the inventory's omv.input_disks
 #    - A sane directory structure, same on every HDD (Movies, Animation, Anime, Docu, etc...)
 # Arguments: NONE
 
@@ -17,7 +13,7 @@ function usage() {
     echo "Counts the unique media items (movies, series, etc.) per directory on the NAS disks."
     echo ""
     echo "Options:"
-    echo "  --drive-dir <prefix>   The data disks' mount points without their number (default: /srv/dev-disk-by-label-hdd0)"
+    echo "  --drive-dir <prefix>   The data disks' mount points without their label (default: /srv/dev-disk-by-label-)"
     echo "  --help                 Display this help message"
 }
 
@@ -29,8 +25,9 @@ function require_value() {
   fi
 }
 
-# The data disks' mount points without their number (hdd08 is the parity disk)
-DRIVE_DIR=/srv/dev-disk-by-label-hdd0
+# The labels of the data disks, from the inventory's omv.input_disks, and their mount points without the label
+DATA_DISKS="{{ omv_data_disks | join(' ') }}"
+DRIVE_DIR=/srv/dev-disk-by-label-
 
 while [ $# -ge 1 ]; do
   case "$1" in
@@ -52,7 +49,7 @@ while [ $# -ge 1 ]; do
   shift
 done
 
-DRIVES=$(seq -w 1 7 | sed "s,^,${DRIVE_DIR},")
+DRIVES=$(for LABEL in ${DATA_DISKS}; do echo "${DRIVE_DIR}${LABEL}"; done)
 
 
 

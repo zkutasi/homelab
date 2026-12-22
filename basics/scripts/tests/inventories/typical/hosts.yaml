@@ -1,5 +1,6 @@
 # The usual setup: the hosts with their own scripts (the folders are host names), the OMV host's torrent_completed.sh
-# triggering Autopulse, and a host with files but no templates folder
+# triggering Autopulse and its disk scripts on its data disks (not in the inventory's order, the parity disk between
+# them), and a host with files but no templates folder
 all:
   vars:
     autopulse:
@@ -9,5 +10,13 @@ all:
 linux:
   hosts:
     omv:
+      omv:
+        input_disks:
+          hdd02:
+            snapraid_role: data
+          hdd08:
+            snapraid_role: parity
+          hdd01:
+            snapraid_role: data
     synology216:
     htpc:

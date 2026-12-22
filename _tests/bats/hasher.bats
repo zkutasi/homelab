@@ -1,15 +1,23 @@
 #!/usr/bin/env bats
 # The OMV host's hasher, writing sha1 files next to the .mkv files of a folder, a single file or all disks
-# covers: basics/scripts/files/omv/hasher.sh
+# covers: basics/scripts/templates/omv/hasher.sh.j2
 
 load helpers
 
-HASHER=basics/scripts/files/omv/hasher.sh
+HASHER=basics/scripts/templates/omv/hasher.sh.j2
+
+# render_script <labels>: the template rendered with the given data disks' labels; a leftover expression fails the test
+function render_script() {
+  sed "s#{{ omv_data_disks | join(' ') }}#$1#" "${REPO_ROOT}/${HASHER}" > "${SCRIPT}"
+  run grep -F -e '{{' -e '{%' "${SCRIPT}"
+  assert_failure
+  chmod +x "${SCRIPT}"
+}
 
 setup() {
   setup_fake_repo
-  copy_into_repo "${HASHER}"
-  SCRIPT="${FAKE_REPO}/${HASHER}"
+  SCRIPT="${BATS_TEST_TMPDIR}/hasher.sh"
+  render_script "hdd01 hdd02 hdd03 hdd04 hdd05 hdd06 hdd07"
   MEDIA="${BATS_TEST_TMPDIR}/media"
   mkdir -p "${MEDIA}/Movies/Some Movie (2024)" "${MEDIA}/Movies/Other Movie"
   echo movie > "${MEDIA}/Movies/Some Movie (2024)/Some Movie (2024).mkv"
@@ -91,7 +99,7 @@ function assert_hashed() {
   echo other > "${DRIVE_DIR}1/Other.mkv"
   mkdir -p "${DRIVE_DIR}8/Movies"
   echo parity > "${DRIVE_DIR}8/Movies/Parity.mkv"
-  run "${SCRIPT}" --drive-dir "${DRIVE_DIR}"
+  run "${SCRIPT}" --drive-dir "${BATS_TEST_TMPDIR}/"
   assert_success
   assert_line "Handling drive ${DRIVE_DIR}1..."
   assert_line "Handling drive ${DRIVE_DIR}7..."
@@ -100,4 +108,19 @@ function assert_hashed() {
   assert_hashed "${DRIVE_DIR}7/TVSeries/Last.mkv"
   [ ! -e "${DRIVE_DIR}1/Other.mkv.sha" ]
   [ ! -e "${DRIVE_DIR}8/Movies/Parity.mkv.sha" ]
+}
+
+@test "all disks means the inventory's data disks, in its order" {
+  render_script "hdd07 hdd03"
+  mkdir -p "${BATS_TEST_TMPDIR}/hdd01/Movies" "${BATS_TEST_TMPDIR}/hdd03/Movies" "${BATS_TEST_TMPDIR}/hdd07/Movies"
+  echo listed > "${BATS_TEST_TMPDIR}/hdd03/Movies/Listed.mkv"
+  echo unlisted > "${BATS_TEST_TMPDIR}/hdd01/Movies/Unlisted.mkv"
+  run "${SCRIPT}" --drive-dir "${BATS_TEST_TMPDIR}/"
+  assert_success
+  # The missing type folders aside, the disks in the inventory's order
+  run grep '^Handling drive' <<< "${output}"
+  assert_output "Handling drive ${BATS_TEST_TMPDIR}/hdd07...
+Handling drive ${BATS_TEST_TMPDIR}/hdd03..."
+  assert_hashed "${BATS_TEST_TMPDIR}/hdd03/Movies/Listed.mkv"
+  [ ! -e "${BATS_TEST_TMPDIR}/hdd01/Movies/Unlisted.mkv.sha" ]
 }

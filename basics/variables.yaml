@@ -12,6 +12,11 @@ autopulse.username:
 autopulse.password:
   from: media/autopulse
   required: true
+omv.input_disks:
+  from: nas/openmediavault
+  required: true
+  required_when: the host has scripts in `scripts/templates/omv/`
+  note: The OMV host's scripts (hasher, media, subtitles, fix_ownership) work on its disks in the SnapRAID `data` role
 apprise.url:
   from: notifications
   required: true

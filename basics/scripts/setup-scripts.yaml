@@ -4,6 +4,8 @@
     scripts_ownership_user: "{{ ansible_user }}"
     scripts_ownership_group: users
     scripts_dir: "{{ ansible_user_dir }}"
+    # The OMV host's scripts work on its data disks: the labels of omv.input_disks in the SnapRAID data role
+    omv_data_disks: "{{ omv.input_disks | dict2items | selectattr('value.snapraid_role', 'equalto', 'data') | map(attribute='key') | sort }}"
   tasks:
     - name: Copy scripts to the host they belong to
       ansible.builtin.copy:

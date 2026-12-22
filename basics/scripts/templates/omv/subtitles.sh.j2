@@ -4,7 +4,7 @@
 # It expects Hungarian subtitles, with suffix of '.HUN.srt'
 # If the Movie has embedded subtitles, mark it with '.HUN.srt.inside'
 # Requirements:
-#    - Setting up the DRIVE_DIR variable (or --drive-dir) properly, so you end up with a list of your disks to scan.
+#    - The data disks mounted by label, as OMV does; their labels come from the inventory's omv.input_disks
 # Arguments: see --help
 
 function usage() {
@@ -14,7 +14,7 @@ function usage() {
     echo ""
     echo "Options:"
     echo "  -d, --disk <disk>      Only the disks whose label holds <disk>"
-    echo "  --drive-dir <prefix>   The data disks' mount points without their number (default: /srv/dev-disk-by-label-hdd0)"
+    echo "  --drive-dir <prefix>   The data disks' mount points without their label (default: /srv/dev-disk-by-label-)"
     echo "  -s, --summary          Count the movies per subtitle state (the default)"
     echo "  -v, --verbose          List the movies without Hungarian subtitles instead"
     echo "  --help                 Display this help message"
@@ -28,8 +28,9 @@ function require_value() {
   fi
 }
 
-# The data disks' mount points without their number (hdd08 is the parity disk)
-DRIVE_DIR=/srv/dev-disk-by-label-hdd0
+# The labels of the data disks, from the inventory's omv.input_disks, and their mount points without the label
+DATA_DISKS="{{ omv_data_disks | join(' ') }}"
+DRIVE_DIR=/srv/dev-disk-by-label-
 
 
 function process_path()
@@ -110,9 +111,9 @@ if [ ${summary} -eq 1 ]; then
 else
   printf "\n"
 fi
-for drive in $(seq 1 7 | sed "s,^,${DRIVE_DIR},"); do
-  # The disk's label, as --disk matches it
-  rowkey=$(echo "${drive}" | sed 's;.*dev-disk-by-label-;;')
+for rowkey in ${DATA_DISKS}; do
+  drive="${DRIVE_DIR}${rowkey}"
+  # --disk matches the disk's label
   if [ -z "${disk}" ] || [[ "${rowkey}" == *"${disk}"* ]]; then
     process_path "${drive}/Movies/" "${rowkey}"
   fi
