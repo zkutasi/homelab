@@ -4,13 +4,20 @@
 # It expects Hungarian subtitles, with suffix of '.HUN.srt'
 # If the Movie has embedded subtitles, mark it with '.HUN.srt.inside'
 # Requirements:
-#    - Setting up the DRIVE_DIR variable properly, so you end up with a list of your disks to scan.
+#    - Setting up the DRIVE_DIR variable (or --drive-dir) properly, so you end up with a list of your disks to scan.
 # Arguments: see --help
 
 function usage() {
-    echo "Usage: $0 [-s|--summary] [-v|--verbose] [-d|--disk <disk>]"
+    echo "Usage: $0 [-s|--summary] [-v|--verbose] [-d|--disk <disk>] [--drive-dir <prefix>]"
     echo ""
     echo "Summarizes the Hungarian subtitles of the movies, per disk."
+    echo ""
+    echo "Options:"
+    echo "  -d, --disk <disk>      Only the disks whose label holds <disk>"
+    echo "  --drive-dir <prefix>   The data disks' mount points without their number (default: /srv/dev-disk-by-label-hdd0)"
+    echo "  -s, --summary          Count the movies per subtitle state (the default)"
+    echo "  -v, --verbose          List the movies without Hungarian subtitles instead"
+    echo "  --help                 Display this help message"
 }
 
 function require_value() {
@@ -22,7 +29,7 @@ function require_value() {
 }
 
 # The data disks' mount points without their number (hdd08 is the parity disk)
-DRIVE_DIR="${SUBTITLES_DRIVE_DIR:-/srv/dev-disk-by-label-hdd0}"
+DRIVE_DIR=/srv/dev-disk-by-label-hdd0
 
 
 function process_path()
@@ -82,6 +89,11 @@ while [[ $# -gt 0 ]]; do
       shift
       disk=$1
       shift
+      ;;
+    --drive-dir)
+      require_value "$1" "$2"
+      DRIVE_DIR=$2
+      shift 2
       ;;
     *)
       echo "ERROR: unknown parameter \"$1\""

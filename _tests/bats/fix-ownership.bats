@@ -10,7 +10,6 @@ setup() {
   setup_fake_repo
   copy_into_repo "${FIXER}"
   SCRIPT="${FAKE_REPO}/${FIXER}"
-  export FIX_OWNERSHIP_DRIVE_DIR="${BATS_TEST_TMPDIR}/hdd0"
   D="${BATS_TEST_TMPDIR}/hdd"
   make_stub sudo
 }
@@ -29,9 +28,16 @@ setup() {
   assert_stub_not_called sudo
 }
 
+@test "--drive-dir needs a value" {
+  run "${SCRIPT}" --drive-dir
+  assert_failure 1
+  assert_output --partial "ERROR: --drive-dir needs a value"
+  assert_stub_not_called sudo
+}
+
 @test "without any media folder it fails instead of fixing the current folder" {
   mkdir -p "${D}01/Other"
-  run "${SCRIPT}"
+  run "${SCRIPT}" --drive-dir "${D}0"
   assert_failure 1
   assert_output "ERROR: none of the media folders exist on the data disks"
   assert_stub_not_called sudo
@@ -41,7 +47,7 @@ setup() {
   mkdir -p "${D}01/Movies" "${D}01/TVSeries" "${D}07/Shorts"
   # Not a media folder, and the parity disk: left alone
   mkdir -p "${D}01/Other" "${D}08/Movies"
-  run "${SCRIPT}"
+  run "${SCRIPT}" --drive-dir "${D}0"
   assert_success
   assert_output "Finding files not owned by qta...
 Fixing the ownerships...

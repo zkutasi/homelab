@@ -1,13 +1,33 @@
 #!/bin/bash
 
 function usage() {
-    echo "Usage: $0"
+    echo "Usage: $0 [--drive-dir <prefix>]"
     echo ""
-    echo "Gives the media folders on the data disks (hdd01-hdd07) and everything in them to qta:users, folders 0750 and files 0640, using sudo. Takes no options."
+    echo "Gives the media folders on the data disks (hdd01-hdd07) and everything in them to qta:users, folders 0750 and files 0640, using sudo."
+    echo ""
+    echo "Options:"
+    echo "  --drive-dir <prefix>   The data disks' mount points without their number (default: /srv/dev-disk-by-label-hdd0)"
+    echo "  --help                 Display this help message"
 }
+
+function require_value() {
+  if [ -z "$2" ] || [[ "$2" == --* ]]; then
+    echo "ERROR: $1 needs a value"
+    usage
+    exit 1
+  fi
+}
+
+# The data disks' mount points without their number (hdd08 is the parity disk)
+DRIVE_DIR=/srv/dev-disk-by-label-hdd0
 
 while [ $# -ge 1 ]; do
   case "$1" in
+    --drive-dir)
+      require_value "$1" "$2"
+      DRIVE_DIR=$2
+      shift
+      ;;
     --help)
       usage
       exit 0
@@ -24,8 +44,6 @@ done
 USER=qta
 GROUP=users
 
-# The data disks; hdd08 is the SnapRAID parity disk
-DRIVE_DIR="${FIX_OWNERSHIP_DRIVE_DIR:-/srv/dev-disk-by-label-hdd0}"
 DISKS=$(seq 1 7 | sed "s,^,${DRIVE_DIR},")
 MEDIA="Animation Anime AnimeSeries Docu DocuSeries Movies TVSeries Shorts Excercise OtherMedia"
 

@@ -32,23 +32,60 @@ function hash_all_mkv_files()
   done < <(find "${path}" -type f -name '*.mkv')
 }
 
-if [ "$1" = "--help" ]; then
-  echo "Usage: $0 [<folder>]"
+function usage() {
+  echo "Usage: $0 [--drive-dir <prefix>] [<folder>]"
   echo ""
   echo "Writes a sha1 hash next to every .mkv without one, in <folder> or on all disks."
-  exit 0
-fi
+  echo ""
+  echo "Options:"
+  echo "  --drive-dir <prefix>   The data disks' mount points without their number (default: /srv/dev-disk-by-label-hdd0)"
+  echo "  --help                 Display this help message"
+}
 
-if [ $# -gt 1 ]; then
-  echo "ERROR: Too many arguments!"
-  exit 1
-elif [ $# -eq 1 ]; then
-  hash_all_mkv_files "$1"
+function require_value() {
+  if [ -z "$2" ] || [[ "$2" == --* ]]; then
+    echo "ERROR: $1 needs a value"
+    usage
+    exit 1
+  fi
+}
+
+# The data disks' mount points without their number (hdd08 is the parity disk)
+DRIVE_DIR=/srv/dev-disk-by-label-hdd0
+
+FOLDER=""
+while [ $# -ge 1 ]; do
+  case "$1" in
+    --help)
+      usage
+      exit 0
+      ;;
+    --drive-dir)
+      require_value "$1" "$2"
+      DRIVE_DIR=$2
+      shift
+      ;;
+    --*)
+      echo "ERROR: unknown parameter \"$1\""
+      usage
+      exit 1
+      ;;
+    *)
+      if [ -n "${FOLDER}" ]; then
+        echo "ERROR: Too many arguments!"
+        exit 1
+      fi
+      FOLDER=$1
+      ;;
+  esac
+  shift
+done
+
+if [ -n "${FOLDER}" ]; then
+  hash_all_mkv_files "${FOLDER}"
 else
   echo "Traversing all the disks..."
-  # The data disks' mount points without their number (hdd08 is the parity disk)
-  drive_dir="${HASHER_DRIVE_DIR:-/srv/dev-disk-by-label-hdd0}"
-  drives=$(seq -w 1 7 | sed "s,^,${drive_dir},")
+  drives=$(seq -w 1 7 | sed "s,^,${DRIVE_DIR},")
 
   for drive in ${drives}; do
     echo "Handling drive ${drive}..."

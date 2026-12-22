@@ -6,19 +6,39 @@
 #    - A sane and simple naming convention for the drives:
 #      > Labelled for example hddXX, where XX goes 01,02,03,...
 #      > Mounted by label with a sane naming convention
-#    - Setting up the DRIVE_DIR, DRIVES and LABELS variables properly, so you end up with a list of your drives and labels
+#    - Setting up the DRIVE_DIR (or --drive-dir), DRIVES and LABELS variables properly, so you end up with a list of your drives and labels
 #      Of course if you have mounts and labels all around the place, give them manually
 #    - A sane directory structure, same on every HDD (Movies, Animation, Anime, Docu, etc...)
 # Arguments: NONE
 
 function usage() {
-    echo "Usage: $0"
+    echo "Usage: $0 [--drive-dir <prefix>]"
     echo ""
-    echo "Counts the unique media items (movies, series, etc.) per directory on the NAS disks. Takes no options."
+    echo "Counts the unique media items (movies, series, etc.) per directory on the NAS disks."
+    echo ""
+    echo "Options:"
+    echo "  --drive-dir <prefix>   The data disks' mount points without their number (default: /srv/dev-disk-by-label-hdd0)"
+    echo "  --help                 Display this help message"
 }
+
+function require_value() {
+  if [ -z "$2" ] || [[ "$2" == --* ]]; then
+    echo "ERROR: $1 needs a value"
+    usage
+    exit 1
+  fi
+}
+
+# The data disks' mount points without their number (hdd08 is the parity disk)
+DRIVE_DIR=/srv/dev-disk-by-label-hdd0
 
 while [ $# -ge 1 ]; do
   case "$1" in
+    --drive-dir)
+      require_value "$1" "$2"
+      DRIVE_DIR=$2
+      shift
+      ;;
     --help)
       usage
       exit 0
@@ -32,8 +52,6 @@ while [ $# -ge 1 ]; do
   shift
 done
 
-# The data disks' mount points without their number (hdd08 is the parity disk)
-DRIVE_DIR="${MEDIA_DRIVE_DIR:-/srv/dev-disk-by-label-hdd0}"
 DRIVES=$(seq -w 1 7 | sed "s,^,${DRIVE_DIR},")
 
 

@@ -1,13 +1,32 @@
 #!/bin/bash
 
 function usage() {
-    echo "Usage: $0"
+    echo "Usage: $0 [--base <folder>]"
     echo ""
-    echo "Counts the albums and EPs per release year under /mnt/Music. Takes no options."
+    echo "Counts the albums and EPs per release year under the music folder."
+    echo ""
+    echo "Options:"
+    echo "  --base <folder>   The music folder holding Albums and EPs (default: /mnt/Music)"
+    echo "  --help            Display this help message"
 }
+
+function require_value() {
+  if [ -z "$2" ] || [[ "$2" == --* ]]; then
+    echo "ERROR: $1 needs a value"
+    usage
+    exit 1
+  fi
+}
+
+BASE=/mnt/Music
 
 while [ $# -ge 1 ]; do
   case "$1" in
+    --base)
+      require_value "$1" "$2"
+      BASE=$2
+      shift
+      ;;
     --help)
       usage
       exit 0
@@ -20,8 +39,6 @@ while [ $# -ge 1 ]; do
   esac
   shift
 done
-
-BASE="${MUSIC_STATS_BASE:-/mnt/Music}"
 
 for d in Albums EPs; do
   dd="${BASE}/$d"

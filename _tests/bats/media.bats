@@ -11,8 +11,7 @@ setup() {
   copy_into_repo "${COUNTER}"
   SCRIPT="${FAKE_REPO}/${COUNTER}"
   # Named like the real mount points, as the table's first column is cut from them
-  export MEDIA_DRIVE_DIR="${BATS_TEST_TMPDIR}/dev-disk-by-label-hdd0"
-  D="${MEDIA_DRIVE_DIR}"
+  D="${BATS_TEST_TMPDIR}/dev-disk-by-label-hdd0"
   for DISK in 1 2 3 4 5 6 7; do
     for TYPE in Animation Anime Docu Movies AnimeSeries DocuSeries TVSeries; do
       mkdir -p "${D}${DISK}/${TYPE}"
@@ -32,6 +31,12 @@ setup() {
   assert_output --partial 'ERROR: unknown parameter "--bogus"'
 }
 
+@test "--drive-dir needs a value" {
+  run "${SCRIPT}" --drive-dir
+  assert_failure 1
+  assert_output --partial "ERROR: --drive-dir needs a value"
+}
+
 @test "it counts the movies without samples and the series folders per data disk, with the sums" {
   mkdir -p "${D}1/Movies/One" "${D}1/Movies/Two"
   touch "${D}1/Movies/One/One.mkv" "${D}1/Movies/One/One-Sample.mkv" "${D}1/Movies/One/One.srt" "${D}1/Movies/Two/Two.mkv"
@@ -41,7 +46,7 @@ setup() {
   # The parity disk isn't counted
   mkdir -p "${BATS_TEST_TMPDIR}/dev-disk-by-label-hdd08/Movies"
   touch "${BATS_TEST_TMPDIR}/dev-disk-by-label-hdd08/Movies/Parity.mkv"
-  run "${SCRIPT}"
+  run "${SCRIPT}" --drive-dir "${D}"
   assert_success
   assert_output "Singles:
 DRIVE  ANIMATION      ANIME       DOCU      MOVIE

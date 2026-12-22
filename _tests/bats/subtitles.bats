@@ -11,8 +11,7 @@ setup() {
   copy_into_repo "${SUMMARY}"
   SCRIPT="${FAKE_REPO}/${SUMMARY}"
   # Named like the real mount points, as the disk's label is cut from them
-  export SUBTITLES_DRIVE_DIR="${BATS_TEST_TMPDIR}/dev-disk-by-label-hdd0"
-  D="${SUBTITLES_DRIVE_DIR}"
+  D="${BATS_TEST_TMPDIR}/dev-disk-by-label-hdd0"
   for DISK in 1 2 3 4 5 6 7; do
     mkdir -p "${D}${DISK}/Movies"
   done
@@ -46,8 +45,14 @@ setup() {
   assert_output --partial "ERROR: --disk needs a value"
 }
 
+@test "--drive-dir needs a value" {
+  run "${SCRIPT}" --drive-dir
+  assert_failure 1
+  assert_output --partial "ERROR: --drive-dir needs a value"
+}
+
 @test "by default it counts the movies per subtitle state on each of the seven data disks" {
-  run "${SCRIPT}"
+  run "${SCRIPT}" --drive-dir "${D}"
   assert_success
   assert_output "   HDDNAME      COUNT     SUBBED     INSIDE  NONSUBBED
      hdd01          3          1          1          1
@@ -60,14 +65,14 @@ setup() {
 }
 
 @test "--disk limits the summary to the disks whose label holds it" {
-  run "${SCRIPT}" --disk hdd03
+  run "${SCRIPT}" --drive-dir "${D}" --disk hdd03
   assert_success
   assert_output "   HDDNAME      COUNT     SUBBED     INSIDE  NONSUBBED
      hdd03          1          0          0          1"
 }
 
 @test "--verbose lists the movies without Hungarian subtitles" {
-  run "${SCRIPT}" --verbose
+  run "${SCRIPT}" --drive-dir "${D}" --verbose
   assert_success
   # After a blank line, which bats leaves out of its lines
   assert_line --index 0 --regexp '^     hdd01 +Missing One\.mkv   SUBMISSING$'

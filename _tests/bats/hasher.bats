@@ -36,6 +36,18 @@ function assert_hashed() {
   assert_output "ERROR: Too many arguments!"
 }
 
+@test "an unknown option is refused" {
+  run "${SCRIPT}" --bogus
+  assert_failure 1
+  assert_output --partial 'ERROR: unknown parameter "--bogus"'
+}
+
+@test "--drive-dir needs a value" {
+  run "${SCRIPT}" --drive-dir
+  assert_failure 1
+  assert_output --partial "ERROR: --drive-dir needs a value"
+}
+
 @test "it hashes every .mkv of the folder and nothing else" {
   run "${SCRIPT}" "${MEDIA}/Movies"
   assert_success
@@ -67,25 +79,25 @@ function assert_hashed() {
 }
 
 @test "without a folder it walks the media folders of the seven data disks" {
-  export HASHER_DRIVE_DIR="${BATS_TEST_TMPDIR}/hdd0"
+  DRIVE_DIR="${BATS_TEST_TMPDIR}/hdd0"
   for DISK in 1 2 3 4 5 6 7; do
     for TYPE in Animation Anime Docu Movies AnimeSeries DocuSeries TVSeries; do
-      mkdir -p "${HASHER_DRIVE_DIR}${DISK}/${TYPE}"
+      mkdir -p "${DRIVE_DIR}${DISK}/${TYPE}"
     done
   done
-  echo first > "${HASHER_DRIVE_DIR}1/Movies/First.mkv"
-  echo last > "${HASHER_DRIVE_DIR}7/TVSeries/Last.mkv"
+  echo first > "${DRIVE_DIR}1/Movies/First.mkv"
+  echo last > "${DRIVE_DIR}7/TVSeries/Last.mkv"
   # Outside the media folders and on the parity disk: left alone
-  echo other > "${HASHER_DRIVE_DIR}1/Other.mkv"
-  mkdir -p "${HASHER_DRIVE_DIR}8/Movies"
-  echo parity > "${HASHER_DRIVE_DIR}8/Movies/Parity.mkv"
-  run "${SCRIPT}"
+  echo other > "${DRIVE_DIR}1/Other.mkv"
+  mkdir -p "${DRIVE_DIR}8/Movies"
+  echo parity > "${DRIVE_DIR}8/Movies/Parity.mkv"
+  run "${SCRIPT}" --drive-dir "${DRIVE_DIR}"
   assert_success
-  assert_line "Handling drive ${HASHER_DRIVE_DIR}1..."
-  assert_line "Handling drive ${HASHER_DRIVE_DIR}7..."
-  refute_line --partial "Handling drive ${HASHER_DRIVE_DIR}8"
-  assert_hashed "${HASHER_DRIVE_DIR}1/Movies/First.mkv"
-  assert_hashed "${HASHER_DRIVE_DIR}7/TVSeries/Last.mkv"
-  [ ! -e "${HASHER_DRIVE_DIR}1/Other.mkv.sha" ]
-  [ ! -e "${HASHER_DRIVE_DIR}8/Movies/Parity.mkv.sha" ]
+  assert_line "Handling drive ${DRIVE_DIR}1..."
+  assert_line "Handling drive ${DRIVE_DIR}7..."
+  refute_line --partial "Handling drive ${DRIVE_DIR}8"
+  assert_hashed "${DRIVE_DIR}1/Movies/First.mkv"
+  assert_hashed "${DRIVE_DIR}7/TVSeries/Last.mkv"
+  [ ! -e "${DRIVE_DIR}1/Other.mkv.sha" ]
+  [ ! -e "${DRIVE_DIR}8/Movies/Parity.mkv.sha" ]
 }
