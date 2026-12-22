@@ -21,7 +21,7 @@ while [ $# -ge 1 ]; do
   shift
 done
 
-BASE="/mnt/Music/"
+BASE="${MUSIC_STATS_BASE:-/mnt/Music}"
 
 for d in Albums EPs; do
   dd="${BASE}/$d"
