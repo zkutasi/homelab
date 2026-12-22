@@ -25,7 +25,8 @@ USER=qta
 GROUP=users
 
 # The data disks; hdd08 is the SnapRAID parity disk
-DISKS=$(seq -f "/srv/dev-disk-by-label-hdd%02g" 1 7)
+DRIVE_DIR="${FIX_OWNERSHIP_DRIVE_DIR:-/srv/dev-disk-by-label-hdd0}"
+DISKS=$(seq 1 7 | sed "s,^,${DRIVE_DIR},")
 MEDIA="Animation Anime AnimeSeries Docu DocuSeries Movies TVSeries Shorts Excercise OtherMedia"
 
 FOLDERS=$(for DISK in ${DISKS}; do
