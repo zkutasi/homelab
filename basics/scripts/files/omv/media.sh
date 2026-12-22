@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # This script tries to quickly parse the NAS's given HDDs, given directories
-# and counts how many unique media-elements there are (movies, episodes, etc...)
+# and counts how many unique media-elements there are (movies, series, etc...)
 # Requirements:
 #    - A sane and simple naming convention for the drives:
 #      > Labelled for example hddXX, where XX goes 01,02,03,...
@@ -14,7 +14,7 @@
 function usage() {
     echo "Usage: $0"
     echo ""
-    echo "Counts the unique media items (movies, episodes, etc.) per directory on the NAS disks. Takes no options."
+    echo "Counts the unique media items (movies, series, etc.) per directory on the NAS disks. Takes no options."
 }
 
 while [ $# -ge 1 ]; do
@@ -32,7 +32,8 @@ while [ $# -ge 1 ]; do
   shift
 done
 
-DRIVE_DIR="/srv/dev-disk-by-label-hdd0"
+# The data disks' mount points without their number (hdd08 is the parity disk)
+DRIVE_DIR="${MEDIA_DRIVE_DIR:-/srv/dev-disk-by-label-hdd0}"
 DRIVES=$(seq -w 1 7 | sed "s,^,${DRIVE_DIR},")
 
 
