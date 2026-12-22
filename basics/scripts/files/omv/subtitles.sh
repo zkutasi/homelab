@@ -4,7 +4,7 @@
 # It expects Hungarian subtitles, with suffix of '.HUN.srt'
 # If the Movie has embedded subtitles, mark it with '.HUN.srt.inside'
 # Requirements:
-#    - Setting up the PATHS variable properly, so you end up with a list of your Paths to scan.
+#    - Setting up the DRIVE_DIR variable properly, so you end up with a list of your disks to scan.
 # Arguments: see --help
 
 function usage() {
@@ -21,7 +21,8 @@ function require_value() {
   fi
 }
 
-PATHS='/srv/dev-disk-by-label-hdd0{1..7}/Movies/'
+# The data disks' mount points without their number (hdd08 is the parity disk)
+DRIVE_DIR="${SUBTITLES_DRIVE_DIR:-/srv/dev-disk-by-label-hdd0}"
 
 
 function process_path()
@@ -97,9 +98,10 @@ if [ ${summary} -eq 1 ]; then
 else
   printf "\n"
 fi
-for path in $(eval echo ${PATHS}); do
-  if [ -z "${disk}" ] || [[ "${path}" == *"${disk}"* ]]; then
-    rowkey=$(echo ${path} | sed 's;.*dev-disk-by-label-\([^/]*\)/.*;\1;')
-    process_path "${path}" "${rowkey}"
+for drive in $(seq 1 7 | sed "s,^,${DRIVE_DIR},"); do
+  # The disk's label, as --disk matches it
+  rowkey=$(echo "${drive}" | sed 's;.*dev-disk-by-label-;;')
+  if [ -z "${disk}" ] || [[ "${rowkey}" == *"${disk}"* ]]; then
+    process_path "${drive}/Movies/" "${rowkey}"
   fi
 done

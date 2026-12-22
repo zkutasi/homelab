@@ -2,7 +2,6 @@
 # _tests/run.sh --bats fails on any other script without a test, and on an entry that has a test now or is gone.
 basics/scripts/files/htpc/kodi-wait-for-emby.sh	host script, no test written yet
 basics/scripts/files/htpc/music_stats.sh	host script, no test written yet
-basics/scripts/files/omv/subtitles.sh	host script, no test written yet
 basics/scripts/files/synology216/create_backup.sh	host script, no test written yet
 basics/scripts/files/synology216/qbt_renamer.py	host script, no test written yet
 kickstart-app-project.sh	no test written yet
