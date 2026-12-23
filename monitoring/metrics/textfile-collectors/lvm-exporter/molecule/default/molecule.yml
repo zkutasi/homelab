@@ -1,0 +1,24 @@
+# Check mode, the deploy, a second deploy changing nothing, then the undeploy removing every file
+provisioner:
+  # The collector from a local stand-in instead of GitHub, as nothing is downloaded during a run
+  options:
+    extra-vars: lvm_prom_collector_url=http://127.0.0.1:8080/lvm-prom-collector
+  inventory:
+    hosts:
+      proxmox:
+        hosts:
+          ubuntu-24.04: {}
+    group_vars:
+      all:
+        node_exporter_textfiles_dir: /var/lib/node-exporter/textfiles
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - verify
+    - side_effect
+    - destroy

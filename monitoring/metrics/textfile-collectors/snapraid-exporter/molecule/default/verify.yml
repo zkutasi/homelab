@@ -1,0 +1,42 @@
+- name: Verify the deployed files
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read /usr/local/bin/snapraid-prom.sh
+      ansible.builtin.stat:
+        path: /usr/local/bin/snapraid-prom.sh
+      register: deployed_snapraid_prom_sh
+    - name: Read its source in the repository
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/../../config/static/snapraid-prom.sh"
+      register: source_snapraid_prom_sh
+      delegate_to: localhost
+      become: false
+    - name: Check /usr/local/bin/snapraid-prom.sh is root's, 0755, and the same as its source
+      ansible.builtin.assert:
+        that:
+          - deployed_snapraid_prom_sh.stat.exists
+          - deployed_snapraid_prom_sh.stat.pw_name == "root"
+          - deployed_snapraid_prom_sh.stat.mode == "0755"
+          - deployed_snapraid_prom_sh.stat.checksum == source_snapraid_prom_sh.stat.checksum
+        quiet: true
+    - name: Read /etc/cron.d/snapraid-exporter
+      ansible.builtin.stat:
+        path: /etc/cron.d/snapraid-exporter
+      register: deployed_snapraid_exporter
+    - name: Check /etc/cron.d/snapraid-exporter is root's, 0644
+      ansible.builtin.assert:
+        that:
+          - deployed_snapraid_exporter.stat.exists
+          - deployed_snapraid_exporter.stat.pw_name == "root"
+          - deployed_snapraid_exporter.stat.mode == "0644"
+        quiet: true
+    - name: Read the cron job
+      ansible.builtin.slurp:
+        src: /etc/cron.d/snapraid-exporter
+      register: cron
+    - name: Check its job line
+      ansible.builtin.assert:
+        that: "'15 6,18 * * * root /usr/local/bin/snapraid-prom.sh /var/lib/node-exporter/textfiles/snapraid.prom' in (cron.content | b64decode).splitlines()"
+        quiet: true

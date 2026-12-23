@@ -1,0 +1,42 @@
+- name: Verify the deployed files
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read /usr/local/bin/systemd-units-exporter
+      ansible.builtin.stat:
+        path: /usr/local/bin/systemd-units-exporter
+      register: deployed_systemd_units_exporter
+    - name: Read its source in the repository
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/../../config/static/systemd-units-exporter.sh"
+      register: source_systemd_units_exporter
+      delegate_to: localhost
+      become: false
+    - name: Check /usr/local/bin/systemd-units-exporter is root's, 0755, and the same as its source
+      ansible.builtin.assert:
+        that:
+          - deployed_systemd_units_exporter.stat.exists
+          - deployed_systemd_units_exporter.stat.pw_name == "root"
+          - deployed_systemd_units_exporter.stat.mode == "0755"
+          - deployed_systemd_units_exporter.stat.checksum == source_systemd_units_exporter.stat.checksum
+        quiet: true
+    - name: Read /etc/cron.d/systemd-units-exporter
+      ansible.builtin.stat:
+        path: /etc/cron.d/systemd-units-exporter
+      register: deployed_systemd_units_exporter
+    - name: Check /etc/cron.d/systemd-units-exporter is root's, 0644
+      ansible.builtin.assert:
+        that:
+          - deployed_systemd_units_exporter.stat.exists
+          - deployed_systemd_units_exporter.stat.pw_name == "root"
+          - deployed_systemd_units_exporter.stat.mode == "0644"
+        quiet: true
+    - name: Read the cron job
+      ansible.builtin.slurp:
+        src: /etc/cron.d/systemd-units-exporter
+      register: cron
+    - name: Check its job line
+      ansible.builtin.assert:
+        that: "'* * * * * root /usr/local/bin/systemd-units-exporter --output /var/lib/node-exporter/textfiles/systemd-units.prom --ignore syno-a.service,syno-b.service' in (cron.content | b64decode).splitlines()"
+        quiet: true

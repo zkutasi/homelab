@@ -1,0 +1,41 @@
+# After the deploy: the metrics files of a run, then the undeploy
+- name: Write the exporter's metrics files
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create the textfiles folder
+      ansible.builtin.file:
+        path: /var/lib/node-exporter/textfiles
+        state: directory
+        mode: "0755"
+    - name: Write the metrics files
+      ansible.builtin.copy:
+        content: "# HELP test_metric A metric\n"
+        dest: "/var/lib/node-exporter/textfiles/{{ item }}"
+        mode: "0644"
+      loop: ['lvm.prom', 'lvm.prom.tmp']
+- name: Undeploy the exporter
+  ansible.builtin.import_playbook: ../../undeploy-lvm-exporter.yaml
+- name: Verify nothing is left
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Look for the exporter's files
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /usr/local/bin/lvm-prom-collector
+        - /etc/cron.d/lvm-exporter
+        - /var/lib/node-exporter/textfiles/lvm.prom
+        - /var/lib/node-exporter/textfiles/lvm.prom.tmp
+      register: leftovers
+    - name: Check none is left
+      ansible.builtin.assert:
+        that: not item.stat.exists
+        fail_msg: "{{ item.item }} is still there"
+        quiet: true
+      loop: "{{ leftovers.results }}"
+      loop_control:
+        label: "{{ item.item }}"

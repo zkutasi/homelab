@@ -1,0 +1,2 @@
+- name: Deploy the exporter
+  ansible.builtin.import_playbook: ../../deploy-wan-flows-exporter.yaml

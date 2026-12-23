@@ -1,0 +1,42 @@
+- name: Verify the deployed files
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read /usr/local/bin/lvm-prom-collector
+      ansible.builtin.stat:
+        path: /usr/local/bin/lvm-prom-collector
+      register: deployed_lvm_prom_collector
+    - name: Read its source in the repository
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/../../molecule/default/files/lvm-prom-collector"
+      register: source_lvm_prom_collector
+      delegate_to: localhost
+      become: false
+    - name: Check /usr/local/bin/lvm-prom-collector is root's, 0755, and the same as its source
+      ansible.builtin.assert:
+        that:
+          - deployed_lvm_prom_collector.stat.exists
+          - deployed_lvm_prom_collector.stat.pw_name == "root"
+          - deployed_lvm_prom_collector.stat.mode == "0755"
+          - deployed_lvm_prom_collector.stat.checksum == source_lvm_prom_collector.stat.checksum
+        quiet: true
+    - name: Read /etc/cron.d/lvm-exporter
+      ansible.builtin.stat:
+        path: /etc/cron.d/lvm-exporter
+      register: deployed_lvm_exporter
+    - name: Check /etc/cron.d/lvm-exporter is root's, 0644
+      ansible.builtin.assert:
+        that:
+          - deployed_lvm_exporter.stat.exists
+          - deployed_lvm_exporter.stat.pw_name == "root"
+          - deployed_lvm_exporter.stat.mode == "0644"
+        quiet: true
+    - name: Read the cron job
+      ansible.builtin.slurp:
+        src: /etc/cron.d/lvm-exporter
+      register: cron
+    - name: Check its job line
+      ansible.builtin.assert:
+        that: "'*/5 * * * * root /usr/local/bin/lvm-prom-collector -t > /var/lib/node-exporter/textfiles/lvm.prom.tmp && mv /var/lib/node-exporter/textfiles/lvm.prom.tmp /var/lib/node-exporter/textfiles/lvm.prom' in (cron.content | b64decode).splitlines()"
+        quiet: true

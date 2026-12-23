@@ -1,0 +1,42 @@
+- name: Verify the deployed files
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read /etc/apt/apt.conf.d/00-pkg-exporter
+      ansible.builtin.stat:
+        path: /etc/apt/apt.conf.d/00-pkg-exporter
+      register: deployed_00_pkg_exporter
+    - name: Read its source in the repository
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/../../config/static/apt-conf-d/00-pkg-exporter"
+      register: source_00_pkg_exporter
+      delegate_to: localhost
+      become: false
+    - name: Check /etc/apt/apt.conf.d/00-pkg-exporter is root's, 0644, and the same as its source
+      ansible.builtin.assert:
+        that:
+          - deployed_00_pkg_exporter.stat.exists
+          - deployed_00_pkg_exporter.stat.pw_name == "root"
+          - deployed_00_pkg_exporter.stat.mode == "0644"
+          - deployed_00_pkg_exporter.stat.checksum == source_00_pkg_exporter.stat.checksum
+        quiet: true
+    - name: Read /etc/cron.d/pkg-exporter
+      ansible.builtin.stat:
+        path: /etc/cron.d/pkg-exporter
+      register: deployed_pkg_exporter
+    - name: Check /etc/cron.d/pkg-exporter is root's, 0644
+      ansible.builtin.assert:
+        that:
+          - deployed_pkg_exporter.stat.exists
+          - deployed_pkg_exporter.stat.pw_name == "root"
+          - deployed_pkg_exporter.stat.mode == "0644"
+        quiet: true
+    - name: Read the cron job
+      ansible.builtin.slurp:
+        src: /etc/cron.d/pkg-exporter
+      register: cron
+    - name: Check its job line
+      ansible.builtin.assert:
+        that: "'0 * * * * tester /home/tester/.local/bin/pkg-exporter' in (cron.content | b64decode).splitlines()"
+        quiet: true

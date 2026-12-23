@@ -1,0 +1,24 @@
+- name: Serve a stand-in collector where the scenario's URL points
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create the fixtures folder
+      ansible.builtin.file:
+        path: /srv/fixtures
+        state: directory
+        mode: "0755"
+    - name: Copy the stand-in collector
+      ansible.builtin.copy:
+        src: files/lvm-prom-collector
+        dest: /srv/fixtures/lvm-prom-collector
+        mode: "0644"
+    - name: Serve it on localhost
+      ansible.builtin.command:
+        cmd: systemd-run --unit fixture-http python3 -m http.server 8080 --bind 127.0.0.1 --directory /srv/fixtures
+        creates: /run/systemd/transient/fixture-http.service
+    - name: Wait for the server
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: 8080
+        timeout: 30

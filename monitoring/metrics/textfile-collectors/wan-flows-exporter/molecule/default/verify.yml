@@ -1,0 +1,42 @@
+- name: Verify the deployed files
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read /usr/local/bin/wan-flows-exporter
+      ansible.builtin.stat:
+        path: /usr/local/bin/wan-flows-exporter
+      register: deployed_wan_flows_exporter
+    - name: Read its source in the repository
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/../../config/static/wan-flows-exporter.sh"
+      register: source_wan_flows_exporter
+      delegate_to: localhost
+      become: false
+    - name: Check /usr/local/bin/wan-flows-exporter is root's, 0755, and the same as its source
+      ansible.builtin.assert:
+        that:
+          - deployed_wan_flows_exporter.stat.exists
+          - deployed_wan_flows_exporter.stat.pw_name == "root"
+          - deployed_wan_flows_exporter.stat.mode == "0755"
+          - deployed_wan_flows_exporter.stat.checksum == source_wan_flows_exporter.stat.checksum
+        quiet: true
+    - name: Read /etc/cron.d/wan-flows-exporter
+      ansible.builtin.stat:
+        path: /etc/cron.d/wan-flows-exporter
+      register: deployed_wan_flows_exporter
+    - name: Check /etc/cron.d/wan-flows-exporter is root's, 0644
+      ansible.builtin.assert:
+        that:
+          - deployed_wan_flows_exporter.stat.exists
+          - deployed_wan_flows_exporter.stat.pw_name == "root"
+          - deployed_wan_flows_exporter.stat.mode == "0644"
+        quiet: true
+    - name: Read the cron job
+      ansible.builtin.slurp:
+        src: /etc/cron.d/wan-flows-exporter
+      register: cron
+    - name: Check its job line
+      ansible.builtin.assert:
+        that: "'* * * * * root /usr/local/bin/wan-flows-exporter --output /var/lib/node-exporter/textfiles/wan-flows.prom' in (cron.content | b64decode).splitlines()"
+        quiet: true
