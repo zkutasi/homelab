@@ -1,4 +1,2 @@
 - name: Put the .plexignore files in place
   ansible.builtin.import_playbook: ../../configure-plexignore.yaml
-- name: Allow localplay in Unbound
-  ansible.builtin.import_playbook: ../../configure-unbound-allow-localplay.yaml

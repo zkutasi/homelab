@@ -143,13 +143,16 @@ fi
 # The targets are built locally, and rebuilt only when their Dockerfile changes (its hash is a label of the image)
 DOCKERFILE="${REPO_ROOT}/_tests/molecule/Dockerfile"
 DOCKERFILE_HASH=$(sha256sum "${DOCKERFILE}" | cut -c1-16)
-# build_target <stage> <image>
+# build_target <stage> <image> [<base image>]: the label holds the base image too, when it isn't the Dockerfile's own
 function build_target() {
-  local stage=$1 image=$2 old_image
-  [ "$(docker image inspect -f '{{index .Config.Labels "homelab.dockerfile"}}' "${image}" 2>/dev/null)" = "${DOCKERFILE_HASH}" ] && return 0
+  local stage=$1 image=$2 base=${3:-} label old_image
+  local build_args=()
+  label="${DOCKERFILE_HASH}${base:+ ${base}}"
+  [ -n "${base}" ] && build_args=(--build-arg "BASE_IMAGE=${base}")
+  [ "$(docker image inspect -f '{{index .Config.Labels "homelab.dockerfile"}}' "${image}" 2>/dev/null)" = "${label}" ] && return 0
   old_image=$(docker image inspect -f '{{.Id}}' "${image}" 2>/dev/null)
   echo "INFO: Building ${image}..."
-  if ! docker build -q --target "${stage}" --label "homelab.dockerfile=${DOCKERFILE_HASH}" -t "${image}" - < "${DOCKERFILE}" > /dev/null; then
+  if ! docker build -q --target "${stage}" "${build_args[@]}" --label "homelab.dockerfile=${label}" -t "${image}" - < "${DOCKERFILE}" > /dev/null; then
     echo "ERROR: Could not build ${image}"
     exit 1
   fi
@@ -162,6 +165,13 @@ build_target base homelab-molecule:testing
 for PROJECT in "${PROJECTS[@]}"; do
   if grep -q -r -F homelab-molecule-docker:testing "${REPO_ROOT}/$(project_dir "${PROJECT}")/molecule"; then
     build_target docker homelab-molecule-docker:testing
+    break
+  fi
+done
+# The Debian target, for the scenarios of the Debian-only hosts, only when a selected project's scenarios use it
+for PROJECT in "${PROJECTS[@]}"; do
+  if grep -q -r -F homelab-molecule-debian:testing "${REPO_ROOT}/$(project_dir "${PROJECT}")/molecule"; then
+    build_target base homelab-molecule-debian:testing debian:12
     break
   fi
 done
@@ -206,7 +216,7 @@ for PROJECT in "${PROJECTS[@]}"; do
     molecule_in_ee destroy -s "${SCENARIO}" > /dev/null
     if ! molecule_checked test -s "${SCENARIO}" --destroy=never; then
       FAILED+=("${PROJECT}")
-      echo "INFO: Kept the target of ${PROJECT}'s failed scenario ${SCENARIO}; look inside with: docker exec -it ubuntu-24.04 bash"
+      echo "INFO: Kept the target of ${PROJECT}'s failed scenario ${SCENARIO}; look inside with: docker exec -it $(docker ps --filter label=owner=molecule --format '{{.Names}}' | head -n 1) bash"
       break 2
     fi
   done

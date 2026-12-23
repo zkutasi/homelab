@@ -1,4 +1,6 @@
-FROM ubuntu:24.04 AS base
+# Ubuntu for most targets, Debian for the scenarios of the Debian-only hosts (molecule.sh passes it)
+ARG BASE_IMAGE=ubuntu:24.04
+FROM ${BASE_IMAGE} AS base
 RUN apt-get update \
  && apt-get install -y --no-install-recommends systemd systemd-sysv python3 python3-apt python3-cryptography gnupg sudo unzip p7zip-full openssh-client dnsmasq-base pipx \
  && apt-get clean && rm -rf /var/lib/apt/lists/*

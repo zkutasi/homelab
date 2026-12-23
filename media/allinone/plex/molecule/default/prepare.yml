@@ -1,14 +1,14 @@
-# The media folders and Pi-hole's Unbound config folder, as the hosts have them: the deploying user's
-- name: Create the folders
+# The media folders, as the host has them: the deploying user's
+- name: Create the media folders
   hosts: all
   become: true
   gather_facts: false
   tasks:
-    - name: Create the folders
+    - name: Create the media folders
       ansible.builtin.file:
         path: "{{ item }}"
         state: directory
         owner: tester
         group: tester
         mode: "0755"
-      loop: [/srv/media/movies, /srv/media/series, /srv/docker/pihole/unbound/conf.d]
+      loop: [/srv/media/movies, /srv/media/series]

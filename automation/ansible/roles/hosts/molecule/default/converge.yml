@@ -11,6 +11,7 @@
         cmd: hostname -I
       register: target_address
       changed_when: false
+      check_mode: false
   roles:
     - role: hosts
       vars:

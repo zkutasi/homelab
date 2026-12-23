@@ -1,0 +1,22 @@
+- name: Verify Unbound's setting
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read /srv/docker/pihole/unbound/conf.d/plex.conf
+      ansible.builtin.stat:
+        path: /srv/docker/pihole/unbound/conf.d/plex.conf
+      register: unbound_conf
+    - name: Check /srv/docker/pihole/unbound/conf.d/plex.conf is 0644
+      ansible.builtin.assert:
+        that:
+          - unbound_conf.stat.exists
+          - unbound_conf.stat.mode == "0644"
+        quiet: true
+    - name: Read Unbound's setting
+      ansible.builtin.slurp:
+        src: /srv/docker/pihole/unbound/conf.d/plex.conf
+      register: unbound_setting
+    - name: Check it makes plex.direct a private domain
+      ansible.builtin.assert:
+        that: "'  private-domain: plex.direct' in (unbound_setting.content | b64decode).splitlines()"
+        quiet: true

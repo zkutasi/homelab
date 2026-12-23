@@ -29,18 +29,23 @@
             filename: "{{ gpg_project_name }}"
             state: present
             update_cache: true
+          register: package_install_signed_repo
     - name: Add repository
       when: not gpg_dearmor and apt_add_repo | length > 0
       ansible.builtin.apt_repository:
         repo: "{{ apt_add_repo }}"
         state: present
         update_cache: true
+      register: package_install_repo
     - name: Update APT package cache
       ansible.builtin.apt:
         update_cache: true
       changed_when: false
+    # In check mode a new repository is only simulated, so APT can't see its packages yet
     - name: Install packages
-      when: ansible_pkg_mgr != 'unknown'
+      when:
+        - ansible_pkg_mgr != 'unknown'
+        - not (ansible_check_mode and (package_install_signed_repo is changed or package_install_repo is changed))
       ansible.builtin.package:
         name: "{{ item }}"
         state: present

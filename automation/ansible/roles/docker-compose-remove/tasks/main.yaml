@@ -2,8 +2,14 @@
   ansible.builtin.stat:
     path: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/docker-compose.yaml"
   register: docker_compose_file
+# Compose's dry run of down warns that the stack's network is still in use, as it stops no container
+- name: Report the stack a real run takes down
+  when: docker_compose_file.stat.exists and ansible_check_mode
+  ansible.builtin.debug:
+    msg: "A real run takes down {{ docker_compose_projectname }} and removes its images and volumes"
+  changed_when: true
 - name: Docker compose down
-  when: docker_compose_file.stat.exists
+  when: docker_compose_file.stat.exists and not ansible_check_mode
   become: "{{ docker.with_sudo }}"
   community.docker.docker_compose_v2:
     project_src: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}"

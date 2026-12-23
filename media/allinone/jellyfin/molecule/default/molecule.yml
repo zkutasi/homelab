@@ -1,10 +1,23 @@
 # Check mode, the run, a second run changing nothing, then the files checked
+# The OS of the Debian-only hosts its plays target
+platforms:
+  - name: debian-12
+    image: homelab-molecule-debian:testing
+    pre_build_image: true
+    command: /lib/systemd/systemd
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
 provisioner:
   inventory:
     hosts:
       openmediavault:
         hosts:
-          ubuntu-24.04: {}
+          debian-12: {}
     group_vars:
       all:
         jellyfin:
@@ -24,5 +37,6 @@ scenario:
     - check
     - converge
     - idempotence
+    - check
     - verify
     - destroy

@@ -14,5 +14,6 @@ scenario:
     - side_effect
     - converge
     - idempotence
+    - check
     - verify
     - destroy

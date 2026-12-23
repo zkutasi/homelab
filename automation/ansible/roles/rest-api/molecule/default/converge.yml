@@ -35,8 +35,9 @@
         rest_api_data:
           name: json-case
   post_tasks:
+    # In check mode the role only reports the call
     - name: Check the response arrives in the default fact, as a change
-      when: "'json-case' not in requests.content | b64decode"
+      when: "'json-case' not in requests.content | b64decode and not ansible_check_mode"
       ansible.builtin.assert:
         that:
           - rest_api_response.json.method == "POST"
@@ -79,12 +80,21 @@
 - name: Case an endpoint that only answers on a retry
   hosts: all
   gather_facts: false
+  # Every run, check mode too, starts without the document, so each one waits for it
   pre_tasks:
+    - name: Remove the document of an earlier run
+      become: true
+      ansible.builtin.file:
+        path: /srv/mock/late.json
+        state: absent
+      changed_when: false
+      check_mode: false
     - name: Publish the document two seconds from now
       become: true
       ansible.builtin.command:
         cmd: systemd-run --on-active=2 --timer-property=AccuracySec=100ms cp /srv/mock/data.json /srv/mock/late.json
       changed_when: false
+      check_mode: false
   roles:
     - role: rest-api
       vars:

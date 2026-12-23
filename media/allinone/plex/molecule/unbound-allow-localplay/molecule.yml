@@ -1,0 +1,21 @@
+# Check mode, the run, a second run changing nothing, then the setting checked
+provisioner:
+  inventory:
+    hosts:
+      dnsserver:
+        hosts:
+          ubuntu-24.04: {}
+    group_vars:
+      all:
+        docker_compose_rootdir: /srv/docker
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

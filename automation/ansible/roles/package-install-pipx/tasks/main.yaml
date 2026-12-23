@@ -5,7 +5,10 @@
     executable: "{{ pipx_executable }}"
     system_site_packages: "{{ pipx_system_site_packages | default(false) }}"
   with_items: "{{ pipx_packages }}"
+  register: package_install_pipx_installed
+# In check mode a new application is only simulated, so there is nothing to inject into yet
 - name: Inject multiple packages from dict
+  when: not (ansible_check_mode and package_install_pipx_installed is changed)
   community.general.pipx:
     name: "{{ item.key }}"
     state: inject

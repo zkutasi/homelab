@@ -1,0 +1,13 @@
+# Pi-hole's Unbound config folder, as the DNS servers have it from Pi-hole's deploy: the deploying user's
+- name: Create Unbound's config folder
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create Unbound's config folder
+      ansible.builtin.file:
+        path: /srv/docker/pihole/unbound/conf.d
+        state: directory
+        owner: tester
+        group: tester
+        mode: "0755"
