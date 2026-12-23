@@ -1,0 +1,2 @@
+- name: Put the .embyignore files in place
+  ansible.builtin.import_playbook: ../../configure-embyignore.yaml

@@ -1,0 +1,38 @@
+- name: Verify the .ignore files
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the .ignore files
+      ansible.builtin.stat:
+        path: "{{ item.destination }}/.ignore"
+      loop: "{{ jellyfin.ignores }}"
+      loop_control:
+        label: "{{ item.destination }}"
+      register: deployed
+    - name: Check each is the deploying user's, 0644
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == "tester"
+          - item.stat.gr_name == "tester"
+          - item.stat.mode == "0644"
+        fail_msg: "{{ item.item.destination }}/.ignore is missing, or its owner or mode is wrong"
+        quiet: true
+      loop: "{{ deployed.results }}"
+      loop_control:
+        label: "{{ item.item.destination }}"
+    - name: Read their contents
+      ansible.builtin.slurp:
+        src: "{{ item.destination }}/.ignore"
+      loop: "{{ jellyfin.ignores }}"
+      loop_control:
+        label: "{{ item.destination }}"
+      register: contents
+    - name: Check each holds its patterns
+      ansible.builtin.assert:
+        that: (item.content | b64decode) == item.item.content
+        fail_msg: "{{ item.item.destination }}/.ignore has other content"
+        quiet: true
+      loop: "{{ contents.results }}"
+      loop_control:
+        label: "{{ item.item.destination }}"

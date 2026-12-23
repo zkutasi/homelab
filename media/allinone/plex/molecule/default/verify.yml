@@ -1,0 +1,56 @@
+- name: Verify the .plexignore files
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the .plexignore files
+      ansible.builtin.stat:
+        path: "{{ item.destination }}/.plexignore"
+      loop: "{{ plex.plexignores }}"
+      loop_control:
+        label: "{{ item.destination }}"
+      register: deployed
+    - name: Check each is the deploying user's, 0644
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == "tester"
+          - item.stat.gr_name == "tester"
+          - item.stat.mode == "0644"
+        fail_msg: "{{ item.item.destination }}/.plexignore is missing, or its owner or mode is wrong"
+        quiet: true
+      loop: "{{ deployed.results }}"
+      loop_control:
+        label: "{{ item.item.destination }}"
+    - name: Read their contents
+      ansible.builtin.slurp:
+        src: "{{ item.destination }}/.plexignore"
+      loop: "{{ plex.plexignores }}"
+      loop_control:
+        label: "{{ item.destination }}"
+      register: contents
+    - name: Check each holds its patterns
+      ansible.builtin.assert:
+        that: (item.content | b64decode) == item.item.content
+        fail_msg: "{{ item.item.destination }}/.plexignore has other content"
+        quiet: true
+      loop: "{{ contents.results }}"
+      loop_control:
+        label: "{{ item.item.destination }}"
+    - name: Read /srv/docker/pihole/unbound/conf.d/plex.conf
+      ansible.builtin.stat:
+        path: /srv/docker/pihole/unbound/conf.d/plex.conf
+      register: unbound_conf
+    - name: Check /srv/docker/pihole/unbound/conf.d/plex.conf is 0644
+      ansible.builtin.assert:
+        that:
+          - unbound_conf.stat.exists
+          - unbound_conf.stat.mode == "0644"
+        quiet: true
+    - name: Read Unbound's setting
+      ansible.builtin.slurp:
+        src: /srv/docker/pihole/unbound/conf.d/plex.conf
+      register: unbound_setting
+    - name: Check it makes plex.direct a private domain
+      ansible.builtin.assert:
+        that: "'  private-domain: plex.direct' in (unbound_setting.content | b64decode).splitlines()"
+        quiet: true

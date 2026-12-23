@@ -1,0 +1,2 @@
+- name: Put the .ignore files in place
+  ansible.builtin.import_playbook: ../../configure-ignore.yaml

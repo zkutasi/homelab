@@ -1,0 +1,28 @@
+# Check mode, the run, a second run changing nothing, then the files checked
+provisioner:
+  inventory:
+    hosts:
+      openmediavault:
+        hosts:
+          ubuntu-24.04: {}
+    group_vars:
+      all:
+        emby:
+          embyignores:
+            - destination: /srv/media/movies
+              content: |
+                *.nfo
+                extras/
+            - destination: /srv/media/series
+              content: |
+                sample/
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - verify
+    - destroy
