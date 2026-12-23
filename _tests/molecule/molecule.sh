@@ -103,10 +103,14 @@ if [ "${CHANGED}" -eq 1 ]; then
         done
         ;;
       *)
-        # A plugin outside a role, or its scenarios
+        # A plugin outside a role, a playbook next to the scenarios that import it, or the scenarios themselves
         for PROJECT in "${ALL_PROJECTS[@]}"; do
           [[ "${PROJECT}" == */* ]] || continue
           [[ "${FILE}" == "${PROJECT}"/molecule/* || "${FILE}" =~ ^"${PROJECT}"/[^/]+_plugins/ ]] && SELECTED[${PROJECT}]=1
+          if [[ "${FILE}" =~ ^"${PROJECT}"/[^/]+\.yaml$ ]] \
+              && grep -q -r -F "import_playbook: ../../${FILE#"${PROJECT}"/}" "${REPO_ROOT}/${PROJECT}/molecule"; then
+            SELECTED[${PROJECT}]=1
+          fi
         done
         ;;
     esac

@@ -1,0 +1,18 @@
+# From the files of an earlier run: check mode and both runs change nothing
+provisioner:
+  inventory:
+    hosts:
+      kubernetescontrollers:
+        hosts:
+          ubuntu-24.04: {}
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - side_effect
+    - converge
+    - idempotence
+    - verify
+    - destroy

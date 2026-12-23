@@ -1,0 +1,50 @@
+- name: Verify the certificates
+  hosts: all
+  become: true
+  gather_facts: false
+  vars:
+    services:
+      goldmane: [goldmane, goldmane.kube-system, goldmane.kube-system.svc, goldmane.kube-system.svc.cluster.local]
+      whisker-backend: [whisker-backend, whisker-backend.kube-system, whisker-backend.kube-system.svc,
+                        whisker-backend.kube-system.svc.cluster.local]
+  tasks:
+    - name: Read the keys
+      ansible.builtin.stat:
+        path: "/etc/calico/certs/{{ item }}.key"
+      loop: "{{ services.keys() }}"
+      register: keys
+    - name: Check the keys are root's alone
+      ansible.builtin.assert:
+        that:
+          - item.stat.mode == "0600"
+          - item.stat.pw_name == "root"
+        fail_msg: "{{ item.item }}.key is {{ item.stat.mode | default('missing') }}"
+        quiet: true
+      loop: "{{ keys.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+    - name: Read each certificate, checked against the CA, and whether it matches its key
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail;
+          openssl verify -CAfile /etc/kubernetes/ssl/ca.crt -purpose sslserver {{ item }}.crt
+          && openssl verify -CAfile /etc/kubernetes/ssl/ca.crt -purpose sslclient {{ item }}.crt
+          && openssl x509 -in {{ item }}.crt -noout -subject -ext subjectAltName
+          && [ "$(openssl x509 -in {{ item }}.crt -noout -pubkey)" = "$(openssl pkey -in {{ item }}.key -pubout)" ]
+          && echo key-matches
+        chdir: /etc/calico/certs
+        executable: /bin/bash
+      loop: "{{ services.keys() }}"
+      register: certs
+      changed_when: false
+    - name: Check the names and the key of each certificate
+      ansible.builtin.assert:
+        that:
+          - ("subject=CN = " ~ item.item) in item.stdout_lines
+          - item.stdout_lines[-1] == "key-matches"
+          - (item.stdout | regex_findall('DNS:([^,\s]+)')) == services[item.item]
+        fail_msg: "{{ item.stdout }}"
+        quiet: true
+      loop: "{{ certs.results }}"
+      loop_control:
+        label: "{{ item.item }}"

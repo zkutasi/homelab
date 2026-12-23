@@ -1,6 +1,6 @@
 FROM ubuntu:24.04 AS base
 RUN apt-get update \
- && apt-get install -y --no-install-recommends systemd systemd-sysv python3 python3-apt gnupg sudo unzip p7zip-full openssh-client dnsmasq-base pipx \
+ && apt-get install -y --no-install-recommends systemd systemd-sysv python3 python3-apt python3-cryptography gnupg sudo unzip p7zip-full openssh-client dnsmasq-base pipx \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 # The deploying user, like on the hosts: a normal user with passwordless sudo
 RUN useradd --create-home --shell /bin/bash tester \

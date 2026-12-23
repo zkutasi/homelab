@@ -1,0 +1,18 @@
+# From a host without the certificates: check mode creates nothing, then two runs, the second changing nothing
+provisioner:
+  inventory:
+    hosts:
+      kubernetescontrollers:
+        hosts:
+          ubuntu-24.04: {}
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - side_effect
+    - converge
+    - idempotence
+    - verify
+    - destroy

@@ -1,0 +1,2 @@
+- name: Run the playbook
+  ansible.builtin.import_playbook: ../../generate-certs.yaml

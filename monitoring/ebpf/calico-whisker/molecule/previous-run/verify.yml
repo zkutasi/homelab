@@ -1,0 +1,4 @@
+- name: Verify the certificates
+  ansible.builtin.import_playbook: ../default/verify.yml
+- name: Verify no file was replaced
+  ansible.builtin.import_playbook: side_effect.yml

@@ -1,0 +1,20 @@
+- name: Create the CA
+  ansible.builtin.import_playbook: ../default/prepare.yml
+- name: Run the playbook once
+  ansible.builtin.import_playbook: ../../generate-certs.yaml
+- name: Record the files of that run
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the checksums
+      ansible.builtin.include_tasks: ../default/tasks/snapshot.yml
+    - name: Store them on the target for the later steps
+      ansible.builtin.copy:
+        content: "{{ checksums | to_nice_json }}"
+        dest: /root/before.json
+        mode: "0600"
+    - name: Delete goldmane's key
+      ansible.builtin.file:
+        path: /etc/calico/certs/goldmane.key
+        state: absent

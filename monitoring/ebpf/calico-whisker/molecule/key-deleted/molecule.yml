@@ -1,0 +1,19 @@
+# From the files of an earlier run with one key deleted: check mode changes nothing, then two runs replace only
+# that key and its certificate
+provisioner:
+  inventory:
+    hosts:
+      kubernetescontrollers:
+        hosts:
+          ubuntu-24.04: {}
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - side_effect
+    - converge
+    - idempotence
+    - verify
+    - destroy

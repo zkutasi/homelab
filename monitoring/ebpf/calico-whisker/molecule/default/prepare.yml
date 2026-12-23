@@ -1,0 +1,18 @@
+# A throwaway cluster CA where the playbook reads the Kubernetes one
+- name: Create a throwaway Kubernetes CA
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create the CA folder
+      ansible.builtin.file:
+        path: /etc/kubernetes/ssl
+        state: directory
+        mode: "0700"
+    - name: Create the CA key and certificate
+      ansible.builtin.command:
+        cmd: >-
+          openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj /CN=test-kubernetes-ca
+          -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign
+          -keyout /etc/kubernetes/ssl/ca.key -out /etc/kubernetes/ssl/ca.crt
+        creates: /etc/kubernetes/ssl/ca.crt

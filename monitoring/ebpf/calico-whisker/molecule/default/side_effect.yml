@@ -1,0 +1,14 @@
+# After the check-mode run
+- name: Check that check mode created nothing
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the certificate folder
+      ansible.builtin.stat:
+        path: /etc/calico/certs
+      register: cert_dir
+    - name: Check it doesn't exist
+      ansible.builtin.assert:
+        that: not cert_dir.stat.exists
+        quiet: true

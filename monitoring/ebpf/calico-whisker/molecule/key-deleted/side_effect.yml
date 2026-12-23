@@ -1,0 +1,19 @@
+# After the check-mode run
+- name: Check that check mode changed no file
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the checksums
+      ansible.builtin.include_tasks: ../default/tasks/snapshot.yml
+    - name: Read the earlier run's
+      ansible.builtin.slurp:
+        src: /root/before.json
+      register: before
+    - name: Check the files are those of the earlier run
+      ansible.builtin.assert:
+        that: checksums == expected
+        fail_msg: "Check mode changed files: {{ checksums | dict2items | symmetric_difference(expected | dict2items) | map(attribute='key') | unique | join(', ') }}"
+        quiet: true
+      vars:
+        expected: "{{ before.content | b64decode | from_json | dict2items | rejectattr('key', 'search', 'goldmane.key$') | items2dict }}"

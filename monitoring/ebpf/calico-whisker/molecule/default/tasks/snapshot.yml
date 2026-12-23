@@ -1,0 +1,9 @@
+# The certificate files' checksums, as a fact of the target (snapshot) or compared with an earlier one
+- name: Read the certificate files' checksums
+  ansible.builtin.find:
+    paths: /etc/calico/certs
+    get_checksum: true
+  register: cert_files
+- name: Keep them
+  ansible.builtin.set_fact:
+    checksums: "{{ cert_files.files | items2dict(key_name='path', value_name='checksum') }}"
