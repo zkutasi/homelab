@@ -427,7 +427,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - They are pre-commit hooks in the manual stage:
   - the covering bats tests when shell files change;
   - the render tests for the Docker Apps and for the Kubernetes Apps whose files changed;
-  - the Molecule scenarios of the changed roles and plugins, and of the roles whose scenarios use them;
+  - the Molecule scenarios of the changed roles, plugins and playbooks, and of the projects whose scenarios, or the playbooks they import, use a changed role;
   - the Renovate check when `renovate.json` or its fixtures change;
   - ansible-lint and the `no_log` check of the changed Ansible files, and of the roles and playbooks they affect.
 - To run them:

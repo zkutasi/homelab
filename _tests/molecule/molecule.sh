@@ -5,12 +5,13 @@ function usage() {
     echo ""
     echo "Runs every Molecule scenario of the given projects (all of them by default) inside the Ansible execution"
     echo "environment, against systemd containers built from _tests/molecule/Dockerfile. A project is a role, named by its"
-    echo "name, or a folder holding plugins outside a role, named by its path from the repository root."
+    echo "name, or any other folder with a molecule folder (one holding a plugin folder outside a role, or playbooks),"
+    echo "named by its path from the repository root."
     echo ""
     echo "Options:"
     echo "  --changed     The arguments are changed files (relative to the repository root): test only the projects they belong"
-    echo "                to and the roles whose scenarios use them, or all of them when the Molecule harness, ansible.cfg"
-    echo "                or the execution environment changed"
+    echo "                to and, for a role, the projects whose scenarios or the playbooks they import use it, or all of"
+    echo "                them when the Molecule harness, ansible.cfg or the execution environment changed"
     echo "  --help        Display this help message"
     echo "  --keep        Run the scenarios one by one without removing their target, and stop at the first failed one,"
     echo "                so its target can be inspected; the next run removes it"
@@ -55,11 +56,21 @@ done
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
 
-# A project is a folder with Molecule scenarios: a role, or the folder holding a plugin folder outside a role.
+# A project is a folder with Molecule scenarios: a role, or any other folder (one holding a plugin folder outside a role, or playbooks).
 # A role is named by its name, any other project by its path from the repository root (a top-level folder has no slash).
 # project_dir <name>
 function project_dir() {
   if [[ "$1" != */* && -d "${REPO_ROOT}/automation/ansible/roles/$1" ]]; then echo "automation/ansible/roles/$1"; else echo "$1"; fi
+}
+# The files a project's scenarios run: their own folder and the playbooks they import
+# scenario_files <project>
+function scenario_files() {
+  local DIR LINE
+  DIR="${REPO_ROOT}/$(project_dir "$1")/molecule"
+  echo "${DIR}"
+  grep -r -o -E 'import_playbook: +[^ ]+' "${DIR}" | while IFS= read -r LINE; do
+    realpath -m "$(dirname "${LINE%%:import_playbook:*}")/${LINE##*import_playbook: }"
+  done | sort -u
 }
 # The tested projects: every folder with a molecule folder of scenarios
 ALL_PROJECTS=()
@@ -94,10 +105,12 @@ if [ "${CHANGED}" -eq 1 ]; then
       automation/ansible/roles/*/*)
         CHANGED_ROLE=${FILE#automation/ansible/roles/}
         CHANGED_ROLE=${CHANGED_ROLE%%/*}
-        # Its own scenarios, and the scenarios that run it (in prepare, for example)
+        # Its own scenarios, the scenarios that run it (in prepare, for example) and the ones importing a playbook
+        # that does: `- <role>`, `- role: <role>` or include_role's `name: <role>`
         for PROJECT in "${ALL_PROJECTS[@]}"; do
+          mapfile -t FILES < <(scenario_files "${PROJECT}")
           if [ "${PROJECT}" = "${CHANGED_ROLE}" ] \
-              || grep -q -r -E "^\s*(- |name: )${CHANGED_ROLE}\s*$" "${REPO_ROOT}/$(project_dir "${PROJECT}")/molecule"; then
+              || grep -q -r -E "^\s*(- (role: )?|name: )${CHANGED_ROLE}\s*$" "${FILES[@]}" 2>/dev/null; then
             SELECTED[${PROJECT}]=1
           fi
         done
