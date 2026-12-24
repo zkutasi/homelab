@@ -10,3 +10,14 @@
         content: |
           server:
             private-domain: plex.direct
+      notify: Restart Unbound
+  handlers:
+    # Unbound reads its configuration only at start, and Pi-hole's has no remote control to reload it
+    - name: Restart Unbound
+      become: "{{ docker.with_sudo }}"
+      community.docker.docker_compose_v2:
+        project_src: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}"
+        docker_cli: "{{ docker.cli_path }}"
+        services:
+          - pihole-unbound
+        state: restarted

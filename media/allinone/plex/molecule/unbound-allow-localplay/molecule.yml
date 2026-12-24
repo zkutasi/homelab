@@ -1,4 +1,19 @@
-# Check mode, the run, a second run changing nothing, then the setting checked
+# Docker runs inside the target: it needs privileged for container networking,
+# and its storage can't sit on the target's overlay
+platforms:
+  - name: ubuntu-24.04
+    image: homelab-molecule-docker:testing
+    command: /lib/systemd/systemd
+    privileged: true
+    cgroupns_mode: private
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+      - /var/lib/docker
+      - /var/lib/containerd
+# Pi-hole's stack running (a stand-in, as its images come from Docker Hub): check mode, the run, a second run
+# changing nothing, then the setting checked and Unbound restarted once, by the first run
 provisioner:
   inventory:
     hosts:
@@ -8,6 +23,9 @@ provisioner:
     group_vars:
       all:
         docker_compose_rootdir: /srv/docker
+        docker:
+          cli_path: /usr/bin/docker
+          with_sudo: false
 scenario:
   test_sequence:
     - destroy

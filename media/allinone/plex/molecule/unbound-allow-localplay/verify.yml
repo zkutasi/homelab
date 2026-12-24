@@ -20,3 +20,21 @@
       ansible.builtin.assert:
         that: "'  private-domain: plex.direct' in (unbound_setting.content | b64decode).splitlines()"
         quiet: true
+    - name: Read when the stack's containers started
+      ansible.builtin.command:
+        cmd: docker inspect --format '{{ '{{' }}.Name{{ '}}' }} {{ '{{' }}.State.StartedAt{{ '}}' }}' pihole-pihole-1 pihole-unbound
+      register: started_after
+      changed_when: false
+    - name: Read when they started before the runs
+      ansible.builtin.slurp:
+        src: /tmp/stack-started-before
+      register: started_before
+    - name: Check only Unbound restarted
+      ansible.builtin.assert:
+        that:
+          - after[0] == before[0]
+          - after[1] != before[1]
+        quiet: true
+      vars:
+        before: "{{ (started_before.content | b64decode).splitlines() }}"
+        after: "{{ started_after.stdout_lines }}"

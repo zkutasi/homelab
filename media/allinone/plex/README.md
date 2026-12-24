@@ -54,7 +54,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ./common-ansible-run-playbook.sh --playbook media/allinone/plex/configure-plexignore.yaml --no-check
     ```
 
-2. Block plex.direct to enable localplay properly
+2. Let local play work in the home LAN: on the DNS servers (`dnsserver`), Pi-hole's Unbound gets to answer `plex.direct` names with local addresses, and restarts (see Local play behind Pi-hole)
 
     ```bash
     ./common-ansible-run-playbook.sh --playbook media/allinone/plex/configure-unbound-allow-localplay.yaml --no-check
@@ -67,4 +67,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - Without a Plex Pass, the client has to be on the same Subnet as the Server. This makes docker bridge networking problematic as usually the host's Subnet is totally different than the docker bridges. Plex can set up ranges for local playback ONLY with a Plex Pass, so this totally does not work. The easiest solution is to set host-mode for the network.
-- Plex behind Pi-hole & Unbound was problematic if accessed through the local DNS record, as it identified the access as Remote. A simple solution is to block plex.direct from resolving, making it 0.0.0.0, and then everything shall work as expected.
+
+### Local play behind Pi-hole
+
+- Plex's secure local connections use `*.plex.direct` names that resolve to the server's local address (`192-168-1-5.<hash>.plex.direct` to `192.168.1.5`).
+- Unbound's DNS rebinding protection, the `private-address` lines of Pi-hole's Unbound config, strips local addresses from such answers, so Plex saw local access as Remote and local play didn't work.
+- `configure-unbound-allow-localplay.yaml` exempts `plex.direct` (`private-domain: plex.direct`, in Unbound's `conf.d/plex.conf`) and restarts the `pihole-unbound` container, as Unbound reads its config only at start.
+- Blocking `plex.direct` instead, with a Pi-hole denylist entry, would break these connections.

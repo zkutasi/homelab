@@ -1,5 +1,8 @@
-# Pi-hole's Unbound config folder, as the DNS servers have it from Pi-hole's deploy: the deploying user's
-- name: Create Unbound's config folder
+- name: Prepare the Docker host
+  ansible.builtin.import_playbook: ../../../../../_tests/molecule/docker-fixtures.yml
+# Pi-hole's stack as the DNS servers have it from Pi-hole's deploy, running, with Unbound's config folder the
+# deploying user's
+- name: Run a stand-in Pi-hole stack
   hosts: all
   become: true
   gather_facts: false
@@ -11,3 +14,33 @@
         owner: tester
         group: tester
         mode: "0755"
+    - name: Write the stack's compose file
+      ansible.builtin.copy:
+        dest: /srv/docker/pihole/docker-compose.yaml
+        mode: "0644"
+        content: |
+          services:
+            pihole:
+              image: homelab-fixture:1
+              command: [/bin/busybox, sleep, "2147483647"]
+            pihole-unbound:
+              container_name: pihole-unbound
+              image: homelab-fixture:1
+              command: [/bin/busybox, sleep, "2147483647"]
+    - name: Start the stack
+      become: false
+      ansible.builtin.command:
+        cmd: docker compose up --detach
+        chdir: /srv/docker/pihole
+      changed_when: true
+    - name: Read when the stack's containers started
+      become: false
+      ansible.builtin.command:
+        cmd: docker inspect --format '{{ '{{' }}.Name{{ '}}' }} {{ '{{' }}.State.StartedAt{{ '}}' }}' pihole-pihole-1 pihole-unbound
+      register: started
+      changed_when: false
+    - name: Keep them for verify
+      ansible.builtin.copy:
+        content: "{{ started.stdout }}\n"
+        dest: /tmp/stack-started-before
+        mode: "0644"
