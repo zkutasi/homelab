@@ -1,0 +1,24 @@
+# Check mode, the run, a second run changing nothing, then the shell files checked
+provisioner:
+  inventory:
+    hosts:
+      linux:
+        hosts:
+          ubuntu-24.04: {}
+      displayscreen:
+        hosts:
+          ubuntu-24.04: {}
+      proxmox:
+        hosts: {}
+      openmediavault:
+        hosts: {}
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

@@ -1,0 +1,2 @@
+- name: Set up /etc/hosts
+  ansible.builtin.import_playbook: ../../setup-hosts.yaml

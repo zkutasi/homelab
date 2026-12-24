@@ -1,0 +1,32 @@
+- name: Prepare the Docker host
+  ansible.builtin.import_playbook: ../../../_tests/molecule/docker-fixtures.yml
+- name: Leave what the cleanup looks at
+  hosts: all
+  gather_facts: false
+  tasks:
+    # Three versions of one image, each its own image, and an image that a later build left dangling
+    - name: Build the image versions
+      ansible.builtin.shell:
+        cmd: |
+          set -eo pipefail
+          for VERSION in 1.0 1.1 2.0 dangling; do
+            printf 'FROM homelab-fixture:1\nLABEL version=%s\n' "${VERSION}" | docker build -q -t "cleanup-test:${VERSION}" - > /dev/null
+          done
+          docker tag cleanup-test:2.0 cleanup-test:dangling
+        creates: /home/tester/.cleanup-prepared
+        executable: /bin/bash
+    - name: Mark the host prepared
+      ansible.builtin.file:
+        path: /home/tester/.cleanup-prepared
+        state: touch
+        mode: "0644"
+    # The docker CLI: community.docker's docker_container needs the Docker SDK for Python, which no host has
+    - name: Run a container on the oldest version
+      ansible.builtin.command: docker run --detach --name running-old cleanup-test:1.0 /bin/busybox sleep 2147483647
+      changed_when: true
+    - name: Leave a stopped container, just stopped
+      ansible.builtin.command: docker run --name stopped-recent homelab-fixture:1 /bin/busybox true
+      changed_when: true
+    - name: Leave an unused network
+      ansible.builtin.command: docker network create unused-net
+      changed_when: true

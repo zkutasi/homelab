@@ -1,0 +1,36 @@
+- name: Verify DNS
+  hosts: linuxselfmanaged
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the split DNS drop-in
+      ansible.builtin.slurp:
+        src: /etc/systemd/resolved.conf.d/home-domains.conf
+      register: home_domains
+    - name: Check it sends the home domain to the home DNS servers
+      ansible.builtin.assert:
+        that: (home_domains.content | b64decode).splitlines() == ['[Resolve]', 'DNS=192.0.2.53 192.0.2.54', 'Domains=~home.example.com']
+        quiet: true
+    - name: Read the services' states
+      ansible.builtin.service_facts:
+    - name: Check systemd-resolved runs
+      ansible.builtin.assert:
+        that: ansible_facts.services["systemd-resolved.service"].state == "running"
+        quiet: true
+    - name: Read the interface's drop-in
+      ansible.builtin.slurp:
+        src: /etc/systemd/network/10-netplan-eth9.network.d/home-dns.conf
+      register: home_dns
+    - name: Check it replaces the interface's DNS servers with the home DNS servers
+      ansible.builtin.assert:
+        that: (home_dns.content | b64decode).splitlines() == ['[Network]', 'DNS=', 'DNS=192.0.2.53 192.0.2.54']
+        quiet: true
+    - name: Read the unit as systemd-networkd sees it after the reload
+      ansible.builtin.command:
+        cmd: networkctl cat 10-netplan-eth9.network
+      register: networkd_unit
+      changed_when: false
+    - name: Check systemd-networkd took the drop-in
+      ansible.builtin.assert:
+        that: "'DNS=192.0.2.53 192.0.2.54' in networkd_unit.stdout_lines"
+        quiet: true

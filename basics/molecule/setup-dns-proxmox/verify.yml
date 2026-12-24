@@ -1,0 +1,16 @@
+- name: Verify the node's DNS settings
+  hosts: proxmox
+  become: true
+  gather_facts: true
+  gather_subset: [min, network]
+  tasks:
+    - name: Read pvesh's calls
+      ansible.builtin.slurp:
+        src: /var/log/pvesh-calls.log
+      register: calls
+    - name: Check one set call gave the home DNS servers, then the router
+      ansible.builtin.assert:
+        that: >-
+          (calls.content | b64decode).splitlines() == ['set /nodes/' ~ ansible_facts['hostname'] ~ '/dns --search home.example.com'
+          ~ ' --dns1 192.0.2.53 --dns2 192.0.2.54 --dns3 ' ~ ansible_facts['default_ipv4']['gateway']]
+        quiet: true

@@ -1,0 +1,41 @@
+# A host without entries of its own, with internal-domain lines in /etc/hosts: check mode, the run, a second run changing nothing, then the file checked
+# Docker bind-mounts /etc/hosts; prepare unmounts it, which needs privileged, to leave a plain file as on a host
+# (in the target's own mount namespace, so the host is untouched)
+platforms:
+  - name: ubuntu-24.04
+    image: homelab-molecule:testing
+    pre_build_image: true
+    command: /lib/systemd/systemd
+    privileged: true
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+provisioner:
+  inventory:
+    hosts:
+      linux:
+        hosts:
+          ubuntu-24.04: {}
+      dnsserver:
+        hosts: {}
+    group_vars:
+      all:
+        kubernetes:
+          internal_domain: k8s.example.com
+        reverseproxy:
+          internal_domain: home.example.com
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

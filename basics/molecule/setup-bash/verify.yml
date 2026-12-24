@@ -1,0 +1,26 @@
+- name: Verify the shell files
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the shell files
+      ansible.builtin.slurp:
+        src: "/home/tester/{{ item }}"
+      loop: [.bashrc, .bash_aliases, .profile, .bash_profile]
+      register: shell_files
+    - name: Check each holds its lines
+      ansible.builtin.assert:
+        that: item.1 in (shell_files.results[item.0].content | b64decode).splitlines()
+        fail_msg: "{{ shell_files.results[item.0].item }} lacks: {{ item.1 }}"
+        quiet: true
+      loop:
+        - [0, '[[ $- == *i* && -f ~/.bash_aliases ]] && . ~/.bash_aliases']
+        - [1, "alias ll='ls -alF'"]
+        - [2, 'export PATH="$HOME/.local/bin:$PATH"']
+        - [3, '[ -f ~/.profile ] && . ~/.profile']
+        - [3, '[[ -z $DISPLAY && $XDG_VTNR -eq 1 ]] && startx']
+      loop_control:
+        label: "{{ item.1 }}"
+    - name: Check .bash_profile reads .profile first
+      ansible.builtin.assert:
+        that: (shell_files.results[3].content | b64decode).splitlines() | first == '[ -f ~/.profile ] && . ~/.profile'
+        quiet: true

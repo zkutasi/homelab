@@ -1,0 +1,29 @@
+- name: Verify fstab and the mounts
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read fstab
+      ansible.builtin.slurp:
+        src: /etc/fstab
+      register: fstab
+    - name: Check each entry has its line
+      ansible.builtin.assert:
+        that: item in (fstab.content | b64decode).splitlines()
+        fail_msg: "/etc/fstab lacks: {{ item }}"
+        quiet: true
+      loop:
+        - /tmpfs-test-a /mnt/test-a tmpfs size=3m 0 0
+        - /tmpfs-test-b /mnt/test-b tmpfs size=2m,mode=0750 0 0
+    - name: Read the mounts
+      ansible.builtin.command:
+        cmd: findmnt --noheadings --output OPTIONS --target {{ item }}
+      loop: [/mnt/test-a, /mnt/test-b]
+      register: mounts
+      changed_when: false
+    - name: Check each is mounted with its options
+      ansible.builtin.assert:
+        that: item.1 in mounts.results[item.0].stdout.split(',')
+        fail_msg: "{{ mounts.results[item.0].item }} is mounted with {{ mounts.results[item.0].stdout }}"
+        quiet: true
+      loop: [[0, size=3072k], [1, size=2048k], [1, mode=750]]

@@ -1,0 +1,29 @@
+- name: Prepare the Docker host
+  ansible.builtin.import_playbook: ../../../../_tests/molecule/docker-fixtures.yml
+# Two stacks as their deploys leave them, created but not running, as after a host's reboot without restart policies
+- name: Create two stopped stacks
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Create the stacks' folders
+      ansible.builtin.file:
+        path: "/home/tester/docker-compose/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: [stack-a, group/stack-b]
+    - name: Write the stacks' compose files
+      ansible.builtin.copy:
+        dest: "/home/tester/docker-compose/{{ item }}/docker-compose.yaml"
+        mode: "0644"
+        content: |
+          services:
+            app:
+              image: homelab-fixture:1
+              command: [/bin/busybox, sleep, "2147483647"]
+      loop: [stack-a, group/stack-b]
+    - name: Create the stacks' containers without starting them
+      ansible.builtin.command:
+        cmd: docker compose create
+        chdir: "/home/tester/docker-compose/{{ item }}"
+      loop: [stack-a, group/stack-b]
+      changed_when: true

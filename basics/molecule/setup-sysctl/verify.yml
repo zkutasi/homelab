@@ -1,0 +1,36 @@
+- name: Verify the open-file limits
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the PAM limit
+      ansible.builtin.slurp:
+        src: /etc/security/limits.d/90-nofile.conf
+      register: pam_limit
+    - name: Check it
+      ansible.builtin.assert:
+        that: (pam_limit.content | b64decode) == "* soft nofile 65535\n"
+        quiet: true
+    - name: Read systemd's limits
+      ansible.builtin.slurp:
+        src: "/etc/systemd/{{ item }}"
+      loop: [system.conf, user.conf]
+      register: systemd_conf
+    - name: Check each sets DefaultLimitNOFILE once
+      ansible.builtin.assert:
+        that: (item.content | b64decode).splitlines() | select('match', '^#?DefaultLimitNOFILE=') | list == ['DefaultLimitNOFILE=65535']
+        fail_msg: "{{ item.item }} doesn't set DefaultLimitNOFILE=65535 once"
+        quiet: true
+      loop: "{{ systemd_conf.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+    # noqa below: the systemd module reads units, not the manager's own properties
+    - name: Read the limit systemd runs with  # noqa: command-instead-of-module
+      ansible.builtin.command:
+        cmd: systemctl show --property DefaultLimitNOFILESoft --value
+      register: systemd_limit
+      changed_when: false
+    - name: Check systemd re-executed with it
+      ansible.builtin.assert:
+        that: systemd_limit.stdout == "65535"
+        quiet: true

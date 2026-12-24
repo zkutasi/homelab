@@ -4,9 +4,11 @@
   roles:
     - package-install
   vars:
+    # msmtp-mta first: it is the mail transport agent the others need, so APT doesn't pull in postfix for them
     packages:
-      - bsd-mailx
       - msmtp
+      - msmtp-mta
+      - bsd-mailx
       - mailutils
 - name: Copy templated out msmtprc config
   hosts: emailnotifiers

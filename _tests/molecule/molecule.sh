@@ -56,10 +56,10 @@ done
 REPO_ROOT=$(git rev-parse --show-toplevel)
 
 # A project is a folder with Molecule scenarios: a role, or the folder holding a plugin folder outside a role.
-# A role is named by its name, any other project by its path from the repository root.
+# A role is named by its name, any other project by its path from the repository root (a top-level folder has no slash).
 # project_dir <name>
 function project_dir() {
-  if [[ "$1" == */* ]]; then echo "$1"; else echo "automation/ansible/roles/$1"; fi
+  if [[ "$1" != */* && -d "${REPO_ROOT}/automation/ansible/roles/$1" ]]; then echo "automation/ansible/roles/$1"; else echo "$1"; fi
 }
 # The tested projects: every folder with a molecule folder of scenarios
 ALL_PROJECTS=()
@@ -106,7 +106,7 @@ if [ "${CHANGED}" -eq 1 ]; then
         # A plugin outside a role, the scenarios themselves, a playbook next to the scenarios that import it, or a
         # file in a subfolder of a folder whose playbooks the scenarios import (its scripts and templates)
         for PROJECT in "${ALL_PROJECTS[@]}"; do
-          [[ "${PROJECT}" == */* ]] || continue
+          [ "$(project_dir "${PROJECT}")" = "${PROJECT}" ] || continue
           [[ "${FILE}" == "${PROJECT}"/molecule/* || "${FILE}" =~ ^"${PROJECT}"/[^/]+_plugins/ ]] && SELECTED[${PROJECT}]=1
           [[ "${FILE}" == "${PROJECT}"/* && "${FILE}" != "${PROJECT}"/molecule/* ]] || continue
           REL=${FILE#"${PROJECT}"/}

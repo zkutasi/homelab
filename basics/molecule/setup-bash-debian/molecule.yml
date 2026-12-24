@@ -1,0 +1,38 @@
+# A Proxmox or OMV host with a .bash_profile of an earlier run: check mode, the run, a second run changing nothing, then the files checked
+# The OS of the Debian-only hosts its plays target
+platforms:
+  - name: debian-12
+    image: homelab-molecule-debian:testing
+    pre_build_image: true
+    command: /lib/systemd/systemd
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+provisioner:
+  inventory:
+    hosts:
+      linux:
+        hosts:
+          debian-12: {}
+      openmediavault:
+        hosts:
+          debian-12: {}
+      proxmox:
+        hosts: {}
+      displayscreen:
+        hosts: {}
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

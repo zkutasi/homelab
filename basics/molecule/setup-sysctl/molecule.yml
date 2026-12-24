@@ -1,0 +1,17 @@
+# Check mode, the run, a second run changing nothing, then the open-file limits checked
+provisioner:
+  inventory:
+    hosts:
+      mediaserver:
+        hosts:
+          ubuntu-24.04: {}
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

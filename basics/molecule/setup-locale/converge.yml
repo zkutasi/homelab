@@ -1,0 +1,2 @@
+- name: Set up the locales
+  ansible.builtin.import_playbook: ../../setup-locale.yaml

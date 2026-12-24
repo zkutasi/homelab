@@ -1,0 +1,24 @@
+# A stand-in release of starship, served on the target's localhost in place of GitHub
+- name: Serve a stand-in starship release
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Build the release archive
+      ansible.builtin.shell:
+        cmd: |
+          set -e
+          mkdir -p /srv/fixtures /tmp/starship-release
+          cd /tmp/starship-release
+          printf '#!/bin/sh\necho "starship 1.24.2"\n' > starship
+          chmod 0755 starship
+          tar -czf /srv/fixtures/starship.tar.gz starship
+        creates: /srv/fixtures/starship.tar.gz
+    - name: Serve it on localhost
+      ansible.builtin.command:
+        cmd: systemd-run --unit fixture-http python3 -m http.server 8080 --bind 127.0.0.1 --directory /srv/fixtures
+        creates: /run/systemd/transient/fixture-http.service
+    - name: Wait for the server
+      ansible.builtin.wait_for:
+        port: 8080
+        host: 127.0.0.1

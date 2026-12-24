@@ -1,0 +1,10 @@
+# A .bash_profile from an earlier run, which login shells would read instead of the distro's .profile
+- name: Write an earlier .bash_profile
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Write an earlier .bash_profile
+      ansible.builtin.copy:
+        content: "[ -f ~/.profile ] && . ~/.profile\n"
+        dest: /home/tester/.bash_profile
+        mode: "0644"

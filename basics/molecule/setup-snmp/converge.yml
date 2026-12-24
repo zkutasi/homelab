@@ -1,0 +1,2 @@
+- name: Set up SNMP
+  ansible.builtin.import_playbook: ../../setup-snmp.yaml

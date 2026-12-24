@@ -1,0 +1,48 @@
+# The OS of the Debian-only hosts its plays target
+platforms:
+  - name: debian-12
+    image: homelab-molecule-debian:testing
+    pre_build_image: true
+    command: /lib/systemd/systemd
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+# A Proxmox node with other DNS servers: check mode, the run, a second run changing nothing, then pvesh's calls checked
+provisioner:
+  inventory:
+    hosts:
+      proxmox:
+        hosts:
+          debian-12: {}
+      # Home DNS servers the templates list; no play here targets them, so they need no target
+      dnsserver:
+        hosts:
+          dns1:
+            ansible_host: 192.0.2.53
+          dns2:
+            ansible_host: 192.0.2.54
+      linuxselfmanaged:
+        hosts: {}
+      external:
+        hosts: {}
+      kubernetes:
+        hosts: {}
+    group_vars:
+      all:
+        network:
+          domain: home.example.com
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

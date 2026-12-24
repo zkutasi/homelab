@@ -1,0 +1,22 @@
+# The entries of an earlier run, mounted, test-a then with 1 MiB; each holds a file that a remount would lose
+- name: Mount the entries of an earlier run
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Mount the entries of an earlier run
+      ansible.posix.mount:
+        src: "{{ item.src }}"
+        path: "{{ item.path }}"
+        fstype: tmpfs
+        opts: "{{ item.opts }}"
+        state: mounted
+      loop:
+        - { src: /tmpfs-test-a, path: /mnt/test-a, opts: size=1m }
+        - { src: /tmpfs-test-b, path: /mnt/test-b, opts: "size=2m,mode=0750" }
+    - name: Put a file into each
+      ansible.builtin.copy:
+        content: "earlier run\n"
+        dest: "{{ item }}/marker"
+        mode: "0644"
+      loop: [/mnt/test-a, /mnt/test-b]

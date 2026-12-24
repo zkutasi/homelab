@@ -1,0 +1,21 @@
+# What netplan leaves on a host: systemd-networkd running with a generated unit for the main interface
+# (here one that matches no interface of the target, so its own network stays as it is)
+- name: Set up systemd-networkd with a netplan unit
+  hosts: linuxselfmanaged
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create netplan's folder for its generated units
+      ansible.builtin.file:
+        path: /run/systemd/network
+        state: directory
+        mode: "0755"
+    - name: Write the netplan-generated unit of the main interface
+      ansible.builtin.copy:
+        content: "[Match]\nName=eth9\n\n[Network]\nDHCP=yes\n"
+        dest: /run/systemd/network/10-netplan-eth9.network
+        mode: "0644"
+    - name: Start systemd-networkd
+      ansible.builtin.systemd_service:
+        name: systemd-networkd
+        state: started

@@ -1,0 +1,22 @@
+# Check mode, the run, a second run changing nothing, then the sudoers rules checked
+provisioner:
+  inventory:
+    hosts:
+      standalone:
+        hosts:
+          ubuntu-24.04: {}
+      linuxselfmanaged:
+        hosts:
+          ubuntu-24.04: {}
+      synology:
+        hosts: {}
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

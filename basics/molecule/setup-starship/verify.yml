@@ -1,0 +1,40 @@
+- name: Verify starship
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Run the installed starship
+      ansible.builtin.command:
+        cmd: /usr/local/bin/starship --version
+      register: installed
+      changed_when: false
+    - name: Check it is the stand-in release
+      ansible.builtin.assert:
+        that: "'1.24.2' in installed.stdout"
+        quiet: true
+    - name: Read .bashrc
+      ansible.builtin.slurp:
+        src: /home/tester/.bashrc
+      register: bashrc
+    - name: Check interactive shells start starship, once
+      ansible.builtin.assert:
+        that: (bashrc.content | b64decode).splitlines() | select('equalto', line) | list | length == 1
+        quiet: true
+      vars:
+        line: '[[ $- == *i* ]] && eval "$(starship init bash)"'
+    - name: Read the config file
+      ansible.builtin.stat:
+        path: /home/tester/.config/starship.toml
+      register: config
+    - name: Read its template in the repository
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/../../templates/all/starship.toml.j2"
+      register: template
+      delegate_to: localhost
+    - name: Check the config file is the deploying user's, 0644, and its template as it is
+      ansible.builtin.assert:
+        that:
+          - config.stat.exists
+          - config.stat.pw_name == "tester"
+          - config.stat.mode == "0644"
+          - config.stat.checksum == template.stat.checksum
+        quiet: true

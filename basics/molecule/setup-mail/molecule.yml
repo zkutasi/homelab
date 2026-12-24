@@ -1,0 +1,23 @@
+# Check mode, the run, a second run changing nothing, then the mail packages and msmtp's config checked
+provisioner:
+  inventory:
+    hosts:
+      emailnotifiers:
+        hosts:
+          ubuntu-24.04: {}
+    group_vars:
+      all:
+        mailrise:
+          port: 8025
+        network:
+          domain: home.example.com
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

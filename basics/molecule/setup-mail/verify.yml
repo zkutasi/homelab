@@ -1,0 +1,35 @@
+- name: Verify mail
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the installed packages
+      ansible.builtin.package_facts:
+    - name: Check the mail packages are installed
+      ansible.builtin.assert:
+        that: "item in ansible_facts.packages"
+        fail_msg: "{{ item }} is not installed"
+        quiet: true
+      loop: [bsd-mailx, msmtp, mailutils]
+    - name: Read /etc/msmtprc
+      ansible.builtin.stat:
+        path: /etc/msmtprc
+      register: msmtprc_file
+    - name: Check /etc/msmtprc is root's, 0644
+      ansible.builtin.assert:
+        that:
+          - msmtprc_file.stat.pw_name == "root"
+          - msmtprc_file.stat.mode == "0644"
+        quiet: true
+    - name: Read msmtp's config
+      ansible.builtin.slurp:
+        src: /etc/msmtprc
+      register: msmtprc
+    - name: Check it sends to Mailrise on this host, from the host's own address
+      ansible.builtin.assert:
+        that: item in (msmtprc.content | b64decode).splitlines() | map('trim')
+        fail_msg: "/etc/msmtprc lacks: {{ item }}"
+        quiet: true
+      loop:
+        - host 127.0.0.1
+        - port 8025
+        - from mail@ubuntu-24.04.host.home.example.com

@@ -521,15 +521,18 @@ How this repository is organised and the conventions every App follows. Follow t
   - the Synologys' DSM and Debian releases other than 12 are left untested on purpose, to keep to two images.
 - An image is rebuilt only when the Dockerfile changes, and the replaced image is removed.
 - The targets boot systemd without `privileged`: they share the host's cgroup namespace with `/sys/fs/cgroup` mounted read-write, and tmpfs on `/run`, `/run/lock` and `/tmp`.
-- The targets match the hosts where Ansible would warn otherwise: they use the inventory's `ansible_python_interpreter` (`/usr/bin/python3`), and root's Ansible temporary folder exists, as on a host after its first run.
+- The targets have what every host has: D-Bus, iproute2 (for Ansible's network facts), Python's requests (for the community.docker modules) and the package lists. They match the hosts where Ansible would warn otherwise: they use the inventory's `ansible_python_interpreter` (`/usr/bin/python3`), and the deploying user's and root's Ansible temporary folders exist, as on a host after its first run.
 - A scenario that only tests code running on the controller, like a filter or callback plugin, needs no target: it uses Molecule's unmanaged `default` driver and runs only its verify playbook against localhost, with the cases as an `assert` loop. A callback plugin's scenario runs a fixture playbook with `ansible-playbook` and checks its output.
 - Roles that deploy with Docker run on a second target, `homelab-molecule-docker:testing`, from the Dockerfile's `docker` stage (docker-ce from Docker's repository, like the hosts). It needs `privileged`, as Docker can't set up container networking without it, a private cgroup namespace, and tmpfs for Docker's storage, which can't sit on the target's overlay. Each such scenario names this platform in its own `molecule.yml`, and the runner builds the image only when a selected role uses it.
 - A playbook that installs the distribution's packages installs them from its mirrors during the run, as on the hosts; a network failure fails the run, which is then rerun. Nothing else is downloaded:
   - the prepare step builds fake binaries, archives, packages, Python wheels and a busybox image on each target and serves them on its localhost (`_tests/molecule/*-fixtures.yml`);
   - the scenarios of the package roles remove the distribution's APT sources first, to see only their fixture repositories;
   - the `hosts` scenario answers its DNS lookups with a stub server on the target, and the `rest-api` scenario calls a mock API there.
-- Mounts are tested on a privileged target, which has a mount namespace of its own, so the host's mounts stay untouched.
-- Kernel settings that aren't namespaced, like most sysctls, get no Molecule test: a container sets them only when privileged, and then on the control host's own kernel. They wait for VM tests on a CI; until then, the check runs on the hosts cover them.
+- A scenario whose playbook needs what only `privileged` grants runs on a privileged target, which has its own mount and network namespaces, so the host stays untouched. Each such scenario names the platform in its own `molecule.yml`, with the reason:
+  - mounts;
+  - services that keep `CAP_SYS_ADMIN`, like systemd-resolved;
+  - files Docker bind-mounts into every container (`/etc/hosts`), which prepare unmounts to leave a plain file as on a host.
+- Kernel settings that aren't namespaced, like most sysctls and the clock (so no NTP service runs on a target), get no Molecule test: a container sets them only when privileged, and then on the control host's own kernel. The same goes for `/etc/resolv.conf`, which Docker bind-mounts and its own DNS needs. They wait for VM tests on a CI; until then, the check runs on the hosts cover them.
 
 #### Adding a new App
 

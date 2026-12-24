@@ -1,0 +1,40 @@
+- name: Verify what the cleanup left
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: List the images
+      ansible.builtin.command:
+        cmd: docker image ls --format '{{ "{{" }}.Repository{{ "}}" }}:{{ "{{" }}.Tag{{ "}}" }}'
+      register: images
+      changed_when: false
+    - name: Check the superseded version is gone, the newest and the running one kept
+      ansible.builtin.assert:
+        that:
+          - "'cleanup-test:1.1' not in images.stdout_lines"
+          - "'cleanup-test:2.0' in images.stdout_lines"
+          - "'cleanup-test:1.0' in images.stdout_lines"
+          - "'homelab-fixture:1' in images.stdout_lines"
+          - "'<none>:<none>' not in images.stdout_lines"
+        fail_msg: "Images left: {{ images.stdout_lines }}"
+        quiet: true
+    - name: List the containers
+      ansible.builtin.command:
+        cmd: docker ps --all --format '{{ "{{" }}.Names{{ "}}" }} {{ "{{" }}.State{{ "}}" }}'
+      register: containers
+      changed_when: false
+    - name: Check the running container and the recently stopped one are kept
+      ansible.builtin.assert:
+        that:
+          - "'running-old running' in containers.stdout_lines"
+          - "'stopped-recent exited' in containers.stdout_lines"
+        fail_msg: "Containers left: {{ containers.stdout_lines }}"
+        quiet: true
+    - name: List the networks
+      ansible.builtin.command:
+        cmd: docker network ls --format '{{ "{{" }}.Name{{ "}}" }}'
+      register: networks
+      changed_when: false
+    - name: Check the unused network is gone
+      ansible.builtin.assert:
+        that: "'unused-net' not in networks.stdout_lines"
+        quiet: true

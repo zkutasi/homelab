@@ -1,0 +1,2 @@
+- name: Set up DNS
+  ansible.builtin.import_playbook: ../../setup-dns.yaml

@@ -1,0 +1,19 @@
+- name: Verify the locales
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the installed packages
+      ansible.builtin.package_facts:
+    - name: Check the locale packages are installed
+      ansible.builtin.assert:
+        that: "'locales' in ansible_facts.packages and 'locales-all' in ansible_facts.packages"
+        quiet: true
+    - name: Read the system locale
+      ansible.builtin.command:
+        cmd: localectl status
+      register: localectl
+      changed_when: false
+    - name: Check localectl answers
+      ansible.builtin.assert:
+        that: "'System Locale' in localectl.stdout"
+        quiet: true

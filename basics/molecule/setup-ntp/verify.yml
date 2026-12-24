@@ -1,0 +1,13 @@
+- name: Verify the time zone
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the time zone
+      ansible.builtin.command:
+        cmd: timedatectl show --property=Timezone --value
+      register: timezone
+      changed_when: false
+    - name: Check it is the inventory's
+      ansible.builtin.assert:
+        that: timezone.stdout == "Europe/Berlin"
+        quiet: true

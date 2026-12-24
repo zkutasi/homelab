@@ -1,0 +1,25 @@
+# A stand-in release of fastfetch, served on the target's localhost in place of GitHub
+- name: Serve a stand-in fastfetch release
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Build the release archive
+      ansible.builtin.shell:
+        cmd: |
+          set -e
+          mkdir -p /srv/fixtures /tmp/fastfetch-release
+          cd /tmp/fastfetch-release
+          mkdir -p fastfetch-linux-amd64/usr/bin
+          printf '#!/bin/sh\necho "fastfetch 2.68.1 (x86_64)"\n' > fastfetch-linux-amd64/usr/bin/fastfetch
+          chmod 0755 fastfetch-linux-amd64/usr/bin/fastfetch
+          tar -czf /srv/fixtures/fastfetch.tar.gz fastfetch-linux-amd64
+        creates: /srv/fixtures/fastfetch.tar.gz
+    - name: Serve it on localhost
+      ansible.builtin.command:
+        cmd: systemd-run --unit fixture-http python3 -m http.server 8080 --bind 127.0.0.1 --directory /srv/fixtures
+        creates: /run/systemd/transient/fixture-http.service
+    - name: Wait for the server
+      ansible.builtin.wait_for:
+        port: 8080
+        host: 127.0.0.1

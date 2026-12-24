@@ -1,0 +1,19 @@
+# Lines an earlier run or a hand edit left: two of the internal domains, one other, and a comment
+- name: Add earlier lines to /etc/hosts
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Make /etc/hosts a plain file, as on a host
+      ansible.builtin.shell:
+        cmd: cp /etc/hosts /tmp/hosts && umount /etc/hosts && cp /tmp/hosts /etc/hosts
+      changed_when: true
+    - name: Add earlier lines to /etc/hosts
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        line: "{{ item }}"
+      loop:
+        - 192.0.2.10 app.k8s.example.com
+        - 192.0.2.11 proxy.home.example.com
+        - 192.0.2.12 other.example.org
+        - "# 192.0.2.13 old.k8s.example.com"

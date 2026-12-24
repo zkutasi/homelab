@@ -1,0 +1,44 @@
+# Mounting needs privileged; the target gets a mount namespace of its own, so the host's mounts stay untouched
+platforms:
+  - name: ubuntu-24.04
+    image: homelab-molecule:testing
+    pre_build_image: true
+    command: /lib/systemd/systemd
+    privileged: true
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+# Two new entries: check mode, the run, a second run changing nothing, then fstab and the mounts checked
+provisioner:
+  inventory:
+    hosts:
+      standalone:
+        hosts:
+          ubuntu-24.04: {}
+    group_vars:
+      all:
+        # tmpfs with a source that reads like a path: Ansible's mount facts list only mounts whose source is a path
+        # or a network share, like the hosts' NFS and CIFS entries
+        fstab_entries:
+          - src: /tmpfs-test-a
+            path: /mnt/test-a
+            fstype: tmpfs
+            opts: size=3m
+          - src: /tmpfs-test-b
+            path: /mnt/test-b
+            fstype: tmpfs
+            opts: size=2m,mode=0750
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

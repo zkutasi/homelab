@@ -1,0 +1,20 @@
+- name: Verify the shell files
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Look for .bash_profile
+      ansible.builtin.stat:
+        path: /home/tester/.bash_profile
+      register: bash_profile
+    - name: Check it is gone, so login shells follow the distro's .profile
+      ansible.builtin.assert:
+        that: not bash_profile.stat.exists
+        quiet: true
+    - name: Read .profile
+      ansible.builtin.slurp:
+        src: /home/tester/.profile
+      register: profile
+    - name: Check it puts ~/.local/bin on the PATH
+      ansible.builtin.assert:
+        that: "'export PATH=\"$HOME/.local/bin:$PATH\"' in (profile.content | b64decode).splitlines()"
+        quiet: true

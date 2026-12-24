@@ -1,0 +1,52 @@
+# A host whose main interface has a netplan network unit: check mode, the run, a second run changing nothing,
+# then the split DNS and the interface's DNS servers checked
+# systemd-resolved keeps CAP_SYS_ADMIN, which only a privileged target has; the target has its own network
+# namespace, so the host's DNS stays untouched
+platforms:
+  - name: ubuntu-24.04
+    image: homelab-molecule:testing
+    pre_build_image: true
+    command: /lib/systemd/systemd
+    privileged: true
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+provisioner:
+  inventory:
+    hosts:
+      linuxselfmanaged:
+        hosts:
+          ubuntu-24.04: {}
+      # Home DNS servers the templates list; no play here targets them, so they need no target
+      dnsserver:
+        hosts:
+          dns1:
+            ansible_host: 192.0.2.53
+          dns2:
+            ansible_host: 192.0.2.54
+      external:
+        hosts: {}
+      proxmox:
+        hosts: {}
+      kubernetes:
+        hosts: {}
+    group_vars:
+      all:
+        network:
+          domain: home.example.com
+          interface: eth9
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

@@ -1,0 +1,37 @@
+# A stand-in for Proxmox's pvesh: get prints the node's DNS settings, set stores them and logs its call;
+# the play calls it as the deploying user
+- name: Install a stand-in pvesh
+  hosts: proxmox
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Store the node's earlier DNS settings
+      ansible.builtin.copy:
+        content: '{"search": "old.example.com", "dns1": "192.0.2.1"}'
+        dest: /var/lib/pvesh-dns.json
+        mode: "0666"
+    - name: Create its call log
+      ansible.builtin.copy:
+        content: ""
+        dest: /var/log/pvesh-calls.log
+        mode: "0666"
+    - name: Install the stand-in pvesh
+      ansible.builtin.copy:
+        dest: /usr/local/bin/pvesh
+        mode: "0755"
+        content: |
+          #!/usr/bin/python3
+          # A stand-in for Proxmox's pvesh, for 'get|set /nodes/<node>/dns' only
+          import json, sys
+          STATE = "/var/lib/pvesh-dns.json"
+          action, path = sys.argv[1], sys.argv[2]
+          assert path.startswith("/nodes/") and path.endswith("/dns"), path
+          if action == "get":
+              print(open(STATE).read())
+          elif action == "set":
+              args = sys.argv[3:]
+              json.dump({args[i][2:]: args[i + 1] for i in range(0, len(args), 2)}, open(STATE, "w"))
+              with open("/var/log/pvesh-calls.log", "a") as log:
+                  log.write(" ".join(sys.argv[1:]) + "\n")
+          else:
+              sys.exit("unsupported: " + action)

@@ -1,0 +1,21 @@
+# A host without an NTP service (a container can't run one without setting the host's clock): check mode, the run,
+# a second run changing nothing, then the time zone checked
+provisioner:
+  inventory:
+    hosts:
+      linux:
+        hosts:
+          ubuntu-24.04: {}
+    group_vars:
+      all:
+        timezone: Europe/Berlin
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

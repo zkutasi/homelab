@@ -1,0 +1,24 @@
+- name: Verify SNMP
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read snmpd's config
+      ansible.builtin.slurp:
+        src: /etc/snmp/snmpd.conf
+      register: snmpd_conf
+    - name: Check it listens on all addresses
+      ansible.builtin.assert:
+        that: "'agentaddress 0.0.0.0,[::1]' in (snmpd_conf.content | b64decode).splitlines()"
+        quiet: true
+    - name: Query the system name (sysName) as the read-only user
+      ansible.builtin.command:
+        argv: [snmpget, -v3, -l, authPriv, -u, readonly, -a, SHA-512, -A, "{{ snmp.auth_pass }}", -x, AES, -X, "{{ snmp.priv_pass }}",
+               127.0.0.1, .1.3.6.1.2.1.1.5.0]
+      register: snmp_query
+      changed_when: false
+      no_log: true
+    - name: Check the agent answers
+      ansible.builtin.assert:
+        that: "'STRING: \"ubuntu-24.04\"' in snmp_query.stdout"
+        quiet: true

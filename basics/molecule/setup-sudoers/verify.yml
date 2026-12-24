@@ -1,0 +1,38 @@
+- name: Verify the sudoers rules
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the rules' files
+      ansible.builtin.stat:
+        path: "/etc/sudoers.d/{{ item }}"
+      loop: [rsync_backup, reboot]
+      register: rules
+    - name: Check each is root's, 0440
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == "root"
+          - item.stat.mode == "0440"
+        fail_msg: "/etc/sudoers.d/{{ item.item }} is missing, or its owner or mode is wrong"
+        quiet: true
+      loop: "{{ rules.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+    - name: Check the whole sudoers configuration
+      ansible.builtin.command:
+        cmd: visudo -c
+      changed_when: false
+    - name: List the deploying user's rules
+      ansible.builtin.command:
+        cmd: sudo -l -U tester
+      register: sudo_rules
+      changed_when: false
+    - name: Check rsync and reboot run without a password
+      ansible.builtin.assert:
+        that: item in sudo_rules.stdout
+        fail_msg: "tester can't run {{ item }} without a password"
+        quiet: true
+      loop:
+        - "(ALL) NOPASSWD: /usr/bin/rsync"
+        - "(ALL) NOPASSWD: /usr/sbin/reboot"

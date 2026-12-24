@@ -1,0 +1,21 @@
+# Check mode, the run, a second run changing nothing, then the binary, its shell line and its config checked
+provisioner:
+  # The release from a local stand-in instead of GitHub, as only the distribution's packages are downloaded during a run
+  options:
+    extra-vars: download_url=http://127.0.0.1:8080/starship.tar.gz
+  inventory:
+    hosts:
+      linux:
+        hosts:
+          ubuntu-24.04: {}
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

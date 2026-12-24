@@ -1,0 +1,2 @@
+- name: Set up /etc/fstab
+  ansible.builtin.import_playbook: ../../setup-fstab.yaml

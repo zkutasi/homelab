@@ -1,0 +1,22 @@
+# Check mode, the run, a second run changing nothing, then an SNMPv3 query with the inventory's credentials
+provisioner:
+  inventory:
+    hosts:
+      standalone:
+        hosts:
+          ubuntu-24.04: {}
+    group_vars:
+      all:
+        snmp:
+          auth_pass: molecule-auth-phrase
+          priv_pass: molecule-priv-phrase
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy
