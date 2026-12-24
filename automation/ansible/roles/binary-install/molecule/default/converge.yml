@@ -20,6 +20,25 @@
     download_url: "http://127.0.0.1:8080/fake-zip/{{ requested_binary_version }}/fake-zip-x64.zip"
     decompression_options: []
     version_flag: "-h"
+- name: Case zip into a folder its play creates first
+  hosts: all
+  gather_facts: false
+  pre_tasks:
+    - name: Create the binary's folder
+      become: true
+      ansible.builtin.file:
+        path: /opt/fake-zip-new
+        state: directory
+        mode: "0755"
+  roles:
+    - binary-install
+  vars:
+    requested_binary_version: "0.20c"
+    bin_filename: fake-zip
+    bin_path: /opt/fake-zip-new
+    download_url: "http://127.0.0.1:8080/fake-zip/{{ requested_binary_version }}/fake-zip-x64.zip"
+    decompression_options: []
+    version_flag: "-h"
 - name: Case bare binary printing its version on stderr
   hosts: all
   gather_facts: false

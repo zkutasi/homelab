@@ -1,0 +1,31 @@
+# A remote-controlled media server: check mode, the client deploy and the GDM change, a second run changing nothing,
+# then the client's configuration calls and GDM without Wayland; the client undeploy removing the package and the
+# user's configuration
+provisioner:
+  # The client from a local stand-in package instead of GitHub, as only the distribution's packages are downloaded
+  # during a run
+  options:
+    extra-vars: download_url=http://127.0.0.1:8080/rustdesk-1.4.6-x86_64.deb
+  inventory:
+    hosts:
+      remotecontrolled:
+        hosts:
+          ubuntu-24.04:
+            rustdesk:
+              server_address: rustdesk.home.example.com
+              password: molecule-client-pass
+      mediaserver:
+        hosts:
+          ubuntu-24.04: {}
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - side_effect
+    - destroy

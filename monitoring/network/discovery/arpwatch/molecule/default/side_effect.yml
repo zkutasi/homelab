@@ -1,0 +1,31 @@
+- name: Undeploy arpwatch
+  ansible.builtin.import_playbook: ../../undeploy-arpwatch.yaml
+- name: Verify nothing is left
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the installed packages
+      ansible.builtin.package_facts:
+    - name: Check arpwatch is removed
+      ansible.builtin.assert:
+        that: "'arpwatch' not in ansible_facts.packages"
+        quiet: true
+    - name: Look for the database
+      ansible.builtin.stat:
+        path: /var/lib/arpwatch
+      register: arpwatch_database
+    - name: Check it is gone
+      ansible.builtin.assert:
+        that: not arpwatch_database.stat.exists
+        quiet: true
+    - name: Look for a running arpwatch
+      ansible.builtin.command:
+        cmd: pgrep arpwatch
+      register: arpwatch_process
+      changed_when: false
+      failed_when: arpwatch_process.rc > 1
+    - name: Check none runs
+      ansible.builtin.assert:
+        that: arpwatch_process.rc == 1
+        quiet: true

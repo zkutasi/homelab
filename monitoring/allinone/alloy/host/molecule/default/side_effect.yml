@@ -1,0 +1,27 @@
+- name: Undeploy Alloy
+  ansible.builtin.import_playbook: ../../undeploy-alloy.yaml
+- name: Verify the package and its repository are gone
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the installed packages
+      ansible.builtin.package_facts:
+    - name: Check Alloy is removed
+      ansible.builtin.assert:
+        that: "'alloy' not in ansible_facts.packages"
+        quiet: true
+    - name: Look for the repository's files
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /etc/apt/sources.list.d/alloy.list
+        - /usr/share/keyrings/alloy.gpg
+      register: leftovers
+    - name: Check none is left
+      ansible.builtin.assert:
+        that: not item.stat.exists
+        fail_msg: "{{ item.item }} is still there"
+        quiet: true
+      loop: "{{ leftovers.results }}"
+      loop_control:
+        label: "{{ item.item }}"

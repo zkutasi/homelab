@@ -1,0 +1,20 @@
+# Check mode, the run, a second run changing nothing, then the textfiles folder owned by the deploying user
+provisioner:
+  inventory:
+    hosts:
+      kubernetes:
+        hosts:
+          ubuntu-24.04: {}
+    group_vars:
+      all:
+        node_exporter_textfiles_dir: /var/lib/node-exporter/textfiles
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

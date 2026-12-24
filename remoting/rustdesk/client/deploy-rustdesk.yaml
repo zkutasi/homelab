@@ -25,13 +25,20 @@
 - name: Get the client ID
   hosts: remotecontrolled
   tasks:
+    # Check mode only simulates the install above, so there is no client yet
+    - name: Look for the client
+      ansible.builtin.stat:
+        path: /usr/bin/rustdesk
+      register: rustdesk_binary
     - name: Get the client ID
+      when: rustdesk_binary.stat.exists or not ansible_check_mode
       ansible.builtin.command:
         cmd: rustdesk --get-id
       register: rustdesk_client_id
       changed_when: false
       check_mode: false
     - name: Print the Client ID
+      when: rustdesk_client_id is not skipped
       ansible.builtin.debug:
         msg: "{{ rustdesk_client_id.stdout }}"
 - name: Configure rustdesk
@@ -56,12 +63,15 @@
     - name: Show config string
       ansible.builtin.debug:
         msg: "{{ rustdesk_config_transformed }}"
+    # RustDesk's CLI can't print its settings to compare against, so both calls run, and report a change, every time
     - name: Call --config
       ansible.builtin.command:
         cmd: rustdesk --config {{ rustdesk_config_transformed }}
       changed_when: true
+      tags: [molecule-idempotence-notest]
     - name: Call --password
       ansible.builtin.command:
         cmd: rustdesk --password {{ rustdesk.password }}
       changed_when: true
       no_log: true
+      tags: [molecule-idempotence-notest]

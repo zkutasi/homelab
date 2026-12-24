@@ -1,0 +1,40 @@
+platforms:
+  - name: debian-12
+    image: homelab-molecule-debian:testing
+    pre_build_image: true
+    command: /lib/systemd/systemd
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+# Check mode, the deploy, a second deploy changing nothing, then the textfiles folder and the service with its
+# arguments; the undeploy removing the service
+provisioner:
+  # The release from a local stand-in instead of GitHub, as only the distribution's packages are downloaded during a run
+  options:
+    extra-vars: download_url=http://127.0.0.1:8080/node_exporter.tar.gz
+  inventory:
+    hosts:
+      proxmox:
+        hosts:
+          # Proxmox nodes are deployed as root
+          debian-12:
+            ansible_user: root
+    group_vars:
+      all:
+        node_exporter_textfiles_dir: /var/lib/node-exporter/textfiles
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - side_effect
+    - destroy

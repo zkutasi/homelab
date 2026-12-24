@@ -1,0 +1,34 @@
+# A NUT server without its UPS: check mode, the deploy and configure, a second run changing nothing, then the
+# configuration files and upsd answering on its port; the undeploy removing the packages
+provisioner:
+  inventory:
+    hosts:
+      nutserver:
+        hosts:
+          ubuntu-24.04: {}
+      linuxselfmanaged:
+        hosts:
+          ubuntu-24.04: {}
+    group_vars:
+      all:
+        ups:
+          name: testups
+          driver: usbhid-ups
+          vendorid: "0764"
+          productid: "0601"
+          desc: Test UPS
+        nutserver:
+          port: 3493
+          monitoring_username: monitor
+          monitoring_password: molecule-monitor-pass
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - side_effect
+    - destroy

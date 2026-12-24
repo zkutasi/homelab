@@ -1,0 +1,16 @@
+- name: Verify the textfiles folder
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the textfiles folder
+      ansible.builtin.stat:
+        path: /var/lib/node-exporter/textfiles
+      register: textfiles_dir
+    - name: Check it is the deploying user's, 0755, so its collectors write there without root
+      ansible.builtin.assert:
+        that:
+          - textfiles_dir.stat.isdir | default(false)
+          - textfiles_dir.stat.pw_name == 'tester'
+          - textfiles_dir.stat.gr_name == 'tester'
+          - textfiles_dir.stat.mode == '0755'
+        quiet: true

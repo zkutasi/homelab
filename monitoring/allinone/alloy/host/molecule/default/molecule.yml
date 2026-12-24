@@ -1,0 +1,49 @@
+platforms:
+  - name: debian-12
+    image: homelab-molecule-debian:testing
+    pre_build_image: true
+    command: /lib/systemd/systemd
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+# A Proxmox node: check mode, the deploy and configure, a second run changing nothing, then the configuration and
+# the service running with it on all addresses; the undeploy removing the package and Grafana's repository
+provisioner:
+  # Alloy from a local stand-in repository instead of Grafana's, as only the distribution's packages are downloaded
+  # during a run
+  options:
+    extra-vars: >-
+      gpg_key_url=http://127.0.0.1:8080/key.asc
+      gpg_signed_repo='http://127.0.0.1:8080/repo ./'
+  inventory:
+    hosts:
+      proxmox:
+        hosts:
+          # Proxmox nodes are deployed as root
+          debian-12:
+            ansible_user: root
+            id: pve-test
+    group_vars:
+      all:
+        alloy:
+          port: 12345
+        loki:
+          url: http://loki.home.example.com/loki/api/v1/push
+        prometheus:
+          url: http://prometheus.home.example.com/api/v1/write
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - side_effect
+    - destroy

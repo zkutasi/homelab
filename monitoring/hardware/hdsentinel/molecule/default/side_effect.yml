@@ -1,0 +1,48 @@
+# After the deploy: a report of a run, then the undeploy
+- name: Write a report
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Write the HTML report
+      ansible.builtin.copy:
+        content: "<html></html>\n"
+        dest: /opt/hdsentinel/hdsreport.html
+        mode: "0644"
+- name: Undeploy HDSentinel
+  ansible.builtin.import_playbook: ../../undeploy-hdsentinel.yaml
+- name: Verify nothing is left but Samba
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Look for HDSentinel's files
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /etc/cron.d/hdsentinel
+        - /opt/hdsentinel
+      register: leftovers
+    - name: Check none is left
+      ansible.builtin.assert:
+        that: not item.stat.exists
+        fail_msg: "{{ item.item }} is still there"
+        quiet: true
+      loop: "{{ leftovers.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+    - name: Read Samba's configuration
+      ansible.builtin.command:
+        cmd: testparm -s
+      register: samba_config
+      changed_when: false
+    - name: Check the share is gone and Samba runs
+      ansible.builtin.assert:
+        that: "'[hdsentinel]' not in samba_config.stdout"
+        quiet: true
+    - name: Read the services' states
+      ansible.builtin.service_facts:
+    - name: Check Samba still runs
+      ansible.builtin.assert:
+        that: ansible_facts.services['smbd.service'].state == 'running'
+        quiet: true

@@ -1,0 +1,27 @@
+# Check mode, the deploy and configure, a second run changing nothing, then the service on the interface with the
+# configured arguments; the undeploy removing the package, the service and the database
+provisioner:
+  inventory:
+    hosts:
+      networkmonitoring:
+        hosts:
+          ubuntu-24.04:
+            arpwatch:
+              interface: eth0
+    group_vars:
+      all:
+        kubernetes:
+          ingress_ips:
+            - 192.0.2.10
+            - 192.0.2.11
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - side_effect
+    - destroy

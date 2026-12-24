@@ -1,0 +1,4 @@
+- name: Deploy Alloy
+  ansible.builtin.import_playbook: ../../deploy-alloy.yaml
+- name: Configure Alloy
+  ansible.builtin.import_playbook: ../../configure-alloy.yaml

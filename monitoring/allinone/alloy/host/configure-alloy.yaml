@@ -1,6 +1,11 @@
 - name: Configure Alloy
   hosts: proxmox
   tasks:
+    # Check mode only simulates the deploy's package install, so there are no Alloy files or service yet
+    - name: Look for Alloy's defaults file
+      ansible.builtin.stat:
+        path: /etc/default/alloy
+      register: alloy_defaults
     - name: Create config.alloy from template
       ansible.builtin.template:
         # The host and Docker variants share one configuration
@@ -11,6 +16,7 @@
         group: root
       notify: Restart alloy
     - name: Listen on all addresses so Prometheus can scrape Alloy
+      when: alloy_defaults.stat.exists or not ansible_check_mode
       ansible.builtin.lineinfile:
         path: /etc/default/alloy
         regexp: '^CUSTOM_ARGS='
@@ -18,6 +24,7 @@
       notify: Restart alloy
   handlers:
     - name: Restart alloy
+      when: alloy_defaults.stat.exists or not ansible_check_mode
       ansible.builtin.systemd_service:
         name: "alloy"
         state: restarted

@@ -1,0 +1,4 @@
+- name: Deploy the RustDesk client
+  ansible.builtin.import_playbook: ../../client/deploy-rustdesk.yaml
+- name: Configure the remote-controlled host
+  ansible.builtin.import_playbook: ../../configure-rustdesk.yaml

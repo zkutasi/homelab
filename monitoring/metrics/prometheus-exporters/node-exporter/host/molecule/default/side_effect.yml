@@ -1,0 +1,22 @@
+- name: Undeploy node-exporter
+  ansible.builtin.import_playbook: ../../undeploy-node-exporter.yaml
+- name: Verify the service is gone
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Look for node-exporter's files
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /usr/local/bin/node_exporter
+        - /etc/systemd/system/node-exporter.service
+      register: leftovers
+    - name: Check none is left
+      ansible.builtin.assert:
+        that: not item.stat.exists
+        fail_msg: "{{ item.item }} is still there"
+        quiet: true
+      loop: "{{ leftovers.results }}"
+      loop_control:
+        label: "{{ item.item }}"

@@ -1,0 +1,4 @@
+- name: Configure texporter
+  ansible.builtin.import_playbook: ../../configure-texporter.yaml
+- name: Deploy texporter
+  ansible.builtin.import_playbook: ../../deploy-texporter.yaml

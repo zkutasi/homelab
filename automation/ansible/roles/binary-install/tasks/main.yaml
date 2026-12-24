@@ -84,7 +84,13 @@
             - name: Download and extract the binary
               when: compressed
               block:
+                # unarchive needs its destination; check mode only simulates a play creating a new one first
+                - name: Look for the binary's folder
+                  ansible.builtin.stat:
+                    path: "{{ bin_path }}"
+                  register: binary_folder
                 - name: Download and extract the binary
+                  when: binary_folder.stat.exists or not ansible_check_mode
                   become: true
                   ansible.builtin.unarchive:
                     src: "{{ download_url }}"
@@ -95,12 +101,14 @@
                     owner: root
                     group: root
                   register: binary_unarchive
-                # Check mode skips unarchive for tar archives, and for zips without unzip on the host,
-                # so the planned install is reported here instead
+                # Check mode skips unarchive for tar archives, for zips without unzip on the host, and for a folder
+                # that doesn't exist yet, so the planned install is reported here instead
                 - name: Report the install that check mode skipped
                   when: binary_unarchive is skipped
                   ansible.builtin.debug:
-                    msg: "{{ bin_filename }} {{ requested_binary_version }} would be installed ({{ binary_unarchive.msg }})"
+                    msg: >-
+                      {{ bin_filename }} {{ requested_binary_version }} would be installed
+                      ({{ binary_unarchive.msg | default(bin_path ~ ' does not exist yet') }})
                   changed_when: true
               # unarchive needs unzip or tar on the host; a host that has neither but ships 7z (like a NAS appliance)
               # gets the binary extracted with 7z instead. This works for archives holding the binary at their top

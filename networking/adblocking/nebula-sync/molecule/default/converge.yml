@@ -1,0 +1,2 @@
+- name: Undeploy nebula-sync
+  ansible.builtin.import_playbook: ../../undeploy-nebula-sync.yaml

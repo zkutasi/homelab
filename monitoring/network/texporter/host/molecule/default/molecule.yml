@@ -1,0 +1,26 @@
+# A host with an interface and one without: check mode, the configure and deploy, a second run changing nothing, then
+# the configuration and the service with its arguments; the undeploy removing them
+provisioner:
+  # The release from a local stand-in instead of GitHub, as only the distribution's packages are downloaded during a run
+  options:
+    extra-vars: download_url=http://127.0.0.1:8080/texporter.tar.gz
+  inventory:
+    hosts:
+      linux:
+        hosts:
+          ubuntu-24.04:
+            texporter:
+              interface: eth0
+              port: 9919
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - side_effect
+    - destroy

@@ -1,0 +1,4 @@
+- name: Deploy arpwatch
+  ansible.builtin.import_playbook: ../../deploy-arpwatch.yaml
+- name: Configure arpwatch
+  ansible.builtin.import_playbook: ../../configure-arpwatch.yaml

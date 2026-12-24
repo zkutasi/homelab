@@ -1,0 +1,2 @@
+- name: Prepare node-exporter's textfiles folder
+  ansible.builtin.import_playbook: ../../prepare-node-exporter.yaml

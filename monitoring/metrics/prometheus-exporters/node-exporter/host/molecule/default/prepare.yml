@@ -1,0 +1,26 @@
+# A stand-in release of node_exporter, served on the target's localhost in place of GitHub: it reports the pinned
+# version, logs the arguments it runs with and keeps running as the service
+- name: Serve a stand-in node_exporter release
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Build the release archive, with a top folder like the real one
+      ansible.builtin.shell:
+        cmd: |
+          set -e
+          mkdir -p /srv/fixtures /tmp/node-exporter-release/node_exporter-1.10.2.linux-amd64
+          cd /tmp/node-exporter-release/node_exporter-1.10.2.linux-amd64
+          printf '#!/bin/sh\ncase "${1:-}" in\n  --version) echo "node_exporter, version 1.10.2 (branch: HEAD)" ;;\n  *) echo "$*" > /run/node_exporter.args; exec sleep infinity ;;\nesac\n' > node_exporter
+          chmod 0755 node_exporter
+          cd ..
+          tar -czf /srv/fixtures/node_exporter.tar.gz node_exporter-1.10.2.linux-amd64
+        creates: /srv/fixtures/node_exporter.tar.gz
+    - name: Serve it on localhost
+      ansible.builtin.command:
+        cmd: systemd-run --unit fixture-http python3 -m http.server 8080 --bind 127.0.0.1 --directory /srv/fixtures
+        creates: /run/systemd/transient/fixture-http.service
+    - name: Wait for the server
+      ansible.builtin.wait_for:
+        port: 8080
+        host: 127.0.0.1

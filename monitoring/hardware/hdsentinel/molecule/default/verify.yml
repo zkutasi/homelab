@@ -1,0 +1,45 @@
+- name: Verify the binary, the cron job and the share
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the binary
+      ansible.builtin.stat:
+        path: /opt/hdsentinel/HDSentinel
+      register: hdsentinel_binary
+    - name: Check it is installed and runs
+      ansible.builtin.assert:
+        that:
+          - hdsentinel_binary.stat.exists
+          - hdsentinel_binary.stat.executable
+        quiet: true
+    - name: Read the cron job
+      ansible.builtin.slurp:
+        src: /etc/cron.d/hdsentinel
+      register: hdsentinel_cron
+    - name: Check it writes the report into the share's folder
+      ansible.builtin.assert:
+        that: (hdsentinel_cron.content | b64decode | trim) == '0 0 * * * root /opt/hdsentinel/HDSentinel -r /opt/hdsentinel/hdsreport.html -html'
+        quiet: true
+    - name: Read the share as Samba sees it
+      ansible.builtin.command:
+        cmd: testparm -s --section-name hdsentinel
+      register: hdsentinel_share
+      changed_when: false
+    - name: Check it is a read-only guest share of the folder for the subnet only
+      ansible.builtin.assert:
+        that:
+          - "'path = /opt/hdsentinel' in hdsentinel_share.stdout"
+          - "'guest ok = Yes' in hdsentinel_share.stdout"
+          - "'read only' not in hdsentinel_share.stdout or 'read only = Yes' in hdsentinel_share.stdout"
+          - "'hosts allow = 192.0.2.0/24' in hdsentinel_share.stdout"
+          - "'hosts deny = ALL' in hdsentinel_share.stdout"
+        quiet: true
+    - name: Read the services' states
+      ansible.builtin.service_facts:
+    - name: Check Samba runs and starts on boot
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['smbd.service'].state == 'running'
+          - ansible_facts.services['smbd.service'].status == 'enabled'
+        quiet: true

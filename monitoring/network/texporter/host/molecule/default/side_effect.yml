@@ -1,0 +1,23 @@
+- name: Undeploy texporter
+  ansible.builtin.import_playbook: ../../undeploy-texporter.yaml
+- name: Verify nothing is left
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Look for texporter's files
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /usr/local/bin/texporter
+        - /etc/systemd/system/texporter.service
+        - /etc/texporter
+      register: leftovers
+    - name: Check none is left
+      ansible.builtin.assert:
+        that: not item.stat.exists
+        fail_msg: "{{ item.item }} is still there"
+        quiet: true
+      loop: "{{ leftovers.results }}"
+      loop_control:
+        label: "{{ item.item }}"

@@ -1,0 +1,55 @@
+# A stand-in RustDesk package, served on the target's localhost in place of GitHub: its rustdesk reports the pinned
+# version and an ID, and logs the other calls into the user's configuration folder, where the real one keeps its own
+- name: Serve a stand-in RustDesk package
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Build the package
+      ansible.builtin.shell:
+        cmd: |
+          set -e
+          P=/tmp/rustdesk-package
+          mkdir -p /srv/fixtures "${P}/DEBIAN" "${P}/usr/bin"
+          printf 'Package: rustdesk\nVersion: 1.4.6\nArchitecture: amd64\nMaintainer: tests\nDescription: stand-in\n' > "${P}/DEBIAN/control"
+          cat > "${P}/usr/bin/rustdesk" <<'EOF'
+          #!/bin/sh
+          case "${1:-}" in
+            --version) echo "1.4.6" ;;
+            --get-id) echo "123456789" ;;
+            *) mkdir -p "${HOME}/.config/rustdesk"; echo "$*" >> "${HOME}/.config/rustdesk/calls.log" ;;
+          esac
+          EOF
+          sed -i 's/^          //' "${P}/usr/bin/rustdesk"
+          chmod 0755 "${P}/usr/bin/rustdesk"
+          dpkg-deb --root-owner-group --build "${P}" /srv/fixtures/rustdesk-1.4.6-x86_64.deb > /dev/null
+        creates: /srv/fixtures/rustdesk-1.4.6-x86_64.deb
+    - name: Serve it on localhost
+      ansible.builtin.command:
+        cmd: systemd-run --unit fixture-http python3 -m http.server 8080 --bind 127.0.0.1 --directory /srv/fixtures
+        creates: /run/systemd/transient/fixture-http.service
+    - name: Wait for the server
+      ansible.builtin.wait_for:
+        port: 8080
+        host: 127.0.0.1
+# What GDM ships: Wayland on, its switch commented out
+- name: Leave GDM's configuration as installed
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create GDM's folder
+      ansible.builtin.file:
+        path: /etc/gdm3
+        state: directory
+        mode: "0755"
+    - name: Write GDM's configuration
+      ansible.builtin.copy:
+        dest: /etc/gdm3/custom.conf
+        mode: "0644"
+        content: |
+          [daemon]
+          # Uncomment the line below to force the login screen to use Xorg
+          #WaylandEnable=false
+
+          [security]

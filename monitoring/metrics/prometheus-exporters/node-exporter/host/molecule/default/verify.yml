@@ -1,0 +1,29 @@
+- name: Verify the textfiles folder and the service
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the textfiles folder
+      ansible.builtin.stat:
+        path: /var/lib/node-exporter/textfiles
+      register: textfiles_dir
+    - name: Check it exists
+      ansible.builtin.assert:
+        that: textfiles_dir.stat.isdir | default(false)
+        quiet: true
+    - name: Read the arguments the service runs with
+      ansible.builtin.slurp:
+        src: /run/node_exporter.args
+      register: node_exporter_args
+    - name: Check they name the textfiles folder
+      ansible.builtin.assert:
+        that: (node_exporter_args.content | b64decode | trim) == '--collector.textfile.directory=/var/lib/node-exporter/textfiles'
+        quiet: true
+    - name: Read the services' states
+      ansible.builtin.service_facts:
+    - name: Check the service runs and starts on boot
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['node-exporter.service'].state == 'running'
+          - ansible_facts.services['node-exporter.service'].status == 'enabled'
+        quiet: true

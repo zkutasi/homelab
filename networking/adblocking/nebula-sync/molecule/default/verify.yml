@@ -1,0 +1,28 @@
+- name: Verify nothing is left
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Look for the stack's folder and cron jobs
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /home/tester/docker-compose/nebula-sync
+        - /etc/cron.d/nebula-sync
+      register: leftovers
+    - name: Check none is left
+      ansible.builtin.assert:
+        that: not item.stat.exists
+        fail_msg: "{{ item.item }} is still there"
+        quiet: true
+      loop: "{{ leftovers.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+    - name: List the stack's containers
+      ansible.builtin.command:
+        cmd: docker ps --all --quiet --filter label=com.docker.compose.project=nebula-sync
+      register: stack_containers
+      changed_when: false
+    - name: Check no container is left
+      ansible.builtin.assert:
+        that: stack_containers.stdout == ''
+        quiet: true

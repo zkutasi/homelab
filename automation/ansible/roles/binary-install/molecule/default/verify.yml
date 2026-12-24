@@ -10,6 +10,7 @@
       loop:
         - { cmd: /usr/local/bin/fake-tar --version, expected: "fake-tar version v2.0.0" }
         - { cmd: /opt/fake-zip/fake-zip -h, expected: "console 0.20c" }
+        - { cmd: /opt/fake-zip-new/fake-zip -h, expected: "console 0.20c" }
         - { cmd: /usr/local/bin/fake-bare --version, expected: "fake-bare 2.0.0" }
         - { cmd: /usr/local/bin/fake-svc --version, expected: "fake-svc 2.0.0" }
         - { cmd: /opt/fake-pkg/bin/fake-pkgd -V, expected: "agent v2.0.0" }
@@ -32,6 +33,7 @@
       loop:
         - /usr/local/bin/fake-tar
         - /opt/fake-zip/fake-zip
+        - /opt/fake-zip-new/fake-zip
         - /usr/local/bin/fake-bare
         - /usr/local/bin/fake-noversion
         - /usr/local/bin/fake-svc

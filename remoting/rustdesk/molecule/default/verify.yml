@@ -1,0 +1,33 @@
+- name: Verify the client and GDM
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the installed packages
+      ansible.builtin.package_facts:
+    - name: Check the client and its dependencies are installed
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.packages['rustdesk'][0].version == '1.4.6'
+          - "'libxdo3' in ansible_facts.packages"
+          - "'gstreamer1.0-pipewire' in ansible_facts.packages"
+        quiet: true
+    - name: Read the client's calls
+      ansible.builtin.slurp:
+        src: /home/tester/.config/rustdesk/calls.log
+      register: rustdesk_calls
+    - name: Check it got the server, in RustDesk's reversed base64 form, and the password
+      ansible.builtin.assert:
+        that:
+          - calls[0] == '--config ' ~ ('{"host":"rustdesk.home.example.com","relay":"","api":"","key":""}' | b64encode | reverse)
+          - calls[1] == '--password molecule-client-pass'
+        quiet: true
+      vars:
+        calls: "{{ (rustdesk_calls.content | b64decode).splitlines() }}"
+    - name: Read GDM's configuration
+      ansible.builtin.slurp:
+        src: /etc/gdm3/custom.conf
+      register: gdm_config
+    - name: Check Wayland is off, in place of the commented-out switch
+      ansible.builtin.assert:
+        that: (gdm_config.content | b64decode).splitlines()[1:3] == ['# Uncomment the line below to force the login screen to use Xorg', 'WaylandEnable=false']
+        quiet: true

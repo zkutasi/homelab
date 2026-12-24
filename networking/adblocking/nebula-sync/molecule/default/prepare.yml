@@ -1,0 +1,33 @@
+- name: Prepare the Docker host
+  ansible.builtin.import_playbook: ../../../../../_tests/molecule/docker-fixtures.yml
+- name: Leave a stand-in stack and its cron jobs, as the deploy does
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Create the stack's folder
+      ansible.builtin.file:
+        path: /home/tester/docker-compose/nebula-sync/scripts
+        state: directory
+        mode: "0755"
+    - name: Write the stack's compose file
+      ansible.builtin.copy:
+        dest: /home/tester/docker-compose/nebula-sync/docker-compose.yaml
+        mode: "0644"
+        content: |
+          services:
+            nebula-sync:
+              image: homelab-fixture:1
+              command: [/bin/busybox, "true"]
+    - name: Run the stack's container once, as cron does
+      ansible.builtin.command:
+        cmd: docker compose up
+        chdir: /home/tester/docker-compose/nebula-sync
+      changed_when: true
+    - name: Write the cron jobs
+      become: true
+      ansible.builtin.copy:
+        dest: /etc/cron.d/nebula-sync
+        mode: "0644"
+        content: |
+          #Ansible: nebula-sync on change
+          */5 * * * * root DOCKER_CLI=/usr/bin/docker /home/tester/docker-compose/nebula-sync/scripts/sync-on-change.sh

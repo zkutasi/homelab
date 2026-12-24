@@ -1,0 +1,4 @@
+- name: Deploy the NUT server
+  ansible.builtin.import_playbook: ../../deploy-nut-server.yaml
+- name: Configure the NUT server
+  ansible.builtin.import_playbook: ../../configure-nut-server.yaml

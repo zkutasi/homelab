@@ -1,0 +1,33 @@
+- name: Verify the configuration and the service
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the configuration
+      ansible.builtin.slurp:
+        src: /etc/alloy/config.alloy
+      register: alloy_config
+    - name: Check it is the repository's, with the host's ID and the Loki and Prometheus URLs
+      ansible.builtin.assert:
+        that:
+          - "'http://loki.home.example.com/loki/api/v1/push' in config"
+          - "'http://prometheus.home.example.com/api/v1/write' in config"
+          - "'pve-test' in config"
+        quiet: true
+      vars:
+        config: "{{ alloy_config.content | b64decode }}"
+    - name: Read the arguments the service runs with
+      ansible.builtin.slurp:
+        src: /run/alloy.args
+      register: alloy_args
+    - name: Check it listens on all addresses and runs the configuration
+      ansible.builtin.assert:
+        that: (alloy_args.content | b64decode | trim) == 'run --server.http.listen-addr=0.0.0.0:12345 /etc/alloy/config.alloy'
+        quiet: true
+    - name: Read the services' states
+      ansible.builtin.service_facts:
+    - name: Check the service runs and starts on boot
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['alloy.service'].state == 'running'
+          - ansible_facts.services['alloy.service'].status == 'enabled'
+        quiet: true

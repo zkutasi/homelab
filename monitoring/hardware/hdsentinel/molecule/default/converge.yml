@@ -1,0 +1,4 @@
+- name: Deploy HDSentinel
+  ansible.builtin.import_playbook: ../../deploy-hdsentinel.yaml
+- name: Configure HDSentinel
+  ansible.builtin.import_playbook: ../../configure-hdsentinel.yaml

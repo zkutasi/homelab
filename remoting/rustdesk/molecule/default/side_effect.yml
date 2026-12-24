@@ -1,0 +1,20 @@
+- name: Undeploy the RustDesk client
+  ansible.builtin.import_playbook: ../../client/undeploy-rustdesk.yaml
+- name: Verify the client is gone
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the installed packages
+      ansible.builtin.package_facts:
+    - name: Check the client is removed
+      ansible.builtin.assert:
+        that: "'rustdesk' not in ansible_facts.packages"
+        quiet: true
+    - name: Look for the user's configuration
+      ansible.builtin.stat:
+        path: /home/tester/.config/rustdesk
+      register: rustdesk_config
+    - name: Check it is gone
+      ansible.builtin.assert:
+        that: not rustdesk_config.stat.exists
+        quiet: true

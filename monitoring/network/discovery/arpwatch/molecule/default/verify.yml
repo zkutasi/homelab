@@ -1,0 +1,36 @@
+- name: Verify the service and its arguments
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the interface's arguments
+      ansible.builtin.slurp:
+        src: /etc/arpwatch/eth0.iface
+      register: arpwatch_iface
+    - name: Check they skip the ingress IPs and mail as the host
+      ansible.builtin.assert:
+        that: (arpwatch_iface.content | b64decode | trim) == 'IFACE_ARGS="-z 192.0.2.10/255.255.255.255 -z 192.0.2.11/255.255.255.255  -m ubuntu-24.04@mailrise.xyz"'
+        quiet: true
+    # service_facts lists no enabled state for a template's instance
+    - name: Read the interface's service
+      ansible.builtin.systemd_service:
+        name: arpwatch@eth0.service
+      register: arpwatch_service
+    - name: Check it runs and starts on boot
+      ansible.builtin.assert:
+        that:
+          - arpwatch_service.status.ActiveState == 'active'
+          - arpwatch_service.status.UnitFileState == 'enabled'
+        quiet: true
+    - name: Read the running arpwatch's arguments
+      ansible.builtin.command:
+        cmd: pgrep -a arpwatch
+      register: arpwatch_process
+      changed_when: false
+    - name: Check it runs with the configured arguments
+      ansible.builtin.assert:
+        that:
+          # arpwatch shows each address and mask as two arguments
+          - "'-z 192.0.2.10 255.255.255.255 -z 192.0.2.11 255.255.255.255' in arpwatch_process.stdout"
+          - "'-m ubuntu-24.04@mailrise.xyz' in arpwatch_process.stdout"
+        quiet: true

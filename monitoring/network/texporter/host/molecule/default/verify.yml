@@ -1,0 +1,32 @@
+- name: Verify the configuration and the service
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the configuration
+      ansible.builtin.slurp:
+        src: /etc/texporter/config.json
+      register: texporter_config
+    - name: Check it names the host's own address
+      ansible.builtin.assert:
+        that: >-
+          (texporter_config.content | b64decode | from_json) == [{'name': 'local', 'ipv4': [ansible_host ~ '/32']}]
+        quiet: true
+    - name: Read the arguments the service runs with
+      ansible.builtin.slurp:
+        src: /run/texporter.args
+      register: texporter_args
+    - name: Check they name the interface, the configuration and the port
+      ansible.builtin.assert:
+        that: >-
+          (texporter_args.content | b64decode | trim) ==
+          '--interface eth0 --ip-ranges-filename /etc/texporter/config.json --log-level info --port 9919 --skip-dns'
+        quiet: true
+    - name: Read the services' states
+      ansible.builtin.service_facts:
+    - name: Check the service runs and starts on boot
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['texporter.service'].state == 'running'
+          - ansible_facts.services['texporter.service'].status == 'enabled'
+        quiet: true

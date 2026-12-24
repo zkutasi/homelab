@@ -1,0 +1,54 @@
+- name: Verify the configuration and upsd
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the configuration files
+      ansible.builtin.slurp:
+        src: "/etc/nut/{{ item }}"
+      loop: [ups.conf, upsd.conf, upsd.users, upsmon.conf, nut.conf]
+      register: nut_files
+    - name: Check their settings
+      ansible.builtin.assert:
+        that:
+          - "'[testups]' in files['ups.conf']"
+          - "'driver = usbhid-ups' in files['ups.conf']"
+          - "'vendorid = 0764' in files['ups.conf']"
+          - (files['upsd.conf'] | trim) == 'LISTEN 0.0.0.0 3493'
+          - "'[monitor]' in files['upsd.users']"
+          - "'upsmon secondary' in files['upsd.users']"
+          - "'MONITOR testups@localhost 1 monitor molecule-monitor-pass secondary' in files['upsmon.conf'].splitlines()"
+          - "'MODE=netserver' in files['nut.conf'].splitlines()"
+        quiet: true
+      vars:
+        files: "{{ dict(nut_files.results | map(attribute='item') | zip(nut_files.results | map(attribute='content') | map('b64decode'))) }}"
+    - name: Read the users file
+      ansible.builtin.stat:
+        path: /etc/nut/upsd.users
+      register: nut_users
+    - name: Check only root and NUT read its password
+      ansible.builtin.assert:
+        that:
+          - nut_users.stat.pw_name == 'root'
+          - nut_users.stat.gr_name == 'nut'
+          - nut_users.stat.mode == '0640'
+        quiet: true
+    - name: Read the services' states
+      ansible.builtin.service_facts:
+    - name: Check upsd and upsmon run and start on boot
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['nut-server.service'].state == 'running'
+          - ansible_facts.services['nut-server.service'].status == 'enabled'
+          - ansible_facts.services['nut-monitor.service'].state == 'running'
+          - ansible_facts.services['nut-monitor.service'].status == 'enabled'
+        quiet: true
+    - name: List the UPSes upsd serves on its port
+      ansible.builtin.command:
+        cmd: upsc -l 127.0.0.1:3493
+      register: nut_upses
+      changed_when: false
+    - name: Check it serves the configured UPS
+      ansible.builtin.assert:
+        that: nut_upses.stdout_lines == ['testups']
+        quiet: true

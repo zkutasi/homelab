@@ -2,6 +2,11 @@
   hosts: nutserver:&linuxselfmanaged
   become: true
   tasks:
+    # Check mode only simulates the deploy's package install, so there are no NUT files or services yet
+    - name: Look for NUT's configuration
+      ansible.builtin.stat:
+        path: /etc/nut/nut.conf
+      register: nut_conf
     - name: Prepare ups.conf file
       ansible.builtin.template:
         src: config/templates/ups.conf.j2
@@ -28,11 +33,12 @@
         dest: /etc/nut/upsd.users
         owner: root
         group: nut
-        mode: '0644'
+        mode: '0640'
       notify:
         - Restart nut-server
         - Restart nut-monitor
     - name: Edit upsmon.conf file's MONITOR directive
+      when: nut_conf.stat.exists or not ansible_check_mode
       ansible.builtin.lineinfile:
         path: /etc/nut/upsmon.conf
         regexp: '^MONITOR'
@@ -41,6 +47,7 @@
         - Restart nut-server
         - Restart nut-monitor
     - name: Edit nut.conf file's MODE directive
+      when: nut_conf.stat.exists or not ansible_check_mode
       ansible.builtin.lineinfile:
         path: /etc/nut/nut.conf
         regexp: '^MODE'
@@ -50,11 +57,13 @@
         - Restart nut-monitor
   handlers:
     - name: Restart nut-server
+      when: nut_conf.stat.exists or not ansible_check_mode
       ansible.builtin.systemd:
         name: nut-server
         state: restarted
         enabled: true
     - name: Restart nut-monitor
+      when: nut_conf.stat.exists or not ansible_check_mode
       ansible.builtin.systemd:
         name: nut-monitor
         state: restarted

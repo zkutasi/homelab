@@ -8,7 +8,13 @@
       vars:
         packages:
           - samba
+    - name: Check if Samba is installed
+      ansible.builtin.stat:
+        path: /usr/sbin/smbd
+      register: smbd_bin
     - name: Configure Samba
+      # In check mode the package install above is only simulated, so there is no configuration yet
+      when: smbd_bin.stat.exists or not ansible_check_mode
       ansible.builtin.blockinfile:
         path: /etc/samba/smb.conf
         block: |
@@ -23,10 +29,6 @@
               hosts deny = ALL
         validate: testparm -s %s
       notify: Restart Samba
-    - name: Check if Samba is installed
-      ansible.builtin.stat:
-        path: /usr/sbin/smbd
-      register: smbd_bin
     - name: Make sure Samba is enabled and running
       # In check mode the package install above is only simulated, so there is no service yet
       when: smbd_bin.stat.exists or not ansible_check_mode
