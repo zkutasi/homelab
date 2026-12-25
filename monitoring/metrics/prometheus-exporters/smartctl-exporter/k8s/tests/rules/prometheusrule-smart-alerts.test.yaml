@@ -1,0 +1,65 @@
+# An HDD and a SATA SSD running hot for 40 minutes, and a third disk that stops reporting at minute 10 while the
+# exporter stays up
+rule_files:
+  - ../../extra-manifests/prometheusrule-smart-alerts-hdd.yaml
+  - ../../extra-manifests/prometheusrule-smart-alerts-ssd.yaml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'smartctl_device_temperature{device="sda", temperature_type="current", host="nas", instance="10.1.1.7:9633", job="smartctl-exporter"}'
+        values: '65x40'
+      - series: 'smartctl_device_rotation_rate{device="sda", host="nas", instance="10.1.1.7:9633", job="smartctl-exporter"}'
+        values: '7200x40'
+      - series: 'smartctl_device_temperature{device="sdb", temperature_type="current", host="nas", instance="10.1.1.7:9633", job="smartctl-exporter"}'
+        values: '75x40'
+      - series: 'smartctl_device_rotation_rate{device="sdb", host="nas", instance="10.1.1.7:9633", job="smartctl-exporter"}'
+        values: '0x40'
+      - series: 'smartctl_device{device="sdc", model_family="Seagate IronWolf", host="nas", instance="10.1.1.7:9633", job="smartctl-exporter"}'
+        values: '1x10'
+      - series: 'up{host="nas", instance="10.1.1.7:9633", job="smartctl-exporter"}'
+        values: '1x60'
+    alert_rule_test:
+      - eval_time: 29m
+        alertname: SmartHDDTemperatureHigh
+        exp_alerts: []
+      - eval_time: 31m
+        alertname: SmartHDDTemperatureHigh
+        exp_alerts:
+          - exp_labels:
+              device: sda
+              host: nas
+              instance: 10.1.1.7:9633
+              job: smartctl-exporter
+              severity: warning
+              temperature_type: current
+            exp_annotations:
+              summary: HDD running hot
+              description: Host nas HDD sda is at 65 °C, over the 60 °C most HDDs are rated for.
+      - eval_time: 31m
+        alertname: SmartSSDTemperatureHigh
+        exp_alerts:
+          - exp_labels:
+              device: sdb
+              host: nas
+              instance: 10.1.1.7:9633
+              job: smartctl-exporter
+              severity: warning
+              temperature_type: current
+            exp_annotations:
+              summary: SSD running hot
+              description: Host nas SSD sdb is at 75 °C, over the 70 °C most SATA SSDs are rated for.
+      - eval_time: 10m
+        alertname: SmartDeviceMissing
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: SmartDeviceMissing
+        exp_alerts:
+          - exp_labels:
+              device: sdc
+              host: nas
+              instance: 10.1.1.7:9633
+              severity: warning
+            exp_annotations:
+              summary: Disk stopped reporting S.M.A.R.T. data
+              description: Host nas disk sdc reported S.M.A.R.T. data in the last day, but no longer does.

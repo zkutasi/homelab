@@ -1,0 +1,35 @@
+# An endpoint failing its checks, with the labels Gatus's series carry after the scrape: the ServiceMonitor's port
+# name is in endpoint, the checked endpoint's in name
+rule_files:
+  - ../../extra-manifests/prometheusrule.yaml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'gatus_results_endpoint_success{group="media", key="media_jellyfin", name="Jellyfin", container="gatus", endpoint="main", instance="10.42.0.31:8080", job="gatus", namespace="gatus", pod="gatus-6d9f8b7c5-x2x9k", service="gatus", type="HTTP"}'
+        values: '1 0x5'
+      - series: 'gatus_results_endpoint_success{group="media", key="media_plex", name="Plex", container="gatus", endpoint="main", instance="10.42.0.31:8080", job="gatus", namespace="gatus", pod="gatus-6d9f8b7c5-x2x9k", service="gatus", type="HTTP"}'
+        values: '1x5'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: GatusEndpointUnhealthy
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: GatusEndpointUnhealthy
+        exp_alerts:
+          - exp_labels:
+              container: gatus
+              endpoint: main
+              group: media
+              instance: 10.42.0.31:8080
+              job: gatus
+              key: media_jellyfin
+              name: Jellyfin
+              namespace: gatus
+              pod: gatus-6d9f8b7c5-x2x9k
+              service: gatus
+              severity: critical
+              type: HTTP
+            exp_annotations:
+              summary: Endpoint Jellyfin is unhealthy
+              description: Gatus has failed its checks on Jellyfin (group media) for 2 minutes.

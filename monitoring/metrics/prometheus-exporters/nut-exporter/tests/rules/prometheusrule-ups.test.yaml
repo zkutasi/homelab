@@ -1,0 +1,82 @@
+# A power cut at minute 2: the UPS leaves mains (OL) for battery (OB, DISCHRG), its runtime runs out from minute 10,
+# and it sets its low-battery flag (LB) at minute 12
+rule_files:
+  - ../../extra-manifests/prometheusrule-ups.yaml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'network_ups_tools_ups_status{flag="OL", host="htpc", instance="10.1.1.5:9199", job="nut-exporter", ups="eaton"}'
+        values: '1 1 0x20'
+      - series: 'network_ups_tools_ups_status{flag="OB", host="htpc", instance="10.1.1.5:9199", job="nut-exporter", ups="eaton"}'
+        values: '0 0 1x20'
+      - series: 'network_ups_tools_ups_status{flag="DISCHRG", host="htpc", instance="10.1.1.5:9199", job="nut-exporter", ups="eaton"}'
+        values: '0 0 1x20'
+      - series: 'network_ups_tools_ups_status{flag="LB", host="htpc", instance="10.1.1.5:9199", job="nut-exporter", ups="eaton"}'
+        values: '0x11 1x10'
+      - series: 'network_ups_tools_battery_runtime{host="htpc", instance="10.1.1.5:9199", job="nut-exporter", ups="eaton"}'
+        values: '1800 1800 1600-160x7 280 250 220x11'
+      - series: 'network_ups_tools_battery_charge{host="htpc", instance="10.1.1.5:9199", job="nut-exporter", ups="eaton"}'
+        values: '100 100 95-5x19'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: UPSNotOnline
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: UPSNotOnline
+        exp_alerts:
+          - exp_labels:
+              flag: OL
+              host: htpc
+              instance: 10.1.1.5:9199
+              job: nut-exporter
+              severity: warning
+              ups: eaton
+            exp_annotations:
+              summary: UPS eaton is not on mains power
+              # The state lists every flag with a space after it
+              description: "UPS eaton has not been in OL state for more than 1 minute.\nCurrent UPS state: DISCHRG OB \n"
+      - eval_time: 6m
+        alertname: UPSOnBatteryLong
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: UPSOnBatteryLong
+        exp_alerts:
+          - exp_labels:
+              flag: OB
+              host: htpc
+              instance: 10.1.1.5:9199
+              job: nut-exporter
+              severity: critical
+              ups: eaton
+            exp_annotations:
+              summary: UPS eaton has been on battery for 5 minutes
+              description: UPS eaton on htpc has run on battery for more than 5 minutes; prepare for a shutdown.
+      - eval_time: 9m
+        alertname: UPSRuntimeLowOnBattery
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: UPSRuntimeLowOnBattery
+        exp_alerts:
+          - exp_labels:
+              host: htpc
+              instance: 10.1.1.5:9199
+              job: nut-exporter
+              severity: critical
+              ups: eaton
+            exp_annotations:
+              summary: UPS eaton has less than 5 minutes of battery left
+              description: UPS eaton on htpc runs on battery with 4m 40s left.
+      - eval_time: 12m
+        alertname: UPSLowBattery
+        exp_alerts:
+          - exp_labels:
+              flag: LB
+              host: htpc
+              instance: 10.1.1.5:9199
+              job: nut-exporter
+              severity: critical
+              ups: eaton
+            exp_annotations:
+              summary: UPS eaton reports a low battery
+              description: UPS eaton on htpc set its low-battery flag; the shutdown is imminent.

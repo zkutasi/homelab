@@ -16,7 +16,7 @@ spec:
             summary: "UPS {{ $labels.ups }} is not on mains power"
             description: |
               UPS {{ $labels.ups }} has not been in OL state for more than 1 minute.
-              Current UPS state: {{ with printf "network_ups_tools_ups_status{instance=%q, ups=%q} == 1" $labels.instance $labels.ups | query }}{{ range . }}{{ .Labels.flag }} {{ end }}{{ end }}
+              Current UPS state: {{ with printf "network_ups_tools_ups_status{instance=%q, ups=%q} == 1" $labels.instance $labels.ups | query | sortByLabel "flag" }}{{ range . }}{{ .Labels.flag }} {{ end }}{{ end }}
         - alert: UPSOnBatteryLong
           expr: network_ups_tools_ups_status{flag="OB"} == 1
           for: 5m

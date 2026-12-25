@@ -397,20 +397,21 @@ How this repository is organised and the conventions every App follows. Follow t
 
 #### Tests
 
-- Each kind of code is tested with its own language's native framework: Bash scripts with bats, Python scripts with pytest, Ansible roles and plugins with Molecule; templates and the playbooks writing them with the render tests. The harness lives in `_tests/`: `run.sh`, `bats/`, `pytest/` (the pytest tests and their image), `render/`, `renovate/`, `schema/` and `molecule/` (the Molecule base config, target image and fixtures); a role's Molecule scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`, those of plugins outside a role next to their plugin folder (see Molecule below).
+- Each kind of code is tested with its own language's native framework: Bash scripts with bats, Python scripts with pytest, Ansible roles and plugins with Molecule; templates and the playbooks writing them with the render tests. The harness lives in `_tests/`: `run.sh`, `bats/`, `pytest/` (the pytest tests and their image), `render/`, `renovate/`, `schema/` and `molecule/` (the Molecule base config, target image and fixtures); a role's Molecule scenarios live in `automation/ansible/roles/<role>/molecule/<scenario>/`, those of plugins outside a role next to their plugin folder (see Molecule below); the unit tests of an App's PrometheusRules in `<App>/tests/rules/` (see PrometheusRule tests below).
 - `_tests/run.sh` runs the test suites in containers. There is no default: every run names its suites, or `--all` for every one of them:
   - `--bats` for the bats tests in `_tests/bats`;
   - `--pytest` for the pytest tests in `_tests/pytest`;
   - `--renovate` for the Renovate extraction check;
+  - `--rules` for promtool's checks of the PrometheusRules and their unit tests;
   - `--lint` for ansible-lint in the execution environment and the check that no task passes a secret to a module without `no_log`;
   - `--render` and `--render-k8s` for the render tests below;
   - `--molecule` for the role and plugin scenarios.
-- Several suites run in the order given, each of them even when an earlier one failed, and the run fails if any did. `--changed <files>` applies to all of them: each suite selects what the changed files affect (ansible-lint the changed YAML files, and for a changed role file the role and the playbooks that use it), and the Renovate check runs only when `renovate.json` or `_tests/renovate/` changed. Test files or role names without `--changed` need a single suite.
-- Only Docker and the host's own static tools are needed: sops, age, yq and kustomize, plus helm, kubectl and kubeconform for `--render-k8s`, which also needs the network.
+- Several suites run in the order given, each of them even when an earlier one failed, and the run fails if any did. `--changed <files>` applies to all of them: each suite selects what the changed files affect (ansible-lint the changed YAML files, and for a changed role file the role and the playbooks that use it), the Renovate check runs only when `renovate.json` or `_tests/renovate/` changed, and the rule checks only when a PrometheusRule or a rule test did. Test files or role names without `--changed` need a single suite.
+- Only Docker and the host's own static tools are needed: sops, age, yq and kustomize, plus helm for `--renovate` and `--rules`, which read their image from a chart, and helm, kubectl and kubeconform for `--render-k8s`; these three also need the network.
 - The pytest image runs the Python and the modules (`_tests/pytest/requirements.txt`) of the hosts that run the Python scripts, synology216's DSM. Renovate leaves `_tests/pytest/` alone: its versions change by hand, with the host's.
 - Pytest tests import the script and replace what it reaches outside itself with fakes (`monkeypatch`): the qBittorrent session, Discogs and the answers to its prompts. No test reaches the network.
 - Bats tests never touch hosts, the cluster or the real files: each test works in a throwaway copy of the scripts it needs (a temporary folder with an empty `.git` marker), with stub commands on `PATH` that record their calls. The `git` stub only answers `rev-parse --show-toplevel`.
-- Every change that adds or changes code comes with tests for that code, where the kinds of test the repository has can cover it: new test cases in the existing suites (a bats test, a test inventory, a Molecule scenario or case, a render or schema fixture). A fix comes with a test that fails without it. A known bug can wait as a skipped test that names the reason.
+- Every change that adds or changes code comes with tests for that code, where the kinds of test the repository has can cover it: new test cases in the existing suites (a bats test, a test inventory, a Molecule scenario or case, a render or schema fixture, a rule test). A fix comes with a test that fails without it. A known bug can wait as a skipped test that names the reason.
 - A new kind of test (a new suite or harness, or a test type the repository doesn't have yet) is a backlog item of its own, not part of the change that needs it.
 - The Grafana dashboards (`grafana-dashboards/*.json`) get no tests, bats or other: they are built and checked in Grafana's UI, and saved into the repository from there.
 - The test tooling itself (everything in `_tests/`: the harness, the render and convention checks, the stubs) gets no tests: it is checked by hand when it changes, by comparing its results before and after. It is small and changes rarely, and tests of the tests would double the work of every harness change.
@@ -422,13 +423,14 @@ How this repository is organised and the conventions every App follows. Follow t
   - a change to the harness itself runs all of them;
   - `wrappers.bats` checks only the changed wrappers.
 - `_tests/run.sh --bats` alone still runs every test file.
-- Every script outside `_tests/` (a `*.sh` or `*.sh.j2` file, or any other file whose first line is a shebang) has a test file that covers it. Until it has one, `_tests/bats/no-tests.tsv` lists it with the reason. Every `--bats` run fails on a script that is neither, and on an entry that has a test now or isn't a script any more, so the list only shrinks.
+- Every script outside the test code, `_tests/` and the Molecule scenarios (`molecule/`, such as their stand-ins), (a `*.sh` or `*.sh.j2` file, or any other file whose first line is a shebang) has a test file that covers it. Until it has one, `_tests/bats/no-tests.tsv` lists it with the reason. Every `--bats` run fails on a script that is neither, and on an entry that has a test now or isn't a script any more, so the list only shrinks.
 - The test suites don't run on commit, to keep commits fast; every change has to pass the suites it affects before it is done.
 - They are pre-commit hooks in the manual stage:
   - the covering bats tests when shell files change;
   - the render tests for the Docker Apps and for the Kubernetes Apps whose files changed;
   - the Molecule scenarios of the changed roles, plugins and playbooks, and of the projects whose scenarios, or the playbooks they import, use a changed role;
   - the Renovate check when `renovate.json` or its fixtures change;
+  - promtool's rule checks and unit tests when a PrometheusRule or a rule test changes;
   - ansible-lint and the `no_log` check of the changed Ansible files, and of the roles and playbooks they affect.
 - To run them:
   - `pre-commit run --hook-stage manual` for the staged files;
@@ -448,7 +450,8 @@ How this repository is organised and the conventions every App follows. Follow t
 - Each kind of code has its level:
   - shell scripts, the host scripts under `files/` and `*.sh.j2` templates: bats, rendering a template first;
   - templates, compose files, Helm values, Kustomize Apps and generate playbooks: the render tests;
-  - roles and Ansible plugins, in a role or not: Molecule.
+  - roles and Ansible plugins, in a role or not: Molecule;
+  - PrometheusRules: promtool's checks and unit tests.
 
 ##### Docker render tests
 
@@ -495,6 +498,14 @@ How this repository is organised and the conventions every App follows. Follow t
 - Accepted deviations go into `_tests/render/allowlist-k8s.tsv` with their reason, Apps the harness can't render into `_tests/render/skip-k8s.tsv`; the allowlist names Apps, so it covers an App's test inventories too.
 - Symlinks to the internal CA become dummy files in the copy, so the real CA key is never read.
 - Charts, the local charts' dependencies and the schemas are cached in `~/.cache/homelab-tests`.
+
+##### PrometheusRule tests
+
+- `_tests/run.sh --rules` runs promtool from the Prometheus image the cluster runs, read from the kube-prometheus-stack chart pinned in `monitoring/metrics/prometheus-grafana/deploy-k8s.sh`, so it follows the chart's upgrades.
+- Every PrometheusRule (`extra-manifests/prometheusrule*.yaml`) becomes a plain rule file, its `spec`, and passes `promtool check rules` with all of its lint checks.
+- The rules worth proving get unit tests in their App's `tests/rules/<name>.test.yaml`, in promtool's own format (`promtool test rules`): fake series over time, then the alerts expected at given times, or none.
+- A test names its rule files by their path from the test file (`../../extra-manifests/<rule>.yaml`), as the suite keeps the tree's layout.
+- The fake series carry the label names the real series have after the scrape, read live, and each expected alert lists its full labels and annotations, so an annotation that reads the wrong label fails the test.
 
 ##### Molecule
 

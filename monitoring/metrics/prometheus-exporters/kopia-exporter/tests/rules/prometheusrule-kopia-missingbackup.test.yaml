@@ -1,0 +1,25 @@
+# Two hosts over four days: one backed up every hour, one only at the start
+rule_files:
+  - ../../extra-manifests/prometheusrule-kopia-missingbackup.yaml
+evaluation_interval: 1h
+tests:
+  - interval: 1h
+    input_series:
+      - series: 'kopia_go_exporter_backup_end_time{exported_host="laptop", host="control", instance="10.1.1.2:9101", job="kopia-exporter", path="/sources", retention="latest-10", user="tester"}'
+        values: '0x96'
+      - series: 'kopia_go_exporter_backup_end_time{exported_host="server", host="control", instance="10.1.1.2:9101", job="kopia-exporter", path="/sources", retention="latest-10", user="tester"}'
+        values: '0+3600x96'
+    alert_rule_test:
+      - eval_time: 2d
+        alertname: KopiaMissingBackup
+        exp_alerts: []
+      - eval_time: 4d
+        alertname: KopiaMissingBackup
+        exp_alerts:
+          - exp_labels:
+              exported_host: laptop
+              severity: warning
+            exp_annotations:
+              summary: Kopia missing backup.
+              description: |
+                Kopia has not created a backup of laptop in the last 96 hours.

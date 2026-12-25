@@ -59,6 +59,13 @@ repos:
         pass_filenames: false
         files: ^(renovate\.json|_tests/renovate/)
         stages: [manual]
+      - id: rules
+        name: Check the PrometheusRules and run their unit tests when one of them changed
+        entry: _tests/run.sh --rules --changed
+        language: script
+        require_serial: true
+        files: (/extra-manifests/prometheusrule[^/]*\.yaml|/tests/rules/[^/]+\.yaml)$
+        stages: [manual]
       - id: ansible-lint
         name: Run ansible-lint in the execution environment
         entry: _tests/run.sh --lint --changed

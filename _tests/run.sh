@@ -10,7 +10,7 @@ function usage() {
     echo "default: name the suites. Every suite runs even when an earlier one failed; the run fails if any of them did."
     echo ""
     echo "Suites:"
-    echo "  --all         All of the suites below: bats, pytest, renovate, render, render-k8s, molecule, lint"
+    echo "  --all         All of the suites below: bats, pytest, renovate, rules, render, render-k8s, molecule, lint"
     echo "  --bats        The bats tests of the given files or folders, or of all of _tests/bats; with --changed, only the"
     echo "                test files that cover the changed files (see the '# covers:' headers), all of them for a harness change"
     echo "  --lint        ansible-lint on the whole repository, inside the execution environment, the check that tasks"
@@ -26,6 +26,9 @@ function usage() {
     echo "                (_tests/render/render-k8s.sh); with --changed, only the Apps the changed files belong to"
     echo "  --renovate    Renovate's extract-only dry run on the fixtures, compared with _tests/renovate/expected.tsv; with"
     echo "                --changed, only when renovate.json or _tests/renovate/ changed"
+    echo "  --rules       promtool's checks of the PrometheusRules (extra-manifests/prometheusrule*.yaml) and their unit"
+    echo "                tests (<App>/tests/rules/*.test.yaml), with the cluster's Prometheus; with --changed, only when a"
+    echo "                rule or a rule test changed"
     echo ""
     echo "Options:"
     echo "  --changed     The arguments are changed files, relative to the repository root, as the commit hooks pass them,"
@@ -38,7 +41,7 @@ function usage() {
     echo "Test files or roles without --changed need a single suite, as they mean different things per suite."
 }
 
-ALL_SUITES=(bats pytest renovate render render-k8s molecule lint)
+ALL_SUITES=(bats pytest renovate rules render render-k8s molecule lint)
 SUITES=()
 CHANGED=0
 KEEP=0
@@ -53,7 +56,7 @@ while [ $# -ge 1 ]; do
     --all)
       SUITES+=("${ALL_SUITES[@]}")
       ;;
-    --bats|--lint|--molecule|--pytest|--render|--render-k8s|--renovate)
+    --bats|--lint|--molecule|--pytest|--render|--render-k8s|--renovate|--rules)
       SUITES+=("${1#--}")
       ;;
     --changed)
@@ -84,7 +87,8 @@ TTY=()
 [ -t 1 ] && TTY=(-t)
 
 if [ "${#SUITES[@]}" -eq 0 ]; then
-  echo "ERROR: name the suites to run: --bats, --lint, --molecule, --pytest, --render, --render-k8s, --renovate, or --all"
+  echo "ERROR: name the suites to run: --bats, --lint, --molecule, --pytest, --render, --render-k8s, --renovate, --rules,"
+  echo "       or --all"
   usage
   exit 1
 fi
@@ -94,7 +98,7 @@ if [ "${CHANGED}" -eq 0 ] && [ "${#TARGETS[@]}" -gt 0 ]; then
     usage
     exit 1
   fi
-  if [[ " lint renovate render render-k8s " == *" ${SUITES[0]} "* ]]; then
+  if [[ " lint renovate rules render render-k8s " == *" ${SUITES[0]} "* ]]; then
     echo "ERROR: --${SUITES[0]} takes no arguments without --changed"
     usage
     exit 1
@@ -212,6 +216,57 @@ function suite_renovate() (
   exit 1
 )
 
+function suite_rules() (
+  if [ "${CHANGED}" -eq 1 ] && ! printf '%s\n' "${TARGETS[@]}" | grep -q -E '(/extra-manifests/prometheusrule[^/]*\.yaml|/tests/rules/[^/]+\.yaml)$'; then
+    echo "INFO: No PrometheusRule and no rule test changed, nothing to check"
+    exit 0
+  fi
+  # The Prometheus image the cluster runs: the kube-prometheus-stack chart's, unless its values set another
+  PROMETHEUS_DIR="${REPO_ROOT}/monitoring/metrics/prometheus-grafana"
+  CHART_NAME=$(sed -n 's/^CHART_NAME=//p' "${PROMETHEUS_DIR}/deploy-k8s.sh")
+  CHART_VERSION=$(sed -n 's/^VERSION=//p' "${PROMETHEUS_DIR}/deploy-k8s.sh")
+  IMAGE_QUERY='.prometheus.prometheusSpec.image | .registry + "/" + .repository + ":" + .tag'
+  PROMETHEUS_IMAGE=$(yq "${IMAGE_QUERY}" "${PROMETHEUS_DIR}/app-values.yaml")
+  if [[ "${PROMETHEUS_IMAGE}" == *null* ]] || [ "${PROMETHEUS_IMAGE}" = "/:" ]; then
+    PROMETHEUS_IMAGE=$(helm show values "${CHART_NAME}" --version "${CHART_VERSION}" 2>/dev/null | yq "${IMAGE_QUERY}")
+  fi
+  if [[ ! "${PROMETHEUS_IMAGE}" =~ ^[^/]+/[^:]+:[^/:]+$ ]] || [[ "${PROMETHEUS_IMAGE}" == *null* ]]; then
+    echo "ERROR: Could not read the Prometheus image from chart ${CHART_NAME} ${CHART_VERSION}"
+    exit 1
+  fi
+  # promtool reads plain rule files: each PrometheusRule becomes its spec, at its own path in a copy of the tests,
+  # so that the tests name the manifests by their paths
+  WORK_DIR=$(mktemp -d)
+  trap 'rm -rf "${WORK_DIR}"' EXIT
+  mapfile -t RULE_FILES < <(cd "${REPO_ROOT}" && git ls-files --cached --others --exclude-standard \
+      | grep -E '/extra-manifests/prometheusrule[^/]*\.yaml$')
+  mapfile -t TEST_FILES < <(cd "${REPO_ROOT}" && git ls-files --cached --others --exclude-standard \
+      | grep -E '/tests/rules/[^/]+\.test\.yaml$')
+  for FILE in "${RULE_FILES[@]}"; do
+    mkdir -p "${WORK_DIR}/$(dirname "${FILE}")"
+    if ! yq -e '.spec.groups' "${REPO_ROOT}/${FILE}" > /dev/null 2>&1; then
+      echo "ERROR: ${FILE} has no spec.groups"
+      exit 1
+    fi
+    yq '.spec' "${REPO_ROOT}/${FILE}" > "${WORK_DIR}/${FILE}"
+  done
+  for FILE in "${TEST_FILES[@]}"; do
+    mkdir -p "${WORK_DIR}/$(dirname "${FILE}")"
+    cp "${REPO_ROOT}/${FILE}" "${WORK_DIR}/${FILE}"
+  done
+  PROMTOOL=(docker run --rm --user "$(id -u):$(id -g)" -v "${WORK_DIR}:/rules:ro" -w /rules --entrypoint promtool
+      "${PROMETHEUS_IMAGE}")
+  # Only the findings and failures are shown, not a line per file and test
+  FAILED=0
+  echo "INFO: Checking ${#RULE_FILES[@]} rule files with ${PROMETHEUS_IMAGE}..."
+  "${PROMTOOL[@]}" check rules --lint=all --lint-fatal "${RULE_FILES[@]}" > "${WORK_DIR}/check.log" 2>&1 || FAILED=1
+  grep -v -E '^(Checking |  SUCCESS: |$)' "${WORK_DIR}/check.log"
+  echo "INFO: Running ${#TEST_FILES[@]} rule test files..."
+  "${PROMTOOL[@]}" test rules "${TEST_FILES[@]}" > "${WORK_DIR}/test.log" 2>&1 || FAILED=1
+  grep -v -E '^(Unit Testing: |  SUCCESS$|$)' "${WORK_DIR}/test.log"
+  exit "${FAILED}"
+)
+
 function suite_lint() (
   PATHS=()
   # With changed files: a changed YAML file is linted itself, a changed role file its role and every playbook that
@@ -278,9 +333,10 @@ function suite_bats() (
     done
   done
 
-  # Every script outside the harness (a *.sh or *.sh.j2 file, or any other file whose first line is a shebang) needs a
-  # test file that covers it, or an entry in _tests/bats/no-tests.tsv saying why it has none yet. An entry that has a
-  # test now, or isn't a script any more, fails too, so the list only shrinks.
+  # Every script outside the test code (the harness, and the Molecule scenarios' stand-ins) (a *.sh or *.sh.j2 file,
+  # or any other file whose first line is a shebang) needs a test file that covers it, or an entry in
+  # _tests/bats/no-tests.tsv saying why it has none yet. An entry that has a test now, or isn't a script any more,
+  # fails too, so the list only shrinks.
   ALL_PATTERNS=()
   for TEST_FILE in "${!COVERS[@]}"; do
     read -r -a PATTERNS <<< "${COVERS[${TEST_FILE}]}"
@@ -316,7 +372,7 @@ function suite_bats() (
       printf '%s\n' "${FILES[@]}" | grep -E '\.(sh|sh\.j2)$'
       printf "${REPO_ROOT}/%s\0" "${FILES[@]}" \
         | xargs -0 awk -v root="${REPO_ROOT}/" 'FNR == 1 { if (/^#!/) print substr(FILENAME, length(root) + 1); nextfile }'
-    } | grep -v '^_tests/' | sort -u)
+    } | grep -v -E '^_tests/|/molecule/' | sort -u)
   for SCRIPT in "${!NO_TESTS[@]}"; do
     echo "ERROR: _tests/bats/no-tests.tsv lists ${SCRIPT}, which isn't a script of the repository"
     COVERAGE_FAILED=1
