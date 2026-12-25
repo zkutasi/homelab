@@ -2,6 +2,10 @@
   ansible.builtin.import_playbook: ../../../../_tests/molecule/docker-fixtures.yml
 - name: Leave the Kopia stacks, as the deploy does
   hosts: all
+  vars:
+    # The image the deploy pins, so that Renovate's bumps reach the test too
+    kopia_image: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../deploy-kopia.yaml') | from_yaml
+      | map(attribute='vars.requested_image_version.kopia', default='') | select | first }}"
   tasks:
     - name: Create the stack's folders
       ansible.builtin.file:
@@ -23,7 +27,7 @@
         content: |
           services:
             kopia:
-              image: kopia/kopia:0.22.3
+              image: "{{ kopia_image }}"
               command:
                 - server
                 - start

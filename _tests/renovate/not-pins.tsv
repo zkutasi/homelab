@@ -1,0 +1,4 @@
+# Lines that look like version pins but that Renovate is not meant to extract (tab-separated): path, value, reason.
+# _tests/renovate/check-coverage.sh fails on any other pin-like line Renovate doesn't extract, and on an entry that
+# no longer matches a line.
+security/openvas/central/deploy-openvas.yaml	(no tag)	Greenbone's feed images are unpinned on purpose (README, Notable comments)

@@ -347,6 +347,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - A git commit is pinned the same way, with the branch it follows in the comment: `# renovate: datasource=git-refs depName=<repository URL> currentValue=<branch>` above a `VAR=<full commit hash>` line in shell scripts, or above a `<name>_commit: <full commit hash>` variable in a `deploy*.yaml` playbook.
 - apt and pipx packages are the exception: they're installed unpinned and get their routine maintenance outside of Renovate, through the hosts' own package management with the maintenance playbooks (`maintenance/update-packages.yaml` and `maintenance/update-pipx-packages.yaml`).
 - Test images are the exception too: they build `FROM` a plain tag and are tagged `:testing`, so they only change with their Dockerfile.
+- A test that runs an App's image reads it from the App's deploy playbook (its `requested_image_version`) instead of pinning it a second time, so Renovate's bumps reach the test too.
 - Only direct dependencies are pinned. What they pull in themselves (Python packages below an execution environment's pins, a chart's subcharts, an image's packages) is resolved at build or install time and may move between builds; such a transitive dependency only gets a pin of its own once it breaks something, with the reason next to it.
 - Renovate rules are generic (tag shape, datasource, file type), never specific to one App or image.
 - Version bumps are left to Renovate.
@@ -401,12 +402,12 @@ How this repository is organised and the conventions every App follows. Follow t
 - `_tests/run.sh` runs the test suites in containers. There is no default: every run names its suites, or `--all` for every one of them:
   - `--bats` for the bats tests in `_tests/bats`;
   - `--pytest` for the pytest tests in `_tests/pytest`;
-  - `--renovate` for the Renovate extraction check;
+  - `--renovate` for the Renovate extraction checks;
   - `--rules` for promtool's checks of the PrometheusRules and their unit tests;
   - `--lint` for ansible-lint in the execution environment and the check that no task passes a secret to a module without `no_log`;
   - `--render` and `--render-k8s` for the render tests below;
   - `--molecule` for the role and plugin scenarios.
-- Several suites run in the order given, each of them even when an earlier one failed, and the run fails if any did. `--changed <files>` applies to all of them: each suite selects what the changed files affect (ansible-lint the changed YAML files, and for a changed role file the role and the playbooks that use it), the Renovate check runs only when `renovate.json` or `_tests/renovate/` changed, and the rule checks only when a PrometheusRule or a rule test did. Test files or role names without `--changed` need a single suite.
+- Several suites run in the order given, each of them even when an earlier one failed, and the run fails if any did. `--changed <files>` applies to all of them: each suite selects what the changed files affect (ansible-lint the changed YAML files, and for a changed role file the role and the playbooks that use it), the Renovate fixture check runs only when `renovate.json` or `_tests/renovate/` changed, its repository check when a file that can hold a pin did, and the rule checks only when a PrometheusRule or a rule test did. Test files or role names without `--changed` need a single suite.
 - Only Docker and the host's own static tools are needed: sops, age, yq and kustomize, plus helm for `--renovate` and `--rules`, which read their image from a chart, and helm, kubectl and kubeconform for `--render-k8s`; these three also need the network.
 - The pytest image runs the Python and the modules (`_tests/pytest/requirements.txt`) of the hosts that run the Python scripts, synology216's DSM. Renovate leaves `_tests/pytest/` alone: its versions change by hand, with the host's.
 - Pytest tests import the script and replace what it reaches outside itself with fakes (`monkeypatch`): the qBittorrent session, Discogs and the answers to its prompts. No test reaches the network.
@@ -417,6 +418,11 @@ How this repository is organised and the conventions every App follows. Follow t
 - The test tooling itself (everything in `_tests/`: the harness, the render and convention checks, the stubs) gets no tests: it is checked by hand when it changes, by comparing its results before and after. It is small and changes rarely, and tests of the tests would double the work of every harness change.
 - Tests never read a README: no test takes what to check or what to accept from README text or tables. A test may enforce a convention written here, but the rule lives in the test code, accepted exceptions go into an allowlist file with their reason, and per-App data a test needs lives in a data file of its own. Where documentation and test data have to agree, the documentation is generated from the data.
 - A new or changed Renovate rule gets a fixture under `_tests/renovate/fixtures`, and `_tests/renovate/expected.tsv` lists exactly what Renovate must extract from them.
+- The fixtures only prove the rules work. `--renovate` also runs Renovate's extraction on the repository itself, and fails on any line that looks like a version pin that Renovate doesn't extract from its file (`_tests/renovate/check-coverage.sh`). The pin-like lines are found by rule, not listed, so version bumps change nothing there:
+  - image references with a tag or digest, and `requested_image_version` and `requested_binary_repo_version` values;
+  - `VERSION=` in `deploy-k8s.sh`, the line under a `# renovate:` annotation, the local charts' `appVersion`;
+  - pre-commit `rev:` lines and `?ref=` of remote Kustomize bases.
+- The images the tests and the execution environment build locally (`homelab-*`, `ansible-execution-environment`) and placeholders aren't pins. Lines that look like pins but aren't meant to be bumped are listed in `_tests/renovate/not-pins.tsv` with the reason; an entry that no longer matches a line fails the check.
 - A new or changed rule of `_templates/variables.schema.yaml` gets a fixture in `_tests/schema/`: a copy of `valid.yaml` that breaks only that rule, named `invalid-<rule>.yaml`. A commit hook, run when the schema or its fixtures change, fails when the schema rejects `valid.yaml` or accepts an invalid one.
 - Every test file names what it tests in `# covers:` header lines: paths or patterns from the repository root, where `*` also matches `/`. Keep them honest, as `_tests/run.sh --bats --changed <files>` (and its manual pre-commit hook) picks the tests by them:
   - it runs only the test files that cover the changed files;
@@ -429,7 +435,7 @@ How this repository is organised and the conventions every App follows. Follow t
   - the covering bats tests when shell files change;
   - the render tests for the Docker Apps and for the Kubernetes Apps whose files changed;
   - the Molecule scenarios of the changed roles, plugins and playbooks, and of the projects whose scenarios, or the playbooks they import, use a changed role;
-  - the Renovate check when `renovate.json` or its fixtures change;
+  - the Renovate checks when `renovate.json` or its fixtures change, and the repository check when a file that can hold a pin does;
   - promtool's rule checks and unit tests when a PrometheusRule or a rule test changes;
   - ansible-lint and the `no_log` check of the changed Ansible files, and of the roles and playbooks they affect.
 - To run them:

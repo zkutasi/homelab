@@ -24,6 +24,10 @@
         shell: /bin/bash
 - name: Leave the client's key and stack, as the deploys do
   hosts: all
+  vars:
+    # The image the deploy pins, so that Renovate's bumps reach the test too
+    borgmatic_image: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../deploy-borgmatic.yaml') | from_yaml
+      | map(attribute='vars.requested_image_version.borgmatic', default='') | select | first }}"
   tasks:
     - name: Create the client's SSH folder
       ansible.builtin.file:
@@ -63,7 +67,7 @@
         content: |
           services:
             borgmatic:
-              image: ghcr.io/borgmatic-collective/borgmatic:2.1.2
+              image: "{{ borgmatic_image }}"
               environment:
                 - BACKUP_CRON=false
               volumes:

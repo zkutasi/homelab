@@ -53,11 +53,11 @@ repos:
         files: (^(automation/ansible/roles/|automation/ansible/ansible-execution-environment/|_tests/molecule/|ansible\.cfg$)|/(molecule|[a-z]+_plugins)/)
         stages: [manual]
       - id: renovate-extract
-        name: Check that Renovate still extracts the fixtures
-        entry: _tests/run.sh --renovate
+        name: Check that Renovate still extracts the fixtures, and every pin of the repository
+        entry: _tests/run.sh --renovate --changed
         language: script
-        pass_filenames: false
-        files: ^(renovate\.json|_tests/renovate/)
+        require_serial: true
+        files: (^renovate\.json|^_tests/renovate/|\.(ya?ml|j2|sh)$)
         stages: [manual]
       - id: rules
         name: Check the PrometheusRules and run their unit tests when one of them changed

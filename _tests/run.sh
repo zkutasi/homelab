@@ -24,8 +24,10 @@ function usage() {
     echo "                with --changed, only the Apps the changed files belong to"
     echo "  --render-k8s  Generate, render and validate the Kubernetes Apps against their test inventories"
     echo "                (_tests/render/render-k8s.sh); with --changed, only the Apps the changed files belong to"
-    echo "  --renovate    Renovate's extract-only dry run on the fixtures, compared with _tests/renovate/expected.tsv; with"
-    echo "                --changed, only when renovate.json or _tests/renovate/ changed"
+    echo "  --renovate    Renovate's extract-only dry run on the fixtures, compared with _tests/renovate/expected.tsv, and"
+    echo "                on the repository, where every line that looks like a version pin must be extracted"
+    echo "                (_tests/renovate/check-coverage.sh); with --changed, the fixtures only when renovate.json or"
+    echo "                _tests/renovate/ changed, the repository when a file that can hold a pin did"
     echo "  --rules       promtool's checks of the PrometheusRules (extra-manifests/prometheusrule*.yaml) and their unit"
     echo "                tests (<App>/tests/rules/*.test.yaml), with the cluster's Prometheus; with --changed, only when a"
     echo "                rule or a rule test changed"
@@ -177,9 +179,16 @@ function suite_pytest() (
 )
 
 function suite_renovate() (
-  # With changed files, the check only concerns the rules and their fixtures, like its commit hook
-  if [ "${CHANGED}" -eq 1 ] && ! printf '%s\n' "${TARGETS[@]}" | grep -q -E '^(renovate\.json|_tests/renovate/)'; then
-    echo "INFO: Neither renovate.json nor _tests/renovate/ changed, nothing to check"
+  # With changed files: the fixtures when the rules or their fixtures changed, like its commit hook, and the repository
+  # when a file that can hold a pin did
+  FIXTURES=1
+  COVERAGE=1
+  if [ "${CHANGED}" -eq 1 ]; then
+    printf '%s\n' "${TARGETS[@]}" | grep -q -E '^(renovate\.json|_tests/renovate/)' || FIXTURES=0
+    printf '%s\n' "${TARGETS[@]}" | grep -q -E '(^renovate\.json|^_tests/renovate/|\.(ya?ml|j2|sh)$)' || COVERAGE=0
+  fi
+  if [ "${FIXTURES}" -eq 0 ] && [ "${COVERAGE}" -eq 0 ]; then
+    echo "INFO: Neither renovate.json, _tests/renovate/ nor a file that can hold a pin changed, nothing to check"
     exit 0
   fi
   # The same image the deployed Renovate chart runs, like automation/gitops/renovate/dry-run.sh
@@ -192,28 +201,54 @@ function suite_renovate() (
     echo "ERROR: Could not read the Renovate image from chart ${CHART_NAME} ${CHART_VERSION}"
     exit 1
   fi
-  # The fixtures become a throwaway git repository with the real renovate.json
   WORK_DIR=$(mktemp -d)
   trap 'rm -rf "${WORK_DIR}"' EXIT
-  cp -r "${REPO_ROOT}/_tests/renovate/fixtures/." "${WORK_DIR}/"
-  cp "${REPO_ROOT}/renovate.json" "${WORK_DIR}/"
-  echo "INFO: Extracting the fixtures' dependencies with ${RENOVATE_IMAGE}..."
-  if ! docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e LOG_LEVEL=warn \
-      -v "${WORK_DIR}:/repo" -w /repo --entrypoint sh "${RENOVATE_IMAGE}" -c \
-      'git init -q && git add -A && git -c user.name=test -c user.email=test@localhost commit -qm fixtures \
-       && renovate --platform=local --dry-run=extract --report-type=file --report-path=/repo/report.json'; then
-    echo "ERROR: Renovate failed"
-    exit 1
+  # Renovate reads a throwaway git repository of the given folder, and writes its report there. Errors only: its
+  # warnings are about lookups an extraction doesn't make (a GitHub token), and what it fails to read fails the checks
+  function extract() {
+    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e LOG_LEVEL=error \
+        -v "$1:/repo" -w /repo --entrypoint sh "${RENOVATE_IMAGE}" -c \
+        'git init -q && git add -A && git -c user.name=test -c user.email=test@localhost commit -qm test \
+         && renovate --platform=local --dry-run=extract --report-type=file --report-path=/repo/report.json'
+  }
+  FAILED=0
+  if [ "${FIXTURES}" -eq 1 ]; then
+    # The fixtures, with the real renovate.json
+    mkdir "${WORK_DIR}/fixtures"
+    cp -r "${REPO_ROOT}/_tests/renovate/fixtures/." "${WORK_DIR}/fixtures/"
+    cp "${REPO_ROOT}/renovate.json" "${WORK_DIR}/fixtures/"
+    echo "INFO: Extracting the fixtures' dependencies with ${RENOVATE_IMAGE}..."
+    if ! extract "${WORK_DIR}/fixtures"; then
+      echo "ERROR: Renovate failed on the fixtures"
+      FAILED=1
+    else
+      jq -r '.repositories.local.packageFiles | to_entries[] | .key as $m | .value[] | .packageFile as $f | .deps[]
+          | [$m, $f, .depName, (.currentValue // "-"), (.datasource // "-"), (if .currentDigest then "digest" else "-" end)]
+          | @tsv' "${WORK_DIR}/fixtures/report.json" | LC_ALL=C sort > "${WORK_DIR}/actual.tsv"
+      if diff -u <(grep -v '^#' "${REPO_ROOT}/_tests/renovate/expected.tsv") "${WORK_DIR}/actual.tsv"; then
+        echo "INFO: Renovate extracts exactly the expected $(wc -l < "${WORK_DIR}/actual.tsv") dependencies"
+      else
+        echo "ERROR: Renovate's extraction differs from _tests/renovate/expected.tsv (- expected, + extracted)"
+        FAILED=1
+      fi
+    fi
   fi
-  jq -r '.repositories.local.packageFiles | to_entries[] | .key as $m | .value[] | .packageFile as $f | .deps[]
-      | [$m, $f, .depName, (.currentValue // "-"), (.datasource // "-"), (if .currentDigest then "digest" else "-" end)]
-      | @tsv' "${WORK_DIR}/report.json" | LC_ALL=C sort > "${WORK_DIR}/actual.tsv"
-  if diff -u <(grep -v '^#' "${REPO_ROOT}/_tests/renovate/expected.tsv") "${WORK_DIR}/actual.tsv"; then
-    echo "INFO: Renovate extracts exactly the expected $(wc -l < "${WORK_DIR}/actual.tsv") dependencies"
-    exit 0
+  if [ "${COVERAGE}" -eq 1 ]; then
+    # The repository as it is before a commit: tracked and new files, not ignored ones
+    mkdir "${WORK_DIR}/repository"
+    git -C "${REPO_ROOT}" ls-files -z --cached --others --exclude-standard \
+      | rsync -a --from0 --files-from=- "${REPO_ROOT}/" "${WORK_DIR}/repository/"
+    echo "INFO: Extracting the repository's dependencies..."
+    if ! extract "${WORK_DIR}/repository"; then
+      echo "ERROR: Renovate failed on the repository"
+      FAILED=1
+    elif "${REPO_ROOT}/_tests/renovate/check-coverage.sh" "${WORK_DIR}/repository" "${WORK_DIR}/repository/report.json"; then
+      echo "INFO: Renovate extracts every pin-like line of the repository"
+    else
+      FAILED=1
+    fi
   fi
-  echo "ERROR: Renovate's extraction differs from _tests/renovate/expected.tsv (- expected, + extracted)"
-  exit 1
+  exit "${FAILED}"
 )
 
 function suite_rules() (
