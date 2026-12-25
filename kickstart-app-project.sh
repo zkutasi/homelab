@@ -25,7 +25,7 @@ INVENTORY_ADDED=()
 REPO_ROOT=
 
 # renovate: datasource=docker depName=oci.trueforge.org/truecharts/mariadb
-MARIADB_CHART_VERSION="18.10.0"
+MARIADB_CHART_VERSION="18.10.2"
 
 function usage() {
   cat << EOF
