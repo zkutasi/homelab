@@ -1,6 +1,6 @@
 # krew and its plugins from stand-ins that print krew's own messages, as both come from GitHub: check mode, the
-# deploy, a second run changing nothing, then krew and every plugin installed, and a run with one plugin missing
-# reporting that one
+# deploy, a second run changing nothing, then krew and every plugin installed, and a run with one plugin missing and
+# krew upgraded past the pin reporting only that plugin, leaving krew as it is
 provisioner:
   options:
     extra-vars: download_url=http://127.0.0.1:8080/krew-linux_amd64.tar.gz

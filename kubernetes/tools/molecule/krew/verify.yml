@@ -9,7 +9,7 @@
       changed_when: false
     - name: Check it is installed
       ansible.builtin.assert:
-        that: "'v0.4.5' in krew_version.stdout"
+        that: "'v0.5.0' in krew_version.stdout"
         quiet: true
     - name: List the installed plugins
       ansible.builtin.find:
@@ -24,6 +24,11 @@
       ansible.builtin.file:
         path: /home/tester/.krew/store/ns
         state: absent
+    - name: Let krew upgrade itself past the pin, as update-krew does
+      ansible.builtin.copy:
+        content: "0.6.0\n"
+        dest: /home/tester/.krew/version
+        mode: "0644"
 - name: Rerun the deploy and read what it reports
   hosts: localhost
   gather_facts: false
@@ -42,4 +47,17 @@
     - name: Check it reports 1 change
       ansible.builtin.assert:
         that: (rerun.stdout | from_json).stats.values() | map(attribute='changed') | sum == 1
+        quiet: true
+- name: Verify the self-upgraded krew stayed
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Run krew
+      ansible.builtin.command:
+        cmd: /home/tester/.krew/bin/kubectl-krew version
+      register: krew_version
+      changed_when: false
+    - name: Check the deploy left it at its own version
+      ansible.builtin.assert:
+        that: "'v0.6.0' in krew_version.stdout"
         quiet: true

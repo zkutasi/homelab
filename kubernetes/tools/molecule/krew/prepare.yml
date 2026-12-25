@@ -24,7 +24,7 @@
           # Stand-in krew: prints krew 0.5.0's messages, keeps the installed plugins as folders of its store
           S="${KREW_ROOT:-$HOME/.krew}/store"
           case "${1:-}" in
-            version) printf 'OPTION            VALUE\nGitTag            v0.4.5\n' ;;
+            version) printf 'OPTION            VALUE\nGitTag            v%s\n' "$(cat "${S%/store}/version" 2>/dev/null || echo 0.5.0)" ;;
             install)
               shift
               for P in "$@"; do
