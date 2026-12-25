@@ -1,0 +1,2 @@
+- name: Set up lm-sensors
+  ansible.builtin.import_playbook: ../../configure-proxmox-lm-sensors.yaml

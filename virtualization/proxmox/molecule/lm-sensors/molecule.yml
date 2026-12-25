@@ -1,0 +1,34 @@
+platforms:
+  - name: debian-12
+    image: homelab-molecule-debian:testing
+    pre_build_image: true
+    command: /lib/systemd/systemd
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+# A node whose sensors need a chip driver (Debian 12 and the real lm-sensors, with a stand-in sensors-detect, as the
+# real one probes the hardware): check mode, the configure, a second run changing nothing, then the driver in
+# /etc/modules once
+provisioner:
+  inventory:
+    hosts:
+      proxmox:
+        hosts:
+          # Proxmox nodes are deployed as root
+          debian-12:
+            ansible_user: root
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

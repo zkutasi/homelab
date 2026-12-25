@@ -1,0 +1,41 @@
+- name: Verify the repositories, apt and the offloading service
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the repository files
+      ansible.builtin.slurp:
+        src: "/etc/apt/sources.list.d/{{ item }}"
+      loop: [pve-enterprise.list, ceph.list, pve-no-subscription.list]
+      register: repos
+    - name: Check the enterprise and Ceph repositories are commented out, and the community one added
+      ansible.builtin.assert:
+        that:
+          - (repos.results[0].content | b64decode) == '# deb https://enterprise.proxmox.com/debian/pve bookworm pve-enterprise\n'
+          - (repos.results[1].content | b64decode) == '# deb https://enterprise.proxmox.com/debian/ceph-quincy bookworm enterprise\n'
+          - (repos.results[2].content | b64decode) == 'deb http://download.proxmox.com/debian/pve bookworm pve-no-subscription\n'
+        quiet: true
+    - name: Read apt's settings
+      ansible.builtin.command:
+        cmd: apt-config dump Acquire::ForceIPv4
+      register: apt_ipv4
+      changed_when: false
+    - name: Check apt uses IPv4 only
+      ansible.builtin.assert:
+        that: apt_ipv4.stdout == 'Acquire::ForceIPv4 "true";'
+        quiet: true
+    - name: Read the offloading service
+      ansible.builtin.systemd_service:
+        name: disable-offloading
+      register: offloading
+    # Gathering facts reads the NICs' settings with ethtool too, so only the changes count
+    - name: Read the settings it gave the NIC
+      ansible.builtin.slurp:
+        src: /var/log/ethtool-settings
+      register: ethtool_settings
+    - name: Check it is on and turned offloading off once
+      ansible.builtin.assert:
+        that:
+          - offloading.status.ActiveState == 'active'
+          - offloading.status.UnitFileState == 'enabled'
+          - (ethtool_settings.content | b64decode).splitlines() | select('match', '-K ') | list == ['-K eth0 gso off gro off tso off tx off rx off rxvlan off txvlan off sg off']
+        quiet: true

@@ -1,0 +1,2 @@
+- name: Configure the Proxmox node
+  ansible.builtin.import_playbook: ../../configure-proxmox.yaml

@@ -18,14 +18,14 @@
         - name: Comment out Proxmox enterprise repo
           ansible.builtin.lineinfile:
             path: /etc/apt/sources.list.d/pve-enterprise.list
-            regexp: ^[^#]
+            regexp: '^([^#].*)$'
             line: '# \1'
             backrefs: true
             state: present
         - name: Comment out Proxmox ceph repo
           ansible.builtin.lineinfile:
             path: /etc/apt/sources.list.d/ceph.list
-            regexp: ^[^#]
+            regexp: '^([^#].*)$'
             line: '# \1'
             backrefs: true
             state: present

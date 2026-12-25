@@ -32,7 +32,7 @@
                 role: PVEDatastoreAdmin
               - path: /
                 role: PulseMonitor
-      when: pve_major_version == '8'
+      when: pve_major_version == 8
     - name: Create a pulse-monitor role & user in PVE (v9)
       ansible.builtin.include_role:
         name: simoncaron.pve_permissions
@@ -53,4 +53,4 @@
                 role: PVEDatastoreAdmin
               - path: /
                 role: PulseMonitor
-      when: pve_major_version == '9'
+      when: pve_major_version == 9

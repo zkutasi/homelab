@@ -1,0 +1,35 @@
+platforms:
+  - name: debian-12
+    image: homelab-molecule-debian:testing
+    pre_build_image: true
+    command: /lib/systemd/systemd
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+# A Proxmox VE 9 node as installed, without a main interface set (Debian 12 with Proxmox's repository files and a
+# stand-in pveversion; the playbook writes the repositories without updating apt): check mode, the configure, a
+# second run changing nothing, then the enterprise and Ceph repositories gone, the community one added, apt on IPv4,
+# and no offloading service
+provisioner:
+  inventory:
+    hosts:
+      proxmox:
+        hosts:
+          # Proxmox nodes are deployed as root
+          debian-12:
+            ansible_user: root
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

@@ -1,0 +1,38 @@
+- name: Leave a Proxmox VE 8 node as installed
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Write a stand-in pveversion of Proxmox VE 8.4.21
+      ansible.builtin.copy:
+        dest: /usr/local/bin/pveversion
+        mode: "0755"
+        content: |
+          #!/bin/sh
+          # Stand-in pveversion: prints Proxmox VE 8.4.21's version line
+          echo 'pve-manager/8.4.21/c3f9a2b1e7d4f6a8 (running kernel: 6.8.12-9-pve)'
+    - name: Write a stand-in ethtool
+      ansible.builtin.copy:
+        dest: /usr/sbin/ethtool
+        mode: "0755"
+        content: |
+          #!/bin/sh
+          # Stand-in ethtool: an Intel NIC on the e1000e driver; it logs the settings it gets
+          case "$1" in
+            -i) printf 'driver: e1000e\nversion: 6.8.12-9-pve\nbus-info: 0000:00:1f.6\n' ;;
+            *) echo "$*" >> /var/log/ethtool-settings ;;
+          esac
+    - name: Write Proxmox's enterprise repository
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/pve-enterprise.list
+        content: "deb https://enterprise.proxmox.com/debian/pve bookworm pve-enterprise\n"
+        mode: "0644"
+    - name: Write Proxmox's Ceph repository
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/ceph.list
+        content: "deb https://enterprise.proxmox.com/debian/ceph-quincy bookworm enterprise\n"
+        mode: "0644"
+    - name: Add Proxmox's key, as the node has it
+      ansible.builtin.get_url:
+        url: https://enterprise.proxmox.com/debian/proxmox-release-bookworm.gpg
+        dest: /etc/apt/trusted.gpg.d/proxmox-release-bookworm.gpg
+        mode: "0644"

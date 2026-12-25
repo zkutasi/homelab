@@ -1,0 +1,44 @@
+- name: Verify the repositories, apt and no offloading service
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Look for the enterprise, Ceph and offloading files
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /etc/apt/sources.list.d/pve-enterprise.sources
+        - /etc/apt/sources.list.d/ceph.sources
+        - /etc/systemd/system/disable-offloading.service
+      register: leftovers
+    - name: Check none is there
+      ansible.builtin.assert:
+        that: not item.stat.exists
+        fail_msg: "{{ item.item }} is still there"
+        quiet: true
+      loop: "{{ leftovers.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+    - name: Read the community repository
+      ansible.builtin.slurp:
+        src: /etc/apt/sources.list.d/proxmox.sources
+      register: community
+    - name: Check it is Proxmox's no-subscription repository
+      ansible.builtin.assert:
+        that: (community.content | b64decode).splitlines() == proxmox_community_lines
+        quiet: true
+      vars:
+        proxmox_community_lines:
+          - "Types: deb"
+          - "URIs: http://download.proxmox.com/debian/pve"
+          - "Suites: trixie"
+          - "Components: pve-no-subscription"
+          - "Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg"
+    - name: Read apt's settings
+      ansible.builtin.command:
+        cmd: apt-config dump Acquire::ForceIPv4
+      register: apt_ipv4
+      changed_when: false
+    - name: Check apt uses IPv4 only
+      ansible.builtin.assert:
+        that: apt_ipv4.stdout == 'Acquire::ForceIPv4 "true";'
+        quiet: true

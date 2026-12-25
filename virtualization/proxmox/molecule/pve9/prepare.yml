@@ -1,0 +1,25 @@
+- name: Leave a Proxmox VE 9 node as installed
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Write a stand-in pveversion of Proxmox VE 9.3.1
+      ansible.builtin.copy:
+        dest: /usr/local/bin/pveversion
+        mode: "0755"
+        content: |
+          #!/bin/sh
+          # Stand-in pveversion: prints Proxmox VE 9.3.1's version line
+          echo 'pve-manager/9.3.1/c3f9a2b1e7d4f6a8 (running kernel: 6.17.2-1-pve)'
+    - name: Write Proxmox's enterprise and Ceph repositories
+      ansible.builtin.copy:
+        dest: "/etc/apt/sources.list.d/{{ item.name }}.sources"
+        content: |
+          Types: deb
+          URIs: https://enterprise.proxmox.com/debian/{{ item.path }}
+          Suites: trixie
+          Components: enterprise
+          Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg
+        mode: "0644"
+      loop:
+        - { name: pve-enterprise, path: pve }
+        - { name: ceph, path: ceph-squid }
