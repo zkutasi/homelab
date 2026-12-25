@@ -1,0 +1,45 @@
+# Docker runs inside the target: it needs privileged for container networking,
+# and its storage can't sit on the target's overlay
+platforms:
+  - name: ubuntu-24.04
+    image: homelab-molecule-docker:testing
+    command: /lib/systemd/systemd
+    privileged: true
+    cgroupns_mode: private
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+      - /var/lib/docker
+      - /var/lib/containerd
+# The stack as the deploy leaves it, the real borgmatic image, with a Borg server over SSH on the target in place of
+# BorgWarehouse: check mode, the configure, a second run changing nothing, then the server's keys known and the
+# repository created, and a run with the repository there leaving it as it is
+provisioner:
+  inventory:
+    hosts:
+      backupclient:
+        hosts:
+          ubuntu-24.04: {}
+    group_vars:
+      all:
+        id: client
+        docker_compose_rootdir: /home/tester/docker-compose
+        docker:
+          cli_path: /usr/bin/docker
+          with_sudo: false
+        backup:
+          backupserver_hostname: "{{ ansible_default_ipv4.address }}"
+        borgwarehouse:
+          port_ssh: 2222
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

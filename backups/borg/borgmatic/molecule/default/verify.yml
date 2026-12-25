@@ -1,0 +1,26 @@
+- name: Verify the server's keys and the repository
+  hosts: all
+  tasks:
+    - name: Read the server's keys
+      ansible.builtin.command:
+        cmd: ssh-keyscan -p 2222 {{ ansible_default_ipv4.address }}
+      register: server_keys
+      changed_when: false
+    - name: Read the known hosts
+      ansible.builtin.slurp:
+        src: /home/tester/.ssh/known_hosts
+      register: known_hosts
+    - name: Check every key of the server is known
+      ansible.builtin.assert:
+        that: (known_hosts.content | b64decode).splitlines() | sort == server_keys.stdout_lines | reject('match', '^#') | sort
+        quiet: true
+    - name: Read the repository through borgmatic
+      ansible.builtin.command:
+        cmd: docker compose exec borgmatic borgmatic repo-info
+        chdir: /home/tester/docker-compose/borgmatic
+      changed_when: false
+    - name: Read the repository's encryption on the server
+      become: true
+      ansible.builtin.command:
+        cmd: grep -c '^key = ' /home/borgwarehouse/repo/config
+      changed_when: false

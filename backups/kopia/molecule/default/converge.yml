@@ -1,0 +1,2 @@
+- name: Configure Kopia
+  ansible.builtin.import_playbook: ../../configure-kopia.yaml

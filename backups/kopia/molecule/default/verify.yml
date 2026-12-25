@@ -1,0 +1,129 @@
+- name: Verify the repository server
+  hosts: backupserver
+  tasks:
+    - name: Read the repository
+      community.docker.docker_compose_v2_exec:
+        project_src: /home/tester/docker-compose/kopia
+        service: kopia
+        command: kopia repository status
+      changed_when: false
+    - name: Read the maintenance settings
+      community.docker.docker_compose_v2_exec:
+        project_src: /home/tester/docker-compose/kopia
+        service: kopia
+        command: kopia maintenance info --json
+      register: maintenance
+      changed_when: false
+    - name: Check the server owns maintenance, with both cycles on
+      ansible.builtin.assert:
+        that:
+          - (maintenance.stdout | from_json).owner == 'tester@server'
+          - (maintenance.stdout | from_json).quick.enabled
+          - (maintenance.stdout | from_json).full.enabled
+        quiet: true
+    - name: List the users
+      community.docker.docker_compose_v2_exec:
+        project_src: /home/tester/docker-compose/kopia
+        service: kopia
+        command: kopia server users list
+      register: users
+      changed_when: false
+    - name: Check each client has its user
+      ansible.builtin.assert:
+        that: users.stdout_lines | sort == ['tester@client', 'tester@server']
+        quiet: true
+    - name: Export the policies
+      community.docker.docker_compose_v2_exec:
+        project_src: /home/tester/docker-compose/kopia
+        service: kopia
+        command: kopia policy export
+      register: policies
+      changed_when: false
+    - name: Check the client's policy
+      ansible.builtin.assert:
+        that:
+          - (policies.stdout | from_json)['@client'].files.ignore | sort == ['*.tmp', 'cache']
+          - (policies.stdout | from_json)['@client'].scheduling.cron == ['0 3 * * *']
+          - (policies.stdout | from_json)['@server'].files.ignore == ['*.log']
+        quiet: true
+- name: Verify the client's connection
+  hosts: backupclient
+  tasks:
+    - name: Read the client's repository
+      community.docker.docker_compose_v2_exec:
+        project_src: /home/tester/docker-compose/kopia
+        service: kopia
+        command: kopia repository status
+      changed_when: false
+    - name: Read the client's connection
+      become: true
+      ansible.builtin.slurp:
+        src: /home/tester/docker-compose/kopia/config/repository.config
+      register: client_config
+    - name: Check it is the server's, as this host
+      ansible.builtin.assert:
+        that:
+          - (client_config.content | b64decode | from_json).apiServer.url == 'https://' ~ hostvars['kopia-server'].ansible_default_ipv4.address ~ ':51515'
+          - (client_config.content | b64decode | from_json).username == 'tester'
+          - (client_config.content | b64decode | from_json).hostname == 'client'
+        quiet: true
+- name: Leave the user and policy of a host gone
+  hosts: backupserver
+  tasks:
+    - name: Add the user
+      community.docker.docker_compose_v2_exec:
+        project_src: /home/tester/docker-compose/kopia
+        service: kopia
+        command: kopia server users add tester@gone --user-password=molecule-client
+      changed_when: true
+    - name: Add the policy
+      community.docker.docker_compose_v2_exec:
+        project_src: /home/tester/docker-compose/kopia
+        service: kopia
+        command: kopia policy set @gone --add-ignore '*.bak'
+      changed_when: true
+- name: Rerun the configure and read what it reports
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run it with Ansible's JSON output
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - --inventory
+          - "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/inventory"
+          - "{{ playbook_dir }}/../../configure-kopia.yaml"
+      environment:
+        ANSIBLE_STDOUT_CALLBACK: ansible.builtin.json
+      register: rerun
+      changed_when: false
+    - name: Check it changed only the server
+      ansible.builtin.assert:
+        that:
+          - (rerun.stdout | from_json).stats['kopia-server'].changed > 0
+          - (rerun.stdout | from_json).stats['kopia-client'].changed == 0
+        quiet: true
+- name: Verify the user and policy are gone
+  hosts: backupserver
+  tasks:
+    - name: List the users
+      community.docker.docker_compose_v2_exec:
+        project_src: /home/tester/docker-compose/kopia
+        service: kopia
+        command: kopia server users list
+      register: users
+      changed_when: false
+    - name: List the policies
+      community.docker.docker_compose_v2_exec:
+        project_src: /home/tester/docker-compose/kopia
+        service: kopia
+        command: kopia policy list
+      register: policies
+      changed_when: false
+    - name: Check both are gone, and the others kept
+      ansible.builtin.assert:
+        that:
+          - users.stdout_lines | sort == ['tester@client', 'tester@server']
+          - policies.stdout is not search('@gone')
+          - policies.stdout is search('@client')
+        quiet: true

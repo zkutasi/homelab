@@ -67,10 +67,11 @@ This will do the following:
 2. Connect the Repository server to the local filesystem
 3. Ensure all of the clients are granted permission (with user@hostname)
 4. Acquire the server certificate fingerprint and save it for the client registration
-5. Connect all of the clients with the server and its fingerprint
-6. Configure Policies for each client host
+5. Configure Policies for each client host
    1. Register exclude patterns
    2. Register the cron schedule
+6. Refresh the server when its users or policies changed, so it knows the new users before their clients connect
+7. Connect all of the clients with the server and its fingerprint
 
 Now attach into the client UIs one by one and initiate a snapshot of the folder `/sources` which maps all of the requested ones.
 

@@ -1,0 +1,2 @@
+- name: Configure borgmatic
+  ansible.builtin.import_playbook: ../../configure-borgmatic.yaml

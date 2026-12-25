@@ -1,0 +1,55 @@
+- name: Prepare the Docker hosts
+  ansible.builtin.import_playbook: ../../../../_tests/molecule/docker-fixtures.yml
+- name: Leave the Kopia stacks, as the deploy does
+  hosts: all
+  tasks:
+    - name: Create the stack's folders
+      ansible.builtin.file:
+        path: "/home/tester/docker-compose/kopia/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: [config, cache, logs, ssl-certs, repository]
+    - name: Create the stack's certificate
+      ansible.builtin.command:
+        cmd: >-
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 7 -subj /CN={{ id }}
+          -keyout privkey.pem -out fullchain.pem
+        chdir: /home/tester/docker-compose/kopia/ssl-certs
+        creates: fullchain.pem
+    - name: Write the stack's compose file
+      ansible.builtin.copy:
+        dest: /home/tester/docker-compose/kopia/docker-compose.yaml
+        mode: "0644"
+        content: |
+          services:
+            kopia:
+              image: kopia/kopia:0.22.3
+              command:
+                - server
+                - start
+                - --disable-csrf-token-checks
+                - --tls-cert-file=/ssl-certs/fullchain.pem
+                - --tls-key-file=/ssl-certs/privkey.pem
+                - --address=0.0.0.0:51515
+                - --server-control-username=control
+              environment:
+                - KOPIA_PASSWORD={{ kopia.repo_password if inventory_hostname in groups['backupserver'] else kopia.client_password }}
+                - KOPIA_SERVER_USERNAME=control
+                - KOPIA_SERVER_PASSWORD=molecule-control
+                - KOPIA_SERVER_CONTROL_PASSWORD=molecule-control
+                - USER=tester
+              hostname: {{ id }}-kopia
+              ports:
+                - 51515:51515
+              user: "0:0"
+              volumes:
+                - /home/tester/docker-compose/kopia/config:/app/config
+                - /home/tester/docker-compose/kopia/cache:/app/cache
+                - /home/tester/docker-compose/kopia/logs:/app/logs
+                - /home/tester/docker-compose/kopia/ssl-certs:/ssl-certs
+                - /home/tester/docker-compose/kopia/repository:/repository
+    - name: Start the stack
+      ansible.builtin.command:
+        cmd: docker compose up --detach
+        chdir: /home/tester/docker-compose/kopia
+      changed_when: true

@@ -1,0 +1,75 @@
+# Docker runs inside the targets: it needs privileged for container networking,
+# and its storage can't sit on the target's overlay
+platforms:
+  - name: kopia-server
+    image: homelab-molecule-docker:testing
+    command: /lib/systemd/systemd
+    privileged: true
+    cgroupns_mode: private
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+      - /var/lib/docker
+      - /var/lib/containerd
+  - name: kopia-client
+    image: homelab-molecule-docker:testing
+    command: /lib/systemd/systemd
+    privileged: true
+    cgroupns_mode: private
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+      - /var/lib/docker
+      - /var/lib/containerd
+# The stacks as the deploy leaves them, the real Kopia image, on a server and a client that reaches it over the
+# network: check mode, the configure, a second run changing nothing, then the repository, its maintenance, the
+# users, the policies and the client's connection; and a run with a user of a host gone deleting it and its policy
+provisioner:
+  inventory:
+    hosts:
+      backupserver:
+        hosts:
+          kopia-server: {}
+      backupmanualclient:
+        hosts:
+          kopia-server: {}
+      backupclient:
+        hosts:
+          kopia-client: {}
+    host_vars:
+      kopia-server:
+        id: server
+        backup:
+          backupserver_hostname: "{{ hostvars['kopia-server'].ansible_default_ipv4.address }}"
+      kopia-client:
+        id: client
+        backup:
+          backupserver_hostname: "{{ hostvars['kopia-server'].ansible_default_ipv4.address }}"
+          cron: "0 3 * * *"
+          exclude_patterns: ["*.tmp", cache]
+    group_vars:
+      all:
+        docker_compose_rootdir: /home/tester/docker-compose
+        docker_compose_projectname: kopia
+        docker:
+          cli_path: /usr/bin/docker
+          with_sudo: false
+        kopia:
+          port: 51515
+          repo_password: molecule-repository
+          client_password: molecule-client
+          server_username: control
+          server_password: molecule-control
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

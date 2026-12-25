@@ -1,0 +1,78 @@
+- name: Prepare the Docker host
+  ansible.builtin.import_playbook: ../../../../../_tests/molecule/docker-fixtures.yml
+- name: Serve Borg over SSH, as BorgWarehouse does
+  hosts: all
+  become: true
+  tasks:
+    - name: Install SSH's server and Borg
+      ansible.builtin.apt:
+        name: [openssh-server, borgbackup]
+    - name: Listen on BorgWarehouse's SSH port
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/borgwarehouse.conf
+        content: "Port 2222\n"
+        mode: "0644"
+    # Ubuntu's sshd starts from a socket, which takes the port from sshd's configuration on a reload
+    - name: Start SSH's server on that port
+      ansible.builtin.systemd_service:
+        name: ssh.socket
+        state: restarted
+        daemon_reload: true
+    - name: Create BorgWarehouse's user
+      ansible.builtin.user:
+        name: borgwarehouse
+        shell: /bin/bash
+- name: Leave the client's key and stack, as the deploys do
+  hosts: all
+  tasks:
+    - name: Create the client's SSH folder
+      ansible.builtin.file:
+        path: /home/tester/.ssh
+        state: directory
+        mode: "0700"
+    - name: Create the client's key
+      community.crypto.openssh_keypair:
+        path: /home/tester/.ssh/id_ed25519
+        type: ed25519
+      register: client_key
+    - name: Let the key in to BorgWarehouse's user
+      become: true
+      ansible.posix.authorized_key:
+        user: borgwarehouse
+        key: "{{ client_key.public_key }}"
+    - name: Create the stack's folders
+      ansible.builtin.file:
+        path: "/home/tester/docker-compose/borgmatic/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: [cache, config, etc-borgmatic]
+    - name: Write borgmatic's configuration
+      ansible.builtin.copy:
+        dest: /home/tester/docker-compose/borgmatic/etc-borgmatic/config.yaml
+        mode: "0600"
+        content: |
+          source_directories:
+              - /etc/hostname
+          repositories:
+              - path: ssh://borgwarehouse@{{ ansible_default_ipv4.address }}:2222/./repo
+          encryption_passphrase: molecule-test
+    - name: Write the stack's compose file
+      ansible.builtin.copy:
+        dest: /home/tester/docker-compose/borgmatic/docker-compose.yaml
+        mode: "0644"
+        content: |
+          services:
+            borgmatic:
+              image: ghcr.io/borgmatic-collective/borgmatic:2.1.2
+              environment:
+                - BACKUP_CRON=false
+              volumes:
+                - /home/tester/docker-compose/borgmatic/etc-borgmatic:/etc/borgmatic.d/
+                - /home/tester/docker-compose/borgmatic/config:/root/.config/borg
+                - /home/tester/.ssh:/root/.ssh
+                - /home/tester/docker-compose/borgmatic/cache:/root/.cache/borg
+    - name: Start the stack
+      ansible.builtin.command:
+        cmd: docker compose up --detach --wait
+        chdir: /home/tester/docker-compose/borgmatic
+      changed_when: true
