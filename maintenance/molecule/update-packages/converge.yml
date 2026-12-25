@@ -1,0 +1,2 @@
+- name: Update the packages and reconnect the containers
+  ansible.builtin.import_playbook: ../../update-packages.yaml

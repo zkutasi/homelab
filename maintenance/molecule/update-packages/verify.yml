@@ -1,0 +1,26 @@
+- name: Verify only the socket's user restarted and reaches the daemon
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read when the containers started before
+      ansible.builtin.slurp:
+        src: /tmp/started-before
+      register: started_before
+    - name: Read when they started now
+      ansible.builtin.command:
+        cmd: docker inspect -f '{{ '{{' }}.Name{{ '}}' }} {{ '{{' }}.State.StartedAt{{ '}}' }}' socket-user plain
+      register: started_now
+      changed_when: false
+    - name: Check only the socket's user restarted
+      ansible.builtin.assert:
+        that:
+          - started_before_by_name['/socket-user'] != started_after['/socket-user']
+          - started_before_by_name['/plain'] == started_after['/plain']
+        quiet: true
+      vars:
+        started_before_by_name: "{{ dict((started_before.content | b64decode).splitlines() | map('split', ' ')) }}"
+        started_after: "{{ dict(started_now.stdout_lines | map('split', ' ')) }}"
+    - name: Reach the daemon from it
+      ansible.builtin.command:
+        cmd: docker exec socket-user docker version --format '{{ '{{' }}.Server.Version{{ '}}' }}'
+      changed_when: false

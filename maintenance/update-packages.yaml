@@ -1,6 +1,9 @@
 - name: Update and upgrade packages
   hosts: linuxselfmanaged:!kubernetes
   become: true
+  # Molecule skips this play: the package-update role has its own scenarios, and this playbook's scenario upgrades
+  # Docker itself
+  tags: [molecule-notest]
   roles:
     - package-update
 

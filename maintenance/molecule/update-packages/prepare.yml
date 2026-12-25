@@ -1,0 +1,90 @@
+- name: Prepare the Docker host
+  ansible.builtin.import_playbook: ../../../_tests/molecule/docker-fixtures.yml
+- name: Leave a daemon restarted under two running containers, one mounting its socket
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    # The image keeps package scripts from managing services; on the hosts they do, which replaces the socket
+    - name: Let package scripts restart services, as on the hosts
+      ansible.builtin.file:
+        path: /usr/sbin/policy-rc.d
+        state: absent
+    - name: Keep the containers running when the daemon restarts, as the hosts do
+      ansible.builtin.copy:
+        dest: /etc/docker/daemon.json
+        content: '{"live-restore": true}'
+        mode: "0644"
+    - name: Read Docker's previous version
+      ansible.builtin.shell:
+        cmd: set -o pipefail; apt-cache madison docker-ce | awk 'NR == 2 { print $3 }'
+        executable: /bin/bash
+      register: docker_previous
+      changed_when: false
+    - name: Go back to it, so that there is an upgrade to make
+      ansible.builtin.apt:
+        name: "docker-ce={{ docker_previous.stdout }}"
+        allow_downgrade: true
+    # A Docker client in the container, to see whether it reaches the daemon through the mounted socket
+    - name: Stage the client image's files
+      ansible.builtin.shell:
+        cmd: |
+          set -e
+          mkdir -p /srv/socket-client/lib /srv/socket-client/lib64
+          cp /bin/busybox /usr/bin/docker /srv/socket-client/
+          cp /lib/x86_64-linux-gnu/libc.so.6 /srv/socket-client/lib/
+          cp /lib64/ld-linux-x86-64.so.2 /srv/socket-client/lib64/
+          cat > /srv/socket-client/Dockerfile <<'END'
+          FROM scratch
+          COPY busybox /bin/busybox
+          COPY docker /usr/bin/docker
+          COPY lib/libc.so.6 /lib/x86_64-linux-gnu/libc.so.6
+          COPY lib64/ld-linux-x86-64.so.2 /lib64/ld-linux-x86-64.so.2
+          END
+        executable: /bin/bash
+        creates: /srv/socket-client/Dockerfile
+    - name: Build the client image
+      ansible.builtin.command:
+        cmd: docker build -q -t homelab-socket-client:1 /srv/socket-client
+      changed_when: true
+    - name: Start a container that mounts the Docker socket
+      ansible.builtin.command:
+        cmd: >-
+          docker run -d --name socket-user -v /var/run/docker.sock:/var/run/docker.sock
+          homelab-socket-client:1 /bin/busybox sleep infinity
+      changed_when: true
+    - name: Start a container that doesn't
+      ansible.builtin.command:
+        cmd: docker run -d --name plain homelab-socket-client:1 /bin/busybox sleep infinity
+      changed_when: true
+    # The restarts above count against the daemon's start limit
+    - name: Let the daemon restart once more
+      ansible.builtin.command:
+        cmd: systemctl reset-failed docker.service docker.socket
+      changed_when: true
+    - name: Upgrade Docker, as the package upgrade does
+      ansible.builtin.apt:
+        name: docker-ce
+        state: latest  # noqa: package-latest
+    - name: Wait for Docker
+      ansible.builtin.command:
+        cmd: docker info
+      register: docker_info
+      until: docker_info.rc == 0
+      retries: 30
+      delay: 1
+      changed_when: false
+    - name: Save when the containers started
+      ansible.builtin.shell:
+        cmd: docker inspect -f '{{ '{{' }}.Name{{ '}}' }} {{ '{{' }}.State.StartedAt{{ '}}' }}' socket-user plain > /tmp/started-before
+      changed_when: true
+    - name: Try the daemon from the container that mounts the socket
+      ansible.builtin.command:
+        cmd: docker exec socket-user docker version --format '{{ '{{' }}.Server.Version{{ '}}' }}'
+      register: socket_before
+      changed_when: false
+      failed_when: false
+    - name: Check its socket is the old, dead one
+      ansible.builtin.assert:
+        that: socket_before.rc != 0
+        quiet: true
