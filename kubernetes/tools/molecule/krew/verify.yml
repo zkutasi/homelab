@@ -1,0 +1,45 @@
+- name: Verify krew and its plugins
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Run krew
+      ansible.builtin.command:
+        cmd: /home/tester/.krew/bin/kubectl-krew version
+      register: krew_version
+      changed_when: false
+    - name: Check it is installed
+      ansible.builtin.assert:
+        that: "'v0.4.5' in krew_version.stdout"
+        quiet: true
+    - name: List the installed plugins
+      ansible.builtin.find:
+        paths: /home/tester/.krew/store
+        file_type: directory
+      register: plugins
+    - name: Check krew and every plugin are installed
+      ansible.builtin.assert:
+        that: plugins.files | length == 45
+        quiet: true
+    - name: Remove one plugin
+      ansible.builtin.file:
+        path: /home/tester/.krew/store/ns
+        state: absent
+- name: Rerun the deploy and read what it reports
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run it with Ansible's JSON output
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - --inventory
+          - "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/inventory"
+          - "{{ playbook_dir }}/../../deploy-krew.yaml"
+      environment:
+        ANSIBLE_STDOUT_CALLBACK: ansible.builtin.json
+      register: rerun
+      changed_when: false
+    - name: Check it reports 1 change
+      ansible.builtin.assert:
+        that: (rerun.stdout | from_json).stats.values() | map(attribute='changed') | sum == 1
+        quiet: true

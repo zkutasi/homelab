@@ -15,10 +15,12 @@
 - name: Deploy krew plugins
   hosts: controlserver
   tasks:
+    # krew skips an installed plugin with a warning; only a new one prints "Installed plugin: <name>"
     - name: Ensure krew plugins are installed
       ansible.builtin.command:
         cmd: "kubectl krew install {{ item }}"
-      changed_when: true
+      register: krew_install
+      changed_when: (krew_install.stdout ~ krew_install.stderr) is search('^Installed plugin:', multiline=True)
       environment:
         PATH: "{{ ansible_env.PATH }}:{{ ansible_env.HOME }}/.krew/bin"
       loop:

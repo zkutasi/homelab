@@ -1,0 +1,2 @@
+- name: Configure the Kubernetes tools
+  ansible.builtin.import_playbook: ../../configure-k8s-tools.yaml

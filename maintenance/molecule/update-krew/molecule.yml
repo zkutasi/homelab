@@ -1,0 +1,20 @@
+# Installed plugins with one upgrade pending, from stand-ins that print krew's own messages (krew's index and plugins
+# come from GitHub): check mode, the update, a second run changing nothing, then the upgrade done, and a run with
+# another upgrade pending reporting it
+provisioner:
+  inventory:
+    hosts:
+      controlserver:
+        hosts:
+          ubuntu-24.04: {}
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - destroy

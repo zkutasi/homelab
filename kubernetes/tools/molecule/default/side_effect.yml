@@ -1,0 +1,27 @@
+- name: Undeploy the Kubernetes tools
+  ansible.builtin.import_playbook: ../../undeploy-k8s-tools.yaml
+- name: Verify nothing is left
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Look for the tools and krew
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop: [/usr/local/bin/kubectl, /usr/local/bin/helm, /usr/local/bin/kustomize, /usr/local/bin/kompose, /usr/local/bin/kubeconform, /usr/local/bin/oras, /usr/local/bin/k9s, /usr/local/bin/kor, /usr/local/bin/kube-linter, /usr/local/bin/kube-score, /usr/local/bin/kubectx, /usr/local/bin/kubens, /usr/local/bin/kubescape, /usr/local/bin/kubetail, /usr/local/bin/pluto, /usr/local/bin/popeye, /home/tester/.krew]
+      register: leftovers
+    - name: Check none is left
+      ansible.builtin.assert:
+        that: not item.stat.exists
+        fail_msg: "{{ item.item }} is still there"
+        quiet: true
+      loop: "{{ leftovers.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+    - name: Read the bash aliases
+      ansible.builtin.slurp:
+        src: /home/tester/.bash_aliases
+      register: bash_aliases
+    - name: Check the lines are gone
+      ansible.builtin.assert:
+        that: (bash_aliases.content | b64decode | trim) == ''
+        quiet: true

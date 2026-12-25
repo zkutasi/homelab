@@ -1,9 +1,11 @@
 - name: Update krew and plugins
   hosts: controlserver
   tasks:
+    # krew skips the plugins already at their newest version; only an upgrade prints "Upgraded plugin: <name>"
     - name: Update krew
       ansible.builtin.command:
         cmd: "kubectl krew upgrade"
       environment:
         PATH: "{{ ansible_env.PATH }}:{{ ansible_env.HOME }}/.krew/bin"
-      changed_when: true
+      register: krew_upgrade
+      changed_when: (krew_upgrade.stdout ~ krew_upgrade.stderr) is search('^Upgraded plugin:', multiline=True)

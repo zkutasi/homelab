@@ -1,0 +1,36 @@
+- name: Verify the upgrade
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Look for the pending upgrade
+      ansible.builtin.stat:
+        path: /home/tester/.krew/store/ns/pending
+      register: pending
+    - name: Check it is done
+      ansible.builtin.assert:
+        that: not pending.stat.exists
+        quiet: true
+    - name: Publish an upgrade of another plugin
+      ansible.builtin.file:
+        path: /home/tester/.krew/store/tree/pending
+        state: touch
+        mode: "0644"
+- name: Rerun the update and read what it reports
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run it with Ansible's JSON output
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - --inventory
+          - "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/inventory"
+          - "{{ playbook_dir }}/../../update-krew.yaml"
+      environment:
+        ANSIBLE_STDOUT_CALLBACK: ansible.builtin.json
+      register: rerun
+      changed_when: false
+    - name: Check it reports 1 change
+      ansible.builtin.assert:
+        that: (rerun.stdout | from_json).stats.values() | map(attribute='changed') | sum == 1
+        quiet: true

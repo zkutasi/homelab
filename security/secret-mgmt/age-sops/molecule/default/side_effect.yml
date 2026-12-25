@@ -1,0 +1,43 @@
+- name: Undeploy age
+  ansible.builtin.import_playbook: ../../undeploy-age.yaml
+- name: Verify age and the line are gone, and the key kept
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Look for age's binaries
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop: [/usr/local/bin/age, /usr/local/bin/age-keygen]
+      register: leftovers
+    - name: Check none is left
+      ansible.builtin.assert:
+        that: not item.stat.exists
+        fail_msg: "{{ item.item }} is still there"
+        quiet: true
+      loop: "{{ leftovers.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+    - name: Read the key
+      ansible.builtin.stat:
+        path: /home/tester/.sops/age.key
+      register: age_key
+    - name: Read whether it holds a private key
+      ansible.builtin.command:
+        cmd: grep -c '^AGE-SECRET-KEY-' /home/tester/.sops/age.key
+      register: age_key_lines
+      changed_when: false
+    - name: Check it is the user's alone and holds one private key
+      ansible.builtin.assert:
+        that:
+          - age_key.stat.pw_name == 'tester'
+          - age_key.stat.mode == '0600'
+          - age_key_lines.stdout == '1'
+        quiet: true
+    - name: Read the bash aliases
+      ansible.builtin.slurp:
+        src: /home/tester/.bash_aliases
+      register: bash_aliases
+    - name: Check the line is gone
+      ansible.builtin.assert:
+        that: (bash_aliases.content | b64decode | trim) == ''
+        quiet: true

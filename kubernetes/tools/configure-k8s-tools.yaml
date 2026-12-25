@@ -5,6 +5,8 @@
       ansible.builtin.lineinfile:
         path: "{{ ansible_user_dir }}/.bash_aliases"
         state: present
+        create: true
+        mode: "0644"
         line: 'source <({{ item }} completion bash)'
         regexp: '^#?\s*source <\({{ item }} completion bash\)'
       loop:
@@ -18,5 +20,7 @@
       ansible.builtin.lineinfile:
         path: "{{ ansible_user_dir }}/.bash_aliases"
         state: present
+        create: true
+        mode: "0644"
         line: 'export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"'
         regexp: '^#?\s*export PATH="\${KREW_ROOT:-\$HOME/\.krew}/bin:\$PATH"'

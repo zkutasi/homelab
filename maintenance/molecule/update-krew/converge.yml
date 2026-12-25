@@ -1,0 +1,2 @@
+- name: Update krew and its plugins
+  ansible.builtin.import_playbook: ../../update-krew.yaml

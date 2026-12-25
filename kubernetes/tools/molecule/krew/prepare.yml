@@ -1,0 +1,68 @@
+# Stand-ins for kubectl and krew, served like krew's release on the target's localhost in place of GitHub
+- name: Serve a stand-in krew release
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create the release folder
+      ansible.builtin.file:
+        path: /srv/fixtures
+        state: directory
+        mode: "0755"
+    - name: Write the stand-in kubectl
+      ansible.builtin.copy:
+        content: |
+          #!/bin/sh
+          # Stand-in kubectl: runs its krew plugin from the PATH, as kubectl does
+          [ "${1:-}" = krew ] && { shift; exec kubectl-krew "$@"; }
+        dest: /usr/local/bin/kubectl
+        mode: "0755"
+    - name: Write the stand-in krew
+      ansible.builtin.copy:
+        content: |
+          #!/bin/sh
+          # Stand-in krew: prints krew 0.5.0's messages, keeps the installed plugins as folders of its store
+          S="${KREW_ROOT:-$HOME/.krew}/store"
+          case "${1:-}" in
+            version) printf 'OPTION            VALUE\nGitTag            v0.4.5\n' ;;
+            install)
+              shift
+              for P in "$@"; do
+                echo "Installing plugin: ${P}" >&2
+                if [ -d "${S}/${P}" ]; then
+                  echo "W1224 00:00:00.000000 1 install.go:173] Skipping plugin \"${P}\", it is already installed" >&2
+                else
+                  mkdir -p "${S}/${P}"
+                  [ "${P}" = krew ] && mkdir -p "${S%/store}/bin" && cp "$0" "${S%/store}/bin/kubectl-krew"
+                  echo "Installed plugin: ${P}" >&2
+                fi
+              done ;;
+            upgrade)
+              echo "Updated the local copy of plugin index." >&2
+              for D in "${S}"/*/; do
+                P=$(basename "${D}")
+                if [ -e "${D}pending" ]; then
+                  echo "Upgrading plugin: ${P}" >&2
+                  rm "${D}pending"
+                  echo "Upgraded plugin: ${P}" >&2
+                else
+                  echo "W1224 00:00:00.000000 1 upgrade.go:87] Skipping plugin ${P}, it is already on the newest version" >&2
+                fi
+              done ;;
+          esac
+        dest: /srv/fixtures/krew-linux_amd64
+        mode: "0755"
+    # noqa below: the archive module gzips a single file without the tar around it that krew's release has
+    - name: Pack it like krew's release  # noqa: command-instead-of-module
+      ansible.builtin.command:
+        cmd: tar -czf krew-linux_amd64.tar.gz krew-linux_amd64
+        chdir: /srv/fixtures
+        creates: /srv/fixtures/krew-linux_amd64.tar.gz
+    - name: Serve it on localhost
+      ansible.builtin.command:
+        cmd: systemd-run --unit fixture-http python3 -m http.server 8080 --bind 127.0.0.1 --directory /srv/fixtures
+        creates: /run/systemd/transient/fixture-http.service
+    - name: Wait for the server
+      ansible.builtin.wait_for:
+        port: 8080
+        host: 127.0.0.1

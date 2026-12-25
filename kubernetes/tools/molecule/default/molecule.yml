@@ -1,0 +1,20 @@
+# The tools as their deploys leave them: check mode, the configure, a second run changing nothing, then the shell
+# lines; the undeploy removing the tools, krew and the lines
+provisioner:
+  inventory:
+    hosts:
+      controlserver:
+        hosts:
+          ubuntu-24.04: {}
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - side_effect
+    - destroy

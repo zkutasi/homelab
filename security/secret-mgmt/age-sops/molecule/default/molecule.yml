@@ -1,0 +1,20 @@
+# age as its deploy leaves it (Ubuntu's age, copied where the deploy puts GitHub's): check mode, the configure, a
+# second run changing nothing, then the key and the shell line; the undeploy removing age and the line, keeping the key
+provisioner:
+  inventory:
+    hosts:
+      controlserver:
+        hosts:
+          ubuntu-24.04: {}
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - side_effect
+    - destroy

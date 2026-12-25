@@ -1,0 +1,17 @@
+# The deployed tools as stand-ins, and krew's folder
+- name: Leave the deployed tools
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Write the stand-in tools
+      become: true
+      ansible.builtin.copy:
+        content: "#!/bin/sh\n"
+        dest: "/usr/local/bin/{{ item }}"
+        mode: "0755"
+      loop: [kubectl, helm, kustomize, kompose, kubeconform, oras, k9s, kor, kube-linter, kube-score, kubectx, kubens, kubescape, kubetail, pluto, popeye]
+    - name: Create krew's folder
+      ansible.builtin.file:
+        path: /home/tester/.krew/bin
+        state: directory
+        mode: "0755"

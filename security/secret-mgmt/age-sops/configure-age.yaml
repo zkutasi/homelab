@@ -19,5 +19,7 @@
       ansible.builtin.lineinfile:
         path: "{{ ansible_user_dir }}/.bash_aliases"
         state: present
+        create: true
+        mode: "0644"
         line: 'export SOPS_AGE_KEY_FILE="${HOME}/.sops/age.key"'
         regexp: '^#?\s*(export\s+)?SOPS_AGE_KEY_FILE='

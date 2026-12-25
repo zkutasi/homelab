@@ -1,0 +1,16 @@
+- name: Verify the shell lines
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the bash aliases
+      ansible.builtin.slurp:
+        src: /home/tester/.bash_aliases
+      register: bash_aliases
+    - name: Check the completions and krew's path are there once each
+      ansible.builtin.assert:
+        that: (bash_aliases.content | b64decode).splitlines() == [
+            'source <(kubectl completion bash)',
+            'source <(helm completion bash)',
+            'source <(kompose completion bash)',
+            'export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"']
+        quiet: true

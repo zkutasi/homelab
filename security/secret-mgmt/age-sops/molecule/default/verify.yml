@@ -1,0 +1,36 @@
+- name: Verify the key and the shell line
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the key folder
+      ansible.builtin.stat:
+        path: /home/tester/.sops
+      register: sops_dir
+    - name: Check it is the user's alone
+      ansible.builtin.assert:
+        that: sops_dir.stat.mode == '0700'
+        quiet: true
+    - name: Read the key
+      ansible.builtin.stat:
+        path: /home/tester/.sops/age.key
+      register: age_key
+    - name: Read whether it holds a private key
+      ansible.builtin.command:
+        cmd: grep -c '^AGE-SECRET-KEY-' /home/tester/.sops/age.key
+      register: age_key_lines
+      changed_when: false
+    - name: Check it is the user's alone and holds one private key
+      ansible.builtin.assert:
+        that:
+          - age_key.stat.pw_name == 'tester'
+          - age_key.stat.mode == '0600'
+          - age_key_lines.stdout == '1'
+        quiet: true
+    - name: Read the bash aliases
+      ansible.builtin.slurp:
+        src: /home/tester/.bash_aliases
+      register: bash_aliases
+    - name: Check they point SOPS at the key
+      ansible.builtin.assert:
+        that: (bash_aliases.content | b64decode).splitlines() == ['export SOPS_AGE_KEY_FILE="${HOME}/.sops/age.key"']
+        quiet: true

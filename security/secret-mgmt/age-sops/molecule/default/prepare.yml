@@ -1,0 +1,15 @@
+- name: Leave age as its deploy does
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Install Ubuntu's age
+      ansible.builtin.apt:
+        name: age
+    - name: Put its binaries where the deploy puts them
+      ansible.builtin.copy:
+        src: "/usr/bin/{{ item }}"
+        dest: "/usr/local/bin/{{ item }}"
+        remote_src: true
+        mode: "0755"
+      loop: [age, age-keygen]
