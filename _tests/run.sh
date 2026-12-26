@@ -5,6 +5,15 @@ BATS_VERSION="1.14.0"
 # promtool's, for the PrometheusRules and the textfile collectors' outputs; pinned on its own, not the cluster's
 # renovate: datasource=docker depName=quay.io/prometheus/prometheus
 PROMETHEUS_VERSION="v3.13.2-distroless"
+# The static tools the tested scripts call, in the bats image; pinned on their own, not with the control host's
+# renovate: datasource=github-releases depName=getsops/sops extractVersion=^v(?<version>.+)$
+SOPS_VERSION="3.10.2"
+# renovate: datasource=github-releases depName=FiloSottile/age extractVersion=^v(?<version>.+)$
+AGE_VERSION="1.2.1"
+# renovate: datasource=github-releases depName=mikefarah/yq extractVersion=^v(?<version>.+)$
+YQ_VERSION="4.47.2"
+# renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/v(?<version>.+)$
+KUSTOMIZE_VERSION="5.7.1"
 
 function usage() {
     echo "Usage: $0 <suite>... [--changed <file>... | --list] [<bats file or folder> | <role>...]"
@@ -474,22 +483,18 @@ function suite_bats() (
   done
   [ "${#CONTAINER_TARGETS[@]}" -eq 0 ] && CONTAINER_TARGETS=(--recursive /code/_tests/bats)
 
-  # The tested scripts call these static tools; the host's own binaries are mounted, so the tests use the same versions
-  TOOL_MOUNTS=()
-  for TOOL in sops age age-keygen yq kustomize; do
-    TOOL_PATH=$(command -v "${TOOL}")
-    [ -n "${TOOL_PATH}" ] && TOOL_MOUNTS+=(-v "$(realpath "${TOOL_PATH}"):/usr/local/bin/${TOOL}:ro")
-  done
-  # The bats image with promtool, built locally, and rebuilt only when its Dockerfile or versions change (their hash
-  # is a label)
+  # The bats image with the static tools the tested scripts call, built locally, and rebuilt only when its Dockerfile
+  # or versions change (their hash is a label)
+  BUILD_ARGS=(--build-arg "BATS_VERSION=${BATS_VERSION}" --build-arg "PROMETHEUS_VERSION=${PROMETHEUS_VERSION}"
+      --build-arg "SOPS_VERSION=${SOPS_VERSION}" --build-arg "AGE_VERSION=${AGE_VERSION}"
+      --build-arg "YQ_VERSION=${YQ_VERSION}" --build-arg "KUSTOMIZE_VERSION=${KUSTOMIZE_VERSION}")
   BATS_DIR="${REPO_ROOT}/_tests/bats"
   IMAGE=homelab-bats:testing
-  IMAGE_HASH=$({ cat "${BATS_DIR}/Dockerfile"; echo "${BATS_VERSION} ${PROMETHEUS_VERSION}"; } | sha256sum | cut -c1-16)
+  IMAGE_HASH=$({ cat "${BATS_DIR}/Dockerfile"; echo "${BUILD_ARGS[*]}"; } | sha256sum | cut -c1-16)
   if [ "$(docker image inspect -f '{{index .Config.Labels "homelab.dockerfile"}}' "${IMAGE}" 2>/dev/null)" != "${IMAGE_HASH}" ]; then
     OLD_IMAGE=$(docker image inspect -f '{{.Id}}' "${IMAGE}" 2>/dev/null)
     echo "INFO: Building ${IMAGE}..."
-    if ! docker build -q --build-arg "BATS_VERSION=${BATS_VERSION}" --build-arg "PROMETHEUS_VERSION=${PROMETHEUS_VERSION}" \
-        --label "homelab.dockerfile=${IMAGE_HASH}" -t "${IMAGE}" - < "${BATS_DIR}/Dockerfile" > /dev/null; then
+    if ! docker build -q "${BUILD_ARGS[@]}" --label "homelab.dockerfile=${IMAGE_HASH}" -t "${IMAGE}" - < "${BATS_DIR}/Dockerfile" > /dev/null; then
       echo "ERROR: Could not build ${IMAGE}"
       exit 1
     fi
@@ -499,7 +504,7 @@ function suite_bats() (
   fi
 
   docker run --rm "${TTY[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp -e WRAPPERS_ONLY="${WRAPPERS_ONLY[*]}" \
-    -v "${REPO_ROOT}:/code:ro" "${TOOL_MOUNTS[@]}" \
+    -v "${REPO_ROOT}:/code:ro" \
     "${IMAGE}" "${CONTAINER_TARGETS[@]}"
   RC=$?
   [ "${RC}" -eq 0 ] && RC=${COVERAGE_FAILED}

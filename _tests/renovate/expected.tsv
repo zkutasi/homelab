@@ -25,4 +25,5 @@ regex	ee/execution-environment.yaml	ghcr.io/ansible-community/community-ee-base	
 regex	tools/deploy-tool.yaml	example/tool	1.10.2	github-releases	-
 regex	tools/deploy-tool.yaml	https://github.com/example/scripts	master	git-refs	digest
 regex	tools/deploy-tools.sh	ansible-navigator	26.11.0	pypi	-
+regex	tools/deploy-tools.sh	example/release-tool	2.4.1	github-releases	-
 regex	tools/deploy-tools.sh	https://github.com/example/catalog	main	git-refs	digest
