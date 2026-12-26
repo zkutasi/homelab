@@ -63,6 +63,8 @@ REPO_ROOT=$(git rev-parse --show-toplevel)
 RENDER_DIR="${REPO_ROOT}/_tests/render"
 # shellcheck source=_tests/render/worktree-files.sh
 source "${RENDER_DIR}/worktree-files.sh"
+# shellcheck source=_tests/test-images.sh
+source "${REPO_ROOT}/_tests/test-images.sh"
 # shellcheck source=_tests/render/test-inventories.sh
 source "${RENDER_DIR}/test-inventories.sh"
 
@@ -83,7 +85,7 @@ if [ "${CHANGED}" -eq 1 ]; then
   FULL=0
   for FILE in "${CHANGED_FILES[@]}"; do
     case "${FILE}" in
-      _tests/render/*|common-*.sh|ansible.cfg|kubernetes/k8s-install/kubespray/run-upgrade.sh)
+      _tests/render/*|_tests/test-images.sh|_tests/bats/Dockerfile|common-*.sh|ansible.cfg|kubernetes/k8s-install/kubespray/run-upgrade.sh)
         FULL=1
         ;;
       automation/ansible/variables.yaml|kubernetes/variables.yaml)
@@ -326,15 +328,16 @@ for ROOT in "${ROOTS[@]}"; do
 done > "${WORK_DIR}/render.list"
 RENDERS=$(wc -l < "${WORK_DIR}/render.list")
 
-# One container renders them all, a few at a time, with the host's own helm, kubectl, kustomize and yq. It uses the
-# host's network, as the default bridge only has IPv4, whose connections out of the LAN fail at random.
+# The renders run in the bats image, which has helm, kubectl, kustomize, yq and kubeconform at their pins
+build_bats_image || exit 1
+
+# One container renders them all, a few at a time. It uses the host's network, as the default bridge only has IPv4,
+# whose connections out of the LAN fail at random.
 docker run --rm --network host --user "$(id -u):$(id -g)" -e HOME=/tmp \
     -e HELM_CACHE_HOME=/cache/helm/cache -e HELM_CONFIG_HOME=/cache/helm/config -e HELM_DATA_HOME=/cache/helm/data \
     -v "${WORK_DIR}:/work" -v "${CACHE_DIR}:/cache" \
-    -v "$(command -v helm):/usr/local/bin/helm:ro" -v "$(command -v kubectl):/usr/local/bin/kubectl:ro" \
-    -v "$(command -v kustomize):/usr/local/bin/kustomize:ro" -v "$(command -v yq):/usr/local/bin/yq:ro" \
     -v "${WORK_DIR}/bin/git:/usr/local/bin/git:ro" \
-    --entrypoint bash "${EE_IMAGE}" -c '
+    --entrypoint bash "${BATS_IMAGE}" -c '
   xargs -r -P 4 -L 1 bash -c '"'"'
     root=$1 app=$2; shift 2
     log=/work/${root}/out/${app//\//_}.log
@@ -370,8 +373,7 @@ mkdir -p "${CACHE_DIR}/kubeconform"
 sed 's|^'"${WORK_DIR}"'|/work|' "${WORK_DIR}/manifests.list" > "${WORK_DIR}/manifests-container.list"
 docker run --rm --network host --user "$(id -u):$(id -g)" \
     -v "${WORK_DIR}:/work" -v "${CACHE_DIR}/kubeconform:/cache" \
-    -v "$(command -v kubeconform):/usr/local/bin/kubeconform:ro" \
-    --entrypoint bash "${EE_IMAGE}" -c 'xargs -a /work/manifests-container.list kubeconform -strict -summary -output json -n 4 \
+    --entrypoint bash "${BATS_IMAGE}" -c 'xargs -a /work/manifests-container.list kubeconform -strict -summary -output json -n 4 \
       -kubernetes-version "$1" -cache /cache \
       -schema-location default \
       -schema-location "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/{{.NormalizedKubernetesVersion}}/{{.ResourceKind}}{{.KindSuffix}}.json" \

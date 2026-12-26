@@ -347,7 +347,7 @@ How this repository is organised and the conventions every App follows. Follow t
 - A git commit is pinned the same way, with the branch it follows in the comment: `# renovate: datasource=git-refs depName=<repository URL> currentValue=<branch>` above a `VAR=<full commit hash>` line in shell scripts, or above a `<name>_commit: <full commit hash>` variable in a `deploy*.yaml` playbook.
 - apt and pipx packages are the exception: they're installed unpinned and get their routine maintenance outside of Renovate, through the hosts' own package management with the maintenance playbooks (`maintenance/update-packages.yaml` and `maintenance/update-pipx-packages.yaml`).
 - Test images are the exception too: they build `FROM` a plain tag and are tagged `:testing`, so they only change with their Dockerfile.
-  - The bats image is the exception to that: its bats and Prometheus versions are Renovate-annotated pins in `_tests/run.sh`, and so are its sops, age, yq and kustomize, separate from the versions their deploy playbooks install on the control host; all are passed in as build arguments.
+  - The bats image, which the Kubernetes render runs in too, is the exception to that: its tools' versions (bats, Prometheus, sops, age, yq, kustomize, helm, kubectl, kubeconform) are Renovate-annotated pins in `_tests/test-images.sh`, passed in as build arguments, separate from the versions the deploy playbooks install on the control host.
 - A test that runs an App's image reads it from the App's deploy playbook (its `requested_image_version`) instead of pinning it a second time, so Renovate's bumps reach the test too.
 - Only direct dependencies are pinned. What they pull in themselves (Python packages below an execution environment's pins, a chart's subcharts, an image's packages) is resolved at build or install time and may move between builds; such a transitive dependency only gets a pin of its own once it breaks something, with the reason next to it.
 - Renovate rules are generic (tag shape, datasource, file type), never specific to one App or image.
@@ -408,12 +408,12 @@ How this repository is organised and the conventions every App follows. Follow t
   - `--lint` for ansible-lint in the execution environment and the check that no task passes a secret to a module without `no_log`;
   - `--render` and `--render-k8s` for the render tests below;
   - `--molecule` for the role and plugin scenarios.
-- Several suites run in the order given, each of them even when an earlier one failed, and the run fails if any did. `--changed <files>` applies to all of them: each suite selects what the changed files affect (ansible-lint the changed YAML files, and for a changed role file the role and the playbooks that use it), the Renovate fixture check runs only when `renovate.json` or `_tests/renovate/` changed, its repository check when a file that can hold a pin did, and the rule checks only when a PrometheusRule, a rule test or `_tests/run.sh` (the promtool pin) did. Test files or role names without `--changed` need a single suite.
-- Only Docker and the host's own static tools are needed: sops, age, yq and kustomize (the bats tests bring their own, in their image), plus helm for `--renovate`, which reads its image from a chart, and helm, kubectl and kubeconform for `--render-k8s`; these three also need the network.
+- Several suites run in the order given, each of them even when an earlier one failed, and the run fails if any did. `--changed <files>` applies to all of them: each suite selects what the changed files affect (ansible-lint the changed YAML files, and for a changed role file the role and the playbooks that use it), the Renovate fixture check runs only when `renovate.json` or `_tests/renovate/` changed, its repository check when a file that can hold a pin did, and the rule checks only when a PrometheusRule, a rule test or `_tests/test-images.sh` (the promtool pin) did. Test files or role names without `--changed` need a single suite.
+- Only Docker and two host tools are needed, yq and jq, which the suites' own scripts call, plus helm for `--renovate`, which reads its image from a chart. The tools under test come in the test images. `--render-k8s` and `--renovate` also need the network.
 - The pytest image runs the Python and the modules (`_tests/pytest/requirements.txt`) of the hosts that run the Python scripts, synology216's DSM. Renovate leaves `_tests/pytest/` alone: its versions change by hand, with the host's.
 - Pytest tests import the script and replace what it reaches outside itself with fakes (`monkeypatch`): the qBittorrent session, Discogs and the answers to its prompts. No test reaches the network.
 - Bats tests never touch hosts, the cluster or the real files: each test works in a throwaway copy of the scripts it needs (a temporary folder with an empty `.git` marker), with stub commands on `PATH` that record their calls. The `git` stub only answers `rev-parse --show-toplevel`.
-- The textfile collectors' bats tests check every output they read with `promtool check metrics` (`assert_valid_metrics` in `_tests/bats/helpers.bash`): the text format and Prometheus' naming conventions (base units, `_total` for counters, help texts). The bats image (`_tests/bats/Dockerfile`, built locally as `homelab-bats:testing`) adds promtool from the Prometheus image of `--rules`, and the static tools the tested scripts call.
+- The textfile collectors' bats tests check every output they read with `promtool check metrics` (`assert_valid_metrics` in `_tests/bats/helpers.bash`): the text format and Prometheus' naming conventions (base units, `_total` for counters, help texts). The bats image (`_tests/bats/Dockerfile`, built locally as `homelab-bats:testing`) adds promtool from the Prometheus image of `--rules`, the static tools the tested scripts call, and the Kubernetes render's tools.
 - Every change that adds or changes code comes with tests for that code, where the kinds of test the repository has can cover it: new test cases in the existing suites (a bats test, a test inventory, a Molecule scenario or case, a render or schema fixture, a rule test). A fix comes with a test that fails without it. A known bug can wait as a skipped test that names the reason.
 - A new kind of test (a new suite or harness, or a test type the repository doesn't have yet) is a backlog item of its own, not part of the change that needs it.
 - The Grafana dashboards (`grafana-dashboards/*.json`) get no tests, bats or other: they are built and checked in Grafana's UI, and saved into the repository from there.
@@ -438,7 +438,7 @@ How this repository is organised and the conventions every App follows. Follow t
   - the render tests for the Docker Apps and for the Kubernetes Apps whose files changed;
   - the Molecule scenarios of the changed roles, plugins and playbooks, and of the projects whose scenarios, or the playbooks they import, use a changed role;
   - the Renovate checks when `renovate.json` or its fixtures change, and the repository check when a file that can hold a pin does;
-  - promtool's rule checks and unit tests when a PrometheusRule, a rule test or `_tests/run.sh` changes;
+  - promtool's rule checks and unit tests when a PrometheusRule, a rule test or `_tests/test-images.sh` changes;
   - ansible-lint and the `no_log` check of the changed Ansible files, and of the roles and playbooks they affect.
 - To run them:
   - `pre-commit run --hook-stage manual` for the staged files;
@@ -497,6 +497,7 @@ How this repository is organised and the conventions every App follows. Follow t
   - the files of every `generate-configuration.yaml`, which runs as it is in the copy, with `--tags render-test`;
   - each Helm or Kustomize App through its own `deploy-k8s.sh --template-output`.
 - `kubeconform -strict` then validates the renders and every `extra-manifests` file, with the custom resources' schemas from the CRDs-catalog pinned to one commit.
+- The renders and kubeconform run in the bats image (`_tests/bats/Dockerfile`), which has helm, kubectl, kustomize, yq and kubeconform at their pins, and GNU findutils for the render's `xargs -L`. Its other tools are BusyBox's, not the control host's GNU ones.
 - `_tests/render/check-k8s-conventions.sh` checks the Kubernetes App rules above.
 - A Kubernetes App with a generate playbook generates its files once per test inventory, after the base inventory, in a copy of its own, rendered and checked there; its failures are reported under the test inventory's name.
 - Negative cases work as in the Docker render tests: a test inventory with an `expected-failure.txt` passes only when its generate run fails with that message, and nothing is rendered from it.
@@ -509,7 +510,7 @@ How this repository is organised and the conventions every App follows. Follow t
 
 ##### PrometheusRule tests
 
-- `_tests/run.sh --rules` runs promtool from the Prometheus image pinned in `_tests/run.sh` (`PROMETHEUS_VERSION`). Renovate bumps it on its own, not with the cluster's chart, so it can run ahead of the deployed Prometheus; `check rules` and `test rules` rarely change between minor versions.
+- `_tests/run.sh --rules` runs promtool from the Prometheus image pinned in `_tests/test-images.sh` (`PROMETHEUS_VERSION`). Renovate bumps it on its own, not with the cluster's chart, so it can run ahead of the deployed Prometheus; `check rules` and `test rules` rarely change between minor versions.
 - Every PrometheusRule (`extra-manifests/prometheusrule*.yaml`) becomes a plain rule file, its `spec`, and passes `promtool check rules` with all of its lint checks.
 - The rules worth proving get unit tests in their App's `tests/rules/<name>.test.yaml`, in promtool's own format (`promtool test rules`): fake series over time, then the alerts expected at given times, or none.
 - A test names its rule files by their path from the test file (`../../extra-manifests/<rule>.yaml`), as the suite keeps the tree's layout.

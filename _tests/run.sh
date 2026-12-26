@@ -1,19 +1,8 @@
 #!/bin/bash
 
-# renovate: datasource=docker depName=bats/bats
-BATS_VERSION="1.14.0"
-# promtool's, for the PrometheusRules and the textfile collectors' outputs; pinned on its own, not the cluster's
-# renovate: datasource=docker depName=quay.io/prometheus/prometheus
-PROMETHEUS_VERSION="v3.13.2-distroless"
-# The static tools the tested scripts call, in the bats image; pinned on their own, not with the control host's
-# renovate: datasource=github-releases depName=getsops/sops extractVersion=^v(?<version>.+)$
-SOPS_VERSION="3.10.2"
-# renovate: datasource=github-releases depName=FiloSottile/age extractVersion=^v(?<version>.+)$
-AGE_VERSION="1.2.1"
-# renovate: datasource=github-releases depName=mikefarah/yq extractVersion=^v(?<version>.+)$
-YQ_VERSION="4.47.2"
-# renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/v(?<version>.+)$
-KUSTOMIZE_VERSION="5.7.1"
+# The test images' tool versions and their build
+# shellcheck source=_tests/test-images.sh
+source "$(dirname "$(readlink -f "$0")")/test-images.sh"
 
 function usage() {
     echo "Usage: $0 <suite>... [--changed <file>... | --list] [<bats file or folder> | <role>...]"
@@ -41,8 +30,8 @@ function usage() {
     echo "                (_tests/renovate/check-coverage.sh); with --changed, the fixtures only when renovate.json or"
     echo "                _tests/renovate/ changed, the repository when a file that can hold a pin did"
     echo "  --rules       promtool's checks of the PrometheusRules (extra-manifests/prometheusrule*.yaml) and their unit"
-    echo "                tests (<App>/tests/rules/*.test.yaml), with the Prometheus image pinned here; with --changed,"
-    echo "                only when a rule, a rule test or this script changed"
+    echo "                tests (<App>/tests/rules/*.test.yaml), with the pinned Prometheus image; with --changed,"
+    echo "                only when a rule, a rule test or the pins (_tests/test-images.sh) changed"
     echo ""
     echo "Options:"
     echo "  --changed     The arguments are changed files, relative to the repository root, as the commit hooks pass them,"
@@ -264,7 +253,7 @@ function suite_renovate() (
 )
 
 function suite_rules() (
-  if [ "${CHANGED}" -eq 1 ] && ! printf '%s\n' "${TARGETS[@]}" | grep -q -E '(^_tests/run\.sh|/extra-manifests/prometheusrule[^/]*\.yaml|/tests/rules/[^/]+\.yaml)$'; then
+  if [ "${CHANGED}" -eq 1 ] && ! printf '%s\n' "${TARGETS[@]}" | grep -q -E '(^_tests/test-images\.sh|/extra-manifests/prometheusrule[^/]*\.yaml|/tests/rules/[^/]+\.yaml)$'; then
     echo "INFO: No PrometheusRule, no rule test and not the promtool pin changed, nothing to check"
     exit 0
   fi
@@ -423,7 +412,7 @@ function suite_bats() (
     HARNESS_CHANGED=0
     for FILE in "${CHANGED_FILES[@]}"; do
       case "${FILE}" in
-        _tests/run.sh|_tests/bats/helpers.bash|_tests/bats/Dockerfile|_tests/bats/stubs/*)
+        _tests/run.sh|_tests/test-images.sh|_tests/bats/helpers.bash|_tests/bats/Dockerfile|_tests/bats/stubs/*)
           HARNESS_CHANGED=1
           ;;
       esac
@@ -484,28 +473,12 @@ function suite_bats() (
   [ "${#CONTAINER_TARGETS[@]}" -eq 0 ] && CONTAINER_TARGETS=(--recursive /code/_tests/bats)
 
   # The bats image with the static tools the tested scripts call, built locally, and rebuilt only when its Dockerfile
-  # or versions change (their hash is a label)
-  BUILD_ARGS=(--build-arg "BATS_VERSION=${BATS_VERSION}" --build-arg "PROMETHEUS_VERSION=${PROMETHEUS_VERSION}"
-      --build-arg "SOPS_VERSION=${SOPS_VERSION}" --build-arg "AGE_VERSION=${AGE_VERSION}"
-      --build-arg "YQ_VERSION=${YQ_VERSION}" --build-arg "KUSTOMIZE_VERSION=${KUSTOMIZE_VERSION}")
-  BATS_DIR="${REPO_ROOT}/_tests/bats"
-  IMAGE=homelab-bats:testing
-  IMAGE_HASH=$({ cat "${BATS_DIR}/Dockerfile"; echo "${BUILD_ARGS[*]}"; } | sha256sum | cut -c1-16)
-  if [ "$(docker image inspect -f '{{index .Config.Labels "homelab.dockerfile"}}' "${IMAGE}" 2>/dev/null)" != "${IMAGE_HASH}" ]; then
-    OLD_IMAGE=$(docker image inspect -f '{{.Id}}' "${IMAGE}" 2>/dev/null)
-    echo "INFO: Building ${IMAGE}..."
-    if ! docker build -q "${BUILD_ARGS[@]}" --label "homelab.dockerfile=${IMAGE_HASH}" -t "${IMAGE}" - < "${BATS_DIR}/Dockerfile" > /dev/null; then
-      echo "ERROR: Could not build ${IMAGE}"
-      exit 1
-    fi
-    if [ -n "${OLD_IMAGE}" ] && [ "${OLD_IMAGE}" != "$(docker image inspect -f '{{.Id}}' "${IMAGE}")" ]; then
-      docker rmi "${OLD_IMAGE}" > /dev/null 2>&1
-    fi
-  fi
+  # or versions change
+  build_bats_image || exit 1
 
   docker run --rm "${TTY[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp -e WRAPPERS_ONLY="${WRAPPERS_ONLY[*]}" \
     -v "${REPO_ROOT}:/code:ro" \
-    "${IMAGE}" "${CONTAINER_TARGETS[@]}"
+    "${BATS_IMAGE}" "${CONTAINER_TARGETS[@]}"
   RC=$?
   [ "${RC}" -eq 0 ] && RC=${COVERAGE_FAILED}
   exit "${RC}"
