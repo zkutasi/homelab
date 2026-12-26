@@ -66,6 +66,16 @@ function make_stub_script() {
   chmod +x "${path}"
 }
 
+# assert_valid_metrics <file>: the file passes promtool's checks of the Prometheus text format and of the metric
+# naming conventions (base units, _total for counters, help texts); prints the findings otherwise
+function assert_valid_metrics() {
+  local findings
+  if ! findings=$(promtool check metrics < "$1" 2>&1); then
+    printf 'promtool check metrics fails on %s:\n%s\n' "$1" "${findings}"
+    return 1
+  fi
+}
+
 # assert_stub_calls <line>...: the stub log holds exactly these lines, in this order (and nothing else)
 function assert_stub_calls() {
   run cat "${STUB_LOG}"

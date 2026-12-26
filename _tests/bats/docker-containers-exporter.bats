@@ -33,8 +33,9 @@ function make_docker() {
     esac"
 }
 
-# The metric lines of the output, in order
+# The metric lines of the output, in order, once promtool's checks pass
 function metrics() {
+  assert_valid_metrics "${OUT}" || return 1
   grep -v '^#' "${OUT}"
 }
 

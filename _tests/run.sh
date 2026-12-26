@@ -2,6 +2,9 @@
 
 # renovate: datasource=docker depName=bats/bats
 BATS_VERSION="1.14.0"
+# promtool's, for the PrometheusRules and the textfile collectors' outputs; pinned on its own, not the cluster's
+# renovate: datasource=docker depName=quay.io/prometheus/prometheus
+PROMETHEUS_VERSION="v3.13.2-distroless"
 
 function usage() {
     echo "Usage: $0 <suite>... [--changed <file>... | --list] [<bats file or folder> | <role>...]"
@@ -29,8 +32,8 @@ function usage() {
     echo "                (_tests/renovate/check-coverage.sh); with --changed, the fixtures only when renovate.json or"
     echo "                _tests/renovate/ changed, the repository when a file that can hold a pin did"
     echo "  --rules       promtool's checks of the PrometheusRules (extra-manifests/prometheusrule*.yaml) and their unit"
-    echo "                tests (<App>/tests/rules/*.test.yaml), with the cluster's Prometheus; with --changed, only when a"
-    echo "                rule or a rule test changed"
+    echo "                tests (<App>/tests/rules/*.test.yaml), with the Prometheus image pinned here; with --changed,"
+    echo "                only when a rule, a rule test or this script changed"
     echo ""
     echo "Options:"
     echo "  --changed     The arguments are changed files, relative to the repository root, as the commit hooks pass them,"
@@ -252,23 +255,11 @@ function suite_renovate() (
 )
 
 function suite_rules() (
-  if [ "${CHANGED}" -eq 1 ] && ! printf '%s\n' "${TARGETS[@]}" | grep -q -E '(/extra-manifests/prometheusrule[^/]*\.yaml|/tests/rules/[^/]+\.yaml)$'; then
-    echo "INFO: No PrometheusRule and no rule test changed, nothing to check"
+  if [ "${CHANGED}" -eq 1 ] && ! printf '%s\n' "${TARGETS[@]}" | grep -q -E '(^_tests/run\.sh|/extra-manifests/prometheusrule[^/]*\.yaml|/tests/rules/[^/]+\.yaml)$'; then
+    echo "INFO: No PrometheusRule, no rule test and not the promtool pin changed, nothing to check"
     exit 0
   fi
-  # The Prometheus image the cluster runs: the kube-prometheus-stack chart's, unless its values set another
-  PROMETHEUS_DIR="${REPO_ROOT}/monitoring/metrics/prometheus-grafana"
-  CHART_NAME=$(sed -n 's/^CHART_NAME=//p' "${PROMETHEUS_DIR}/deploy-k8s.sh")
-  CHART_VERSION=$(sed -n 's/^VERSION=//p' "${PROMETHEUS_DIR}/deploy-k8s.sh")
-  IMAGE_QUERY='.prometheus.prometheusSpec.image | .registry + "/" + .repository + ":" + .tag'
-  PROMETHEUS_IMAGE=$(yq "${IMAGE_QUERY}" "${PROMETHEUS_DIR}/app-values.yaml")
-  if [[ "${PROMETHEUS_IMAGE}" == *null* ]] || [ "${PROMETHEUS_IMAGE}" = "/:" ]; then
-    PROMETHEUS_IMAGE=$(helm show values "${CHART_NAME}" --version "${CHART_VERSION}" 2>/dev/null | yq "${IMAGE_QUERY}")
-  fi
-  if [[ ! "${PROMETHEUS_IMAGE}" =~ ^[^/]+/[^:]+:[^/:]+$ ]] || [[ "${PROMETHEUS_IMAGE}" == *null* ]]; then
-    echo "ERROR: Could not read the Prometheus image from chart ${CHART_NAME} ${CHART_VERSION}"
-    exit 1
-  fi
+  PROMETHEUS_IMAGE="quay.io/prometheus/prometheus:${PROMETHEUS_VERSION}"
   # promtool reads plain rule files: each PrometheusRule becomes its spec, at its own path in a copy of the tests,
   # so that the tests name the manifests by their paths
   WORK_DIR=$(mktemp -d)
@@ -423,7 +414,7 @@ function suite_bats() (
     HARNESS_CHANGED=0
     for FILE in "${CHANGED_FILES[@]}"; do
       case "${FILE}" in
-        _tests/run.sh|_tests/bats/helpers.bash|_tests/bats/stubs/*)
+        _tests/run.sh|_tests/bats/helpers.bash|_tests/bats/Dockerfile|_tests/bats/stubs/*)
           HARNESS_CHANGED=1
           ;;
       esac
@@ -489,10 +480,27 @@ function suite_bats() (
     TOOL_PATH=$(command -v "${TOOL}")
     [ -n "${TOOL_PATH}" ] && TOOL_MOUNTS+=(-v "$(realpath "${TOOL_PATH}"):/usr/local/bin/${TOOL}:ro")
   done
+  # The bats image with promtool, built locally, and rebuilt only when its Dockerfile or versions change (their hash
+  # is a label)
+  BATS_DIR="${REPO_ROOT}/_tests/bats"
+  IMAGE=homelab-bats:testing
+  IMAGE_HASH=$({ cat "${BATS_DIR}/Dockerfile"; echo "${BATS_VERSION} ${PROMETHEUS_VERSION}"; } | sha256sum | cut -c1-16)
+  if [ "$(docker image inspect -f '{{index .Config.Labels "homelab.dockerfile"}}' "${IMAGE}" 2>/dev/null)" != "${IMAGE_HASH}" ]; then
+    OLD_IMAGE=$(docker image inspect -f '{{.Id}}' "${IMAGE}" 2>/dev/null)
+    echo "INFO: Building ${IMAGE}..."
+    if ! docker build -q --build-arg "BATS_VERSION=${BATS_VERSION}" --build-arg "PROMETHEUS_VERSION=${PROMETHEUS_VERSION}" \
+        --label "homelab.dockerfile=${IMAGE_HASH}" -t "${IMAGE}" - < "${BATS_DIR}/Dockerfile" > /dev/null; then
+      echo "ERROR: Could not build ${IMAGE}"
+      exit 1
+    fi
+    if [ -n "${OLD_IMAGE}" ] && [ "${OLD_IMAGE}" != "$(docker image inspect -f '{{.Id}}' "${IMAGE}")" ]; then
+      docker rmi "${OLD_IMAGE}" > /dev/null 2>&1
+    fi
+  fi
 
   docker run --rm "${TTY[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp -e WRAPPERS_ONLY="${WRAPPERS_ONLY[*]}" \
     -v "${REPO_ROOT}:/code:ro" "${TOOL_MOUNTS[@]}" \
-    "bats/bats:${BATS_VERSION}" "${CONTAINER_TARGETS[@]}"
+    "${IMAGE}" "${CONTAINER_TARGETS[@]}"
   RC=$?
   [ "${RC}" -eq 0 ] && RC=${COVERAGE_FAILED}
   exit "${RC}"

@@ -36,8 +36,9 @@ ipv6     10 tcp      6 431999 ESTABLISHED src=2001:db8::1 dst=2606:4700::1111 sp
 EOF
 }
 
-# The metric lines of the output, sorted
+# The metric lines of the output, sorted, once promtool's checks pass
 function metrics() {
+  assert_valid_metrics "${OUT}" || return 1
   grep -v '^#' "${OUT}" | sort
 }
 

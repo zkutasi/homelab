@@ -35,8 +35,9 @@ function snapraid_status() {
   make_stub_script snapraid "cat '${BATS_TEST_TMPDIR}/status'; exit ${rc}"
 }
 
-# The metric lines of the output, in its order
+# The metric lines of the output, in its order, once promtool's checks pass
 function metrics() {
+  assert_valid_metrics "${OUT}" || return 1
   grep -v '^#' "${OUT}"
 }
 
