@@ -14,8 +14,9 @@ function usage() {
     echo "version."
     echo "Then kubeconform -strict validates the renders and every App's extra manifests (CRD schemas from the pinned"
     echo "CRDs-catalog), and check-k8s-conventions.sh checks the Kubernetes App rules, minus allowlist-k8s.tsv."
-    echo "Neither the repository nor any host or cluster is touched; chart and schema downloads need the network and are"
-    echo "cached in ${HOME}/.cache/homelab-tests. Apps in skip-k8s.tsv are left out."
+    echo "Neither the repository nor any host or cluster is touched; chart, schema and remote Kustomize base downloads"
+    echo "need the network, charts and schemas are cached in ${HOME}/.cache/homelab-tests. Apps in skip-k8s.tsv are"
+    echo "left out."
     echo "Every App needs a variables.yaml next to its README, and every variable its test inventories set must be declared"
     echo "in a variables file the App can reach."
     echo ""
@@ -184,7 +185,8 @@ for LABEL in "${SCENARIOS[@]}"; do
   for NESTED in "${APP_DIRS[@]}"; do
     [[ "${NESTED}" == "${APP_DIR}"/* ]] && EXCLUDES+=(":!:${NESTED}/**")
   done
-  mkdir -p "${WORK_DIR}/scenarios/${LABEL}/repo/.git" "${WORK_DIR}/scenarios/${LABEL}/out"
+  mkdir -p "${WORK_DIR}/scenarios/${LABEL}/out"
+  git init -q "${WORK_DIR}/scenarios/${LABEL}/repo"
   (cd "${REPO_ROOT}" && worktree_files "${APP_DIR}" 'common-*.sh' "${EXCLUDES[@]}" \
     | xargs -0 -r cp -P --parents -t "${WORK_DIR}/scenarios/${LABEL}/repo") || exit 1
 done
@@ -304,9 +306,10 @@ fi
 # Helm's repositories and chart downloads, and the local charts' dependencies, are kept between runs
 CACHE_DIR="${HOME}/.cache/homelab-tests"
 mkdir -p "${CACHE_DIR}/helm/cache" "${CACHE_DIR}/helm/config" "${CACHE_DIR}/helm/data" "${CACHE_DIR}/chart-dependencies"
-mkdir -p "${WORK_DIR}/repo/.git" "${WORK_DIR}/bin" "${WORK_DIR}/out"
-# The wrappers only ask git for the repository root, which the bats tests' git stub answers
-cp "${REPO_ROOT}/_tests/bats/stubs/git" "${WORK_DIR}/bin/git"
+mkdir -p "${WORK_DIR}/out"
+# Each copy is a git repository of its own: the wrappers ask git for the repository root, and kustomize fetches
+# remote bases with it
+git init -q "${WORK_DIR}/repo"
 for ROOT in "${ROOTS[@]}"; do
   if [ "${ROOT}" = . ]; then APPS=("${SHARED[@]}"); else APPS=("${ROOT#scenarios/}"); APPS=("${APPS[0]%%/tests/inventories/*}"); fi
   for APP_DIR in "${APPS[@]}"; do
@@ -336,7 +339,6 @@ build_bats_image || exit 1
 docker run --rm --network host --user "$(id -u):$(id -g)" -e HOME=/tmp \
     -e HELM_CACHE_HOME=/cache/helm/cache -e HELM_CONFIG_HOME=/cache/helm/config -e HELM_DATA_HOME=/cache/helm/data \
     -v "${WORK_DIR}:/work" -v "${CACHE_DIR}:/cache" \
-    -v "${WORK_DIR}/bin/git:/usr/local/bin/git:ro" \
     --entrypoint bash "${BATS_IMAGE}" -c '
   xargs -r -P 4 -L 1 bash -c '"'"'
     root=$1 app=$2; shift 2

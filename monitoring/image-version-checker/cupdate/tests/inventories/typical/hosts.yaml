@@ -1,0 +1,2 @@
+# The usual setup: Cupdate's manifests only use the cluster's and the reverse proxy's internal domains, from the base
+# inventory

@@ -1,6 +1,7 @@
 # The bats image with the static tools the tested scripts call: promtool, which checks the textfile collectors'
 # outputs, sops, age, yq and kustomize, and for the Kubernetes render, which runs the deploy wrappers in it, helm,
-# kubectl and kubeconform, and GNU xargs (its -L). Their versions are pins in _tests/test-images.sh.
+# kubectl and kubeconform, GNU xargs (its -L) and git (remote Kustomize bases). Their versions are pins in
+# _tests/test-images.sh.
 ARG BATS_VERSION
 ARG PROMETHEUS_VERSION
 FROM quay.io/prometheus/prometheus:${PROMETHEUS_VERSION} AS prometheus
@@ -26,4 +27,4 @@ RUN wget -q -O /usr/local/bin/sops \
  && wget -q -O - "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
       | tar -xz -C /usr/local/bin kubeconform \
  && chmod 0755 /usr/local/bin/sops /usr/local/bin/yq /usr/local/bin/kubectl \
- && apk add --no-cache -q findutils
+ && apk add --no-cache -q findutils git

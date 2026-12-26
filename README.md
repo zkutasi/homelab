@@ -497,7 +497,8 @@ How this repository is organised and the conventions every App follows. Follow t
   - the files of every `generate-configuration.yaml`, which runs as it is in the copy, with `--tags render-test`;
   - each Helm or Kustomize App through its own `deploy-k8s.sh --template-output`.
 - `kubeconform -strict` then validates the renders and every `extra-manifests` file, with the custom resources' schemas from the CRDs-catalog pinned to one commit.
-- The renders and kubeconform run in the bats image (`_tests/bats/Dockerfile`), which has helm, kubectl, kustomize, yq and kubeconform at their pins, and GNU findutils for the render's `xargs -L`. Its other tools are BusyBox's, not the control host's GNU ones.
+- The renders and kubeconform run in the bats image (`_tests/bats/Dockerfile`), which has helm, kubectl, kustomize, yq and kubeconform at their pins, GNU findutils for the render's `xargs -L`, and git for remote Kustomize bases. Its other tools are BusyBox's, not the control host's GNU ones.
+- Each work copy is a real git repository (`git init`), not the bats tests' git stub, so the wrappers find their repository root and kustomize can fetch remote bases.
 - `_tests/render/check-k8s-conventions.sh` checks the Kubernetes App rules above.
 - A Kubernetes App with a generate playbook generates its files once per test inventory, after the base inventory, in a copy of its own, rendered and checked there; its failures are reported under the test inventory's name.
 - Negative cases work as in the Docker render tests: a test inventory with an `expected-failure.txt` passes only when its generate run fails with that message, and nothing is rendered from it.
