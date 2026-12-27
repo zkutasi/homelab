@@ -1,9 +1,11 @@
-# No idempotence step yet: the role rehashes the password with a new salt on every run
 scenario:
   test_sequence:
     - destroy
     - create
     - check
     - converge
+    - idempotence
+    - check
     - verify
+    - side_effect
     - destroy
