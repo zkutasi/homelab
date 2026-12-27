@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # renovate: datasource=docker depName=docker
-DOCKER_CLI_VERSION="29.9.3-cli"
+DOCKER_CLI_VERSION="29.10.2-cli"
 # renovate: datasource=docker depName=koalaman/shellcheck
-SHELLCHECK_VERSION="v0.11.0"
+SHELLCHECK_VERSION="v0.12.0"
 
 function usage() {
     echo "Usage: $0 [--changed <file>...]"
