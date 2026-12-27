@@ -10,12 +10,28 @@
     name: "{{ username }}"
     groups: sudo
     append: true
+  when: sudo_commands is not defined
+
+- name: Read the sudo group
+  ansible.builtin.getent:
+    database: group
+    key: sudo
+  when: sudo_commands is defined
+
+- name: Keep a user with sudo for some commands only out of the sudo group
+  ansible.builtin.command:
+    cmd: gpasswd -d {{ username }} sudo
+  changed_when: true
+  when:
+    - sudo_commands is defined
+    - username in ansible_facts.getent_group.sudo[2].split(',')
 
 - name: Allow passwordless sudo for the user
-  ansible.builtin.lineinfile:
-    path: "/etc/sudoers.d/{{ username }}"
-    state: present
-    line: '{{ username }} ALL=(ALL) NOPASSWD:ALL'
-    create: true
-    mode: '0440'
-    validate: '/usr/sbin/visudo -cf %s'
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ username }}"
+    content: |
+      {% for command in sudo_commands | default(['ALL']) %}
+      {{ username }} ALL=(ALL) NOPASSWD: {{ command }}
+      {% endfor %}
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s

@@ -31,3 +31,38 @@
       ansible.builtin.command:
         cmd: runuser -u alice -- sudo -n true
       changed_when: false
+
+- name: Verify the user with sudo for some commands only
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the user's groups
+      ansible.builtin.command:
+        cmd: id -nG bob
+      register: groups_of_bob
+      changed_when: false
+    - name: Read the user's sudoers file
+      ansible.builtin.slurp:
+        src: /etc/sudoers.d/bob
+      register: sudoers_of_bob
+    - name: Check that the user left the sudo group and the sudoers file holds only the given commands
+      ansible.builtin.assert:
+        that:
+          - "'sudo' not in groups_of_bob.stdout.split()"
+          - sudoers_of_bob.content | b64decode == expected_sudoers
+        quiet: true
+      vars:
+        expected_sudoers: |
+          bob ALL=(ALL) NOPASSWD: /usr/bin/id
+          bob ALL=(ALL) NOPASSWD: /usr/bin/tee /tmp/bob-*
+    - name: Run a given command with sudo as the user
+      ansible.builtin.command:
+        cmd: runuser -u bob -- sudo -n /usr/bin/id
+      changed_when: false
+    - name: Try another command with sudo as the user
+      ansible.builtin.command:
+        cmd: runuser -u bob -- sudo -n /usr/bin/true
+      register: other_command
+      changed_when: false
+      failed_when: other_command.rc == 0

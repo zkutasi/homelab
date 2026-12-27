@@ -14,6 +14,11 @@ variable "api_token" {
   sensitive = true
 }
 
+variable "ssh_password" {
+  type = string
+  sensitive = true
+}
+
 variable "k8s_controllers" {
   type = list(object({
     address = string

@@ -2,6 +2,7 @@ scenario:
   test_sequence:
     - destroy
     - create
+    - prepare
     - check
     - converge
     - idempotence

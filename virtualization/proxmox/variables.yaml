@@ -12,3 +12,7 @@ proxmox.port:
   type: int
   format: port
   description: The port of the Proxmox VE web UI (8006 by default)
+terraform.ssh_password:
+  required: true
+  type: string
+  description: The password of the Linux user `terraform` on the Proxmox hosts, which Terraform logs in with over SSH (its `ssh_password` in `terraform.tfvars` holds the same value), 32 letters and digits, e.g. from the generator in the root README's secrets section

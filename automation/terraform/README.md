@@ -48,6 +48,7 @@ The `vars.tf` file holds the schema for the config you need to pass in (see late
     |pves|A list of Proxmox Virtual Environments (PVE), with `name` and `address` (IP) fields|
     |endpoint|The PVE system's entry HTTP address|
     |api_token|The Terraform user's Proxmox API token, created beforehand|
+    |ssh_password|The password of the Linux user `terraform` on the Proxmox hosts, the same value as `terraform.ssh_password` in the inventory|
     |k8s_controllers|A list of Kubernetes controller Hosts, with fields `address` (IP/mask), `cpu`, `disk`, `memory`, `name` (hostname), `node_name` (which PVE should have this VM) and `vm_id`|
     |k8s_workers|A list of Kubernetes worker hosts. Same fields are valid as for controllers. Additional fields: `disk_data`|
     |username|The username for the created VM Guest|

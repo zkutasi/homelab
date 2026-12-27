@@ -14,8 +14,8 @@ provider "proxmox" {
   api_token = var.api_token
   insecure = true
   ssh {
-    agent = true
     username = "terraform"
+    password = var.ssh_password
     dynamic "node" {
       for_each = var.pves
       content {

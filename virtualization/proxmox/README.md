@@ -38,13 +38,16 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |influxdb.hostname|all|O|The hostname InfluxDB is reachable on|
     |influxdb.port|all|M|The port InfluxDB is reached on (e.g. 443 behind the reverse proxy)|
     |proxmox.port|all|O|The port of the Proxmox VE web UI (8006 by default)|
+    |terraform.ssh_password|all|M|The password of the Linux user `terraform` on the Proxmox hosts, which Terraform logs in with over SSH (its `ssh_password` in `terraform.tfvars` holds the same value), 32 letters and digits, e.g. from the generator in the root README's secrets section|
 
 ### Deploy the app
 
 - `configure-proxmox.yaml` - Proxmox specific apt repository setup (PVE 8 and 9), force IPv4 for apt, and a service working around the Intel NIC bug
 - `configure-proxmox-lm-sensors.yaml` - Install `lm-sensors` and detect the sensors on the Proxmox nodes (needed for temperature monitoring, e.g. Pulse)
 - `configure-proxmox-pulse.yaml` - Create a `pulse-monitor` role & user in PVE for [Pulse](../../monitoring/allinone/pulse/README.md)
-- `configure-proxmox-terraform.yaml` - Create a `terraform` role & user in PVE and Linux, with SSH keys, for [Terraform](../../automation/terraform/README.md)
+- `configure-proxmox-terraform.yaml` - Create a `terraform` role & user in PVE and Linux for [Terraform](../../automation/terraform/README.md)
+  - The PVE user has no password and logs in only with an API token
+  - The Linux user logs in with the password from the inventory, and may run with sudo only the commands the Terraform provider needs
 - `setup-packages-guest.yaml` - Install the `qemu-guest-agent` package on all VMs (`vms` group)
 
 Run any of them with:

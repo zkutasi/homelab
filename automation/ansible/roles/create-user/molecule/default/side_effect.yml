@@ -26,3 +26,33 @@
         shadow_hash: "{{ ansible_facts.getent_shadow.alice[0] }}"
         # $6$rounds=<rounds>$<salt>$<hash>
         parts: "{{ shadow_hash | regex_search('^\\$6\\$rounds=(\\d+)\\$([^$]+)\\$', '\\1', '\\2') }}"
+
+- name: Case fewer sudo commands
+  hosts: all
+  gather_facts: false
+  roles:
+    - create-user
+  vars:
+    ansible_user: root
+    username: bob
+    password: bob-secret
+    sudo_commands:
+      - /usr/bin/id
+
+- name: Verify the sudoers file holds only the remaining command
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the user's sudoers file
+      ansible.builtin.slurp:
+        src: /etc/sudoers.d/bob
+      register: sudoers_of_bob
+    - name: Check the sudoers file
+      ansible.builtin.assert:
+        that:
+          - sudoers_of_bob.content | b64decode == expected_sudoers
+        quiet: true
+      vars:
+        expected_sudoers: |
+          bob ALL=(ALL) NOPASSWD: /usr/bin/id

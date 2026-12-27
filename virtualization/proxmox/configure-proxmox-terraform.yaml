@@ -25,27 +25,41 @@
           - Datastore.AllocateTemplate
           - SDN.Use
           - Sys.Audit
-    pve_permissions_users:
-      - name: terraform
-        realm: pve
-        password: "terraform"
-        acls:
-          - path: /
-            role: terraform-role
+  tasks:
+    - name: Read the PVE users
+      ansible.builtin.command:
+        cmd: pveum user list --output-format json
+      register: pve_users
+      changed_when: false
+      check_mode: false
+    - name: Create the terraform user without a password, for API tokens only
+      ansible.builtin.command:
+        cmd: pveum user add terraform@pve --comment "Terraform, API tokens only"
+      changed_when: true
+      when: "'terraform@pve' not in (pve_users.stdout | from_json | map(attribute='userid'))"
+    - name: Read the ACLs
+      ansible.builtin.command:
+        cmd: pveum acl list --output-format json
+      register: pve_acls
+      changed_when: false
+      check_mode: false
+    - name: Grant terraform-role on / to the terraform user
+      ansible.builtin.command:
+        cmd: pveum acl modify / --users terraform@pve --roles terraform-role
+      changed_when: true
+      when: >-
+        pve_acls.stdout | from_json
+        | selectattr('ugid', '==', 'terraform@pve') | selectattr('path', '==', '/')
+        | selectattr('roleid', '==', 'terraform-role') | length == 0
 - name: Create terraform user in Linux
   hosts: proxmox
   roles:
     - create-user
   vars:
     username: terraform
-    password: terraform
-- name: Copy SSH Keys
-  hosts: proxmox
-  tasks:
-    - name: Install SSH Keys
-      ansible.posix.authorized_key:
-        user: "{{ username }}"
-        state: present
-        key: "{{ lookup('file', lookup('env', 'HOME') + '/.ssh/id_rsa.pub') }}"
-  vars:
-    username: terraform
+    password: "{{ terraform.ssh_password }}"
+    # The commands the Terraform provider runs with sudo over SSH, from its documentation: the API check, and writing
+    # snippets into the local datastore
+    sudo_commands:
+      - /usr/sbin/pvesm apiinfo
+      - /usr/bin/tee ^/var/lib/vz/snippets/[a-zA-Z0-9_][a-zA-Z0-9_.-]*$

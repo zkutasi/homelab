@@ -8,3 +8,16 @@
     ansible_user: root
     username: alice
     password: alice-secret
+
+- name: Case a user from an earlier run, now with sudo for some commands only
+  hosts: all
+  gather_facts: false
+  roles:
+    - create-user
+  vars:
+    ansible_user: root
+    username: bob
+    password: bob-secret
+    sudo_commands:
+      - /usr/bin/id
+      - /usr/bin/tee /tmp/bob-*

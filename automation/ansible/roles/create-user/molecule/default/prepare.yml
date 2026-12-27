@@ -1,0 +1,17 @@
+- name: Leave a user from an earlier run, with full sudo
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create the user in the sudo group
+      ansible.builtin.user:
+        name: bob
+        groups: sudo
+        append: true
+    - name: Write the user's sudoers file of an earlier run, with a line added by hand
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/bob
+        content: |
+          bob ALL=(ALL) NOPASSWD:ALL
+          bob ALL=(root) NOPASSWD: /usr/bin/whoami
+        mode: "0440"
