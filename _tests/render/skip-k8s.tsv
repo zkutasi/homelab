@@ -1,2 +1,1 @@
 # Kubernetes Apps the render tests skip, with the reason (tab-separated): App folder, reason
-security/wazuh/central	its wrapper clones the upstream wazuh-kubernetes repository and generates certificates before rendering
