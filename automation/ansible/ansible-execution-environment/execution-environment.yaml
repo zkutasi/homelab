@@ -24,4 +24,4 @@ dependencies:
 
 images:
   base_image:
-    name: ghcr.io/ansible-community/community-ee-base:2.21.5-2@sha256:d42f2597080e8e34ce4d1f70f66f987fc841bd0bbeb680f8d234e94ef1afc60a
+    name: ghcr.io/ansible-community/community-ee-base:2.22.1-1@sha256:dd854a17f110c8d6192e55acc9daedf4261e9b919cb0a7c39b5fe767151d8af3
