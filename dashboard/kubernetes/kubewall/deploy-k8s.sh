@@ -9,7 +9,7 @@ fi
 CHART_NAME=oci://ghcr.io/kubewall/charts/kubewall
 NS=kubewall
 RELEASE_NAME=kubewall
-VERSION=0.0.20
+VERSION=0.0.23
 
 EXTRA_PARAMS=()
 
