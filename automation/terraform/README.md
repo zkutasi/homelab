@@ -20,9 +20,11 @@ In 2023 HashiCorp moved this tool from an open source license (MPL) to the Busin
 
 I run a 3-Node Proxmox cluster, where I have a Kubernetes cluster in 3+3 VMs. Handling the VM Provisioning was done using Terraform.
 
-The creatable objects are in the `main.tf` file.
+Each sub-folder is a Terraform project of its own, with its own files and state:
 
-The `vars.tf` file holds the schema for the config you need to pass in (see later).
+- `k8s` - the Kubernetes cluster's VMs: the creatable objects are in its `main.tf` file, and its `vars.tf` file holds the schema for the config you need to pass in (see later)
+
+Terraform runs through `common-terraform.sh` in the repository root, with the project folder given with `--project <folder>`, absolute or relative to the current folder. The commands below run from the repository root.
 
 ## Prerequisites
 
@@ -41,7 +43,7 @@ The `vars.tf` file holds the schema for the config you need to pass in (see late
 
 ### Provision the VMs
 
-1. Create the configuration files: Create file `terraform.tfvars`, with the following required content
+1. Create the configuration file `k8s/terraform.tfvars`, with the following required content
 
     |Variable|Description|
     |--------|-----------|
@@ -57,19 +59,19 @@ The `vars.tf` file holds the schema for the config you need to pass in (see late
 2. Run the terraform init command
 
     ```bash
-    ./run-init.sh
+    ./common-terraform.sh --command init --project automation/terraform/k8s
     ```
 
 3. Run terraform plan to see the execution plan, if it is syntactically correct even
 
     ```bash
-    ./run-plan.sh
+    ./common-terraform.sh --command plan --project automation/terraform/k8s
     ```
 
 4. Run terraform apply to apply the plan
 
     ```bash
-    ./run-apply.sh
+    ./common-terraform.sh --command apply --project automation/terraform/k8s
     ```
 
 ## Metrics, Alerts, Notifications
@@ -81,15 +83,16 @@ The `vars.tf` file holds the schema for the config you need to pass in (see late
 1. Run the full terraform destroy to remove everything, VMs, images, and config fragments included
 
     ```bash
-    ./run-destroy.sh
+    ./common-terraform.sh --command destroy --project automation/terraform/k8s
     ```
 
-2. Alternatively run the destroy VM only script to only delete the VMs and leave the images alone
+2. Alternatively destroy only the VMs, and leave the images and config fragments alone
 
     ```bash
-    ./run-destroy-vm-only.sh
+    ./common-terraform.sh --command destroy --vms-only --project automation/terraform/k8s
     ```
 
 ## Notable comments
 
-- `terraform.tfstate` and its `.backup` hold the VM user's password in plaintext, like `terraform.tfvars`. They stay out of git, and are backed up with the `controlserver` host's `homelab` folder. The run scripts set `umask 077`, so Terraform writes them readable by the owner only
+- Each project's `terraform.tfstate` and its `.backup` hold the VM user's password in plaintext, like its `terraform.tfvars`. They stay out of git, and are backed up with the `controlserver` host's `homelab` folder. `common-terraform.sh` sets `umask 077`, so Terraform writes them readable by the owner only
+- All options of `common-terraform.sh` other than its own are passed on to `terraform` (e.g. `./common-terraform.sh --command plan --project automation/terraform/k8s -out=tfplan`)

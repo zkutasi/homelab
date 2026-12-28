@@ -1,7 +1,6 @@
 #!/usr/bin/env bats
-# The thin run scripts: Terraform's commands, and the Ansible pings and fact gathering, which run through
-# ansible-navigator when it's there, else through ansible
-# covers: automation/terraform/run-*.sh
+# The thin run scripts: the Ansible pings and fact gathering, which run through ansible-navigator when it's there,
+# else through ansible
 # covers: automation/ansible/run-ping.sh automation/ansible/run-fact-gathering.sh
 # covers: kubernetes/k8s-install/kubespray/run-ping.sh
 
@@ -12,50 +11,6 @@ KUBESPRAY=kubernetes/k8s-install/kubespray
 
 setup() {
   setup_fake_repo
-}
-
-@test "each Terraform script runs its command" {
-  local command
-  copy_into_repo automation/terraform/run-{init,plan,apply,destroy}.sh
-  make_stub terraform
-  cd "${FAKE_REPO}/automation/terraform" || exit 1
-  for command in init plan apply destroy; do
-    run "./run-${command}.sh"
-    assert_success
-  done
-  assert_stub_calls "terraform init" "terraform plan" "terraform apply" "terraform destroy"
-}
-
-@test "run-destroy-vm-only.sh destroys the controller VMs, then the worker VMs" {
-  copy_into_repo automation/terraform/run-destroy-vm-only.sh
-  make_stub terraform
-  cd "${FAKE_REPO}/automation/terraform" || exit 1
-  run ./run-destroy-vm-only.sh
-  assert_success
-  assert_stub_calls \
-    "terraform destroy -target=proxmox_virtual_environment_vm.k8s_controller_vm" \
-    "terraform destroy -target=proxmox_virtual_environment_vm.k8s_worker_vm"
-}
-
-@test "a failing Terraform command fails its script with the same exit code" {
-  copy_into_repo automation/terraform/run-plan.sh
-  make_stub terraform 2
-  cd "${FAKE_REPO}/automation/terraform" || exit 1
-  run ./run-plan.sh
-  assert_failure 2
-}
-
-@test "each Terraform script runs terraform with umask 077, so the state files it writes stay private" {
-  local script
-  copy_into_repo automation/terraform/run-{init,plan,apply,destroy,destroy-vm-only}.sh
-  make_stub_script terraform "umask >> '${STUB_LOG}'"
-  cd "${FAKE_REPO}/automation/terraform" || exit 1
-  for script in init plan apply destroy destroy-vm-only; do
-    run "./run-${script}.sh"
-    assert_success
-  done
-  run grep -v '^terraform ' "${STUB_LOG}"
-  assert_output "$(printf '0077\n0077\n0077\n0077\n0077\n0077')"
 }
 
 @test "run-ping.sh pings the Linux, then the Windows hosts through ansible-navigator, with the repository's config" {
