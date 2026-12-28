@@ -186,7 +186,7 @@ function suite_renovate() (
   COVERAGE=1
   if [ "${CHANGED}" -eq 1 ]; then
     printf '%s\n' "${TARGETS[@]}" | grep -q -E '^(renovate\.json|_tests/renovate/)' || FIXTURES=0
-    printf '%s\n' "${TARGETS[@]}" | grep -q -E '(^renovate\.json|^_tests/renovate/|\.(ya?ml|j2|sh)$)' || COVERAGE=0
+    printf '%s\n' "${TARGETS[@]}" | grep -q -E '(^renovate\.json|^_tests/renovate/|\.(ya?ml|j2|sh|tf)$)' || COVERAGE=0
   fi
   if [ "${FIXTURES}" -eq 0 ] && [ "${COVERAGE}" -eq 0 ]; then
     echo "INFO: Neither renovate.json, _tests/renovate/ nor a file that can hold a pin changed, nothing to check"

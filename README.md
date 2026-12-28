@@ -344,7 +344,9 @@ How this repository is organised and the conventions every App follows. Follow t
   - Helm values;
   - images in `extra-manifests/` (approved from the Dependency Dashboard);
   - a Docker pre-commit hook's image in its `entry`, with the tag matching the hook's `rev` (Renovate moves both in one PR);
-  - a `# renovate: datasource=… depName=…` comment directly above a `VAR=version` line in shell scripts.
+  - a `# renovate: datasource=… depName=…` comment directly above a `VAR=version` line in shell scripts;
+  - Terraform's `required_version` and the providers' `version` in `required_providers`, with each project's `.terraform.lock.hcl` committed;
+  - a `# renovate: datasource=… depName=…` comment directly above a `name = "version"` line in Terraform files, optionally followed by a `name = "<SHA-256>"` line with that version's checksum, which Renovate updates with it. Ubuntu's cloud images come from the `custom.ubuntu-cloud-images` datasource, named by their simplestreams product (`com.ubuntu.cloud:server:24.04:amd64`).
 - A git commit is pinned the same way, with the branch it follows in the comment: `# renovate: datasource=git-refs depName=<repository URL> currentValue=<branch>` above a `VAR=<full commit hash>` line in shell scripts, or above a `<name>_commit: <full commit hash>` variable in a `deploy*.yaml` playbook.
 - apt and pipx packages are the exception: they're installed unpinned and get their routine maintenance outside of Renovate, through the hosts' own package management with the maintenance playbooks (`maintenance/update-packages.yaml` and `maintenance/update-pipx-packages.yaml`).
 - Test images are the exception too: they build `FROM` a plain tag and are tagged `:testing`, so they only change with their Dockerfile.
@@ -424,7 +426,8 @@ How this repository is organised and the conventions every App follows. Follow t
 - The fixtures only prove the rules work. `--renovate` also runs Renovate's extraction on the repository itself, and fails on any line that looks like a version pin that Renovate doesn't extract from its file (`_tests/renovate/check-coverage.sh`). The pin-like lines are found by rule, not listed, so version bumps change nothing there:
   - image references with a tag or digest, and `requested_image_version` and `requested_binary_repo_version` values;
   - `VERSION=` in `deploy-k8s.sh`, the line under a `# renovate:` annotation, the local charts' `appVersion`;
-  - pre-commit `rev:` lines and `?ref=` of remote Kustomize bases.
+  - pre-commit `rev:` lines and `?ref=` of remote Kustomize bases;
+  - Terraform's `required_version` and the providers' `version` lines.
 - The images the tests and the execution environment build locally (`homelab-*`, `ansible-execution-environment`) and placeholders aren't pins. Lines that look like pins but aren't meant to be bumped are listed in `_tests/renovate/not-pins.tsv` with the reason; an entry that no longer matches a line fails the check.
 - A new or changed rule of `_templates/variables.schema.yaml` gets a fixture in `_tests/schema/`: a copy of `valid.yaml` that breaks only that rule, named `invalid-<rule>.yaml`. A commit hook, run when the schema or its fixtures change, fails when the schema rejects `valid.yaml` or accepts an invalid one.
 - Every test file names what it tests in `# covers:` header lines: paths or patterns from the repository root, where `*` also matches `/`. Keep them honest, as `_tests/run.sh --bats --changed <files>` (and its manual pre-commit hook) picks the tests by them:

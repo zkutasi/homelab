@@ -1,4 +1,5 @@
 terraform {
+  required_version = "~> 1.12"
   required_providers {
     proxmox = {
       source = "bpg/proxmox"
@@ -35,13 +36,22 @@ resource "htpasswd_password" "hash" {
   password = var.password
 }
 
+locals {
+  # renovate: datasource=custom.ubuntu-cloud-images depName=com.ubuntu.cloud:server:24.04:amd64
+  ubuntu_release  = "20250502.1"
+  ubuntu_checksum = "8e7d1781c14d309f4ad6fa01d6cdb5fbf6adf95a509394135634f6a283d1f33f"
+}
+
 resource "proxmox_virtual_environment_download_file" "ubuntu_cloud_image" {
   count = length(var.pves)
   content_type = "iso"
   datastore_id = "local"
   node_name = var.pves[count.index]["name"]
 
-  url = "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
+  url = "https://cloud-images.ubuntu.com/releases/noble/release-${local.ubuntu_release}/ubuntu-24.04-server-cloudimg-amd64.img"
+  checksum = local.ubuntu_checksum
+  checksum_algorithm = "sha256"
+  file_name = "noble-server-cloudimg-amd64.img"
   overwrite = false
 }
 

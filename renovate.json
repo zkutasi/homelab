@@ -4,6 +4,17 @@
   "additionalBranchPrefix": "{{packageFileDir}}-",
   "commitMessagePrefix": "[{{packageFileDir}}] ",
 
+  "customDatasources": {
+    "ubuntu-cloud-images": {
+      "description": "Ubuntu's released cloud images, by product (e.g. com.ubuntu.cloud:server:24.04:amd64), from its simplestreams index: the versions are the release dates, the digest the disk image's SHA-256",
+      "defaultRegistryUrlTemplate": "https://cloud-images.ubuntu.com/releases/streams/v1/com.ubuntu.cloud:released:download.json",
+      "format": "json",
+      "transformTemplates": [
+        "{\"releases\": $each(products.`{{packageName}}`.versions, function($v, $k) { {\"version\": $k, \"digest\": $v.items.`disk1.img`.sha256} })}"
+      ]
+    }
+  },
+
   "customManagers": [
     {
       "customType": "regex",
@@ -109,6 +120,16 @@
       "datasourceTemplate": "pypi"
     },
     {
+      "customType": "regex",
+      "description": "A name = \"version\" line in a Terraform file preceded by a '# renovate: datasource=... depName=...' annotation, optionally followed by a name = \"<SHA-256>\" line holding the version's checksum",
+      "managerFilePatterns": [
+        "/\\.tf$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\n\\s*[a-z0-9_]+\\s*=\\s*\"(?<currentValue>[^\"\\s]+)\"(\\s*\\n\\s*[a-z0-9_]+\\s*=\\s*\"(?<currentDigest>[0-9a-f]{64})\")?"
+      ]
+    },
+    {
       "description": "Docker images of pre-commit hooks, pinned in their entry",
       "customType": "regex",
       "managerFilePatterns": [
@@ -129,7 +150,8 @@
     "helm-values",
     "kubernetes",
     "kustomize",
-    "pre-commit"
+    "pre-commit",
+    "terraform"
   ],
 
   "helm-values": {
@@ -185,6 +207,11 @@
       "description": "Major updates need a decision: open them from the Dependency Dashboard",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Ubuntu's cloud image releases are dates (YYYYMMDD, with a .N suffix for a rebuild on the same day): a new year is a major update, a new month a minor and a new day a patch one",
+      "matchDatasources": ["custom.ubuntu-cloud-images"],
+      "versioning": "regex:^(?<major>\\d{4})(?<minor>\\d{2})(?<patch>\\d{2})(\\.(?<build>\\d+))?$"
     },
     {
       "description": "Template placeholders such as <APP_VERSION> aren't versions: never look them up",

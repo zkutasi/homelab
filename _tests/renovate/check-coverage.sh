@@ -45,6 +45,9 @@ function candidates() {
     | sed -E 's|^\./||; s|^([^:]+):([0-9]+):\?ref=(.+)$|\1\t\2\t\3\tref|'
   grep -r -n -E '^appVersion:\s*"?[^"[:space:]#]+' --include=Chart.yaml . \
     | sed -E 's|^\./||; s|^([^:]+):([0-9]+):appVersion:\s*"?([^"[:space:]#]+).*$|\1\t\2\t\3\tappVersion|'
+  # Terraform's own version constraint and the providers' versions
+  grep -r -n -E '^\s*(required_)?version\s*=\s*"[^"]+"' --include='*.tf' . \
+    | sed -E 's|^\./||; s|^([^:]+):([0-9]+):\s*(required_)?version\s*=\s*"([^"]+)".*$|\1\t\2\t\4\tterraform|'
   # The images of the Docker Apps, wherever a requested_image_version map is
   while IFS= read -r FILE; do
     yq -r '.. | select(tag == "!!map") | select(has("requested_image_version")) | .requested_image_version
