@@ -19,7 +19,7 @@ KUSTOMIZE_VERSION="5.7.1"
 # renovate: datasource=github-releases depName=helm/helm extractVersion=^v(?<version>.+)$
 HELM_VERSION="3.17.3"
 # renovate: datasource=github-releases depName=kubernetes/kubernetes extractVersion=^v(?<version>.+)$
-KUBECTL_VERSION="1.34.13"
+KUBECTL_VERSION="1.38.0"
 # renovate: datasource=github-releases depName=yannh/kubeconform extractVersion=^v(?<version>.+)$
 KUBECONFORM_VERSION="0.7.0"
 
