@@ -10,7 +10,7 @@ CHART_NAME=semaphoreui/semaphore
 NS=semaphore
 RELEASE_NAME=semaphore
 REPO_URL=https://semaphoreui.github.io/charts
-VERSION=16.0.2
+VERSION=16.2.2
 
 EXTRA_PARAMS=()
 
