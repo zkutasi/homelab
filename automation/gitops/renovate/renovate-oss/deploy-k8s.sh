@@ -9,7 +9,7 @@ fi
 CHART_NAME=oci://ghcr.io/renovatebot/charts/renovate
 NS=renovate
 RELEASE_NAME=renovate
-VERSION=46.187.0
+VERSION=46.456.1
 
 EXTRA_PARAMS=()
 
