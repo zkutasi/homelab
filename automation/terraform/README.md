@@ -95,4 +95,7 @@ Terraform runs through `common-terraform.sh` in the repository root, with the pr
 ## Notable comments
 
 - Each project's `terraform.tfstate` and its `.backup` hold the VM user's password in plaintext, like its `terraform.tfvars`. They stay out of git, and are backed up with the `controlserver` host's `homelab` folder. `common-terraform.sh` sets `umask 077`, so Terraform writes them readable by the owner only
+- The provider versions are fixed in `main.tf`. After changing one, run the init with `-upgrade` (`./common-terraform.sh --command init --project automation/terraform/k8s -upgrade`)
+- The cloud image is downloaded once per PVE and not compared with the upstream file again (`overwrite = false`), so a new upstream build of the image doesn't replace the images, nor the VMs created from them
+- The VMs ignore changes of their boot disk's image and of their cloud-init configuration: both are used only when a VM is created, so a change applies to new VMs only. To rebuild a VM with the current ones, replace it explicitly, e.g. `./common-terraform.sh --command apply --project automation/terraform/k8s -replace='proxmox_virtual_environment_vm.k8s_worker_vm[0]'`
 - All options of `common-terraform.sh` other than its own are passed on to `terraform` (e.g. `./common-terraform.sh --command plan --project automation/terraform/k8s -out=tfplan`)

@@ -2,9 +2,11 @@ terraform {
   required_providers {
     proxmox = {
       source = "bpg/proxmox"
+      version = "0.127.0"
     }
     htpasswd = {
       source = "loafoe/htpasswd"
+      version = "1.2.1"
     }
   }
 }
@@ -40,6 +42,7 @@ resource "proxmox_virtual_environment_download_file" "ubuntu_cloud_image" {
   node_name = var.pves[count.index]["name"]
 
   url = "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
+  overwrite = false
 }
 
 resource "proxmox_virtual_environment_file" "user_data_cloud_config" {
@@ -157,6 +160,10 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
   network_device {
     bridge = "vmbr0"
   }
+
+  lifecycle {
+    ignore_changes = [disk[0].file_id, initialization]
+  }
 }
 
 resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
@@ -214,5 +221,9 @@ resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
 
   network_device {
     bridge = "vmbr0"
+  }
+
+  lifecycle {
+    ignore_changes = [disk[0].file_id, initialization]
   }
 }
