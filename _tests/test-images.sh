@@ -21,7 +21,7 @@ HELM_VERSION="3.17.3"
 # renovate: datasource=github-releases depName=kubernetes/kubernetes extractVersion=^v(?<version>.+)$
 KUBECTL_VERSION="1.34.13"
 # renovate: datasource=github-releases depName=yannh/kubeconform extractVersion=^v(?<version>.+)$
-KUBECONFORM_VERSION="0.7.0"
+KUBECONFORM_VERSION="0.8.0"
 
 # build_image <image> <Dockerfile> <hash input> [<docker build option>...]: builds the image from the Dockerfile
 # alone (no context), unless it was built from the same Dockerfile, options and hash input (their hash is a label),
