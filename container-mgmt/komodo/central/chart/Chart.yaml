@@ -1,9 +1,9 @@
 apiVersion: v2
 # renovate: image=ghcr.io/moghtech/komodo-core
-appVersion: 2.3.4
+appVersion: 2.4.0
 dependencies:
   - name: common
-    version: 28.26.3
+    version: 28.33.4
     repository: oci://oci.trueforge.org/truecharts
     condition: ""
     alias: ""

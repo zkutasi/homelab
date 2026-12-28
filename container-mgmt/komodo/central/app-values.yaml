@@ -1,6 +1,6 @@
 komodoImage:
   repository: ghcr.io/moghtech/komodo-core
-  tag: 2.3.4
+  tag: 2.4.0
   pullPolicy: IfNotPresent
 
 mongodb:
