@@ -40,13 +40,18 @@ locals {
   # renovate: datasource=custom.ubuntu-cloud-images depName=com.ubuntu.cloud:server:24.04:amd64
   ubuntu_release  = "20250502.1"
   ubuntu_checksum = "8e7d1781c14d309f4ad6fa01d6cdb5fbf6adf95a509394135634f6a283d1f33f"
+
+  # The PVEs and the VMs keyed by name, so that each object follows its name rather than its position in a list
+  pves = { for pve in var.pves : pve.name => pve }
+  k8s_controllers = { for vm in var.k8s_controllers : vm.name => vm }
+  k8s_workers = { for vm in var.k8s_workers : vm.name => vm }
 }
 
 resource "proxmox_virtual_environment_download_file" "ubuntu_cloud_image" {
-  count = length(var.pves)
+  for_each = local.pves
   content_type = "iso"
   datastore_id = "local"
-  node_name = var.pves[count.index]["name"]
+  node_name = each.key
 
   url = "https://cloud-images.ubuntu.com/releases/noble/release-${local.ubuntu_release}/ubuntu-24.04-server-cloudimg-amd64.img"
   checksum = local.ubuntu_checksum
@@ -56,10 +61,10 @@ resource "proxmox_virtual_environment_download_file" "ubuntu_cloud_image" {
 }
 
 resource "proxmox_virtual_environment_file" "user_data_cloud_config" {
-  count = length(var.pves)
+  for_each = local.pves
   content_type = "snippets"
   datastore_id = "local"
-  node_name = var.pves[count.index]["name"]
+  node_name = each.key
 
   source_raw {
     data = <<-EOF
@@ -91,42 +96,42 @@ resource "proxmox_virtual_environment_file" "user_data_cloud_config" {
 }
 
 resource "proxmox_virtual_environment_file" "meta_data_cloud_config_controller" {
-  count = length(var.pves)
+  for_each = local.k8s_controllers
   content_type = "snippets"
   datastore_id = "local"
-  node_name = var.pves[count.index]["name"]
+  node_name = each.value.node_name
 
   source_raw {
     data = <<-EOF
     #cloud-config
-    local-hostname: ${var.k8s_controllers[count.index]["name"]}
+    local-hostname: ${each.key}
     EOF
 
-    file_name = "meta-data-cloud-config_controller.yaml"
+    file_name = "meta-data-${each.key}.yaml"
   }
 }
 
 resource "proxmox_virtual_environment_file" "meta_data_cloud_config_worker" {
-  count = length(var.pves)
+  for_each = local.k8s_workers
   content_type = "snippets"
   datastore_id = "local"
-  node_name = var.pves[count.index]["name"]
+  node_name = each.value.node_name
 
   source_raw {
     data = <<-EOF
     #cloud-config
-    local-hostname: ${var.k8s_workers[count.index]["name"]}
+    local-hostname: ${each.key}
     EOF
 
-    file_name = "meta-data-cloud-config_worker.yaml"
+    file_name = "meta-data-${each.key}.yaml"
   }
 }
 
 resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
-  count = length(var.k8s_controllers)
-  name = var.k8s_controllers[count.index]["name"]
-  node_name = var.k8s_controllers[count.index]["node_name"]
-  vm_id = var.k8s_controllers[count.index]["vm_id"]
+  for_each = local.k8s_controllers
+  name = each.key
+  node_name = each.value.node_name
+  vm_id = each.value.vm_id
 
   agent {
     enabled = true
@@ -135,7 +140,7 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
   initialization {
     ip_config {
       ipv4 {
-        address = var.k8s_controllers[count.index]["address"]
+        address = each.value.address
         gateway = "192.168.31.1"
       }
     }
@@ -144,26 +149,26 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
       servers = ["192.168.31.2", "192.168.31.4"]
     }
 
-    user_data_file_id = proxmox_virtual_environment_file.user_data_cloud_config[count.index].id
-    meta_data_file_id = proxmox_virtual_environment_file.meta_data_cloud_config_controller[count.index].id
+    user_data_file_id = proxmox_virtual_environment_file.user_data_cloud_config[each.value.node_name].id
+    meta_data_file_id = proxmox_virtual_environment_file.meta_data_cloud_config_controller[each.key].id
   }
 
   cpu {
-    cores = var.k8s_controllers[count.index]["cpu"]
+    cores = each.value.cpu
     type = "host"
   }
 
   memory {
-    dedicated = var.k8s_controllers[count.index]["memory"]
-    floating  = var.k8s_controllers[count.index]["memory"]
+    dedicated = each.value.memory
+    floating  = each.value.memory
   }
 
   disk {
     datastore_id = "bigdata"
     discard = "on"
-    file_id = proxmox_virtual_environment_download_file.ubuntu_cloud_image[count.index].id
+    file_id = proxmox_virtual_environment_download_file.ubuntu_cloud_image[each.value.node_name].id
     interface = "sata0"
-    size = var.k8s_controllers[count.index]["disk"]
+    size = each.value.disk
     ssd = true
   }
 
@@ -177,10 +182,10 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
 }
 
 resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
-  count = length(var.k8s_workers)
-  name = var.k8s_workers[count.index]["name"]
-  node_name = var.k8s_workers[count.index]["node_name"]
-  vm_id = var.k8s_workers[count.index]["vm_id"]
+  for_each = local.k8s_workers
+  name = each.key
+  node_name = each.value.node_name
+  vm_id = each.value.vm_id
 
   agent {
     enabled = true
@@ -189,7 +194,7 @@ resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
   initialization {
     ip_config {
       ipv4 {
-        address = var.k8s_workers[count.index]["address"]
+        address = each.value.address
         gateway = "192.168.31.1"
       }
     }
@@ -198,26 +203,26 @@ resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
       servers = ["192.168.31.2", "192.168.31.4"]
     }
 
-    user_data_file_id = proxmox_virtual_environment_file.user_data_cloud_config[count.index].id
-    meta_data_file_id = proxmox_virtual_environment_file.meta_data_cloud_config_worker[count.index].id
+    user_data_file_id = proxmox_virtual_environment_file.user_data_cloud_config[each.value.node_name].id
+    meta_data_file_id = proxmox_virtual_environment_file.meta_data_cloud_config_worker[each.key].id
   }
 
   cpu {
-    cores = var.k8s_workers[count.index]["cpu"]
+    cores = each.value.cpu
     type = "host"
   }
 
   memory {
-    dedicated = var.k8s_workers[count.index]["memory"]
-    floating  = var.k8s_workers[count.index]["memory"]
+    dedicated = each.value.memory
+    floating  = each.value.memory
   }
 
   disk {
     datastore_id = "bigdata"
     discard = "on"
-    file_id = proxmox_virtual_environment_download_file.ubuntu_cloud_image[count.index].id
+    file_id = proxmox_virtual_environment_download_file.ubuntu_cloud_image[each.value.node_name].id
     interface = "sata0"
-    size = var.k8s_workers[count.index]["disk"]
+    size = each.value.disk
     ssd = true
   }
 
@@ -225,7 +230,7 @@ resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
     datastore_id = "bigdata"
     discard = "on"
     interface = "sata1"
-    size = var.k8s_workers[count.index]["disk_data"]
+    size = each.value.disk_data
     ssd = true
   }
 
