@@ -17,7 +17,7 @@ dependencies:
     - molecule==26.6.0
     - molecule-plugins[docker]==26.11.0
     - libpass==1.9.6
-    - pypsrp==0.9.1
+    - pypsrp==0.10.0
   python_interpreter:
     package_system: "python312"
     python_path: "/usr/bin/python3.12"
