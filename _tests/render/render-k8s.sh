@@ -2,7 +2,7 @@
 
 # The CRD schemas for kubeconform, from one commit of the CRDs-catalog
 # renovate: datasource=git-refs depName=https://github.com/datreeio/CRDs-catalog currentValue=main
-CRDS_CATALOG_COMMIT="784ec895547a36e548e6810b41f27baade3a0890"
+CRDS_CATALOG_COMMIT="b2fda0af6c83ddb67f0f3190d0170c5daac622e6"
 
 function usage() {
     echo "Usage: $0 [--changed <file>...]"
