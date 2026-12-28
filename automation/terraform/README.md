@@ -55,6 +55,13 @@ Terraform runs through `common-terraform.sh` in the repository root, with the pr
     |k8s_workers|A list of Kubernetes worker hosts. Same fields are valid as for controllers. Additional fields: `disk_data`|
     |username|The username for the created VM Guest|
     |password|The password for the created user|
+    |timezone|The VMs' timezone (e.g. `Europe/Budapest`)|
+    |gateway|The VMs' default gateway|
+    |dns_domain|The VMs' DNS search domain|
+    |dns_servers|A list of the VMs' DNS servers|
+    |image_datastore|The PVE storage, with the `iso` and `snippets` content types, for the Ubuntu cloud image and the cloud-init snippets (e.g. `local`)|
+    |vm_datastore|The PVE storage the VMs' disks are created on|
+    |bridge|The PVE network bridge the VMs are connected to (e.g. `vmbr0`)|
 
 2. Run the terraform init command
 

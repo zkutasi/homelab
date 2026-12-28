@@ -50,7 +50,7 @@ locals {
 resource "proxmox_virtual_environment_download_file" "ubuntu_cloud_image" {
   for_each = local.pves
   content_type = "iso"
-  datastore_id = "local"
+  datastore_id = var.image_datastore
   node_name = each.key
 
   url = "https://cloud-images.ubuntu.com/releases/noble/release-${local.ubuntu_release}/ubuntu-24.04-server-cloudimg-amd64.img"
@@ -63,13 +63,13 @@ resource "proxmox_virtual_environment_download_file" "ubuntu_cloud_image" {
 resource "proxmox_virtual_environment_file" "user_data_cloud_config" {
   for_each = local.pves
   content_type = "snippets"
-  datastore_id = "local"
+  datastore_id = var.image_datastore
   node_name = each.key
 
   source_raw {
     data = <<-EOF
     #cloud-config
-    timezone: Europe/Budapest
+    timezone: ${var.timezone}
     users:
       - default
       - name: ${var.username}
@@ -98,7 +98,7 @@ resource "proxmox_virtual_environment_file" "user_data_cloud_config" {
 resource "proxmox_virtual_environment_file" "meta_data_cloud_config_controller" {
   for_each = local.k8s_controllers
   content_type = "snippets"
-  datastore_id = "local"
+  datastore_id = var.image_datastore
   node_name = each.value.node_name
 
   source_raw {
@@ -114,7 +114,7 @@ resource "proxmox_virtual_environment_file" "meta_data_cloud_config_controller" 
 resource "proxmox_virtual_environment_file" "meta_data_cloud_config_worker" {
   for_each = local.k8s_workers
   content_type = "snippets"
-  datastore_id = "local"
+  datastore_id = var.image_datastore
   node_name = each.value.node_name
 
   source_raw {
@@ -141,12 +141,12 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
     ip_config {
       ipv4 {
         address = each.value.address
-        gateway = "192.168.31.1"
+        gateway = var.gateway
       }
     }
     dns {
-      domain  = "home"
-      servers = ["192.168.31.2", "192.168.31.4"]
+      domain  = var.dns_domain
+      servers = var.dns_servers
     }
 
     user_data_file_id = proxmox_virtual_environment_file.user_data_cloud_config[each.value.node_name].id
@@ -164,7 +164,7 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
   }
 
   disk {
-    datastore_id = "bigdata"
+    datastore_id = var.vm_datastore
     discard = "on"
     file_id = proxmox_virtual_environment_download_file.ubuntu_cloud_image[each.value.node_name].id
     interface = "sata0"
@@ -173,7 +173,7 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
   }
 
   network_device {
-    bridge = "vmbr0"
+    bridge = var.bridge
   }
 
   lifecycle {
@@ -195,12 +195,12 @@ resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
     ip_config {
       ipv4 {
         address = each.value.address
-        gateway = "192.168.31.1"
+        gateway = var.gateway
       }
     }
     dns {
-      domain  = "home"
-      servers = ["192.168.31.2", "192.168.31.4"]
+      domain  = var.dns_domain
+      servers = var.dns_servers
     }
 
     user_data_file_id = proxmox_virtual_environment_file.user_data_cloud_config[each.value.node_name].id
@@ -218,7 +218,7 @@ resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
   }
 
   disk {
-    datastore_id = "bigdata"
+    datastore_id = var.vm_datastore
     discard = "on"
     file_id = proxmox_virtual_environment_download_file.ubuntu_cloud_image[each.value.node_name].id
     interface = "sata0"
@@ -227,7 +227,7 @@ resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
   }
 
   disk {
-    datastore_id = "bigdata"
+    datastore_id = var.vm_datastore
     discard = "on"
     interface = "sata1"
     size = each.value.disk_data
@@ -235,7 +235,7 @@ resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
   }
 
   network_device {
-    bridge = "vmbr0"
+    bridge = var.bridge
   }
 
   lifecycle {

@@ -52,3 +52,31 @@ variable "password" {
   type = string
   sensitive = true
 }
+
+variable "timezone" {
+  type = string
+}
+
+variable "gateway" {
+  type = string
+}
+
+variable "dns_domain" {
+  type = string
+}
+
+variable "dns_servers" {
+  type = list(string)
+}
+
+variable "image_datastore" {
+  type = string
+}
+
+variable "vm_datastore" {
+  type = string
+}
+
+variable "bridge" {
+  type = string
+}
