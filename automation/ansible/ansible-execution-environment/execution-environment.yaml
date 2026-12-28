@@ -14,7 +14,7 @@ dependencies:
     - ansible-lint==26.6.0
     - dnspython==2.9.2
     - jmespath==1.1.0
-    - molecule==26.6.0
+    - molecule==26.12.0
     - molecule-plugins[docker]==26.11.0
     - libpass==1.9.6
     - pypsrp==0.9.1
