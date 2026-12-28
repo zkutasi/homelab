@@ -13,7 +13,7 @@ SOPS_VERSION="3.10.2"
 # renovate: datasource=github-releases depName=FiloSottile/age extractVersion=^v(?<version>.+)$
 AGE_VERSION="1.2.1"
 # renovate: datasource=github-releases depName=mikefarah/yq extractVersion=^v(?<version>.+)$
-YQ_VERSION="4.47.2"
+YQ_VERSION="4.55.1"
 # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/v(?<version>.+)$
 KUSTOMIZE_VERSION="5.7.1"
 # renovate: datasource=github-releases depName=helm/helm extractVersion=^v(?<version>.+)$
