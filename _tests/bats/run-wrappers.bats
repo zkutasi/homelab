@@ -45,6 +45,19 @@ setup() {
   assert_failure 2
 }
 
+@test "each Terraform script runs terraform with umask 077, so the state files it writes stay private" {
+  local script
+  copy_into_repo automation/terraform/run-{init,plan,apply,destroy,destroy-vm-only}.sh
+  make_stub_script terraform "umask >> '${STUB_LOG}'"
+  cd "${FAKE_REPO}/automation/terraform" || exit 1
+  for script in init plan apply destroy destroy-vm-only; do
+    run "./run-${script}.sh"
+    assert_success
+  done
+  run grep -v '^terraform ' "${STUB_LOG}"
+  assert_output "$(printf '0077\n0077\n0077\n0077\n0077\n0077')"
+}
+
 @test "run-ping.sh pings the Linux, then the Windows hosts through ansible-navigator, with the repository's config" {
   copy_into_repo "${ANSIBLE_DIR}/run-ping.sh"
   STUB_ENV_VARS=ANSIBLE_NAVIGATOR_CONFIG make_stub ansible-navigator

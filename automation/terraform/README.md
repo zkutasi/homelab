@@ -91,3 +91,5 @@ The `vars.tf` file holds the schema for the config you need to pass in (see late
     ```
 
 ## Notable comments
+
+- `terraform.tfstate` and its `.backup` hold the VM user's password in plaintext, like `terraform.tfvars`. They stay out of git, and are backed up with the `controlserver` host's `homelab` folder. The run scripts set `umask 077`, so Terraform writes them readable by the owner only
