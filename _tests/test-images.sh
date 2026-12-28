@@ -9,7 +9,7 @@ BATS_VERSION="1.14.0"
 # renovate: datasource=docker depName=quay.io/prometheus/prometheus
 PROMETHEUS_VERSION="v3.13.2-distroless"
 # renovate: datasource=github-releases depName=getsops/sops extractVersion=^v(?<version>.+)$
-SOPS_VERSION="3.10.2"
+SOPS_VERSION="3.13.3"
 # renovate: datasource=github-releases depName=FiloSottile/age extractVersion=^v(?<version>.+)$
 AGE_VERSION="1.2.1"
 # renovate: datasource=github-releases depName=mikefarah/yq extractVersion=^v(?<version>.+)$
