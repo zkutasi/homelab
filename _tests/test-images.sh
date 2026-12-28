@@ -11,7 +11,7 @@ PROMETHEUS_VERSION="v3.13.2-distroless"
 # renovate: datasource=github-releases depName=getsops/sops extractVersion=^v(?<version>.+)$
 SOPS_VERSION="3.10.2"
 # renovate: datasource=github-releases depName=FiloSottile/age extractVersion=^v(?<version>.+)$
-AGE_VERSION="1.2.1"
+AGE_VERSION="1.4.0"
 # renovate: datasource=github-releases depName=mikefarah/yq extractVersion=^v(?<version>.+)$
 YQ_VERSION="4.47.2"
 # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/v(?<version>.+)$
