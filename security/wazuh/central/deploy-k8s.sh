@@ -8,7 +8,7 @@ fi
 
 NS=wazuh
 # renovate: datasource=github-tags depName=wazuh/wazuh-kubernetes extractVersion=^v(?<version>.+)$
-VERSION="4.14.2"
+VERSION="4.14.12"
 
 EXTRA_PARAMS=()
 
