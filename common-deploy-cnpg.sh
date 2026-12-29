@@ -2,7 +2,7 @@
 
 REPO_URL_CNPG=https://cloudnative-pg.github.io/charts
 # renovate: datasource=helm depName=cluster registryUrl=https://cloudnative-pg.github.io/charts
-CNPG_CLUSTER_CHART_VERSION=0.8.1
+CNPG_CLUSTER_CHART_VERSION=0.9.0
 
 APP=app-postgresql
 DB_DATABASE=app
