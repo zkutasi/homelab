@@ -25,6 +25,7 @@
           - Datastore.AllocateTemplate
           - SDN.Use
           - Sys.Audit
+          - Sys.Modify
   tasks:
     - name: Read the PVE users
       ansible.builtin.command:

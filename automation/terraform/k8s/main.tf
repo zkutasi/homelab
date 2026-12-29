@@ -130,11 +130,23 @@ resource "proxmox_virtual_environment_file" "meta_data_cloud_config_worker" {
 resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
   for_each = local.k8s_controllers
   name = each.key
+  description = "Kubernetes controller node, managed by Terraform (automation/terraform/k8s)"
+  tags = ["controller", "kubernetes", "terraform"]
   node_name = each.value.node_name
   vm_id = each.value.vm_id
+  reboot_after_update = false
+
+  startup {
+    order = 1
+    up_delay = 60
+  }
 
   agent {
     enabled = true
+  }
+
+  operating_system {
+    type = "l26"
   }
 
   initialization {
@@ -176,6 +188,8 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
     bridge = var.bridge
   }
 
+  serial_device {}
+
   lifecycle {
     ignore_changes = [disk[0].file_id, initialization]
   }
@@ -184,11 +198,22 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
 resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
   for_each = local.k8s_workers
   name = each.key
+  description = "Kubernetes worker node, managed by Terraform (automation/terraform/k8s)"
+  tags = ["kubernetes", "terraform", "worker"]
   node_name = each.value.node_name
   vm_id = each.value.vm_id
+  reboot_after_update = false
+
+  startup {
+    order = 2
+  }
 
   agent {
     enabled = true
+  }
+
+  operating_system {
+    type = "l26"
   }
 
   initialization {
@@ -237,6 +262,8 @@ resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
   network_device {
     bridge = var.bridge
   }
+
+  serial_device {}
 
   lifecycle {
     ignore_changes = [disk[0].file_id, initialization]
