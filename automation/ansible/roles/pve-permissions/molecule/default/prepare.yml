@@ -1,0 +1,71 @@
+- name: Prepare a Proxmox VE node with a stand-in pveum
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Write the stand-in pveum
+      ansible.builtin.copy:
+        dest: /usr/local/bin/pveum
+        mode: "0755"
+        content: |
+          #!/usr/bin/python3
+          # Stand-in pveum: the list, add and modify calls the role makes, on a JSON file of the node's state, with
+          # every call but the lists logged (a password as given, so that verify can check it)
+          import json, sys
+          STATE = '/var/lib/pveum/state.json'
+          KEYS = {'pool': 'poolid', 'group': 'groupid', 'role': 'roleid', 'user': 'userid'}
+          state = json.load(open(STATE))
+          kind, action, args = sys.argv[1], sys.argv[2], sys.argv[3:]
+          if action == 'list':
+              print(json.dumps(state[kind]))
+              sys.exit(0)
+          with open('/var/lib/pveum/calls.log', 'a') as log:
+              log.write(' '.join(sys.argv[1:]) + '\n')
+          target, options = args[0], dict(zip(args[1::2], args[2::2]))
+          if kind == 'acl':
+              state['acl'].append({'path': target, 'propagate': 1, 'roleid': options['--roles'], 'type': 'user',
+                                   'ugid': options['--users']})
+          else:
+              entries = [e for e in state[kind] if e[KEYS[kind]] == target]
+              if action == 'add':
+                  if entries:
+                      sys.exit('%s %s already exists' % (kind, target))
+                  entry = {KEYS[kind]: target}
+                  state[kind].append(entry)
+              elif not entries:
+                  sys.exit('no such %s %s' % (kind, target))
+              else:
+                  entry = entries[0]
+              for option, value in options.items():
+                  key = option.lstrip('-')
+                  if key == 'password':
+                      entry['stand-in-password'] = value
+                  elif key == 'privs':
+                      # Proxmox keeps a role's privileges sorted
+                      entry[key] = ','.join(sorted(value.split(',')))
+                  elif key in ('enable', 'expire'):
+                      entry[key] = int(value)
+                  elif value:
+                      entry[key] = value
+                  else:
+                      entry.pop(key, None)
+          json.dump(state, open(STATE, 'w'))
+    - name: Make the stand-in's folder
+      ansible.builtin.file:
+        path: /var/lib/pveum
+        state: directory
+        mode: "0755"
+    # A role whose privileges changed, a group whose comment changed and a user whose email changed, next to the
+    # built-in ones a node always has
+    - name: Write the node's state
+      ansible.builtin.copy:
+        dest: /var/lib/pveum/state.json
+        mode: "0644"
+        content: |
+          {"pool": [],
+           "group": [{"groupid": "admins", "comment": "old comment"}],
+           "role": [{"roleid": "PVEAuditor", "privs": "Sys.Audit,VM.Audit", "special": 1},
+                    {"roleid": "monitor-role", "privs": "Sys.Audit", "special": 0}],
+           "user": [{"userid": "root@pam", "enable": 1, "expire": 0, "realm-type": "pam"},
+                    {"userid": "exporter@pve", "enable": 1, "expire": 0, "email": "old@example.com",
+                     "realm-type": "pve"}],
+           "acl": [{"path": "/", "propagate": 1, "roleid": "PVEAuditor", "type": "user", "ugid": "exporter@pve"}]}

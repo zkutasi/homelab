@@ -1,0 +1,57 @@
+{#- The pveum calls, in the order they depend on each other: pools, groups, roles, users, then the users' ACLs -#}
+{%- set current = pve_permissions_current -%}
+{%- set ns = namespace(changes=[]) -%}
+{%- set pool_ids = current.pool | map(attribute='poolid') | list -%}
+{%- for pool in pve_permissions_pools if pool.name not in pool_ids -%}
+{%-   set ns.changes = ns.changes + [{'argv': ['pveum', 'pool', 'add', pool.name, '--comment', pool.comment | default('')]}] -%}
+{%- endfor -%}
+{%- for group in pve_permissions_groups -%}
+{%-   set found = current.group | selectattr('groupid', '==', group.name) | list -%}
+{%-   if not found -%}
+{%-     set ns.changes = ns.changes + [{'argv': ['pveum', 'group', 'add', group.name, '--comment', group.comment | default('')]}] -%}
+{%-   elif (found[0].comment | default('')) != (group.comment | default('')) -%}
+{%-     set ns.changes = ns.changes + [{'argv': ['pveum', 'group', 'modify', group.name, '--comment', group.comment | default('')]}] -%}
+{%-   endif -%}
+{%- endfor -%}
+{%- for role in pve_permissions_roles -%}
+{%-   set found = current.role | selectattr('roleid', '==', role.name) | list -%}
+{%-   if not found -%}
+{%-     set ns.changes = ns.changes + [{'argv': ['pveum', 'role', 'add', role.name, '--privs', role.privs | join(',')]}] -%}
+{%-   elif (found[0].privs | default('')).split(',') | reject('==', '') | sort | list != role.privs | sort | list -%}
+{%-     set ns.changes = ns.changes + [{'argv': ['pveum', 'role', 'modify', role.name, '--privs', role.privs | join(',')]}] -%}
+{%-   endif -%}
+{%- endfor -%}
+{%- for user in pve_permissions_users -%}
+{%-   set userid = user.name ~ '@' ~ user.realm -%}
+{%-   set found = current.user | selectattr('userid', '==', userid) | list -%}
+{%-   set fields = {'email': user.email | default(''), 'comment': user.comment | default(''),
+        'enable': user.enable | default(1) | string, 'expire': user.expire | default(0) | string,
+        'firstname': user.firstname | default(''), 'lastname': user.lastname | default('')} -%}
+{%-   set options = namespace(argv=[]) -%}
+{%-   for key in fields | sort -%}
+{%-     set options.argv = options.argv + ['--' ~ key, fields[key]] -%}
+{%-   endfor -%}
+{%-   if not found -%}
+{%-     set groups = ['--groups', user.groups | join(',')] if user.groups | default([]) else [] -%}
+{%-     set ns.changes = ns.changes + [{'argv': ['pveum', 'user', 'add', userid] + groups + options.argv,
+          'user': user.name, 'realm': user.realm, 'password': user.password is defined}] -%}
+{%-   else -%}
+{%-     set differs = namespace(any=false) -%}
+{%-     for key in fields if (found[0][key] | default('') | string) != fields[key] -%}
+{%-       set differs.any = true -%}
+{%-     endfor -%}
+{%-     if differs.any -%}
+{%-       set ns.changes = ns.changes + [{'argv': ['pveum', 'user', 'modify', userid] + options.argv}] -%}
+{%-     endif -%}
+{%-   endif -%}
+{%- endfor -%}
+{%- for user in pve_permissions_users -%}
+{%-   set userid = user.name ~ '@' ~ user.realm -%}
+{%-   for acl in user.acls | default([]) -%}
+{%-     if not (current.acl | selectattr('path', '==', acl.path) | selectattr('roleid', '==', acl.role)
+          | selectattr('type', '==', 'user') | selectattr('ugid', '==', userid) | list) -%}
+{%-       set ns.changes = ns.changes + [{'argv': ['pveum', 'acl', 'modify', acl.path, '--users', userid, '--roles', acl.role]}] -%}
+{%-     endif -%}
+{%-   endfor -%}
+{%- endfor -%}
+{{ ns.changes | to_json }}

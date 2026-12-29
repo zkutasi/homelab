@@ -1,7 +1,7 @@
 - name: Create a terraform role & user in PVE
   hosts: proxmoxclusters
   roles:
-    - simoncaron.pve_permissions
+    - pve-permissions
   vars:
     pve_permissions_roles:
       - name: terraform-role

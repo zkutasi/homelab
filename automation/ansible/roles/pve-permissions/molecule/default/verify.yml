@@ -1,0 +1,38 @@
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the node's state
+      ansible.builtin.slurp:
+        src: /var/lib/pveum/state.json
+      register: state_file
+    - name: Read the calls made
+      ansible.builtin.command:
+        cmd: cat /var/lib/pveum/calls.log
+      register: calls
+      changed_when: false
+    - name: Check the wanted state
+      vars:
+        state: "{{ state_file.content | b64decode | from_json }}"
+        deployer: "{{ state.user | selectattr('userid', '==', 'deployer@pve') | first }}"
+      ansible.builtin.assert:
+        that:
+          - "state.pool == [{'poolid': 'terraform', 'comment': 'Resources managed by Terraform'}]"
+          - state.group | map(attribute='groupid') | sort == ['admins', 'operators']
+          - (state.group | selectattr('groupid', '==', 'admins') | first).comment == 'The administrators'
+          - (state.role | selectattr('roleid', '==', 'monitor-role') | first).privs == 'Sys.Audit,VM.Audit'
+          - (state.role | selectattr('roleid', '==', 'deploy-role') | first).privs == 'Datastore.AllocateSpace,VM.Allocate'
+          - (state.user | selectattr('userid', '==', 'exporter@pve') | first).email == 'exporter@example.com'
+          - deployer['stand-in-password'] == 'test-deployer-password'
+          - deployer.comment == 'Deploys the VMs'
+          - deployer.groups == 'operators'
+          - state.acl | selectattr('ugid', '==', 'deployer@pve') | map(attribute='path') | sort == ['/', '/storage']
+          - state.acl | selectattr('ugid', '==', 'exporter@pve') | list | length == 1
+    # Every call ran once, in the order they depend on each other, and the second run made none
+    - name: Check the calls made
+      ansible.builtin.assert:
+        that:
+          - calls.stdout_lines | map('regex_search', '^\S+ \S+ \S+') | list
+            == ['pool add terraform', 'group modify admins', 'group add operators', 'role modify monitor-role',
+                'role add deploy-role', 'user modify exporter@pve', 'user add deployer@pve', 'acl modify /',
+                'acl modify /storage']

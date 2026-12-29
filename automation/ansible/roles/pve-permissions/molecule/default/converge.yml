@@ -1,0 +1,42 @@
+- name: Converge
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Set up the pools, groups, roles, users and ACLs
+      ansible.builtin.include_role:
+        name: pve-permissions
+      vars:
+        pve_permissions_pools:
+          - name: terraform
+            comment: Resources managed by Terraform
+        pve_permissions_groups:
+          - name: admins
+            comment: The administrators
+          - name: operators
+        pve_permissions_roles:
+          - name: monitor-role
+            privs:
+              - VM.Audit
+              - Sys.Audit
+          - name: deploy-role
+            privs:
+              - VM.Allocate
+              - Datastore.AllocateSpace
+        pve_permissions_users:
+          - name: exporter
+            realm: pve
+            email: exporter@example.com
+            acls:
+              - path: /
+                role: PVEAuditor
+          - name: deployer
+            realm: pve
+            password: test-deployer-password
+            comment: Deploys the VMs
+            groups:
+              - operators
+            acls:
+              - path: /
+                role: deploy-role
+              - path: /storage
+                role: monitor-role

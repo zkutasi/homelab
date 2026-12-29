@@ -1,0 +1,36 @@
+platforms:
+  - name: debian-12
+    image: homelab-molecule-debian:testing
+    pre_build_image: true
+    command: /lib/systemd/systemd
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp:exec
+# A Proxmox VE node (Debian 12 with a stand-in pveum that keeps its pools, groups, roles, users and ACLs in a JSON
+# file, as real pveum lists them) with a role, a group and a user that need changing: check mode, the converge, a
+# second run changing nothing, then the wanted state and the calls made; side_effect checks that a check run reports
+# a missing user without writing anything
+provisioner:
+  inventory:
+    hosts:
+      proxmox:
+        hosts:
+          # Proxmox nodes are deployed as root
+          debian-12:
+            ansible_user: root
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - verify
+    - side_effect
+    - destroy

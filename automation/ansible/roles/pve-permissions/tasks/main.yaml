@@ -1,0 +1,54 @@
+# Reads run in check mode too, so that a check run can show the changes the writes would make
+- name: Read the PVE pools, groups, roles, users and ACLs
+  ansible.builtin.command:
+    argv: [pveum, "{{ item }}", list, --output-format, json]
+  loop: [pool, group, role, user, acl]
+  register: pve_permissions_read
+  changed_when: false
+  check_mode: false
+
+- name: Plan the pveum calls that bring the node to the wanted state
+  ansible.builtin.set_fact:
+    pve_permissions_changes: "{{ lookup('ansible.builtin.template', 'changes.json.j2') | from_json }}"
+  vars:
+    pve_permissions_current: >-
+      {{ dict(pve_permissions_read.results | map(attribute='item')
+      | zip(pve_permissions_read.results | map(attribute='stdout') | map('from_json'))) }}
+
+- name: Make the planned pveum calls for the pools, groups, roles and the users without a password
+  ansible.builtin.command:
+    argv: "{{ item.argv }}"
+  loop: "{{ pve_permissions_changes | rejectattr('password', 'true') | rejectattr('argv.1', '==', 'acl') }}"
+  loop_control:
+    label: "{{ item.argv | join(' ') }}"
+  changed_when: true
+
+# The password is added to the call only here, so that it is never part of the plan, and the call's output is hidden
+- name: Create the planned users that have a password
+  ansible.builtin.command:
+    argv: >-
+      {{ item.argv + ['--password', pve_permissions_users | selectattr('name', '==', item.user)
+      | selectattr('realm', '==', item.realm) | map(attribute='password') | first] }}
+  loop: "{{ pve_permissions_changes | selectattr('password', 'true') }}"
+  loop_control:
+    label: "{{ item.argv | join(' ') }}"
+  no_log: true
+  changed_when: true
+
+- name: Make the planned pveum calls for the users' ACLs
+  ansible.builtin.command:
+    argv: "{{ item.argv }}"
+  loop: "{{ pve_permissions_changes | selectattr('argv.1', '==', 'acl') }}"
+  loop_control:
+    label: "{{ item.argv | join(' ') }}"
+  changed_when: true
+
+# command skips every call in check mode without reporting a change, so the planned calls are reported instead
+- name: Report the pveum calls that check mode skipped
+  ansible.builtin.debug:
+    msg: "Would run: {{ item.argv | join(' ') }}"
+  loop: "{{ pve_permissions_changes }}"
+  loop_control:
+    label: "{{ item.argv | join(' ') }}"
+  when: ansible_check_mode
+  changed_when: true

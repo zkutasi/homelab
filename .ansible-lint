@@ -2,7 +2,6 @@ exclude_paths:
   - kubernetes/k8s-install/kubespray/inventory
   - kubernetes/k8s-install/kubespray/kubespray-repo
   - security/wazuh/central/wazuh-kubernetes
-  - automation/ansible/roles/simoncaron.pve_permissions
   - _build
   - _tests/renovate/fixtures
 skip_list:

@@ -3,7 +3,7 @@
   tasks:
     - name: Create a pve-exporter role & user in PVE
       ansible.builtin.include_role:
-        name: simoncaron.pve_permissions
+        name: pve-permissions
       vars:
         pve_permissions_users:
           - name: pve-exporter

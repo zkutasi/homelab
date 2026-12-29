@@ -14,7 +14,7 @@
         msg: "Running on Proxmox version {{ pve_major_version }}"
     - name: Create a pulse-monitor role & user in PVE (v8)
       ansible.builtin.include_role:
-        name: simoncaron.pve_permissions
+        name: pve-permissions
       vars:
         pve_permissions_roles:
           - name: PulseMonitor
@@ -35,7 +35,7 @@
       when: pve_major_version == 8
     - name: Create a pulse-monitor role & user in PVE (v9)
       ansible.builtin.include_role:
-        name: simoncaron.pve_permissions
+        name: pve-permissions
       vars:
         pve_permissions_roles:
           - name: PulseMonitor

@@ -1,0 +1,5 @@
+# What the role makes sure exists on a Proxmox VE node: resource pools, groups, roles, and users with their ACLs
+pve_permissions_pools: []
+pve_permissions_groups: []
+pve_permissions_roles: []
+pve_permissions_users: []

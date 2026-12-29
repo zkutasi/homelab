@@ -1,0 +1,35 @@
+# A check run with a user the node lacks reports the planned calls as changed and writes nothing
+- name: Check mode reports what it would change
+  hosts: all
+  gather_facts: false
+  check_mode: true
+  tasks:
+    - name: Read the calls made so far
+      ansible.builtin.command:
+        cmd: cat /var/lib/pveum/calls.log
+      register: calls_before
+      changed_when: false
+      check_mode: false
+    - name: Plan a new user in check mode
+      ansible.builtin.include_role:
+        name: pve-permissions
+      vars:
+        pve_permissions_users:
+          - name: newcomer
+            realm: pve
+            acls:
+              - path: /
+                role: PVEAuditor
+    - name: Read the calls made since
+      ansible.builtin.command:
+        cmd: cat /var/lib/pveum/calls.log
+      register: calls_after
+      changed_when: false
+      check_mode: false
+    - name: Check the plan and that nothing was written
+      ansible.builtin.assert:
+        that:
+          - pve_permissions_changes | map(attribute='argv') | map('join', ' ') | list
+            == ['pveum user add newcomer@pve --comment  --email  --enable 1 --expire 0 --firstname  --lastname ',
+                'pveum acl modify / --users newcomer@pve --roles PVEAuditor']
+          - calls_after.stdout == calls_before.stdout
