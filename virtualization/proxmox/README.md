@@ -48,6 +48,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 - `configure-proxmox-terraform.yaml` - Create a `terraform` role & user in PVE and Linux for [Terraform](../../automation/terraform/README.md)
   - The PVE user has no password and logs in only with an API token
   - The Linux user logs in with the password from the inventory, and may run with sudo only the commands the Terraform provider needs
+  - The PVE role's privileges and why each is needed are under [Terraform's PVE privileges](#terraforms-pve-privileges)
 - `setup-packages-guest.yaml` - Install the `qemu-guest-agent` package on all VMs (`vms` group)
 
 Run any of them with:
@@ -86,3 +87,30 @@ Run any of them with:
 ## Notable comments
 
 - `configure-proxmox-metrics.yaml` passes the InfluxDB token to `pvesh create|set --token`, as pvesh takes it no other way, so it shows in `ps` on the Proxmox hosts while pvesh runs. This is accepted: the call takes milliseconds and the tasks set `no_log`, so the token reaches neither the output nor the journal
+
+### Terraform's PVE privileges
+
+`configure-proxmox-terraform.yaml` grants `terraform-role` on `/`, as setting a VM's startup order needs `Sys.Modify` on `/`. Each privilege, and the Proxmox API calls of the Terraform provider that need it:
+
+|Privilege|Needed for|
+|---------|----------|
+|`VM.Allocate`|Creating and deleting the VMs|
+|`VM.Audit`|Reading a VM's config, pending changes and status|
+|`VM.Config.CDROM`|The cloud-init drive, a CD-ROM device|
+|`VM.Config.CPU`|The CPU cores and type|
+|`VM.Config.Cloudinit`|The cloud-init settings: user, IP config, DNS, the custom snippets|
+|`VM.Config.Disk`|Creating, importing and resizing the disks|
+|`VM.Config.HWType`|Hardware types, such as the serial port and the SCSI controller|
+|`VM.Config.Memory`|The memory size|
+|`VM.Config.Network`|The network device|
+|`VM.Config.Options`|Name, description, tags, the guest agent and the startup order|
+|`VM.Monitor` (before PVE 9), `VM.GuestAgent.Audit` (from PVE 9)|Reading the guests' IPs through the guest agent; PVE 9 removed `VM.Monitor`, so the playbook picks the privilege the host's PVE version knows|
+|`VM.PowerMgmt`|Starting, shutting down and stopping the VMs|
+|`Datastore.AllocateSpace`|Creating the VMs' disks on the storage|
+|`Datastore.Audit`|Listing the storages and their content (the cloud image, the snippets)|
+|`Datastore.Allocate`|Reading a storage's config|
+|`Datastore.AllocateTemplate`|Downloading the cloud image into the storage|
+|`Sys.AccessNetwork`|Downloading the cloud image from a URL and reading its metadata; `Sys.Audit` plus `Sys.Modify` on `/` also allow it, but without `Sys.Modify` this privilege is needed|
+|`SDN.Use`|Connecting the VMs to the bridge; without it (or `SDN.Audit`) PVE also hides the bridges from the provider|
+|`Sys.Audit`|Reading the status of the tasks the provider starts|
+|`Sys.Modify`|Setting a VM's startup order (needed on `/`)|
