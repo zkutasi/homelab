@@ -7,7 +7,7 @@
 BATS_VERSION="1.14.0"
 # promtool's, for the PrometheusRules and the textfile collectors' outputs
 # renovate: datasource=docker depName=quay.io/prometheus/prometheus
-PROMETHEUS_VERSION="v3.13.2-distroless"
+PROMETHEUS_VERSION="v3.17.0-distroless"
 # The Terraform projects' checks and tests, and their linter
 # renovate: datasource=docker depName=hashicorp/terraform
 TERRAFORM_VERSION="1.17.3"
