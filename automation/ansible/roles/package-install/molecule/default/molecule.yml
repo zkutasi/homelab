@@ -8,4 +8,5 @@ scenario:
     - idempotence
     - check
     - verify
+    - side_effect
     - destroy

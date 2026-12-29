@@ -1,0 +1,77 @@
+- name: Prepare the case key present, repository missing, download left behind
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Remove the signed repository
+      ansible.builtin.file:
+        path: /etc/apt/sources.list.d/fake-signed.list
+        state: absent
+    - name: Leave a downloaded key behind
+      ansible.builtin.copy:
+        content: "leftover\n"
+        dest: /tmp/fake-signed-keyring.asc
+        mode: "0644"
+
+- name: Case key present, repository missing
+  hosts: all
+  become: true
+  gather_subset:
+    - min
+  roles:
+    - package-install
+  vars:
+    gpg_dearmor: true
+    gpg_project_name: fake-signed
+    gpg_key_url: http://127.0.0.1:8080/key.asc
+    gpg_signed_repo: "http://127.0.0.1:8080/signed ./"
+    packages:
+      - fake-signed
+
+- name: Verify the repository is back and the download is removed
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the signed repository's file
+      ansible.builtin.slurp:
+        src: /etc/apt/sources.list.d/fake-signed.list
+      register: signed_list
+    - name: Read the downloaded key
+      ansible.builtin.stat:
+        path: /tmp/fake-signed-keyring.asc
+      register: downloaded_key
+    - name: Check the repository line and the download
+      ansible.builtin.assert:
+        that:
+          - (signed_list.content | b64decode).splitlines() == ["deb [signed-by=/usr/share/keyrings/fake-signed.gpg] http://127.0.0.1:8080/signed ./"]
+          - not downloaded_key.stat.exists
+        quiet: true
+
+- name: Case repository line changed
+  hosts: all
+  become: true
+  gather_subset:
+    - min
+  roles:
+    - package-install
+  vars:
+    gpg_dearmor: true
+    gpg_project_name: fake-signed
+    gpg_key_url: http://127.0.0.1:8080/key.asc
+    gpg_signed_repo: "http://127.0.0.1:8080/signed/ ./"
+    packages:
+      - fake-signed
+
+- name: Verify the new line replaced the old one
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the signed repository's file
+      ansible.builtin.slurp:
+        src: /etc/apt/sources.list.d/fake-signed.list
+      register: signed_list
+    - name: Check only the new line is left
+      ansible.builtin.assert:
+        that:
+          - (signed_list.content | b64decode).splitlines() == ["deb [signed-by=/usr/share/keyrings/fake-signed.gpg] http://127.0.0.1:8080/signed/ ./"]
+        quiet: true

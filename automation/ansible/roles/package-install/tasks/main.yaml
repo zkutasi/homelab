@@ -23,13 +23,21 @@
             cmd: "gpg --dearmor -o {{ gpg_key_path }} /tmp/{{ gpg_project_name }}-keyring.asc"
             creates: "{{ gpg_key_path }}"
           changed_when: true
-        - name: Add repository
-          ansible.builtin.apt_repository:
-            repo: "deb [signed-by={{ gpg_key_path }}] {{ gpg_signed_repo }}"
-            filename: "{{ gpg_project_name }}"
-            state: present
-            update_cache: true
-          register: package_install_signed_repo
+    - name: Remove the downloaded GPG key
+      when: gpg_dearmor
+      ansible.builtin.file:
+        path: "/tmp/{{ gpg_project_name }}-keyring.asc"
+        state: absent
+    # Written whole, so a changed line replaces the old one instead of being added next to it
+    - name: Add the signed repository
+      when: gpg_dearmor
+      ansible.builtin.copy:
+        content: "deb [signed-by={{ gpg_key_path }}] {{ gpg_signed_repo }}\n"
+        dest: "/etc/apt/sources.list.d/{{ gpg_project_name }}.list"
+        owner: root
+        group: root
+        mode: "0644"
+      register: package_install_signed_repo
     - name: Add repository
       when: not gpg_dearmor and apt_add_repo | length > 0
       ansible.builtin.apt_repository:

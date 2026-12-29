@@ -25,6 +25,10 @@
         paths: /etc/apt/sources.list.d
         contains: "^deb \\[trusted=yes\\] http://127.0.0.1:8080/plain ./$"
       register: plain_list
+    - name: Read the downloaded key
+      ansible.builtin.stat:
+        path: /tmp/fake-signed-keyring.asc
+      register: downloaded_key
     - name: Check the key and both repository lines
       ansible.builtin.assert:
         that:
@@ -32,4 +36,5 @@
           - key.stat.mode == "0644"
           - (signed_list.content | b64decode).splitlines() == ["deb [signed-by=/usr/share/keyrings/fake-signed.gpg] http://127.0.0.1:8080/signed ./"]
           - plain_list.matched == 1
+          - not downloaded_key.stat.exists
         quiet: true
