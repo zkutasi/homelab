@@ -28,7 +28,8 @@ Terraform runs through `common-terraform.sh` in the repository root, with the pr
 
 ## Prerequisites
 
-- A few VMs or Hosts for Nodes
+- The Proxmox hosts the VMs go on (`node_name` in the tfvars), with the storage of `vm_datastore` and the bridge of `bridge`
+- The `local` storage, which `image_datastore` names, has the `iso` and `snippets` content types enabled (in the PVE UI, Datacenter > Storage > local > Content, or `pvesm set local --content <its current types>,iso,snippets`). Terraform writes the snippets over SSH into `/var/lib/vz/snippets`, the only folder the `terraform` user may write into with sudo, so it has to be `local`
 - Proxmox is set up with the required roles and settings for Terraform, by `configure-proxmox-terraform.yaml` (see the [Proxmox README](../../virtualization/proxmox/README.md))
 - An API token of the `terraform@pve` user, created on one host of the cluster; its secret shows only once
 
@@ -40,7 +41,11 @@ Terraform runs through `common-terraform.sh` in the repository root, with the pr
 
 ## Usage
 
-### Deploy Terraform
+### Ansible inventory setup
+
+Terraform takes its configuration from each project's `terraform.tfvars`, not from the Ansible inventory. The only related inventory variable is `terraform.ssh_password`, listed in the [Proxmox README](../../virtualization/proxmox/README.md).
+
+### Deploy the app
 
 1. Install Terraform on the control server with the provided script
 
@@ -48,41 +53,44 @@ Terraform runs through `common-terraform.sh` in the repository root, with the pr
     ./common-ansible-run-playbook.sh --playbook automation/terraform/deploy-terraform.yaml --no-check
     ```
 
-### Provision the VMs
+2. Decrypt the configuration file `k8s/terraform.tfvars` from its encrypted copy, or create it from scratch with the variables below. `common-terraform.sh` refuses to run while only the encrypted copy is there. After editing it, encrypt it again, so the committed copy stays current
 
-1. Create the configuration file `k8s/terraform.tfvars`, with the following required content
+    ```bash
+    ./security/secret-mgmt/age-sops/sops.sh --decrypt automation/terraform/k8s/terraform.tfvars_encrypted
+    ./security/secret-mgmt/age-sops/sops.sh --encrypt automation/terraform/k8s/terraform.tfvars
+    ```
 
-    |Variable|Description|
-    |--------|-----------|
-    |pves|A list of Proxmox Virtual Environments (PVE), with `name` and `address` (IP) fields|
-    |endpoint|The PVE system's entry HTTP address|
-    |api_token|The Terraform user's Proxmox API token, as `terraform@pve!terraform-token=<secret>` (see Prerequisites)|
-    |ssh_password|The password of the Linux user `terraform` on the Proxmox hosts, the same value as `terraform.ssh_password` in the inventory|
-    |k8s_controllers|A list of Kubernetes controller Hosts, with fields `address` (IP/mask), `cpu`, `disk`, `memory`, `name` (hostname), `node_name` (which PVE should have this VM) and `vm_id`|
-    |k8s_workers|A list of Kubernetes worker hosts. Same fields are valid as for controllers. Additional fields: `disk_data`|
-    |username|The username for the created VM Guest|
-    |password|The password for the created user|
-    |timezone|The VMs' timezone (e.g. `Europe/Budapest`)|
-    |gateway|The VMs' default gateway|
-    |dns_domain|The VMs' DNS search domain|
-    |dns_servers|A list of the VMs' DNS servers|
-    |image_datastore|The PVE storage, with the `iso` and `snippets` content types, for the Ubuntu cloud image and the cloud-init snippets (e.g. `local`)|
-    |vm_datastore|The PVE storage the VMs' disks are created on|
-    |bridge|The PVE network bridge the VMs are connected to (e.g. `vmbr0`)|
+    |Name|Mandatory/Optional|Details|
+    |----|------------------|-------|
+    |pves|M|A list of Proxmox Virtual Environments (PVE), with `name` and `address` (IP) fields|
+    |endpoint|M|The PVE system's entry HTTP address|
+    |api_token|M|The Terraform user's Proxmox API token, as `terraform@pve!terraform-token=<secret>` (see Prerequisites)|
+    |ssh_password|M|The password of the Linux user `terraform` on the Proxmox hosts, the same value as `terraform.ssh_password` in the inventory|
+    |k8s_controllers|M|A list of Kubernetes controller Hosts, with fields `address` (IP/mask), `cpu`, `disk`, `memory`, `name` (hostname), `node_name` (which PVE should have this VM) and `vm_id`. The names and addresses must match the Kubernetes nodes of the Ansible inventory and of KubeSpray's inventory|
+    |k8s_workers|M|A list of Kubernetes worker hosts. Same fields are valid as for controllers. Additional fields: `disk_data`. The names and addresses must match the Kubernetes nodes of the Ansible inventory and of KubeSpray's inventory|
+    |username|M|The username for the created VM Guest|
+    |password|M|The password for the created user, 32 letters and digits, e.g. from the generator in the root README's secrets section|
+    |timezone|M|The VMs' timezone (e.g. `Europe/Budapest`)|
+    |gateway|M|The VMs' default gateway|
+    |dns_domain|M|The VMs' DNS search domain|
+    |dns_servers|M|A list of the VMs' DNS servers|
+    |image_datastore|M|The PVE storage, with the `iso` and `snippets` content types, for the Ubuntu cloud image and the cloud-init snippets: `local` (see Prerequisites)|
+    |vm_datastore|M|The PVE storage the VMs' disks are created on|
+    |bridge|M|The PVE network bridge the VMs are connected to (e.g. `vmbr0`)|
 
-2. Run the terraform init command
+3. Run the terraform init command
 
     ```bash
     ./common-terraform.sh --command init --project automation/terraform/k8s
     ```
 
-3. Run terraform plan to see the execution plan, if it is syntactically correct even. The plan is saved as `tfplan` in the project folder
+4. Run terraform plan to see the execution plan, if it is syntactically correct even. The plan is saved as `tfplan` in the project folder
 
     ```bash
     ./common-terraform.sh --command plan --project automation/terraform/k8s
     ```
 
-4. Run terraform apply to apply the saved plan: it does exactly what the plan showed, without asking again, then removes `tfplan`. Without a saved plan it refuses to run
+5. Run terraform apply to apply the saved plan: it does exactly what the plan showed, without asking again, then removes `tfplan`. Without a saved plan it refuses to run
 
     ```bash
     ./common-terraform.sh --command apply --project automation/terraform/k8s
@@ -93,6 +101,8 @@ Terraform runs through `common-terraform.sh` in the repository root, with the pr
 ## Commands
 
 ### Destroy things to start over
+
+Both destroy every Kubernetes node VM with its data disk, which holds Rook's Ceph OSDs, so every persistent volume of the cluster is lost.
 
 1. Run the full terraform destroy to remove everything, VMs, images, and config fragments included
 
