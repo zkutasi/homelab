@@ -66,8 +66,8 @@ Terraform takes its configuration from each project's `terraform.tfvars`, not fr
     |endpoint|M|The PVE system's entry HTTP address|
     |api_token|M|The Terraform user's Proxmox API token, as `terraform@pve!terraform-token=<secret>` (see Prerequisites)|
     |ssh_password|M|The password of the Linux user `terraform` on the Proxmox hosts, the same value as `terraform.ssh_password` in the inventory|
-    |k8s_controllers|M|A list of Kubernetes controller Hosts, with fields `address` (IP/mask), `cpu`, `disk`, `memory`, `name` (hostname), `node_name` (which PVE should have this VM) and `vm_id`. The names and addresses must match the Kubernetes nodes of the Ansible inventory and of KubeSpray's inventory|
-    |k8s_workers|M|A list of Kubernetes worker hosts. Same fields are valid as for controllers. Additional fields: `disk_data`. The names and addresses must match the Kubernetes nodes of the Ansible inventory and of KubeSpray's inventory|
+    |k8s_controllers|M|A list of Kubernetes controller Hosts, with fields `address` (IPv4 with its mask), `cpu` (cores), `disk` (the boot disk, GiB), `memory` (MiB), `name` (hostname), `node_name` (which PVE should have this VM, one of `pves`) and `vm_id` (at least 100). Names, VM ids and addresses are unique across the controllers and the workers. The names and addresses must match the Kubernetes nodes of the Ansible inventory and of KubeSpray's inventory|
+    |k8s_workers|M|A list of Kubernetes worker hosts. Same fields are valid as for controllers. Additional fields: `disk_data` (the data disk, GiB). The names and addresses must match the Kubernetes nodes of the Ansible inventory and of KubeSpray's inventory|
     |username|M|The username for the created VM Guest|
     |password|M|The password for the created user, 32 letters and digits, e.g. from the generator in the root README's secrets section|
     |timezone|M|The VMs' timezone (e.g. `Europe/Budapest`)|
@@ -77,6 +77,8 @@ Terraform takes its configuration from each project's `terraform.tfvars`, not fr
     |image_datastore|M|The PVE storage, with the `iso` and `snippets` content types, for the Ubuntu cloud image and the cloud-init snippets: `local` (see Prerequisites)|
     |vm_datastore|M|The PVE storage the VMs' disks are created on|
     |bridge|M|The PVE network bridge the VMs are connected to (e.g. `vmbr0`)|
+
+    Terraform checks the values before it plans (the `validation` blocks in `variables.tf`): a wrong unit, an unknown `node_name`, a duplicate or an address without its mask fails the plan with the variable's message.
 
 3. Run the terraform init command
 

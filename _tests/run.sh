@@ -341,7 +341,8 @@ function suite_terraform() (
     "${TERRAFORM[@]}" "${CHDIR}" test -no-color > "${WORK_DIR}/test.log" 2>&1 || { cat "${WORK_DIR}/test.log"; FAILED=1; }
     grep -E '^(Success|Failure)!' "${WORK_DIR}/test.log"
     docker run --rm --user "$(id -u):$(id -g)" -v "${COPY}:/data:ro" -w /data \
-        "ghcr.io/terraform-linters/tflint:${TFLINT_VERSION}" --format compact --no-color || FAILED=1
+        "ghcr.io/terraform-linters/tflint:${TFLINT_VERSION}" --format compact --no-color \
+        --enable-rule=terraform_documented_variables || FAILED=1
   done
   exit "${FAILED}"
 )
