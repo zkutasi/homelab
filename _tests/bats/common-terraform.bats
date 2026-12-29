@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
-# common-terraform.sh: runs a Terraform command in a project folder, with a private umask; passes other options on, checks the project and its variables file first, and destroys only
-# the VMs with --vms-only
+# common-terraform.sh: runs a Terraform command in a project folder, with a private umask; passes other options on, checks the project and its variables file first, saves the
+# plan and applies only the saved plan, and destroys only the VMs with --vms-only
 # covers: common-terraform.sh
 
 load helpers
@@ -17,12 +17,13 @@ setup() {
 @test "it runs the command in the project's folder" {
   local command
   make_stub terraform
+  touch "${PROJECT_DIR}/tfplan"
   for command in init plan apply destroy; do
     run "${FAKE_REPO}/common-terraform.sh" --command "${command}" --project "${PROJECT_DIR}"
     assert_success
   done
-  assert_stub_calls "terraform -chdir=${PROJECT_DIR} init" "terraform -chdir=${PROJECT_DIR} plan" \
-    "terraform -chdir=${PROJECT_DIR} apply" "terraform -chdir=${PROJECT_DIR} destroy"
+  assert_stub_calls "terraform -chdir=${PROJECT_DIR} init" "terraform -chdir=${PROJECT_DIR} plan -out=tfplan" \
+    "terraform -chdir=${PROJECT_DIR} apply tfplan" "terraform -chdir=${PROJECT_DIR} destroy"
 }
 
 @test "it takes the project folder as given, relative to the current folder or absolute" {
@@ -34,21 +35,46 @@ setup() {
   cd "${BATS_TEST_TMPDIR}/elsewhere" || exit 1
   run "${FAKE_REPO}/common-terraform.sh" --command plan --project "${FAKE_REPO}/${PROJECT_DIR}"
   assert_success
-  assert_stub_calls "terraform -chdir=k8s plan" "terraform -chdir=${FAKE_REPO}/${PROJECT_DIR} plan"
+  assert_stub_calls "terraform -chdir=k8s plan -out=tfplan" "terraform -chdir=${FAKE_REPO}/${PROJECT_DIR} plan -out=tfplan"
 }
 
 @test "other options are passed on to terraform" {
   make_stub terraform
-  run "${FAKE_REPO}/common-terraform.sh" --command plan -out=tfplan --project "${PROJECT_DIR}" -compact-warnings
+  run "${FAKE_REPO}/common-terraform.sh" --command plan -refresh=false --project "${PROJECT_DIR}" -compact-warnings
   assert_success
-  assert_stub_calls "terraform -chdir=${PROJECT_DIR} plan -out=tfplan -compact-warnings"
+  touch "${PROJECT_DIR}/tfplan"
+  run "${FAKE_REPO}/common-terraform.sh" --command apply --project "${PROJECT_DIR}" -compact-warnings
+  assert_success
+  assert_stub_calls "terraform -chdir=${PROJECT_DIR} plan -out=tfplan -refresh=false -compact-warnings" \
+    "terraform -chdir=${PROJECT_DIR} apply -compact-warnings tfplan"
+}
+
+@test "apply refuses to run without a saved plan" {
+  make_stub terraform
+  run "${FAKE_REPO}/common-terraform.sh" --command apply --project "${PROJECT_DIR}"
+  assert_failure 1
+  assert_line "ERROR: No saved plan in ${PROJECT_DIR}, run --command plan first"
+  assert_stub_not_called terraform
+}
+
+@test "apply removes the saved plan afterwards, also when it fails, and passes the exit code on" {
+  make_stub terraform
+  touch "${PROJECT_DIR}/tfplan"
+  run "${FAKE_REPO}/common-terraform.sh" --command apply --project "${PROJECT_DIR}"
+  assert_success
+  [ ! -e "${PROJECT_DIR}/tfplan" ]
+  make_stub terraform 1
+  touch "${PROJECT_DIR}/tfplan"
+  run "${FAKE_REPO}/common-terraform.sh" --command apply --project "${PROJECT_DIR}"
+  assert_failure 1
+  [ ! -e "${PROJECT_DIR}/tfplan" ]
 }
 
 @test "terraform runs with umask 077, so the state files it writes stay private" {
   make_stub_script terraform "umask >> '${STUB_LOG}'"
-  run "${FAKE_REPO}/common-terraform.sh" --command apply --project "${PROJECT_DIR}"
+  run "${FAKE_REPO}/common-terraform.sh" --command plan --project "${PROJECT_DIR}"
   assert_success
-  assert_stub_calls "terraform -chdir=${PROJECT_DIR} apply" "0077"
+  assert_stub_calls "terraform -chdir=${PROJECT_DIR} plan -out=tfplan" "0077"
 }
 
 @test "terraform's exit code is passed on" {

@@ -5,6 +5,7 @@ kubernetes/k8s-install/kubespray/inventory
 terraform.tfvars
 .terraform
 terraform.tfstate*
+tfplan
 kubespray-repo
 .ansible
 *private*

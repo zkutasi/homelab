@@ -76,13 +76,13 @@ Terraform runs through `common-terraform.sh` in the repository root, with the pr
     ./common-terraform.sh --command init --project automation/terraform/k8s
     ```
 
-3. Run terraform plan to see the execution plan, if it is syntactically correct even
+3. Run terraform plan to see the execution plan, if it is syntactically correct even. The plan is saved as `tfplan` in the project folder
 
     ```bash
     ./common-terraform.sh --command plan --project automation/terraform/k8s
     ```
 
-4. Run terraform apply to apply the plan
+4. Run terraform apply to apply the saved plan: it does exactly what the plan showed, without asking again, then removes `tfplan`. Without a saved plan it refuses to run
 
     ```bash
     ./common-terraform.sh --command apply --project automation/terraform/k8s
@@ -108,13 +108,13 @@ Terraform runs through `common-terraform.sh` in the repository root, with the pr
 
 ## Notable comments
 
-- Each project's `terraform.tfstate` and its `.backup` hold the VM user's password in plaintext, like its `terraform.tfvars`. They stay out of git, and are backed up with the `controlserver` host's `homelab` folder. `common-terraform.sh` sets `umask 077`, so Terraform writes them readable by the owner only
+- Each project's `terraform.tfstate`, its `.backup` and the saved plan `tfplan` hold the VM user's password in plaintext, like its `terraform.tfvars`. They stay out of git, and are backed up with the `controlserver` host's `homelab` folder. `common-terraform.sh` sets `umask 077`, so Terraform writes them readable by the owner only
 - The provider versions are fixed in `main.tf`. After changing one, run the init with `-upgrade` (`./common-terraform.sh --command init --project automation/terraform/k8s -upgrade`)
 - The cloud image is a dated Ubuntu release (`ubuntu_release` in `main.tf`) with its SHA-256 (`ubuntu_checksum`), which PVE checks on download. It keeps the file name `noble-server-cloudimg-amd64.img` the VMs were created from. Renovate bumps the release and the checksum together; a bump replaces the image on every PVE, but not the VMs (see below)
 - The cloud image is downloaded once per PVE and not compared with the upstream file again (`overwrite = false`), so a new upstream build of the image doesn't replace the images, nor the VMs created from them
 - The PVEs and the VMs are keyed by their `name`, not by their position in the lists of `terraform.tfvars`, so reordering a list changes nothing. Each VM takes the image and the user-data snippet of its own `node_name`, and gets a meta-data snippet of its own there (`meta-data-<name>.yaml`)
-- The VMs ignore changes of their boot disk's image and of their cloud-init configuration: both are used only when a VM is created, so a change applies to new VMs only. To rebuild a VM with the current ones, replace it explicitly, e.g. `./common-terraform.sh --command apply --project automation/terraform/k8s -replace='proxmox_virtual_environment_vm.k8s_worker_vm["k8s-worker-1"]'`
-- All options of `common-terraform.sh` other than its own are passed on to `terraform` (e.g. `./common-terraform.sh --command plan --project automation/terraform/k8s -out=tfplan`)
+- The VMs ignore changes of their boot disk's image and of their cloud-init configuration: both are used only when a VM is created, so a change applies to new VMs only. To rebuild a VM with the current ones, plan its replacement explicitly, e.g. `./common-terraform.sh --command plan --project automation/terraform/k8s -replace='proxmox_virtual_environment_vm.k8s_worker_vm["k8s-worker-1"]'`, then apply
+- All options of `common-terraform.sh` other than its own are passed on to `terraform` (e.g. `./common-terraform.sh --command plan --project automation/terraform/k8s -compact-warnings`)
 - The VM user logs in with its password and has passwordless sudo, as on the repository's other hosts. Cloud-init installs no SSH key: the control host's key is added to a new VM by hand (`ssh-copy-id`)
 - The provider never reboots the VMs on its own (`reboot_after_update = false`), so an apply can't restart all Kubernetes nodes at once. A change that needs a restart stays pending in Proxmox (`qm pending <id>`) until each node is drained and restarted, one at a time; a change that needs the VM offline fails the apply instead
 - On each PVE, the controller VM starts first and the worker 60 seconds later (`startup`), so etcd and the API server are up before the worker's kubelet; on a host shutdown, Proxmox stops them in reverse order

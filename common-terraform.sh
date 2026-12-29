@@ -2,12 +2,17 @@
 
 # The script lives in the repository root
 REPO_ROOT=$(dirname "$(readlink -f "$0")")
+# The saved plan, in the project folder
+PLAN_FILE=tfplan
 
 function usage() {
     echo "Usage: $0 --command <init|plan|apply|destroy> --project <folder> [--vms-only] [<terraform options>]"
     echo ""
     echo "Runs a Terraform command in a project folder. Every file Terraform writes is readable by the owner only,"
     echo "as the state files hold secrets. All other options are passed on to terraform."
+    echo ""
+    echo "plan saves the plan as ${PLAN_FILE} in the project folder, and apply applies only that saved plan, then"
+    echo "removes it: the apply does exactly what the reviewed plan showed."
     echo ""
     echo "Options:"
     echo "  --command <command>   The Terraform command: init, plan, apply or destroy (required)"
@@ -97,6 +102,11 @@ fi
 # The state files hold secrets: the files Terraform writes are readable by the owner only
 umask 077
 
+if [ "${COMMAND}" == "apply" ] && [ ! -f "${PROJECT}/${PLAN_FILE}" ]; then
+  echo "ERROR: No saved plan in ${PROJECT}, run --command plan first"
+  exit 1
+fi
+
 TARGETS=()
 if [ "${VMS_ONLY}" -eq 1 ]; then
   if ! STATE=$(terraform -chdir="${PROJECT}" state list); then
@@ -113,4 +123,18 @@ if [ "${VMS_ONLY}" -eq 1 ]; then
   fi
 fi
 
-terraform -chdir="${PROJECT}" "${COMMAND}" "${TARGETS[@]}" "${EXTRA_PARAMS[@]}"
+case "${COMMAND}" in
+  plan)
+    terraform -chdir="${PROJECT}" plan -out="${PLAN_FILE}" "${EXTRA_PARAMS[@]}"
+    ;;
+  apply)
+    # A plan is applied once: after a failed apply it is stale, and Terraform would refuse it anyway
+    terraform -chdir="${PROJECT}" apply "${EXTRA_PARAMS[@]}" "${PLAN_FILE}"
+    RC=$?
+    rm -f "${PROJECT:?}/${PLAN_FILE}"
+    exit "${RC}"
+    ;;
+  *)
+    terraform -chdir="${PROJECT}" "${COMMAND}" "${TARGETS[@]}" "${EXTRA_PARAMS[@]}"
+    ;;
+esac
