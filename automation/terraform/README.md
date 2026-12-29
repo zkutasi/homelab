@@ -22,7 +22,7 @@ I run a 3-Node Proxmox cluster, where I have a Kubernetes cluster in 3+3 VMs. Ha
 
 Each sub-folder is a Terraform project of its own, with its own files and state:
 
-- `k8s` - the Kubernetes cluster's VMs: the creatable objects are in its `main.tf` file, and its `vars.tf` file holds the schema for the config you need to pass in (see later)
+- `k8s` - the Kubernetes cluster's VMs: the creatable objects are in its `main.tf` file, and its `variables.tf` file holds the schema for the config you need to pass in (see later)
 
 Terraform runs through `common-terraform.sh` in the repository root, with the project folder given with `--project <folder>`, absolute or relative to the current folder. The commands below run from the repository root.
 

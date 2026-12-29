@@ -11,7 +11,8 @@ function usage() {
     echo "default: name the suites. Every suite runs even when an earlier one failed; the run fails if any of them did."
     echo ""
     echo "Suites:"
-    echo "  --all         All of the suites below: bats, pytest, renovate, rules, render, render-k8s, molecule, lint"
+    echo "  --all         All of the suites below: bats, pytest, renovate, rules, terraform, render, render-k8s, molecule,"
+    echo "                lint"
     echo "  --bats        The bats tests of the given files or folders, or of all of _tests/bats; with --changed, only the"
     echo "                test files that cover the changed files (see the '# covers:' headers), all of them for a harness change"
     echo "  --lint        ansible-lint on the whole repository, inside the execution environment, the check that tasks"
@@ -32,6 +33,10 @@ function usage() {
     echo "  --rules       promtool's checks of the PrometheusRules (extra-manifests/prometheusrule*.yaml) and their unit"
     echo "                tests (<App>/tests/rules/*.test.yaml), with the pinned Prometheus image; with --changed,"
     echo "                only when a rule, a rule test or the pins (_tests/test-images.sh) changed"
+    echo "  --terraform   terraform fmt -check, validate and test (the projects' tests/*.tftest.hcl, with mocked"
+    echo "                providers), and tflint, on a copy of each Terraform project under automation/terraform without"
+    echo "                its variables and state, with the pinned images; with --changed, only the projects whose files,"
+    echo "                and all of them when the pins (_tests/test-images.sh) changed"
     echo ""
     echo "Options:"
     echo "  --changed     The arguments are changed files, relative to the repository root, as the commit hooks pass them,"
@@ -44,7 +49,7 @@ function usage() {
     echo "Test files or roles without --changed need a single suite, as they mean different things per suite."
 }
 
-ALL_SUITES=(bats pytest renovate rules render render-k8s molecule lint)
+ALL_SUITES=(bats pytest renovate rules terraform render render-k8s molecule lint)
 SUITES=()
 CHANGED=0
 KEEP=0
@@ -59,7 +64,7 @@ while [ $# -ge 1 ]; do
     --all)
       SUITES+=("${ALL_SUITES[@]}")
       ;;
-    --bats|--lint|--molecule|--pytest|--render|--render-k8s|--renovate|--rules)
+    --bats|--lint|--molecule|--pytest|--render|--render-k8s|--renovate|--rules|--terraform)
       SUITES+=("${1#--}")
       ;;
     --changed)
@@ -91,7 +96,7 @@ TTY=()
 
 if [ "${#SUITES[@]}" -eq 0 ]; then
   echo "ERROR: name the suites to run: --bats, --lint, --molecule, --pytest, --render, --render-k8s, --renovate, --rules,"
-  echo "       or --all"
+  echo "       --terraform, or --all"
   usage
   exit 1
 fi
@@ -101,7 +106,7 @@ if [ "${CHANGED}" -eq 0 ] && [ "${#TARGETS[@]}" -gt 0 ]; then
     usage
     exit 1
   fi
-  if [[ " lint renovate rules render render-k8s " == *" ${SUITES[0]} "* ]]; then
+  if [[ " lint renovate rules render render-k8s terraform " == *" ${SUITES[0]} "* ]]; then
     echo "ERROR: --${SUITES[0]} takes no arguments without --changed"
     usage
     exit 1
@@ -288,6 +293,56 @@ function suite_rules() (
   echo "INFO: Running ${#TEST_FILES[@]} rule test files..."
   "${PROMTOOL[@]}" test rules "${TEST_FILES[@]}" > "${WORK_DIR}/test.log" 2>&1 || FAILED=1
   grep -v -E '^(Unit Testing: |  SUCCESS$|$)' "${WORK_DIR}/test.log"
+  exit "${FAILED}"
+)
+
+function suite_terraform() (
+  TERRAFORM_ROOT=automation/terraform
+  # The projects: the folders with a main.tf; with changed files, only those holding one of them, or all of them when
+  # the pins changed
+  mapfile -t PROJECTS < <(cd "${REPO_ROOT}" && git ls-files --cached --others --exclude-standard "${TERRAFORM_ROOT}" \
+      | grep -E '/main\.tf$' | xargs -r -n1 dirname | sort -u)
+  if [ "${CHANGED}" -eq 1 ] && ! printf '%s\n' "${TARGETS[@]}" | grep -q -x '_tests/test-images.sh'; then
+    SELECTED=()
+    for PROJECT in "${PROJECTS[@]}"; do
+      printf '%s\n' "${TARGETS[@]}" | grep -q -E "^${PROJECT}/.*(\.tf|\.tftest\.hcl|\.terraform\.lock\.hcl)$" \
+        && SELECTED+=("${PROJECT}")
+    done
+    PROJECTS=("${SELECTED[@]}")
+  fi
+  if [ "${#PROJECTS[@]}" -eq 0 ]; then
+    echo "INFO: No Terraform project changed, nothing to check"
+    exit 0
+  fi
+  WORK_DIR=$(mktemp -d)
+  trap 'rm -rf "${WORK_DIR}"' EXIT
+  TERRAFORM=(docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e TF_IN_AUTOMATION=1 -v "${WORK_DIR}:/work"
+      "hashicorp/terraform:${TERRAFORM_VERSION}")
+  FAILED=0
+  for PROJECT in "${PROJECTS[@]}"; do
+    # Only the code, its lock file and its tests: never the variables file, the state or a saved plan, which hold
+    # secrets
+    COPY="${WORK_DIR}/$(basename "${PROJECT}")"
+    mkdir -p "${COPY}"
+    # Tracked files deleted in the working tree are listed too, so only the files that exist are copied
+    (cd "${REPO_ROOT}/${PROJECT}" && git ls-files --cached --others --exclude-standard \
+        | grep -E '(\.tf|\.tftest\.hcl|^\.terraform\.lock\.hcl)$' \
+        | while read -r FILE; do [ -f "${FILE}" ] && printf '%s\0' "${FILE}"; done | xargs -0 -r cp --parents -t "${COPY}")
+    CHDIR="-chdir=/work/$(basename "${PROJECT}")"
+    echo "INFO: Checking ${PROJECT} with Terraform ${TERRAFORM_VERSION} and tflint ${TFLINT_VERSION}..."
+    # Compact: the findings and failures only
+    "${TERRAFORM[@]}" "${CHDIR}" fmt -check -diff -recursive -no-color || FAILED=1
+    if ! "${TERRAFORM[@]}" "${CHDIR}" init -backend=false -input=false -no-color > "${WORK_DIR}/init.log" 2>&1; then
+      cat "${WORK_DIR}/init.log"
+      FAILED=1
+      continue
+    fi
+    "${TERRAFORM[@]}" "${CHDIR}" validate -no-color > "${WORK_DIR}/validate.log" 2>&1 || { cat "${WORK_DIR}/validate.log"; FAILED=1; }
+    "${TERRAFORM[@]}" "${CHDIR}" test -no-color > "${WORK_DIR}/test.log" 2>&1 || { cat "${WORK_DIR}/test.log"; FAILED=1; }
+    grep -E '^(Success|Failure)!' "${WORK_DIR}/test.log"
+    docker run --rm --user "$(id -u):$(id -g)" -v "${COPY}:/data:ro" -w /data \
+        "ghcr.io/terraform-linters/tflint:${TFLINT_VERSION}" --format compact --no-color || FAILED=1
+  done
   exit "${FAILED}"
 )
 

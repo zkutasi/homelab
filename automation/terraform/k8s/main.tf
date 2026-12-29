@@ -2,27 +2,27 @@ terraform {
   required_version = "~> 1.12"
   required_providers {
     proxmox = {
-      source = "bpg/proxmox"
+      source  = "bpg/proxmox"
       version = "0.127.0"
     }
     htpasswd = {
-      source = "loafoe/htpasswd"
+      source  = "loafoe/htpasswd"
       version = "1.2.1"
     }
   }
 }
 
 provider "proxmox" {
-  endpoint = var.endpoint
+  endpoint  = var.endpoint
   api_token = var.api_token
-  insecure = true
+  insecure  = true
   ssh {
     username = "terraform"
     password = var.ssh_password
     dynamic "node" {
       for_each = var.pves
       content {
-        name = node.value["name"]
+        name    = node.value["name"]
         address = node.value["address"]
       }
     }
@@ -42,29 +42,29 @@ locals {
   ubuntu_checksum = "8e7d1781c14d309f4ad6fa01d6cdb5fbf6adf95a509394135634f6a283d1f33f"
 
   # The PVEs and the VMs keyed by name, so that each object follows its name rather than its position in a list
-  pves = { for pve in var.pves : pve.name => pve }
+  pves            = { for pve in var.pves : pve.name => pve }
   k8s_controllers = { for vm in var.k8s_controllers : vm.name => vm }
-  k8s_workers = { for vm in var.k8s_workers : vm.name => vm }
+  k8s_workers     = { for vm in var.k8s_workers : vm.name => vm }
 }
 
 resource "proxmox_virtual_environment_download_file" "ubuntu_cloud_image" {
-  for_each = local.pves
+  for_each     = local.pves
   content_type = "iso"
   datastore_id = var.image_datastore
-  node_name = each.key
+  node_name    = each.key
 
-  url = "https://cloud-images.ubuntu.com/releases/noble/release-${local.ubuntu_release}/ubuntu-24.04-server-cloudimg-amd64.img"
-  checksum = local.ubuntu_checksum
+  url                = "https://cloud-images.ubuntu.com/releases/noble/release-${local.ubuntu_release}/ubuntu-24.04-server-cloudimg-amd64.img"
+  checksum           = local.ubuntu_checksum
   checksum_algorithm = "sha256"
-  file_name = "noble-server-cloudimg-amd64.img"
-  overwrite = false
+  file_name          = "noble-server-cloudimg-amd64.img"
+  overwrite          = false
 }
 
 resource "proxmox_virtual_environment_file" "user_data_cloud_config" {
-  for_each = local.pves
+  for_each     = local.pves
   content_type = "snippets"
   datastore_id = var.image_datastore
-  node_name = each.key
+  node_name    = each.key
 
   source_raw {
     data = <<-EOF
@@ -96,10 +96,10 @@ resource "proxmox_virtual_environment_file" "user_data_cloud_config" {
 }
 
 resource "proxmox_virtual_environment_file" "meta_data_cloud_config_controller" {
-  for_each = local.k8s_controllers
+  for_each     = local.k8s_controllers
   content_type = "snippets"
   datastore_id = var.image_datastore
-  node_name = each.value.node_name
+  node_name    = each.value.node_name
 
   source_raw {
     data = <<-EOF
@@ -112,10 +112,10 @@ resource "proxmox_virtual_environment_file" "meta_data_cloud_config_controller" 
 }
 
 resource "proxmox_virtual_environment_file" "meta_data_cloud_config_worker" {
-  for_each = local.k8s_workers
+  for_each     = local.k8s_workers
   content_type = "snippets"
   datastore_id = var.image_datastore
-  node_name = each.value.node_name
+  node_name    = each.value.node_name
 
   source_raw {
     data = <<-EOF
@@ -128,16 +128,16 @@ resource "proxmox_virtual_environment_file" "meta_data_cloud_config_worker" {
 }
 
 resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
-  for_each = local.k8s_controllers
-  name = each.key
-  description = "Kubernetes controller node, managed by Terraform (automation/terraform/k8s)"
-  tags = ["controller", "kubernetes", "terraform"]
-  node_name = each.value.node_name
-  vm_id = each.value.vm_id
+  for_each            = local.k8s_controllers
+  name                = each.key
+  description         = "Kubernetes controller node, managed by Terraform (automation/terraform/k8s)"
+  tags                = ["controller", "kubernetes", "terraform"]
+  node_name           = each.value.node_name
+  vm_id               = each.value.vm_id
   reboot_after_update = false
 
   startup {
-    order = 1
+    order    = 1
     up_delay = 60
   }
 
@@ -167,7 +167,7 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
 
   cpu {
     cores = each.value.cpu
-    type = "host"
+    type  = "host"
   }
 
   memory {
@@ -177,11 +177,11 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
 
   disk {
     datastore_id = var.vm_datastore
-    discard = "on"
-    file_id = proxmox_virtual_environment_download_file.ubuntu_cloud_image[each.value.node_name].id
-    interface = "sata0"
-    size = each.value.disk
-    ssd = true
+    discard      = "on"
+    file_id      = proxmox_virtual_environment_download_file.ubuntu_cloud_image[each.value.node_name].id
+    interface    = "sata0"
+    size         = each.value.disk
+    ssd          = true
   }
 
   network_device {
@@ -196,12 +196,12 @@ resource "proxmox_virtual_environment_vm" "k8s_controller_vm" {
 }
 
 resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
-  for_each = local.k8s_workers
-  name = each.key
-  description = "Kubernetes worker node, managed by Terraform (automation/terraform/k8s)"
-  tags = ["kubernetes", "terraform", "worker"]
-  node_name = each.value.node_name
-  vm_id = each.value.vm_id
+  for_each            = local.k8s_workers
+  name                = each.key
+  description         = "Kubernetes worker node, managed by Terraform (automation/terraform/k8s)"
+  tags                = ["kubernetes", "terraform", "worker"]
+  node_name           = each.value.node_name
+  vm_id               = each.value.vm_id
   reboot_after_update = false
 
   startup {
@@ -234,7 +234,7 @@ resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
 
   cpu {
     cores = each.value.cpu
-    type = "host"
+    type  = "host"
   }
 
   memory {
@@ -244,19 +244,19 @@ resource "proxmox_virtual_environment_vm" "k8s_worker_vm" {
 
   disk {
     datastore_id = var.vm_datastore
-    discard = "on"
-    file_id = proxmox_virtual_environment_download_file.ubuntu_cloud_image[each.value.node_name].id
-    interface = "sata0"
-    size = each.value.disk
-    ssd = true
+    discard      = "on"
+    file_id      = proxmox_virtual_environment_download_file.ubuntu_cloud_image[each.value.node_name].id
+    interface    = "sata0"
+    size         = each.value.disk
+    ssd          = true
   }
 
   disk {
     datastore_id = var.vm_datastore
-    discard = "on"
-    interface = "sata1"
-    size = each.value.disk_data
-    ssd = true
+    discard      = "on"
+    interface    = "sata1"
+    size         = each.value.disk_data
+    ssd          = true
   }
 
   network_device {

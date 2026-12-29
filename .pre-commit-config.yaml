@@ -66,6 +66,13 @@ repos:
         require_serial: true
         files: (^_tests/test-images\.sh$|/extra-manifests/prometheusrule[^/]*\.yaml|/tests/rules/[^/]+\.yaml)$
         stages: [manual]
+      - id: terraform
+        name: Check, test and lint the Terraform projects when one of their files changed
+        entry: _tests/run.sh --terraform --changed
+        language: script
+        require_serial: true
+        files: (^_tests/test-images\.sh|^automation/terraform/.*(\.tf|\.tftest\.hcl|\.terraform\.lock\.hcl))$
+        stages: [manual]
       - id: ansible-lint
         name: Run ansible-lint in the execution environment
         entry: _tests/run.sh --lint --changed

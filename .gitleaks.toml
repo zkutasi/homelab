@@ -4,4 +4,4 @@ useDefault = true
 
 [[allowlists]]
 description = "Test fixtures, whose secrets are fakes"
-paths = ['''^_tests/''']
+paths = ['''^_tests/''', '''^automation/terraform/[^/]+/tests/''']

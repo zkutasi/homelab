@@ -408,11 +408,12 @@ How this repository is organised and the conventions every App follows. Follow t
   - `--pytest` for the pytest tests in `_tests/pytest`;
   - `--renovate` for the Renovate extraction checks;
   - `--rules` for promtool's checks of the PrometheusRules and their unit tests;
+  - `--terraform` for `terraform fmt -check`, `validate` and `test`, and tflint, of the Terraform projects;
   - `--lint` for ansible-lint in the execution environment and the check that no task passes a secret to a module without `no_log`;
   - `--render` and `--render-k8s` for the render tests below;
   - `--molecule` for the role and plugin scenarios.
 - Several suites run in the order given, each of them even when an earlier one failed, and the run fails if any did. `--changed <files>` applies to all of them: each suite selects what the changed files affect (ansible-lint the changed YAML files, and for a changed role file the role and the playbooks that use it), the Renovate fixture check runs only when `renovate.json` or `_tests/renovate/` changed, its repository check when a file that can hold a pin did, and the rule checks only when a PrometheusRule, a rule test or `_tests/test-images.sh` (the promtool pin) did. Test files or role names without `--changed` need a single suite.
-- Only Docker and two host tools are needed, yq and jq, which the suites' own scripts call, plus helm for `--renovate`, which reads its image from a chart. The tools under test come in the test images. `--render-k8s` and `--renovate` also need the network.
+- Only Docker and two host tools are needed, yq and jq, which the suites' own scripts call, plus helm for `--renovate`, which reads its image from a chart. The tools under test come in the test images. `--render-k8s`, `--renovate` and `--terraform` (the providers' download) also need the network.
 - The pytest image runs the Python and the modules (`_tests/pytest/requirements.txt`) of the hosts that run the Python scripts, synology216's DSM. Renovate leaves `_tests/pytest/` alone: its versions change by hand, with the host's.
 - Pytest tests import the script and replace what it reaches outside itself with fakes (`monkeypatch`): the qBittorrent session, Discogs and the answers to its prompts. No test reaches the network.
 - Bats tests never touch hosts, the cluster or the real files: each test works in a throwaway copy of the scripts it needs (a temporary folder with an empty `.git` marker), with stub commands on `PATH` that record their calls. The `git` stub only answers `rev-parse --show-toplevel`.
@@ -443,6 +444,7 @@ How this repository is organised and the conventions every App follows. Follow t
   - the Molecule scenarios of the changed roles, plugins and playbooks, and of the projects whose scenarios, or the playbooks they import, use a changed role;
   - the Renovate checks when `renovate.json` or its fixtures change, and the repository check when a file that can hold a pin does;
   - promtool's rule checks and unit tests when a PrometheusRule, a rule test or `_tests/test-images.sh` changes;
+  - the Terraform checks, tests and tflint of the projects whose `.tf`, test or lock files change, and of all of them when `_tests/test-images.sh` does;
   - ansible-lint and the `no_log` check of the changed Ansible files, and of the roles and playbooks they affect.
 - To run them:
   - `pre-commit run --hook-stage manual` for the staged files;
@@ -463,7 +465,8 @@ How this repository is organised and the conventions every App follows. Follow t
   - shell scripts, the host scripts under `files/` and `*.sh.j2` templates: bats, rendering a template first;
   - templates, compose files, Helm values, Kustomize Apps and generate playbooks: the render tests;
   - roles and Ansible plugins, in a role or not: Molecule;
-  - PrometheusRules: promtool's checks and unit tests.
+  - PrometheusRules: promtool's checks and unit tests;
+  - Terraform projects: `terraform test` (`<project>/tests/*.tftest.hcl`) with mocked providers, which runs the configuration without Proxmox. It checks the wiring between resources; what the real API accepts only a plan against it shows.
 
 ##### Docker render tests
 

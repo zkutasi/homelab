@@ -1,6 +1,6 @@
 variable "pves" {
   type = list(object({
-    name = string
+    name    = string
     address = string
   }))
 }
@@ -10,37 +10,37 @@ variable "endpoint" {
 }
 
 variable "api_token" {
-  type = string
+  type      = string
   sensitive = true
 }
 
 variable "ssh_password" {
-  type = string
+  type      = string
   sensitive = true
 }
 
 variable "k8s_controllers" {
   type = list(object({
-    address = string
-    cpu = number
-    disk = number
-    memory = number
-    name = string
+    address   = string
+    cpu       = number
+    disk      = number
+    memory    = number
+    name      = string
     node_name = string
-    vm_id = number
+    vm_id     = number
   }))
 }
 
 variable "k8s_workers" {
   type = list(object({
-    address = string
-    cpu = number
-    disk = number
+    address   = string
+    cpu       = number
+    disk      = number
     disk_data = number
-    memory = number
-    name = string
+    memory    = number
+    name      = string
     node_name = string
-    vm_id = number
+    vm_id     = number
   }))
 }
 
@@ -49,7 +49,7 @@ variable "username" {
 }
 
 variable "password" {
-  type = string
+  type      = string
   sensitive = true
 }
 
