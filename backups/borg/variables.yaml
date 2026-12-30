@@ -11,6 +11,14 @@ borgmatic.encryption_passphrase:
   required: true
   type: string
   description: The encryption passphrase of the Borg repositories
+borgwarehouse.admin_password:
+  required: true
+  type: string
+  description: The password of BorgWarehouse's admin account, which `configure-borgwarehouse-admin.yaml` sets on the first-run setup, or in place of an old default `admin` password, 16 letters and digits, e.g. from the generator in the root README's secrets section
+borgwarehouse.admin_username:
+  required: false
+  type: string
+  description: The username of BorgWarehouse's admin account, which `configure-borgwarehouse-admin.yaml` sets with the password (`admin` by default)
 borgwarehouse.api_key:
   required: true
   type: string

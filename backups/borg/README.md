@@ -45,6 +45,8 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |borgwarehouse.cronjob_key|all|M|A secret key, 44 letters and digits, e.g. from the generator in the root README's secrets section|
     |borgwarehouse.port_ssh|all|M|The SSH port the borg server will listen on, on the backupserver host|
     |borgmatic.encryption_passphrase|all|M|The encryption passphrase of the Borg repositories|
+    |borgwarehouse.admin_password|all|M|The password of BorgWarehouse's admin account, which `configure-borgwarehouse-admin.yaml` sets on the first-run setup, or in place of an old default `admin` password, 16 letters and digits, e.g. from the generator in the root README's secrets section|
+    |borgwarehouse.admin_username|all|O|The username of BorgWarehouse's admin account, which `configure-borgwarehouse-admin.yaml` sets with the password (`admin` by default)|
     |borgwarehouse.api_key|all|M|An API token generated on the BorgWarehouse UI, to access its REST API|
     |borgwarehouse.port|all|M|The host port of the BorgWarehouse web UI and API|
     |borgwarehouse.alert|host|O|The amount of seconds borgwarehouse shall alert after the last backup. Default is 604800 (7 days).|
@@ -66,9 +68,15 @@ This will do the following
    1. Deploy the docker compose file, folders and start the container
    2. Edit the auto-generated sshd_conf file, and replace the SSH port from 22 to the desired one, then restart
 
-When finished go to the Borgwarehouse UI and
+When finished, set the admin login from the inventory right away: a fresh install opens a setup page where the first visitor creates the admin, and an install from before BorgWarehouse 3.6 keeps `admin/admin`
 
-1. Log in with admin/admin
+```bash
+./common-ansible-run-playbook.sh --playbook backups/borg/borgwarehouse/configure-borgwarehouse-admin.yaml --no-check
+```
+
+Then go to the Borgwarehouse UI and
+
+1. Log in with `borgwarehouse.admin_username` (`admin` by default) and `borgwarehouse.admin_password`
 2. Go to the Admin page (top right corner) -> Account -> Integrations -> Generate token. Be sure to set the proper rights to the token
 3. Place the generated token into your inventory as `borgwarehouse.api_key` into the `all` group_vars file
 
@@ -147,6 +155,7 @@ docker exec -ti borgmatic borgmatic compact --progress
   - The default port 22 for the SSH cannot work as it would require privilege. This is handled by the playbooks.
   - On Synology, there is a weird issue: SSHd will log this `Fatal glibc error: cannot get entropy for arc4random`. Which means that the built in SSHd wants to use a kernel feature not present on this particular host. The solution was to rebuild the docker image using the Bullseye version of Debian instead of the Bookworm. This rolls back the `glibc` version to one that still has the old ways of generating random numbers.
   - If IPv6 is required, one needs to set the `HOSTNAME=::` environment variable, this will bind to the IPv6 address on the NextJS UI app. This is handled by the playbooks.
+  - `configure-borgwarehouse-admin.yaml` changes an old `admin/admin` login only while that login still works, so a password changed later in the inventory doesn't reach BorgWarehouse.
   - `borgwarehouse.api_key` stays a manual step: BorgWarehouse's API generates a token and returns it only once, so a playbook couldn't create it idempotently without keeping it outside the inventory.
 - Borgmatic
   - It is mandatory to have at least 1GB of RAM on the hosts, otherwise even the repo init will be potentially OOMKilled

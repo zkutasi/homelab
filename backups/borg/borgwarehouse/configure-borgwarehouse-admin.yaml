@@ -1,0 +1,66 @@
+# A fresh install has no account and opens a setup page where the first visitor creates the admin; an install from
+# before BorgWarehouse 3.6 keeps its old `admin/admin` login. Either way the inventory's login takes its place
+- name: Replace BorgWarehouse's open setup or default admin login with the inventory's
+  hosts: backupserver
+  gather_facts: false
+  tasks:
+    - name: Read whether the first-run setup is still open
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "borgwarehouse_setup"
+        rest_api_endpoint: "/api/v1/setup"
+    - name: Create the admin account on the setup
+      when: borgwarehouse_setup.json.setupRequired
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "borgwarehouse_setup_done"
+        rest_api_endpoint: "/api/v1/setup"
+        rest_api_method: "POST"
+        rest_api_data:
+          username: "{{ borgwarehouse_admin_username }}"
+          password: "{{ borgwarehouse.admin_password }}"
+        rest_api_body_format: "json"
+    - name: Try the old default login
+      when: not borgwarehouse_setup.json.setupRequired
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "borgwarehouse_default_login"
+        rest_api_endpoint: "/api/auth/sign-in/username"
+        rest_api_method: "POST"
+        rest_api_data:
+          username: admin
+          password: admin
+        rest_api_body_format: "json"
+        rest_api_status_codes: [200, 401]
+        rest_api_run_in_check_mode: true
+    - name: Set the admin password and username
+      when: not borgwarehouse_setup.json.setupRequired and borgwarehouse_default_login.status == 200
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "borgwarehouse_account_update"
+        rest_api_endpoint: "/api/v1/account/{{ item.field }}"
+        rest_api_method: "PUT"
+        rest_api_headers:
+          Cookie: "{{ borgwarehouse_default_login.cookies_string }}"
+          Origin: "{{ rest_api_url }}"
+        rest_api_data: "{{ item.data }}"
+        rest_api_body_format: "json"
+      loop:
+        - field: password
+          data:
+            oldPassword: admin
+            newPassword: "{{ borgwarehouse.admin_password }}"
+        - field: username
+          data:
+            username: "{{ borgwarehouse_admin_username }}"
+      loop_control:
+        label: "{{ item.field }}"
+  vars:
+    rest_api_url: "http://{{ backup.backupserver_hostname }}:{{ borgwarehouse.port }}"
+    rest_api_headers:
+      Origin: "{{ rest_api_url }}"
+    borgwarehouse_admin_username: "{{ borgwarehouse.admin_username | default('admin') }}"

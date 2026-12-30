@@ -6,6 +6,7 @@ all:
       backupserver_backups_folder: /mnt/backups
       backupserver_backups_gid: 1100
     borgwarehouse:
+      admin_password: test-admin-password
       port: 3001
       port_ssh: 2222
       cronjob_key: test-cronjob-key
