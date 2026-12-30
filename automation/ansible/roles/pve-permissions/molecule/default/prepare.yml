@@ -49,13 +49,37 @@
                   else:
                       entry.pop(key, None)
           json.dump(state, open(STATE, 'w'))
+    - name: Write the stand-in pvesh
+      ansible.builtin.copy:
+        dest: /usr/local/bin/pvesh
+        mode: "0755"
+        content: |
+          #!/usr/bin/python3
+          # Stand-in pvesh: the login and the password change the role makes, on the stand-in pveum's JSON file, with
+          # the password change logged
+          import json, sys
+          STATE = '/var/lib/pveum/state.json'
+          state = json.load(open(STATE))
+          call, options = sys.argv[1:3], dict(zip(sys.argv[3::2], sys.argv[4::2]))
+          if call == ['create', '/access/ticket']:
+              users = [u for u in state['user'] if u['userid'] == options['--username']]
+              if not users or users[0].get('stand-in-password') != options['--password']:
+                  sys.exit('authentication failure')
+          elif call == ['set', '/access/password']:
+              user = [u for u in state['user'] if u['userid'] == options['--userid']][0]
+              user['stand-in-password'] = options['--password']
+              json.dump(state, open(STATE, 'w'))
+              with open('/var/lib/pveum/calls.log', 'a') as log:
+                  log.write('password set %s\n' % options['--userid'])
+          else:
+              sys.exit('unsupported call %s' % call)
     - name: Make the stand-in's folder
       ansible.builtin.file:
         path: /var/lib/pveum
         state: directory
         mode: "0755"
-    # A role whose privileges changed, a group whose comment changed and a user whose email changed, next to the
-    # built-in ones a node always has
+    # A role whose privileges changed, a group whose comment changed, a user whose email changed and a user whose
+    # password changed, next to the built-in ones a node always has
     - name: Write the node's state
       ansible.builtin.copy:
         dest: /var/lib/pveum/state.json
@@ -67,5 +91,7 @@
                     {"roleid": "monitor-role", "privs": "Sys.Audit", "special": 0}],
            "user": [{"userid": "root@pam", "enable": 1, "expire": 0, "realm-type": "pam"},
                     {"userid": "exporter@pve", "enable": 1, "expire": 0, "email": "old@example.com",
-                     "realm-type": "pve"}],
+                     "realm-type": "pve"},
+                    {"userid": "monitor@pve", "enable": 1, "expire": 0, "realm-type": "pve",
+                     "stand-in-password": "old-monitor-password"}],
            "acl": [{"path": "/", "propagate": 1, "roleid": "PVEAuditor", "type": "user", "ugid": "exporter@pve"}]}

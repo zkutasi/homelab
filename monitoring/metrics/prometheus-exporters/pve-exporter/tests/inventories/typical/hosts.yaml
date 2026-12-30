@@ -2,6 +2,7 @@
 all:
   vars:
     pve_exporter:
+      password: test-pve-exporter-password
       port: 9221
 proxmox:
   hosts:

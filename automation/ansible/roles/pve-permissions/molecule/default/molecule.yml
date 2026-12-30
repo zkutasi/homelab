@@ -11,9 +11,9 @@ platforms:
       - /run/lock
       - /tmp:exec
 # A Proxmox VE node (Debian 12 with a stand-in pveum that keeps its pools, groups, roles, users and ACLs in a JSON
-# file, as real pveum lists them) with a role, a group and a user that need changing: check mode, the converge, a
-# second run changing nothing, then the wanted state and the calls made; side_effect checks that a check run reports
-# a missing user without writing anything
+# file, as real pveum lists them, and a stand-in pvesh for the logins and password changes) with a role, a group and
+# two users that need changing: check mode, the converge, a second run changing nothing, then the wanted state and
+# the calls made; side_effect checks that a check run reports a missing user without writing anything
 provisioner:
   inventory:
     hosts:

@@ -1,3 +1,7 @@
+pve_exporter.password:
+  required: true
+  type: string
+  description: The password of the exporter's Proxmox VE user `pve-exporter@pve`, 16 letters and digits, e.g. from the generator in the root README's secrets section. `configure-pve-exporter-role.yaml` sets it in Proxmox VE, also on a user that exists already
 pve_exporter.port:
   required: true
   type: int

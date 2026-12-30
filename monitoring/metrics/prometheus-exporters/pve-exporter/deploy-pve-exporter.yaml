@@ -15,5 +15,5 @@
     service_name: pve-exporter
     environment_vars:
       PVE_USER: pve-exporter@pve
-      PVE_PASSWORD: pve-exporter
+      PVE_PASSWORD: "{{ pve_exporter.password }}"
       PVE_VERIFY_SSL: false

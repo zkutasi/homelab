@@ -8,7 +8,7 @@
         pve_permissions_users:
           - name: pve-exporter
             realm: pve
-            password: "pve-exporter"
+            password: "{{ pve_exporter.password }}"
             acls:
               - path: /
                 role: PVEAuditor

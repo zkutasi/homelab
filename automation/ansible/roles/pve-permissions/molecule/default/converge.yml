@@ -40,3 +40,6 @@
                 role: deploy-role
               - path: /storage
                 role: monitor-role
+          - name: monitor
+            realm: pve
+            password: test-monitor-password

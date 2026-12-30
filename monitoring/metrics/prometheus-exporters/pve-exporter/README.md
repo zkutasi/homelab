@@ -28,6 +28,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
+    |pve_exporter.password|all|M|The password of the exporter's Proxmox VE user `pve-exporter@pve`, 16 letters and digits, e.g. from the generator in the root README's secrets section. `configure-pve-exporter-role.yaml` sets it in Proxmox VE, also on a user that exists already|
     |pve_exporter.port|all|M|The host port of the Proxmox VE exporter metrics endpoint|
 
 ### Deploy the app

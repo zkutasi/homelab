@@ -24,6 +24,7 @@
           - (state.role | selectattr('roleid', '==', 'deploy-role') | first).privs == 'Datastore.AllocateSpace,VM.Allocate'
           - (state.user | selectattr('userid', '==', 'exporter@pve') | first).email == 'exporter@example.com'
           - deployer['stand-in-password'] == 'test-deployer-password'
+          - (state.user | selectattr('userid', '==', 'monitor@pve') | first)['stand-in-password'] == 'test-monitor-password'
           - deployer.comment == 'Deploys the VMs'
           - deployer.groups == 'operators'
           - state.acl | selectattr('ugid', '==', 'deployer@pve') | map(attribute='path') | sort == ['/', '/storage']
@@ -34,5 +35,5 @@
         that:
           - calls.stdout_lines | map('regex_search', '^\S+ \S+ \S+') | list
             == ['pool add terraform', 'group modify admins', 'group add operators', 'role modify monitor-role',
-                'role add deploy-role', 'user modify exporter@pve', 'user add deployer@pve', 'acl modify /',
-                'acl modify /storage']
+                'role add deploy-role', 'user modify exporter@pve', 'user add deployer@pve',
+                'password set monitor@pve', 'acl modify /', 'acl modify /storage']
