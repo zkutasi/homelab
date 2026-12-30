@@ -1,0 +1,28 @@
+persistence:
+  database:
+    size: 1Gi
+  generated:
+    size: 1Gi
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+  runner:
+    podSpec:
+      containers:
+        runner:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi

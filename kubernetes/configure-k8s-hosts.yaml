@@ -7,3 +7,27 @@
         name: fs.inotify.max_user_instances
         value: 512
         state: present
+
+- name: Load the AppArmor profile that allows user namespaces
+  become: true
+  hosts: kubernetes
+  tasks:
+    - name: Ensure the profile lets the containers using it create user namespaces
+      ansible.builtin.copy:
+        dest: /etc/apparmor.d/unconfined-userns
+        mode: "0644"
+        content: |
+          abi <abi/4.0>,
+          include <tunables/global>
+
+          profile unconfined-userns flags=(unconfined) {
+            userns,
+          }
+      notify: Load the unconfined-userns profile
+
+  handlers:
+    - name: Load the unconfined-userns profile
+      ansible.builtin.command:
+        cmd: apparmor_parser --replace /etc/apparmor.d/unconfined-userns
+      changed_when: true
+      when: not ansible_check_mode

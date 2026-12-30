@@ -1,0 +1,7 @@
+# The usual setup: the Laravel encryption key, the transform runner's API key and the URL LaraPaper is reached at
+all:
+  vars:
+    larapaper:
+      app_key: base64:dGVzdC1hcHAta2V5LWZvci10aGUtcmVuZGVyLXRlc3Q=
+      transform_runner_api_key: TestRunnerApiKey0123456789abcdef
+      url: https://larapaper.kubernetes.example.com

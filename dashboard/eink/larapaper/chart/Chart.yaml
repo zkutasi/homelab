@@ -1,0 +1,14 @@
+apiVersion: v2
+# renovate: image=ghcr.io/usetrmnl/larapaper
+appVersion: "0.54.0"
+dependencies:
+  - name: common
+    version: 28.26.3
+    repository: oci://oci.trueforge.org/truecharts
+    condition: ""
+    alias: ""
+    tags: []
+    import-values: []
+name: larapaper
+type: application
+version: 1.0.0

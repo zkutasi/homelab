@@ -68,6 +68,9 @@ Variables that are shared more widely than this group of Apps are not listed her
     ./common-ansible-run-playbook.sh --playbook kubernetes/configure-k8s-hosts.yaml --no-check
     ```
 
+    - It raises `fs.inotify.max_user_instances` to 512.
+    - It loads the `unconfined-userns` AppArmor profile, which lets the containers that use it create user namespaces despite Ubuntu's restriction on them (LaraPaper's transform runner, for its bubblewrap sandbox).
+
 2. The etcd database is snapshotted every night on each controller node (`etcdctl snapshot save` at 02:15, verified with `snapshot status`). Snapshots are kept for 7 days in `~/etcd-backups/` of the Ansible user, locally on each controller node; they are not copied off the hosts.
 
     ```bash

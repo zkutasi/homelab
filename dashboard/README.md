@@ -1,6 +1,6 @@
 # Dashboards
 
-Dashboards give a UI over the homelab: a start page for the Apps, a Kubernetes cluster manager, and Linux host administration.
+Dashboards give a UI over the homelab: a start page for the Apps, a Kubernetes cluster manager, Linux host administration, and screens for e-paper displays.
 
 ## Requirements
 
@@ -11,6 +11,7 @@ Dashboards give a UI over the homelab: a start page for the Apps, a Kubernetes c
 - App dashboards - Start pages linking to the Apps, with their health and App-specific info
 - Kubernetes dashboards - Manage Kubernetes clusters from a UI instead of the CLI
 - Linux dashboards - Administer Linux hosts from a web UI
+- E-ink dashboards - Render screens for e-paper displays such as TRMNL
 
 ## Usage
 

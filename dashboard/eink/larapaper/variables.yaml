@@ -1,0 +1,14 @@
+larapaper.url:
+  required: true
+  type: string
+  format: url
+  example: https://larapaper.kubernetes.example.com
+  description: The full URL the app is reached on (e.g. `https://larapaper.example.home`), used for its links (`APP_URL`)
+larapaper.app_key:
+  required: true
+  type: string
+  description: Laravel's encryption key (`APP_KEY`), `base64:` followed by 32 random bytes in base64, e.g. from `echo "base64:$(openssl rand -base64 32)"`. Changing it makes the secrets LaraPaper stored unreadable
+larapaper.transform_runner_api_key:
+  required: true
+  type: string
+  description: The API key LaraPaper sends to its transform runner (`TRANSFORM_RUNNER_TOKEN`), which the runner requires (`TRANSFORM_API_KEY`), 32 letters and digits, e.g. from the generator in the root README's secrets section

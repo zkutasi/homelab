@@ -1,0 +1,126 @@
+image:
+  repository: ghcr.io/usetrmnl/larapaper
+  tag: 0.54.0
+  pullPolicy: IfNotPresent
+runnerImage:
+  repository: ghcr.io/bnussbau/byos-transform-runner
+  tag: 0.1.0
+  pullPolicy: IfNotPresent
+
+networkPolicy:
+  runner:
+    enabled: true
+    targetSelector: runner
+    policyType: ingress-egress
+    ingress:
+      - from:
+          - podSelector:
+              matchLabels:
+                pod.name: main
+        ports:
+          - port: 3000
+            protocol: TCP
+    egress:
+      - to:
+          - ipBlock:
+              cidr: 169.254.25.10/32
+        ports:
+          - port: 53
+            protocol: UDP
+          - port: 53
+            protocol: TCP
+      - to:
+          - ipBlock:
+              cidr: 0.0.0.0/0
+              except:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+                - 169.254.0.0/16
+                - 100.64.0.0/10
+
+persistence:
+  database:
+    enabled: true
+    accessModes: ReadWriteOnce
+    mountPath: /var/www/html/database/storage
+    type: pvc
+  generated:
+    enabled: true
+    accessModes: ReadWriteOnce
+    mountPath: /var/www/html/storage/app/public/images/generated
+    type: pvc
+
+securityContext:
+  container:
+    runAsUser: 82
+    runAsGroup: 82
+    readOnlyRootFilesystem: false
+  pod:
+    fsGroup: 82
+
+service:
+  main:
+    enabled: true
+    ports:
+      main:
+        port: 8080
+        protocol: http
+        targetPort: 8080
+  runner:
+    enabled: true
+    targetSelector: runner
+    ports:
+      runner:
+        enabled: true
+        port: 3000
+        protocol: http
+        targetPort: 3000
+        targetSelector: runner
+
+workload:
+  main:
+    enabled: true
+    type: Deployment
+    podSpec:
+      containers:
+        main:
+          enabled: true
+          env:
+            PHP_OPCACHE_ENABLE: "1"
+            TRMNL_PROXY_REFRESH_MINUTES: "15"
+            DB_DATABASE: database/storage/database.sqlite
+            TRUSTED_PROXIES: "*"
+            MULTIUSER_REGISTRATION_ENABLED: "0"
+            TRANSFORM_PROVIDER: http
+            TRANSFORM_RUNNER_URL: http://larapaper-runner:3000
+          probes:
+            liveness:
+              enabled: false
+            readiness:
+              enabled: false
+            startup:
+              enabled: false
+  runner:
+    enabled: true
+    type: Deployment
+    podSpec:
+      annotations:
+        container.apparmor.security.beta.kubernetes.io/larapaper: localhost/unconfined-userns
+      containers:
+        runner:
+          enabled: true
+          primary: true
+          imageSelector: runnerImage
+          securityContext:
+            seccompProfile:
+              type: Unconfined
+          env:
+            TRANSFORM_MAX_CONCURRENCY: "4"
+          probes:
+            liveness:
+              enabled: false
+            readiness:
+              enabled: false
+            startup:
+              enabled: false

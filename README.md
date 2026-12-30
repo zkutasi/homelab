@@ -187,6 +187,7 @@ Protecting the hosts, scanning for vulnerabilities, and keeping secrets and pass
 | ---- | ---- | ----------- |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/homepage.svg" alt="Homepage"> | [Homepage](https://gethomepage.dev/) | A highly customizable homepage (or startpage / application dashboard) with Docker and service API integrations. |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/glance.svg" alt="Glance"> | [Glance](https://github.com/glanceapp/glance) | A self-hosted dashboard that puts all your feeds in one place |
+| <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/trmnl.svg" alt="LaraPaper"> | [LaraPaper](https://github.com/usetrmnl/larapaper) | A self-hosted TRMNL server that serves screens to e-paper displays |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/wygiwyh.svg" alt="WYGIWYH"> | [WYGIWYH](https://github.com/eitchtee/WYGIWYH) | A simple but powerful self-hosted finance tracker |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/convertx.png" alt="ConvertX"> | [ConvertX](https://github.com/C4illin/ConvertX) | Self-hosted online file converter. Supports 1000+ formats |
 | <img width="32" src="https://cdn.jsdelivr.net/gh/selfhst/icons/svg/it-tools.svg" alt="IT Tools"> | [IT Tools](https://github.com/CorentinTh/it-tools) | Collection of handy online tools for developers, with great UX. |

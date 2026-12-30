@@ -1,0 +1,18 @@
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          env:
+            APP_KEY: "{{ larapaper.app_key }}"
+            APP_URL: "{{ larapaper.url }}"
+            APP_TIMEZONE: "{{ timezone }}"
+            TRANSFORM_RUNNER_TOKEN: "{{ larapaper.transform_runner_api_key }}"
+  runner:
+    podSpec:
+      containers:
+        runner:
+          env:
+            TRANSFORM_API_KEY: "{{ larapaper.transform_runner_api_key }}"
+
+TZ: "{{ timezone }}"
