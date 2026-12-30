@@ -1,0 +1,31 @@
+- name: Set the ntopng admin password
+  hosts: networkmonitoring
+  tasks:
+    # ntopng creates admin/admin at its first start when Redis holds no admin password, and checks a login against the
+    # unsalted MD5 of the password stored there. The commands go in on stdin, the Redis password with them, so neither
+    # shows in the process list; the output holds the hash and is hidden
+    - name: Read the admin password hash
+      become: "{{ docker.with_sudo }}"
+      community.docker.docker_compose_v2_exec:
+        docker_cli: "{{ docker.cli_path }}"
+        project_src: "{{ docker_compose_rootdir }}/ntopng"
+        service: ntopng-redis
+        command: valkey-cli
+        stdin: "AUTH {{ ntopng.redis_password }}\nGET ntopng.user.admin.password"
+      register: ntopng_admin_hash
+      changed_when: false
+      check_mode: false
+      no_log: true
+    # Marking the password as changed keeps ntopng from asking for a new one at the first login
+    - name: Set the admin password
+      when: (ntopng_admin_hash.stdout_lines | last | default('')) != (ntopng.admin_password | hash('md5'))
+      become: "{{ docker.with_sudo }}"
+      community.docker.docker_compose_v2_exec:
+        docker_cli: "{{ docker.cli_path }}"
+        project_src: "{{ docker_compose_rootdir }}/ntopng"
+        service: ntopng-redis
+        command: valkey-cli
+        stdin: "AUTH {{ ntopng.redis_password }}\nSET ntopng.user.admin.password {{ ntopng.admin_password | hash('md5') }}\n\
+          SET ntopng.prefs.admin_password_changed 1"
+      changed_when: true
+      no_log: true

@@ -2,6 +2,7 @@
 all:
   vars:
     ntopng:
+      admin_password: test-admin-password
       redis_password: test-redis-password
       port_redis: 6380
 networkmonitoring:

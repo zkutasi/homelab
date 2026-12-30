@@ -12,6 +12,11 @@ docker_compose_static_files_copy:
   - name: static
 docker_compose_template_files_copy:
   - name: conf/app.conf
+  # A file a container user owns, at the top of the project: only the file gets that owner
+  - name: owned.conf
+    file_mode: "0600"
+    owner: 999
+    group: 999
 fixture_greeting: hello
 docker:
   cli_path: /usr/bin/docker

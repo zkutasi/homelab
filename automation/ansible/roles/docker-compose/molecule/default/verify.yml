@@ -38,6 +38,21 @@
       loop: "{{ files.results }}"
       loop_control:
         label: "{{ item.item }}"
+    - name: Read the container-owned file and the project folder
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: owned
+      loop:
+        - "{{ project_dir }}/owned.conf"
+        - "{{ project_dir }}"
+    - name: Check only the file has the declared owner
+      ansible.builtin.assert:
+        that:
+          - owned.results[0].stat.uid == 999
+          - owned.results[0].stat.gid == 999
+          - owned.results[0].stat.mode == "0600"
+          - owned.results[1].stat.pw_name == "tester"
+        quiet: true
     - name: Read the data folder
       ansible.builtin.stat:
         path: "{{ project_dir }}/data"

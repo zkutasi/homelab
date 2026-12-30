@@ -26,8 +26,10 @@
     group: "{{ item.group | default(docker.compose_files_group) }}"
     directory_mode: "{{ item.folder_mode | default('0755') }}"
   loop: "{{ docker_compose_static_files_copy }}"
+  become: "{{ item.owner is defined or item.group is defined }}"
   notify:
     - Recreate the docker compose project
+# A file at the top of the project has no folder of its own: the project folder stays the deploying user's
 - name: Make sure destination dir exists for template files
   ansible.builtin.file:
     path: "{{ docker_compose_rootdir }}/{{ docker_compose_projectname }}/{{ item.name | dirname }}"
@@ -35,7 +37,8 @@
     mode: "{{ item.folder_mode | default('0755') }}"
     owner: "{{ item.owner | default(docker.compose_files_owner) if docker_compose_set_owners else omit }}"
     group: "{{ item.group | default(docker.compose_files_group) if docker_compose_set_owners else omit }}"
-  loop: "{{ docker_compose_template_files_copy }}"
+  loop: "{{ docker_compose_template_files_copy | selectattr('name', 'search', '/') }}"
+  become: "{{ (item.owner is defined or item.group is defined) and docker_compose_set_owners }}"
   tags: render-test
 - name: Copy any template files necessary
   ansible.builtin.template:
@@ -46,6 +49,7 @@
     group: "{{ item.group | default(docker.compose_files_group) if docker_compose_set_owners else omit }}"
     follow: true
   loop: "{{ docker_compose_template_files_copy }}"
+  become: "{{ (item.owner is defined or item.group is defined) and docker_compose_set_owners }}"
   notify:
     - Recreate the docker compose project
   tags: render-test
