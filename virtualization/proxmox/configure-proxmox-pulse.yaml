@@ -24,7 +24,7 @@
         pve_permissions_users:
           - name: pulse-monitor
             realm: pve
-            password: "pulse-monitor"
+            password: "{{ pulse.monitor_password }}"
             acls:
               - path: /
                 role: PVEAuditor
@@ -45,7 +45,7 @@
         pve_permissions_users:
           - name: pulse-monitor
             realm: pve
-            password: "pulse-monitor"
+            password: "{{ pulse.monitor_password }}"
             acls:
               - path: /
                 role: PVEAuditor

@@ -12,6 +12,10 @@ proxmox.port:
   type: int
   format: port
   description: The port of the Proxmox VE web UI (8006 by default)
+pulse.monitor_password:
+  required: true
+  type: string
+  description: The password of the Proxmox VE user `pulse-monitor@pve` that Pulse logs in with, 16 letters and digits, e.g. from the generator in the root README's secrets section
 terraform.ssh_password:
   required: true
   type: string

@@ -38,6 +38,7 @@ Variables that are shared by several Apps are not listed here, but in the more g
     |influxdb.hostname|all|O|The hostname InfluxDB is reachable on|
     |influxdb.port|all|M|The port InfluxDB is reached on (e.g. 443 behind the reverse proxy)|
     |proxmox.port|all|O|The port of the Proxmox VE web UI (8006 by default)|
+    |pulse.monitor_password|all|M|The password of the Proxmox VE user `pulse-monitor@pve` that Pulse logs in with, 16 letters and digits, e.g. from the generator in the root README's secrets section|
     |terraform.ssh_password|all|M|The password of the Linux user `terraform` on the Proxmox hosts, which Terraform logs in with over SSH (its `ssh_password` in `terraform.tfvars` holds the same value), 32 letters and digits, e.g. from the generator in the root README's secrets section|
 
 ### Deploy the app
