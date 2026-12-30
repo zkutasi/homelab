@@ -1,0 +1,32 @@
+- name: Replace Guacamole's default admin password with the inventory's
+  hosts: controlserver
+  gather_facts: false
+  tasks:
+    - name: Try the default login the database schema creates on a fresh install
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "guacamole_default_login"
+        rest_api_endpoint: "/api/tokens"
+        rest_api_method: "POST"
+        rest_api_data:
+          username: guacadmin
+          password: guacadmin
+        rest_api_status_codes: [200, 403]
+        rest_api_run_in_check_mode: true
+    - name: Set the admin password
+      when: guacamole_default_login.status == 200
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "guacamole_password_update"
+        rest_api_endpoint: "/api/session/data/{{ guacamole_default_login.json.dataSource }}/users/guacadmin/password"
+        rest_api_method: "PUT"
+        rest_api_headers:
+          Guacamole-Token: "{{ guacamole_default_login.json.authToken }}"
+        rest_api_data:
+          oldPassword: guacadmin
+          newPassword: "{{ guacamole.admin_password }}"
+        rest_api_body_format: "json"
+  vars:
+    rest_api_url: "{{ guacamole.url }}"

@@ -26,6 +26,9 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
+    |guacamole.admin_password|all|M|The password of Guacamole's `guacadmin` account, which `configure-guacamole.yaml` sets in place of the default `guacadmin` on a fresh install, 16 letters and digits, e.g. from the generator in the root README's secrets section|
+    |guacamole.database_password|all|M|The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section|
+    |guacamole.url|all|M|The URL the app is reached on, without a trailing slash; the API `configure-guacamole.yaml` calls|
 
 ### Deploy the app
 
@@ -43,8 +46,16 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
 ### Post deployment
 
+1. Replace the default `guacadmin/guacadmin` login's password with the inventory's. It is skipped once the default login no longer works
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook remoting/guacamole/configure-guacamole.yaml --no-check
+    ```
+
 ## Metrics, Alerts, Notifications
 
 ## Commands
 
 ## Notable comments
+
+- The chart's database init job loads Guacamole's own schema on the first start, which creates a `guacadmin/guacadmin` admin account. `configure-guacamole.yaml` changes its password only while that default login still works, so a password changed later in the inventory doesn't reach Guacamole.

@@ -1,1 +1,14 @@
-{}
+guacamole.admin_password:
+  required: true
+  type: string
+  description: The password of Guacamole's `guacadmin` account, which `configure-guacamole.yaml` sets in place of the default `guacadmin` on a fresh install, 16 letters and digits, e.g. from the generator in the root README's secrets section
+guacamole.database_password:
+  required: true
+  type: string
+  description: The Postgres database password, 12 letters and digits, e.g. from the generator in the root README's secrets section
+guacamole.url:
+  required: true
+  type: string
+  format: url
+  example: https://guacamole.internal.example.com
+  description: The URL the app is reached on, without a trailing slash; the API `configure-guacamole.yaml` calls
