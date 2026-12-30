@@ -1,0 +1,25 @@
+- name: Create Omnisight's admin user on a fresh install
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Check whether Omnisight has its admin user
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "omnisight_onboarding"
+        rest_api_endpoint: "/api/onboarding/status"
+    - name: Create the admin user
+      when: omnisight_onboarding.json.required
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "omnisight_onboarding_response"
+        rest_api_endpoint: "/api/onboarding/complete"
+        rest_api_method: "POST"
+        rest_api_data:
+          username: "{{ omnisight.admin_username }}"
+          password: "{{ omnisight.admin_password }}"
+          timezone: "{{ timezone }}"
+        rest_api_body_format: "json"
+  vars:
+    rest_api_url: "{{ omnisight.url }}"

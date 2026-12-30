@@ -1,0 +1,22 @@
+- name: Log in to Omnisight
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Call the REST API
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "omnisight_login"
+    - name: Set fact for the session token
+      ansible.builtin.set_fact:
+        omnisight_session_token: "{{ omnisight_login.json.token | default(undef(hint=omnisight_no_admin_hint)) }}"
+  vars:
+    rest_api_url: "{{ omnisight.url }}"
+    rest_api_endpoint: "/api/login"
+    rest_api_method: "POST"
+    rest_api_run_in_check_mode: true
+    rest_api_data:
+      username: "{{ omnisight.admin_username }}"
+      password: "{{ omnisight.admin_password }}"
+    rest_api_body_format: "json"
+    omnisight_no_admin_hint: Omnisight has no admin user yet; run configure-omnisight.yaml first

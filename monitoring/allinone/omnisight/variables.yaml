@@ -1,1 +1,20 @@
-{}
+omnisight.url:
+  required: true
+  type: string
+  format: url
+  example: https://omnisight.kubernetes.example.com
+  description: The full URL the app is reached on (e.g. `https://omnisight.example.home`), by the playbooks and the agents alike
+omnisight.admin_username:
+  required: true
+  type: string
+  example: admin
+  description: The admin user that `configure-omnisight.yaml` creates on a fresh install, also the playbooks' login
+omnisight.admin_password:
+  required: true
+  type: string
+  description: The password of that admin user, 32 letters and digits, e.g. from the generator in the root README's secrets section. Omnisight wants at least one lowercase and one uppercase letter in it
+omnisight.agent_interval:
+  required: false
+  type: int
+  example: 15
+  description: Seconds between two reports of an agent. Defaults to 15

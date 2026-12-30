@@ -1,0 +1,61 @@
+- name: Delete the Omnisight agent service
+  hosts: linuxselfmanaged:!external
+  become: true
+  tasks:
+    - name: Check if the agent's service exists
+      ansible.builtin.stat:
+        path: /etc/systemd/system/omnisight-agent.service
+      register: omnisight_agent_unit
+    - name: Stop and disable the agent
+      when: omnisight_agent_unit.stat.exists
+      ansible.builtin.systemd_service:
+        name: omnisight-agent
+        state: stopped
+        enabled: false
+    - name: Remove the agent's files
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/systemd/system/omnisight-agent.service
+        - /usr/local/bin/omnisight-agent
+        - /etc/omnisight-agent
+      notify: Reload systemd
+    - name: Mark the host for the removal of its agent from Omnisight
+      ansible.builtin.set_fact:
+        omnisight_agent_undeployed: true
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+- name: Log in to Omnisight
+  ansible.builtin.import_playbook: ../login-omnisight.yaml
+- name: Remove the undeployed hosts' agents from Omnisight
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: List the agents
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "omnisight_agents"
+        rest_api_endpoint: "/api/agents"
+    - name: Remove the agent
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_endpoint: "/api/agent/remove"
+        rest_api_method: "POST"
+        rest_api_data:
+          id: "{{ omnisight_agent_host }}"
+      when:
+        - hostvars[omnisight_agent_host].omnisight_agent_undeployed | default(false)
+        - omnisight_agent_host in omnisight_agents.json.agents | map(attribute='id')
+      loop: "{{ groups['linuxselfmanaged'] | difference(groups['external']) | sort }}"
+      loop_control:
+        loop_var: omnisight_agent_host
+  vars:
+    rest_api_url: "{{ omnisight.url }}"
+    rest_api_headers:
+      x-session-token: "{{ omnisight_session_token }}"
+    rest_api_body_format: "json"

@@ -22,6 +22,10 @@ Variables that are shared by several Apps are not listed here, but in the more g
 
     |Name|Level|Mandatory/Optional|Details|
     |----|-----|------------------|-------|
+    |omnisight.url|all|M|The full URL the app is reached on (e.g. `https://omnisight.example.home`), by the playbooks and the agents alike|
+    |omnisight.admin_username|all|M|The admin user that `configure-omnisight.yaml` creates on a fresh install, also the playbooks' login|
+    |omnisight.admin_password|all|M|The password of that admin user, 32 letters and digits, e.g. from the generator in the root README's secrets section. Omnisight wants at least one lowercase and one uppercase letter in it|
+    |omnisight.agent_interval|all|O|Seconds between two reports of an agent. Defaults to 15|
 
 ### Deploy the central component
 
@@ -37,9 +41,19 @@ Variables that are shared by several Apps are not listed here, but in the more g
     ./deploy-k8s.sh
     ```
 
+3. Create the admin user. It is skipped when Omnisight already has one
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook monitoring/allinone/omnisight/configure-omnisight.yaml --no-check
+    ```
+
 ### Deploy the unified agents
 
-Agents are deployable from the UI, as it provides a very comprehensive step-by-step tutorial with many alternatives.
+1. Install the agents on the Linux hosts outside the `external` group; the agents of hosts no longer in the inventory are removed from Omnisight
+
+    ```bash
+    ./common-ansible-run-playbook.sh --playbook monitoring/allinone/omnisight/agents/deploy-omnisight-agent.yaml --no-check
+    ```
 
 ### Post deployment
 
@@ -59,3 +73,6 @@ Agents are deployable from the UI, as it provides a very comprehensive step-by-s
 
 - Does not seem to support docker-compose based Agent deployment.
 - Has all kinds of API integrations for example into NAS ecosystems, Dockhand, Portainer, Uptime Kuma, Databases, even Kubernetes. Maybe tries to do too much.
+- The agents playbook enrols the hosts of `linuxselfmanaged` outside `external`, each with its inventory name as the agent ID, and removes every other agent: agents aren't added on the UI.
+- The agents skip TLS verification (`OMNISIGHT_INSECURE_TLS=1`), as the hosts don't trust the internal CA.
+- The agents playbook downloads the agent script only once; Omnisight's Update action on its Agents page updates it afterwards.
