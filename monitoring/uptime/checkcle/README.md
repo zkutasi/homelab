@@ -46,4 +46,4 @@ Variables that are shared by several Apps are not listed here, but in the more g
 ## Notable comments
 
 - Very limited HTTP checks, not even able to set the accepted status codes
-- Not able to use an API yet, so configuration is UI only, definitely no IaC config possible
+- Monitors are added on the UI only: CheckCle has no documented API (its UI writes PocketBase records directly), so no playbook creates them from the inventory
