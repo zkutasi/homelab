@@ -1,3 +1,16 @@
+kener.admin_email:
+  required: true
+  type: string
+  example: admin@example.com
+  description: The email of the admin user that `configure-kener.yaml` creates on a fresh install, also the playbooks' login
+kener.admin_name:
+  required: false
+  type: string
+  description: The display name of that admin user. Defaults to `Admin`
+kener.admin_password:
+  required: true
+  type: string
+  description: The password of that admin user, 32 letters and digits, e.g. from the generator in the root README's secrets section. Kener wants at least one digit, one lowercase and one uppercase letter in it
 kener.redis_password:
   required: true
   type: string

@@ -1,0 +1,31 @@
+- name: Create Kener's admin user on a fresh install
+  hosts: localhost
+  gather_facts: false
+  vars:
+    rest_api_url: "{{ kener.url }}"
+    rest_api_method: "POST"
+    rest_api_headers:
+      x-sveltekit-action: "true"
+      Accept: application/json
+    rest_api_status_codes: [200, 400, 401, 403]
+  tasks:
+    - name: Try the admin login
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "kener_login"
+        rest_api_endpoint: "/account/signin?/login"
+        rest_api_run_in_check_mode: true
+        rest_api_data:
+          email: "{{ kener.admin_email }}"
+          password: "{{ kener.admin_password }}"
+    - name: Create the first user, as Kener has none yet
+      when: "'Set up not done yet' in (kener_login.json.data | default(''))"
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_endpoint: "/account/signin?/signup"
+        rest_api_data:
+          name: "{{ kener.admin_name | default('Admin') }}"
+          email: "{{ kener.admin_email }}"
+          password: "{{ kener.admin_password }}"

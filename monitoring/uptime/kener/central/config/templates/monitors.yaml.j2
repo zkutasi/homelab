@@ -1,0 +1,60 @@
+{% macro api_eval(codes) -%}
+async function (statusCode, responseTime, responseRaw, modules) { return { status: {% if codes %}[200, {{ codes | join(', ') }}].includes(statusCode){% else %}statusCode >= 200 && statusCode < 300{% endif %} ? "UP" : "DOWN", latency: responseTime }; }
+{%- endmacro %}
+{% macro api_monitor(tag, category, url, codes) -%}
+- tag: {{ tag | to_json }}
+  name: {{ tag | to_json }}
+  category_name: {{ category | to_json }}
+  monitor_type: API
+  type_data:
+    url: {{ url | to_json }}
+    method: GET
+    headers: []
+    body: ""
+    timeout: 10000
+    eval: {{ api_eval(codes) | to_json }}
+    allowSelfSignedCert: {{ url.startswith('https://') | to_json }}
+{%- endmacro %}
+{% macro tcp_monitor(tag, category, host, port) -%}
+- tag: {{ tag | to_json }}
+  name: {{ tag | to_json }}
+  category_name: {{ category | to_json }}
+  monitor_type: TCP
+  type_data:
+    hosts:
+      - type: {{ 'IP4' if host is match('^[0-9.]+$') else 'DOMAIN' }}
+        host: {{ host | to_json }}
+        port: {{ port | int }}
+        timeout: 1000
+{%- endmacro %}
+{% for host in groups['all'] | sort %}
+{% for service in hostvars[host].exposed_services | default([]) %}
+{% if service.backend_port.http is defined %}
+{{ api_monitor('https-' ~ host ~ '-' ~ service.name, host, 'https://' ~ service.proxy_url_prefix ~ '.' ~ reverseproxy.internal_domain, service.accepted_extra_statuscodes | default([])) }}
+{% if service.insecure_also | default(false) %}
+{{ api_monitor('http-' ~ host ~ '-' ~ service.name, host, 'http://' ~ service.proxy_url_prefix ~ '.' ~ reverseproxy.internal_domain, service.accepted_extra_statuscodes | default([])) }}
+{% endif %}
+{% endif %}
+{% for port in service.backend_port.tcp | default([]) %}
+{{ tcp_monitor('tcp-' ~ host ~ '-' ~ service.name ~ '-' ~ port, host, hostvars[host].ansible_host, port) }}
+{% endfor %}
+{% endfor %}
+{% endfor %}
+{% for host in groups['all'] | difference(groups['windows'] | default([])) | sort %}
+{{ tcp_monitor('ssh-' ~ host, 'k8s' if host.startswith('k8s') else host, hostvars[host].ansible_host, hostvars[host].ansible_port | default(22)) }}
+{% endfor %}
+{% for host in groups['all'] | sort %}
+- tag: {{ ('ping-' ~ host) | to_json }}
+  name: {{ ('ping-' ~ host) | to_json }}
+  category_name: {{ ('k8s' if host.startswith('k8s') else host) | to_json }}
+  monitor_type: PING
+  type_data:
+    hosts:
+      - type: {{ 'IP4' if hostvars[host].ansible_host is match('^[0-9.]+$') else 'DOMAIN' }}
+        host: {{ hostvars[host].ansible_host | to_json }}
+        timeout: 1000
+        count: 3
+{% endfor %}
+{% for proxy in contour_endpoints %}
+{{ api_monitor('http-k8s-' ~ proxy.spec.virtualhost.fqdn.split('.')[0], 'k8s', 'https://' ~ proxy.spec.virtualhost.fqdn ~ (proxy.metadata.annotations['homelab/health-endpoint'] | default('')), []) }}
+{% endfor %}

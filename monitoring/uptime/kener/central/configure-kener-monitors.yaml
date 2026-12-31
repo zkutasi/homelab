@@ -1,0 +1,178 @@
+- name: Log in to Kener
+  ansible.builtin.import_playbook: login-kener.yaml
+
+- name: Sync Kener's monitors with the inventory and the cluster
+  hosts: localhost
+  gather_facts: false
+  vars:
+    rest_api_url: "{{ kener.url }}"
+    rest_api_endpoint: "/manage/api"
+    rest_api_method: "POST"
+    rest_api_body_format: "json"
+    rest_api_headers:
+      Cookie: "{{ kener_session_cookie }}"
+    kener_monitor_defaults:
+      description: ""
+      image: ""
+      external_url: ""
+      cron: "* * * * *"
+      default_status: "UP"
+      status: "ACTIVE"
+      is_hidden: "NO"
+  tasks:
+    - name: Gather Contour HTTPProxy resources
+      kubernetes.core.k8s_info:
+        api_version: projectcontour.io/v1
+        kind: HTTPProxy
+      register: contour_proxies
+    - name: Filter HTTPProxy resources exposing a virtualhost FQDN
+      ansible.builtin.set_fact:
+        contour_endpoints: >-
+          {{
+            contour_proxies.resources
+            | selectattr('spec.virtualhost.fqdn', 'defined')
+            | list
+            | sort(attribute='spec.virtualhost.fqdn')
+          }}
+    - name: Build the monitors Kener should have
+      ansible.builtin.set_fact:
+        kener_desired_monitors: "{{ lookup('ansible.builtin.template', 'config/templates/monitors.yaml.j2') | from_yaml }}"
+
+    - name: List Kener's monitors
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "kener_monitors"
+        rest_api_run_in_check_mode: true
+        rest_api_data:
+          action: getMonitors
+          data: {}
+    - name: Index the monitors by tag
+      ansible.builtin.set_fact:
+        kener_existing_monitors: "{{ dict(kener_monitors.json | map(attribute='tag') | zip(kener_monitors.json)) }}"
+
+    - name: Create or update the monitors that are missing or differ
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: "{{ kener_desired_monitors }}"
+      loop_control:
+        label: "{{ item.tag }}"
+      when: >-
+        existing is none
+        or existing.name != item.name
+        or existing.category_name != item.category_name
+        or existing.monitor_type != item.monitor_type
+        or (existing.type_data | from_json) != item.type_data
+        or existing.cron != kener_monitor_defaults.cron
+        or existing.status != kener_monitor_defaults.status
+      vars:
+        existing: "{{ kener_existing_monitors[item.tag] | default(none) }}"
+        rest_api_data:
+          action: storeMonitorData
+          data: >-
+            {{
+              (existing if existing is not none else kener_monitor_defaults | combine({
+                'monitor_settings_json': {
+                  'uptime_formula_numerator': 'up + maintenance',
+                  'uptime_formula_denominator': 'up + maintenance + down + degraded'
+                } | to_json
+              }))
+              | combine(item, {'type_data': item.type_data | to_json,
+                               'cron': kener_monitor_defaults.cron,
+                               'status': kener_monitor_defaults.status})
+            }}
+
+    # Monitors aren't added on the UI, so every other monitor goes, Kener's sample ones included
+    - name: Delete the monitors this playbook doesn't create
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: "{{ kener_existing_monitors.keys() | difference(kener_desired_monitors | map(attribute='tag')) | sort }}"
+      vars:
+        rest_api_data:
+          action: deleteMonitor
+          data:
+            tag: "{{ item }}"
+
+    # Kener loads a page's monitors in one request of at most 100, so the cluster's monitors get a page of their own
+    - name: Assign each monitor to its status page
+      ansible.builtin.set_fact:
+        kener_page_monitors:
+          "": "{{ kener_desired_monitors | rejectattr('category_name', 'equalto', 'k8s') | map(attribute='tag') | list }}"
+          k8s: "{{ kener_desired_monitors | selectattr('category_name', 'equalto', 'k8s') | map(attribute='tag') | list }}"
+        kener_page_titles:
+          k8s: Kubernetes
+    - name: Check that no page has more monitors than Kener can show
+      ansible.builtin.assert:
+        that: kener_page_monitors[item] | length <= 100
+        fail_msg: "The page '{{ item }}' would have {{ kener_page_monitors[item] | length }} monitors; Kener shows at most 100 on a page"
+        quiet: true
+      loop: "{{ kener_page_monitors.keys() | list }}"
+
+    - name: List the status pages
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "kener_pages"
+        rest_api_run_in_check_mode: true
+        rest_api_data:
+          action: getPages
+          data: {}
+    - name: Create the missing status pages
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: "{{ kener_page_monitors.keys() | difference(kener_pages.json | map(attribute='page_path')) | sort }}"
+      vars:
+        rest_api_data:
+          action: createPage
+          data:
+            page_path: "{{ item }}"
+            page_title: "{{ kener_page_titles[item] }}"
+            page_header: "{{ kener_page_titles[item] }}"
+    - name: List the status pages again, with the new ones
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "kener_pages"
+        rest_api_run_in_check_mode: true
+        rest_api_data:
+          action: getPages
+          data: {}
+
+    - name: Find the monitors missing from their page, and the ones on a page they don't belong to
+      ansible.builtin.set_fact:
+        kener_page_additions: >-
+          {%- set result = [] -%}
+          {%- for page in kener_pages.json if page.page_path in kener_page_monitors -%}
+          {%- for tag in kener_page_monitors[page.page_path] | difference(page.monitors | map(attribute='monitor_tag')) -%}
+          {%- set _ = result.append({'page_id': page.id, 'monitor_tag': tag}) -%}
+          {%- endfor -%}
+          {%- endfor -%}
+          {{ result }}
+        kener_page_removals: >-
+          {%- set result = [] -%}
+          {%- for page in kener_pages.json if page.page_path in kener_page_monitors -%}
+          {%- for tag in page.monitors | map(attribute='monitor_tag') | difference(kener_page_monitors[page.page_path]) -%}
+          {%- set _ = result.append({'page_id': page.id, 'monitor_tag': tag}) -%}
+          {%- endfor -%}
+          {%- endfor -%}
+          {{ result }}
+    - name: Remove the monitors from the pages they don't belong to
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: "{{ kener_page_removals }}"
+      loop_control:
+        label: "{{ item.monitor_tag }}"
+      vars:
+        rest_api_data:
+          action: removeMonitorFromPage
+          data: "{{ item }}"
+    - name: Add the monitors missing from their page
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: "{{ kener_page_additions }}"
+      loop_control:
+        label: "{{ item.monitor_tag }}"
+      vars:
+        rest_api_data:
+          action: addMonitorToPage
+          data: "{{ item }}"

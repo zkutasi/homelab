@@ -1,0 +1,26 @@
+- name: Log in to Kener
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Call the sign-in form action
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "kener_login"
+    - name: Set fact for the session cookie
+      ansible.builtin.set_fact:
+        kener_session_cookie: "{{ kener_login.cookies_string if kener_login.json.type | default('') == 'redirect' else undef(hint=kener_no_admin_hint) }}"
+  vars:
+    rest_api_url: "{{ kener.url }}"
+    rest_api_endpoint: "/account/signin?/login"
+    rest_api_method: "POST"
+    rest_api_run_in_check_mode: true
+    # SvelteKit answers form actions with JSON when asked to; failures come with their own status
+    rest_api_headers:
+      x-sveltekit-action: "true"
+      Accept: application/json
+    rest_api_status_codes: [200, 400, 401, 403]
+    rest_api_data:
+      email: "{{ kener.admin_email }}"
+      password: "{{ kener.admin_password }}"
+    kener_no_admin_hint: Kener didn't accept the admin login; run configure-kener.yaml first, or check kener.admin_email and kener.admin_password

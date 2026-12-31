@@ -31,6 +31,11 @@ workload:
       containers:
         main:
           enabled: true
+          securityContext:
+            allowPrivilegeEscalation: true
+            capabilities:
+              add:
+                - NET_RAW
           env:
             DATABASE_URL:
               secretKeyRef:
