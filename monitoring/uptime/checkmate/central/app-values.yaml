@@ -73,3 +73,6 @@ workload:
             readOnlyRootFilesystem: false
             runAsUser: 0
             runAsGroup: 0
+            capabilities:
+              add:
+                - NET_RAW

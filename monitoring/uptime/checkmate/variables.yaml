@@ -1,3 +1,20 @@
+checkmate.admin_email:
+  required: true
+  type: string
+  example: admin@example.com
+  description: The email of the admin user that `configure-checkmate.yaml` creates on a fresh install, also the playbooks' login
+checkmate.admin_first_name:
+  required: false
+  type: string
+  description: The first name of that admin user, letters, spaces, hyphens and periods only. Defaults to `Admin`
+checkmate.admin_last_name:
+  required: false
+  type: string
+  description: The last name of that admin user, letters, spaces, hyphens and periods only. Defaults to `User`
+checkmate.admin_password:
+  required: true
+  type: string
+  description: The password of that admin user, 32 letters and digits, e.g. from the generator in the root README's secrets section, followed by a `-`. Checkmate wants at least one digit, one lowercase and one uppercase letter and one special character in it
 checkmate.jwt_secret:
   required: true
   type: string

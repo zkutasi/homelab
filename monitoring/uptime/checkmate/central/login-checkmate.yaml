@@ -1,0 +1,23 @@
+- name: Log in to Checkmate
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Call the login endpoint
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "checkmate_login"
+    - name: Set fact for the JWT
+      ansible.builtin.set_fact:
+        checkmate_jwt: "{{ checkmate_login.json.data.token if checkmate_login.status == 200 else undef(hint=checkmate_no_admin_hint) }}"
+  vars:
+    rest_api_url: "{{ checkmate.url }}"
+    rest_api_endpoint: "/api/v1/auth/login"
+    rest_api_method: "POST"
+    rest_api_body_format: "json"
+    rest_api_run_in_check_mode: true
+    rest_api_status_codes: [200, 401, 404]
+    rest_api_data:
+      email: "{{ checkmate.admin_email }}"
+      password: "{{ checkmate.admin_password }}"
+    checkmate_no_admin_hint: Checkmate didn't accept the admin login; run configure-checkmate.yaml first, or check checkmate.admin_email and checkmate.admin_password

@@ -1,0 +1,71 @@
+- name: Log in to Checkmate
+  ansible.builtin.import_playbook: login-checkmate.yaml
+
+- name: Sync Checkmate's monitors with the inventory and the cluster
+  hosts: localhost
+  gather_facts: false
+  vars:
+    rest_api_url: "{{ checkmate.url }}"
+    rest_api_body_format: "json"
+    rest_api_headers:
+      Authorization: "Bearer {{ checkmate_jwt }}"
+  tasks:
+    - name: Gather Contour HTTPProxy resources
+      kubernetes.core.k8s_info:
+        api_version: projectcontour.io/v1
+        kind: HTTPProxy
+      register: contour_proxies
+    - name: Filter HTTPProxy resources exposing a virtualhost FQDN
+      ansible.builtin.set_fact:
+        contour_endpoints: >-
+          {{
+            contour_proxies.resources
+            | selectattr('spec.virtualhost.fqdn', 'defined')
+            | list
+            | sort(attribute='spec.virtualhost.fqdn')
+          }}
+    - name: Build the monitors Checkmate should have
+      ansible.builtin.set_fact:
+        checkmate_desired_monitors: "{{ lookup('ansible.builtin.template', 'config/templates/monitors.yaml.j2') | from_yaml }}"
+
+    - name: List Checkmate's monitors
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "checkmate_monitors"
+        rest_api_endpoint: "/api/v1/monitors/team"
+    - name: Index the monitors by name
+      ansible.builtin.set_fact:
+        checkmate_existing_monitors: "{{ dict(checkmate_monitors.json.data | map(attribute='name') | zip(checkmate_monitors.json.data)) }}"
+
+    - name: Create the missing monitors
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: "{{ checkmate_desired_monitors | rejectattr('name', 'in', checkmate_existing_monitors.keys() | list) }}"
+      loop_control:
+        label: "{{ item.name }}"
+      vars:
+        rest_api_endpoint: "/api/v1/monitors"
+        rest_api_method: "POST"
+        rest_api_data: "{{ item }}"
+    - name: Update the monitors that differ
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: "{{ checkmate_desired_monitors | selectattr('name', 'in', checkmate_existing_monitors.keys() | list) }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: existing | dict2items | selectattr('key', 'in', item.keys() | list) | items2dict != item
+      vars:
+        existing: "{{ checkmate_existing_monitors[item.name] }}"
+        rest_api_endpoint: "/api/v1/monitors/{{ existing.id }}"
+        rest_api_method: "PATCH"
+        rest_api_data: "{{ item }}"
+
+    # Monitors aren't added on the UI, so every other monitor goes
+    - name: Delete the monitors this playbook doesn't create
+      ansible.builtin.include_role:
+        name: rest-api
+      loop: "{{ checkmate_existing_monitors.keys() | difference(checkmate_desired_monitors | map(attribute='name')) | sort }}"
+      vars:
+        rest_api_endpoint: "/api/v1/monitors/{{ checkmate_existing_monitors[item].id }}"
+        rest_api_method: "DELETE"

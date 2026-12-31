@@ -1,6 +1,8 @@
-# The usual setup: the JWT secret and the URL Checkmate is reached at
+# The usual setup: the admin login, the JWT secret and the URL Checkmate is reached at
 all:
   vars:
     checkmate:
+      admin_email: admin@example.com
+      admin_password: TestAdminPassword0123456789abcd-
       jwt_secret: test-jwt-secret
       url: https://checkmate.kubernetes.example.com

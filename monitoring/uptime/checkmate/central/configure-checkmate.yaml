@@ -1,0 +1,27 @@
+- name: Create Checkmate's admin user on a fresh install
+  hosts: localhost
+  gather_facts: false
+  vars:
+    rest_api_url: "{{ checkmate.url }}"
+  tasks:
+    - name: Check whether Checkmate has its admin user yet
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_fact_name: "checkmate_superadmin"
+        rest_api_endpoint: "/api/v1/auth/users/superadmin"
+    # The first user to register becomes the superadmin; later ones need an invite
+    - name: Create the first user, as Checkmate has none yet
+      when: not checkmate_superadmin.json.data
+      ansible.builtin.include_role:
+        name: rest-api
+      vars:
+        rest_api_endpoint: "/api/v1/auth/register"
+        rest_api_method: "POST"
+        rest_api_body_format: "json"
+        rest_api_data:
+          user:
+            firstName: "{{ checkmate.admin_first_name | default('Admin') }}"
+            lastName: "{{ checkmate.admin_last_name | default('User') }}"
+            email: "{{ checkmate.admin_email }}"
+            password: "{{ checkmate.admin_password }}"

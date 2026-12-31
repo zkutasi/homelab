@@ -1,0 +1,31 @@
+{% macro monitor(name, group, type, url, port=none) -%}
+- name: {{ name | to_json }}
+  group: {{ group | to_json }}
+  type: {{ type }}
+  url: {{ url | to_json }}
+{% if port is not none %}
+  port: {{ port | int }}
+{% endif %}
+{%- endmacro %}
+{% for host in groups['all'] | sort %}
+{% for service in hostvars[host].exposed_services | default([]) %}
+{% if service.backend_port.http is defined %}
+{{ monitor('https-' ~ host ~ '-' ~ service.name, host, 'http', 'https://' ~ service.proxy_url_prefix ~ '.' ~ reverseproxy.internal_domain) }}
+{% if service.insecure_also | default(false) %}
+{{ monitor('http-' ~ host ~ '-' ~ service.name, host, 'http', 'http://' ~ service.proxy_url_prefix ~ '.' ~ reverseproxy.internal_domain) }}
+{% endif %}
+{% endif %}
+{% for port in service.backend_port.tcp | default([]) %}
+{{ monitor('tcp-' ~ host ~ '-' ~ service.name ~ '-' ~ port, host, 'port', hostvars[host].ansible_host, port) }}
+{% endfor %}
+{% endfor %}
+{% endfor %}
+{% for host in groups['all'] | difference(groups['windows'] | default([])) | sort %}
+{{ monitor('ssh-' ~ host, 'k8s' if host.startswith('k8s') else host, 'port', hostvars[host].ansible_host, hostvars[host].ansible_port | default(22)) }}
+{% endfor %}
+{% for host in groups['all'] | sort %}
+{{ monitor('ping-' ~ host, 'k8s' if host.startswith('k8s') else host, 'ping', hostvars[host].ansible_host) }}
+{% endfor %}
+{% for proxy in contour_endpoints %}
+{{ monitor('http-k8s-' ~ proxy.spec.virtualhost.fqdn.split('.')[0], 'k8s', 'http', 'https://' ~ proxy.spec.virtualhost.fqdn ~ (proxy.metadata.annotations['homelab/health-endpoint'] | default(''))) }}
+{% endfor %}
